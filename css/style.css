@@ -2702,3 +2702,20 @@ button.map-row:hover, button.map-row:focus-visible { background: rgba(201, 162, 
   .skill-deck-grid .cmd-btn { min-height: 48px; height: auto; }
   .branch-card .btn { min-height: 44px; }
 }
+
+/* スマホ戦闘コンパクト化＆ドット絵全体表示 */
+@media (max-width: 640px) {
+  .stage-center-visual { flex: 1 1 auto; min-height: 190px; display: flex; align-items: flex-end; justify-content: center; padding: 6px 8px; }
+  .stage-center-visual .vs-enemy-stage { max-width: 100%; max-height: 100%; }
+  .enemy-visual .enemy-sprite { max-width: 100%; max-height: 100%; object-fit: contain; object-position: center bottom; }
+  .command-deck { grid-template-columns: minmax(0, 1fr) 68px; gap: 5px; max-height: 185px; }
+  .basic-commands { grid-template-rows: 36px; }
+  .basic-commands .cmd-basic { font-size: 12px; padding: 2px 4px; }
+  .basic-commands .cmd-sub { display: none; }
+  .skill-deck-head { display: none; }
+  .skill-deck-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; max-height: 118px; overflow-y: auto; grid-auto-rows: auto; }
+  .skill-deck-grid .cmd-btn { min-height: 36px; height: auto; padding: 4px 6px; }
+  .skill-deck-grid .cmd-desc { display: none; }
+  .battle-aux-col .aux-btn { min-height: 34px; font-size: 11px; }
+  .bar-track.is-lg { height: 6px; }
+}

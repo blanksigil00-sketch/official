@@ -316,7 +316,12 @@ function renderExpeditionSelect(app) {
       </div>
       <div class="explore-quests">${questPanel}</div>
     </div>
-        <canvas id="diorama" data-chapter="${selectedChapter}" data-job="${esc(p.mainJobId||"")}" data-enemies="${[...new Set(chapterMaps.flatMap(m=>m.steps.flatMap(st=>st.encounters?.map(e=>e.enemyId)||[])))].slice(0,6).join(",")}" data-boss="${chapterMaps.some(m=>m.id===app.exploreSelectedMapId && [...m.steps].reverse().find(st=>st.type==="battle")?.isBossNode)?1:0}" style="width:100%;height:170px;display:block;image-rendering:pixelated;border:1px solid #334155;margin-top:8px"></canvas>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#141821;border:1px solid #334155;padding:8px 10px;margin-top:8px">
+      <span>マイセット ${(p.equipPresets||[]).map((pr,i)=>`<button type="button" class="btn is-sm" data-action="preset-apply" data-index="${i}" ${pr?.saved?"":"disabled"}>${i+1}</button>`).join(" ")}</span>
+      <span class="num">ポーチ ${p.pouch.length}/${getPouchCapacity(p)} <button type="button" class="btn is-sm is-primary" data-action="pouch-restock">一括補充</button></span>
+      <span class="num">${p.hp < (p.maxHp||p.hp)*0.5 ? '<span class="tag is-danger">HP低め</span>' : p.mp < (p.maxMp||1)*0.3 ? '<span class="tag">MP少なめ</span>' : '<span class="tag is-clear">準備OK</span>'} HP ${p.hp}/${p.maxHp||"?"} MP ${p.mp}/${p.maxMp||"?"}</span>
+      <button type="button" class="btn is-sm" data-action="goto-equip">装備詳細</button>
+    </div>
   `;
 }
 

@@ -1268,7 +1268,7 @@ export function executePlayerAction(battle, action, player, expedition, data, op
         pushLog(battle, `[${skill.name}] 条件強化 ×${skill.condMult}！`, "highlight");
       }
       const defensiveWindowActive = Boolean(skill.defensiveWindowMult && p.actedDefensiveWindow);
-      if (defensiveWindowActive) extraMult *= skill.defensiveWindowMult;
+      if (defensiveWindowActive) { extraMult *= skill.defensiveWindowMult; if (skill.mpRecoverOnDefensive) { p.mp = Math.min(p.maxMp, p.mp + skill.mpRecoverOnDefensive); pushLog(battle, `[${skill.name}] MPが ${skill.mpRecoverOnDefensive} 回復。`, "good"); } }
       if (e.guarding) extraMult *= 0.65;
       if (hasStatus) {
         if (skill.statusBonusMult) extraMult *= skill.statusBonusMult;

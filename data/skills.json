@@ -132,7 +132,9 @@
     "armorBreak": 1,
     "defFixedDamage": 1.0,
     "defensiveWindowMult": 1.4,
-    "description": "敵の攻撃値分のダメージ＋装甲-1。防御では減らないが、装甲の軽減は受ける。直前の敵ターンに被弾または防御・パリィしていれば威力1.4倍。"
+    "description": "敵の攻撃値分のダメージ＋装甲-1。防御・装甲では減らない。直前の敵ターンに被弾または防御・パリィしていれば威力1.4倍＋MP4回復。",
+    "ignoreArmorMit": true,
+    "mpRecoverOnDefensive": 4
   },
   {
     "id": "sk_hk_jguard",

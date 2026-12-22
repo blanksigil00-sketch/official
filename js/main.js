@@ -1648,6 +1648,20 @@ function handleAction(el) {
     render(false);
     return;
   }
+  if (act === "quest-claim-all") {
+    let claimed = 0, gold = 0;
+    for (const q of app.data.quests) {
+      const res = claimQuestReward(app.player, q.id, app.data);
+      if (res.ok) {
+        claimed += 1; gold += res.gold || 0;
+        for (const fl of res.newFlags) enqueueScenarios(checkPendingScenarios(app.player, { type: "onFlag", targetId: fl }, app.data));
+      }
+    }
+    if (claimed) { playSe("buy"); alert(`${claimed}件を一括報告しました（+${gold}G）`); }
+    persist();
+    render(false);
+    return;
+  }
   if (act === "quest-claim") {
     const res = claimQuestReward(app.player, el.dataset.id, app.data);
     if (res.ok) {

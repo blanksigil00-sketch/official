@@ -96,6 +96,7 @@ function renderGuildBoardView(app, seg) {
   const p = app.player;
   const data = app.data;
   const activeCount = Object.keys(p.quests.active || {}).length;
+  const readyCount = data.quests.filter((q) => getQuestProgress(p, q).ready).length;
 
   const cards = data.quests
     .map((q) => {
@@ -150,7 +151,8 @@ function renderGuildBoardView(app, seg) {
       <div class="panel guild-board-panel">
         <div class="panel-head">
           <span>掲示板（ギルド依頼・受注中：${activeCount} / ${MAX_ACTIVE_QUESTS}）</span>
-          <span class="num c-warn">所持金 ${p.gold}G</span>
+          <span class="btn-row"><button class="btn is-sm ${readyCount ? "is-primary" : ""}" data-action="quest-claim-all" ${readyCount ? "" : "disabled"}>一括報告 (${readyCount}件)</button>
+          <span class="num c-warn">所持金 ${p.gold}G</span></span>
         </div>
         <div class="notice-grid">
           ${cards}

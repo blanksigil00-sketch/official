@@ -2719,20 +2719,3 @@ button.map-row:hover, button.map-row:focus-visible { background: rgba(201, 162, 
   .battle-aux-col .aux-btn { min-height: 34px; font-size: 11px; }
   .bar-track.is-lg { height: 6px; }
 }
-
-/* LvUPモーダルスクロール＆見切れ解消＆再圧縮 */
-.battle-growth-modal { max-height: 88dvh; overflow: hidden; }
-.battle-growth-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y; }
-.battle-growth-body .growth-screen, .battle-growth-body .growth-pane { min-height: 0; }
-.stage-center-visual { display: flex; align-items: center; justify-content: center; padding: 6px 8px; overflow: hidden; position: relative; }
-.stage-center-visual .vs-enemy-stage { max-width: 100%; max-height: 98%; width: auto; height: auto; }
-.enemy-visual .enemy-sprite { max-width: 100%; max-height: 100%; object-fit: contain; transform: none; }
-@media (min-width: 641px) { .stage-center-visual { min-height: 240px; } }
-@media (max-width: 640px) {
-  .command-deck { grid-template-columns: minmax(0, 1fr) 62px; gap: 4px; max-height: 150px; }
-  .basic-commands { grid-template-rows: 32px; }
-  .basic-commands .cmd-basic { font-size: 11.5px; padding: 2px 4px; }
-  .skill-deck-grid { max-height: 104px; min-height: 0; }
-  .skill-deck-grid .cmd-btn { min-height: 32px; padding: 3px 5px; }
-  .battle-aux-col .aux-btn { min-height: 30px; font-size: 11px; }
-}

@@ -16,6 +16,7 @@ import {
   computePlayerBuild,
 } from "../growth.js";
 import { esc } from "./common.js";
+import { radarSvg } from "./radar.js";
 
 // 育成画面：左にステータス直接振り（AP）、右にスキルライン（SP）を置き、
 // レベルアップ時の育成を1画面で完結させる。
@@ -115,7 +116,7 @@ export function renderGrowthView(app) {
           <span class="num">能力振り分け　残りAP <strong class="c-warn">${freeAp}</strong>（振り済み${usedAp}／総量${totalAp}）</span>
           <button class="btn is-sm is-danger" data-action="ap-reset">無料全リセット</button>
         </div>
-        <div class="growth-stat-list">${statRows}</div>
+        <div class="growth-stat-list">${statRows}<div style="text-align:center;">${radarSvg(build.stats, 210)}</div></div>
         <div class="growth-metrics num">
           <span>物理軽減 <strong>${physMit}%</strong></span>
           <span>耐爆 <strong class="c-hp">${heavyMit}%</strong></span>

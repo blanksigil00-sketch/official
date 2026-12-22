@@ -16,7 +16,7 @@ export function renderSettingsView(app) {
       <span class="num settings-volume-num" id="volume-num-${kind}">${volume}%</span>
     </div>`;
 
-  return `
+  return `<div class="card"><button class="btn" data-action="open-help">取扱説明書（ヘルプ）を開く</button></div>
     <div class="settings-screen">
       <section class="panel">
         <div class="panel-head"><span>音の設定</span></div>

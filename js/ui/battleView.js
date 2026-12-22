@@ -214,7 +214,7 @@ function renderExpeditionSelect(app) {
           <span class="course-select-label">連戦数</span>
           ${courseButtons}
         </div>
-        <div class="map-precheck num">食事：${orderedMealForReminder ? esc(orderedMealForReminder.name) : "未設定"} ／ ポーチ：${p.pouch.length}/${getPouchCapacity(p)}</div>
+        <div class="map-precheck num">食事：${orderedMealForReminder ? esc(orderedMealForReminder.name) : "未設定"} ／ ポーチ：${p.pouch.length}/${getPouchCapacity(p)}${isBossMap ? ` ／ ボス攻略目安 Lv.${[9,15,22,29,36,43,50,57,64,74][(m.act||1)-1]}（対策装備+2）${p.lv <= [9,15,22,29,36,43,50,57,64,74][(m.act||1)-1]-5 ? " ※Lv不足注意" : ""}` : ""}</div>
         ${orderedMealForReminder ? "" : `<div class="map-meal-reminder" role="note">※食事バフ未設定</div>`}
         <div class="btn-row">
           <button class="btn is-primary map-start-btn" data-action="start-expedition" data-map="${m.id}">${isBossMap ? `ボス挑戦（最終戦は魔将固定・${selectedCourse}戦コースで出撃）` : `${selectedCourse}戦コースで出撃する`}</button>
@@ -541,7 +541,7 @@ function renderCombatView(app) {
   if (b.player.absorbShield > 0) pTags.push(`<span class="tag is-mp">${esc(b.player.absorbShieldLabel || "吸収バリア")} ${b.player.absorbShield}</span>`);
   if (b.player.parryStance) pTags.push(`<span class="tag is-warn">パリィ待機:${esc(b.player.parryStance.label)}</span>`);
   if (lowHpActive) pTags.push(`<span class="tag is-danger">火事場 x2.0</span>`);
-  if (defConverted > 0) pTags.push(`<span class="tag is-danger">DEF1→ATK+${defConverted}</span>`);
+  if (defConverted > 0) pTags.push(`<span class="tag is-danger">DEF1→攻撃+${defConverted}</span>`);
   for (const bf of b.player.buffs) {
     if (bf.permanent) pTags.push(`<span class="tag is-danger" title="${esc(bf.description || "戦闘終了まで継続")}">${esc(bf.label)}(継続)</span>`);
     else if (bf.consumeOnAttack) pTags.push(`<span class="tag is-warn">${esc(bf.label)}(次撃)</span>`);

@@ -310,7 +310,7 @@ export function computePlayerBuild(player, data, options = {}) {
     stats.atk += Math.round(preConvertTec * effects.tecToAtkRatio);
   }
 
-  // 暴竜化等の倍率バフは変換後の最終値へ乗算する（ATK×2 / SPD×2）。
+  // 暴竜化等の倍率バフは変換後の最終値へ乗算する（攻撃×2 / 速×2）。
   if (atkMultBuff !== 1.0) stats.atk = Math.round(stats.atk * atkMultBuff);
   if (spdRateBuff !== 0) {
     stats.spd = Math.max(1, Math.round(stats.spd * (1 + spdRateBuff)));

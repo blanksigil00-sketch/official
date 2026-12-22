@@ -569,13 +569,12 @@ function playStepSe({ logs = [], events = [], actor = null }) {
 function playTerminalSe() {
   if (!app.battle) return;
   if (app.battle.phase === "victory") {
-    playSe("enemy_down");
     playSe("victory");
     if (app.battle.result?.leveledUp?.length) {
       setTimeout(() => playSe("levelup"), Math.round(520 * battleSpeedDef(app.battleSpeed).vfxMult));
     }
   } else if (app.battle.phase === "defeat") {
-    if (!app.expedition?.isTraining) playSe("defeat");
+    playSe("damage");
   }
 }
 
@@ -927,16 +926,7 @@ function handleAction(el) {
 
   if (act === "battle-growth-open") {
     app.battleGrowthOpen = true;
-    app.battleGrowthSnapshot = { allocAp: { ...app.player.allocAp }, lineSp: { ...app.player.lineSp } };
     render(false);
-    return;
-  }
-  if (act === "battle-growth-reset") {
-    if (app.battleGrowthSnapshot) {
-      app.player.allocAp = { ...app.battleGrowthSnapshot.allocAp };
-      app.player.lineSp = { ...app.battleGrowthSnapshot.lineSp };
-      persist(); render(false);
-    }
     return;
   }
   if (act === "battle-growth-close") {
@@ -1793,8 +1783,7 @@ function handleAction(el) {
     return;
   }
   if (act === "ap-direct") {
-    if (app.battleGrowthOpen && Number(el.dataset.amt) < 0 &&
-        (app.player.allocAp[el.dataset.stat] || 0) + Number(el.dataset.amt) < (app.battleGrowthSnapshot?.allocAp?.[el.dataset.stat] || 0)) return;
+    if (app.battleGrowthOpen && Number(el.dataset.amt) < 0) return;
     const applied = allocateAp(app.player, el.dataset.stat, Number(el.dataset.amt));
     if (applied !== 0) {
       persist();

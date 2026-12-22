@@ -14,7 +14,7 @@
       {
         "reqSp": 5,
         "kind": "stat",
-        "label": "ATK+6 / TEC+6",
+        "label": "攻撃+6 / 技+6",
         "stats": {
           "atk": 6,
           "tec": 6
@@ -42,7 +42,7 @@
       {
         "reqSp": 36,
         "kind": "stat",
-        "label": "ATK+10 / SPD+6 / TEC+8",
+        "label": "攻撃+10 / 速+6 / 技+8",
         "stats": {
           "atk": 10,
           "spd": 6,
@@ -70,7 +70,7 @@
       {
         "reqSp": 86,
         "kind": "stat",
-        "label": "HP+35 / ATK+14 / TEC+14",
+        "label": "HP+35 / 攻撃+14 / 技+14",
         "stats": {
           "maxHp": 35,
           "atk": 14,
@@ -99,7 +99,7 @@
       {
         "reqSp": 5,
         "kind": "stat",
-        "label": "HP+18 / DEF+6",
+        "label": "HP+18 / 防御+6",
         "stats": {
           "maxHp": 18,
           "def": 6
@@ -127,7 +127,7 @@
       {
         "reqSp": 36,
         "kind": "stat",
-        "label": "HP+46 / DEF+14",
+        "label": "HP+46 / 防御+14",
         "stats": {
           "maxHp": 46,
           "def": 14
@@ -141,7 +141,7 @@
       {
         "reqSp": 58,
         "kind": "stat",
-        "label": "HP+52 / DEF+18 / MAG+8",
+        "label": "HP+52 / 防御+18 / 魔力+8",
         "stats": {
           "maxHp": 52,
           "def": 18,
@@ -184,7 +184,7 @@
       {
         "reqSp": 5,
         "kind": "stat",
-        "label": "MP+25 / MAG+8 / HP+18",
+        "label": "MP+25 / 魔力+8 / HP+18",
         "stats": {
           "maxMp": 25,
           "mag": 8,
@@ -208,7 +208,7 @@
       {
         "reqSp": 30,
         "kind": "stat",
-        "label": "MP+35 / MAG+14 / TEC+6",
+        "label": "MP+35 / 魔力+14 / 技+6",
         "stats": {
           "maxMp": 35,
           "mag": 14,
@@ -237,7 +237,7 @@
       {
         "reqSp": 85,
         "kind": "stat",
-        "label": "MP+45 / MAG+20 / TEC+10 / HP-18",
+        "label": "MP+45 / 魔力+20 / 技+10 / HP-18",
         "stats": {
           "maxMp": 45,
           "mag": 20,
@@ -267,7 +267,7 @@
       {
         "reqSp": 5,
         "kind": "stat",
-        "label": "SPD+8 / TEC+6",
+        "label": "速+8 / 技+6",
         "stats": {
           "spd": 8,
           "tec": 6
@@ -295,7 +295,7 @@
       {
         "reqSp": 36,
         "kind": "stat",
-        "label": "ATK+10 / SPD+12 / TEC+8",
+        "label": "攻撃+10 / 速+12 / 技+8",
         "stats": {
           "atk": 10,
           "spd": 12,
@@ -324,7 +324,7 @@
       {
         "reqSp": 86,
         "kind": "stat",
-        "label": "ATK+12 / SPD+18 / TEC+12",
+        "label": "攻撃+12 / 速+18 / 技+12",
         "stats": {
           "atk": 12,
           "spd": 18,
@@ -352,7 +352,7 @@
       {
         "reqSp": 5,
         "kind": "stat",
-        "label": "LUK+12 / MP+15 / HP+20 / DEF+3",
+        "label": "運+12 / MP+15 / HP+20 / 防御+3",
         "stats": {
           "luk": 12,
           "maxMp": 15,
@@ -383,7 +383,7 @@
       {
         "reqSp": 36,
         "kind": "stat",
-        "label": "LUK+16 / ATK+8 / MAG+8",
+        "label": "運+16 / 攻撃+8 / 魔力+8",
         "stats": {
           "luk": 16,
           "atk": 8,
@@ -398,7 +398,7 @@
       {
         "reqSp": 58,
         "kind": "passive",
-        "label": "豪運の相場師 (LUK+12・追加ドロップ+12%・会心与ダメ+15%)",
+        "label": "豪運の相場師 (運+12・追加ドロップ+12%・会心与ダメ+15%)",
         "effects": {
           "lukFlat": 12,
           "extraDropBonus": 0.12,
@@ -413,7 +413,7 @@
       {
         "reqSp": 86,
         "kind": "stat",
-        "label": "LUK+24 / MP+30 / HP+3 / DEF-3",
+        "label": "運+24 / MP+30 / HP+3 / 防御-3",
         "stats": {
           "luk": 24,
           "maxMp": 30,
@@ -444,7 +444,7 @@
       {
         "reqSp": 5,
         "kind": "stat",
-        "label": "HP+20 / ATK+7",
+        "label": "HP+20 / 攻撃+7",
         "stats": {
           "maxHp": 20,
           "atk": 7
@@ -472,7 +472,7 @@
       {
         "reqSp": 36,
         "kind": "stat",
-        "label": "HP+40 / ATK+14 / DEF+6",
+        "label": "HP+40 / 攻撃+14 / 防御+6",
         "stats": {
           "maxHp": 40,
           "atk": 14,
@@ -487,7 +487,7 @@
       {
         "reqSp": 58,
         "kind": "stat",
-        "label": "HP+48 / ATK+18 / TEC+8",
+        "label": "HP+48 / 攻撃+18 / 技+8",
         "stats": {
           "maxHp": 48,
           "atk": 18,
@@ -529,7 +529,7 @@
       {
         "reqSp": 5,
         "kind": "stat",
-        "label": "TEC+7 / ATK+5 / LUK+4",
+        "label": "技+7 / 攻撃+5 / 運+4",
         "stats": {
           "tec": 7,
           "atk": 5,
@@ -558,7 +558,7 @@
       {
         "reqSp": 36,
         "kind": "stat",
-        "label": "TEC+14 / ATK+10 / HP+46 / DEF+6",
+        "label": "技+14 / 攻撃+10 / HP+46 / 防御+6",
         "stats": {
           "tec": 14,
           "atk": 10,
@@ -574,7 +574,7 @@
       {
         "reqSp": 58,
         "kind": "stat",
-        "label": "TEC+18 / ATK+14 / LUK+10 / HP+12",
+        "label": "技+18 / 攻撃+14 / 運+10 / HP+12",
         "stats": {
           "tec": 18,
           "atk": 14,
@@ -617,7 +617,7 @@
       {
         "reqSp": 5,
         "kind": "stat",
-        "label": "ATK+6 / SPD+6 / HP+16",
+        "label": "攻撃+6 / 速+6 / HP+16",
         "stats": {
           "atk": 6,
           "spd": 6,
@@ -647,7 +647,7 @@
       {
         "reqSp": 36,
         "kind": "stat",
-        "label": "ATK+12 / SPD+10 / HP+34",
+        "label": "攻撃+12 / 速+10 / HP+34",
         "stats": {
           "atk": 12,
           "spd": 10,
@@ -662,7 +662,7 @@
       {
         "reqSp": 58,
         "kind": "stat",
-        "label": "ATK+16 / SPD+12 / HP+40",
+        "label": "攻撃+16 / 速+12 / HP+40",
         "stats": {
           "atk": 16,
           "spd": 12,
@@ -699,7 +699,7 @@
       {
         "reqSp": 5,
         "kind": "stat",
-        "label": "HP+23 / ATK+6",
+        "label": "HP+23 / 攻撃+6",
         "stats": {
           "maxHp": 23,
           "atk": 6
@@ -721,7 +721,7 @@
       {
         "reqSp": 28,
         "kind": "stat",
-        "label": "HP+29 / ATK+8 / DEF+8",
+        "label": "HP+29 / 攻撃+8 / 防御+8",
         "stats": {
           "maxHp": 29,
           "atk": 8,
@@ -759,7 +759,7 @@
       {
         "reqSp": 5,
         "kind": "stat",
-        "label": "ATK+6 / HP+17",
+        "label": "攻撃+6 / HP+17",
         "stats": {
           "atk": 6,
           "maxHp": 17
@@ -781,7 +781,7 @@
       {
         "reqSp": 28,
         "kind": "stat",
-        "label": "ATK+10 / HP+23",
+        "label": "攻撃+10 / HP+23",
         "stats": {
           "atk": 10,
           "maxHp": 23
@@ -795,7 +795,7 @@
       {
         "reqSp": 48,
         "kind": "stat",
-        "label": "ATK+14 / DEF+6",
+        "label": "攻撃+14 / 防御+6",
         "stats": {
           "atk": 14,
           "def": 6
@@ -819,7 +819,7 @@
       {
         "reqSp": 5,
         "kind": "stat",
-        "label": "HP+26 / DEF+6",
+        "label": "HP+26 / 防御+6",
         "stats": {
           "maxHp": 26,
           "def": 6
@@ -842,7 +842,7 @@
       {
         "reqSp": 28,
         "kind": "stat",
-        "label": "HP+38 / DEF+10",
+        "label": "HP+38 / 防御+10",
         "stats": {
           "maxHp": 38,
           "def": 10
@@ -856,7 +856,7 @@
       {
         "reqSp": 48,
         "kind": "stat",
-        "label": "DEF+14 / HP+35",
+        "label": "防御+14 / HP+35",
         "stats": {
           "def": 14,
           "maxHp": 35
@@ -880,7 +880,7 @@
       {
         "reqSp": 5,
         "kind": "stat",
-        "label": "MAG+6 / MP+20",
+        "label": "魔力+6 / MP+20",
         "stats": {
           "mag": 6,
           "maxMp": 20
@@ -903,7 +903,7 @@
       {
         "reqSp": 28,
         "kind": "stat",
-        "label": "MAG+10 / MP+25",
+        "label": "魔力+10 / MP+25",
         "stats": {
           "mag": 10,
           "maxMp": 25
@@ -917,7 +917,7 @@
       {
         "reqSp": 48,
         "kind": "stat",
-        "label": "MAG+14 / TEC+8",
+        "label": "魔力+14 / 技+8",
         "stats": {
           "mag": 14,
           "tec": 8
@@ -941,7 +941,7 @@
       {
         "reqSp": 5,
         "kind": "stat",
-        "label": "SPD+8",
+        "label": "速+8",
         "stats": {
           "spd": 8
         }
@@ -963,7 +963,7 @@
       {
         "reqSp": 28,
         "kind": "stat",
-        "label": "SPD+12 / TEC+6",
+        "label": "速+12 / 技+6",
         "stats": {
           "spd": 12,
           "tec": 6
@@ -997,7 +997,7 @@
       {
         "reqSp": 5,
         "kind": "stat",
-        "label": "TEC+8 / ATK+4",
+        "label": "技+8 / 攻撃+4",
         "stats": {
           "tec": 8,
           "atk": 4
@@ -1020,7 +1020,7 @@
       {
         "reqSp": 28,
         "kind": "stat",
-        "label": "TEC+12 / SPD+6",
+        "label": "技+12 / 速+6",
         "stats": {
           "tec": 12,
           "spd": 6
@@ -1034,7 +1034,7 @@
       {
         "reqSp": 48,
         "kind": "stat",
-        "label": "TEC+14 / ATK+8",
+        "label": "技+14 / 攻撃+8",
         "stats": {
           "tec": 14,
           "atk": 8
@@ -1058,7 +1058,7 @@
       {
         "reqSp": 5,
         "kind": "stat",
-        "label": "LUK+10",
+        "label": "運+10",
         "stats": {
           "luk": 10
         }
@@ -1080,7 +1080,7 @@
       {
         "reqSp": 28,
         "kind": "stat",
-        "label": "LUK+14 / MP+15",
+        "label": "運+14 / MP+15",
         "stats": {
           "luk": 14,
           "maxMp": 15
@@ -1094,7 +1094,7 @@
       {
         "reqSp": 48,
         "kind": "stat",
-        "label": "LUK+18 / TEC+6",
+        "label": "運+18 / 技+6",
         "stats": {
           "luk": 18,
           "tec": 6
@@ -1140,7 +1140,7 @@
       {
         "reqSp": 28,
         "kind": "stat",
-        "label": "HP+26 / MAG+10 / MP+20",
+        "label": "HP+26 / 魔力+10 / MP+20",
         "stats": {
           "maxHp": 26,
           "mag": 10,
@@ -1175,7 +1175,7 @@
       {
         "reqSp": 5,
         "kind": "stat",
-        "label": "TEC+6 / LUK+6",
+        "label": "技+6 / 運+6",
         "stats": {
           "tec": 6,
           "luk": 6
@@ -1198,7 +1198,7 @@
       {
         "reqSp": 28,
         "kind": "stat",
-        "label": "TEC+10 / LUK+10 / SPD+6",
+        "label": "技+10 / 運+10 / 速+6",
         "stats": {
           "tec": 10,
           "luk": 10,
@@ -1213,7 +1213,7 @@
       {
         "reqSp": 48,
         "kind": "stat",
-        "label": "ATK+8 / TEC+10 / LUK+10",
+        "label": "攻撃+8 / 技+10 / 運+10",
         "stats": {
           "atk": 8,
           "tec": 10,
@@ -1238,7 +1238,7 @@
       {
         "reqSp": 5,
         "kind": "stat",
-        "label": "ATK+5 / TEC+7",
+        "label": "攻撃+5 / 技+7",
         "stats": {
           "atk": 5,
           "tec": 7
@@ -1261,7 +1261,7 @@
       {
         "reqSp": 28,
         "kind": "stat",
-        "label": "ATK+8 / TEC+10",
+        "label": "攻撃+8 / 技+10",
         "stats": {
           "atk": 8,
           "tec": 10
@@ -1275,7 +1275,7 @@
       {
         "reqSp": 48,
         "kind": "stat",
-        "label": "ATK+10 / TEC+12 / HP+23",
+        "label": "攻撃+10 / 技+12 / HP+23",
         "stats": {
           "atk": 10,
           "tec": 12,
@@ -1300,7 +1300,7 @@
       {
         "reqSp": 5,
         "kind": "stat",
-        "label": "TEC+6 / SPD+6",
+        "label": "技+6 / 速+6",
         "stats": {
           "tec": 6,
           "spd": 6
@@ -1323,7 +1323,7 @@
       {
         "reqSp": 28,
         "kind": "stat",
-        "label": "DEF+8 / TEC+8 / HP+23",
+        "label": "防御+8 / 技+8 / HP+23",
         "stats": {
           "def": 8,
           "tec": 8,
@@ -1338,7 +1338,7 @@
       {
         "reqSp": 48,
         "kind": "stat",
-        "label": "TEC+12 / DEF+8 / SPD+6",
+        "label": "技+12 / 防御+8 / 速+6",
         "stats": {
           "tec": 12,
           "def": 8,
@@ -1363,7 +1363,7 @@
       {
         "reqSp": 5,
         "kind": "stat",
-        "label": "MAG+5 / TEC+7",
+        "label": "魔力+5 / 技+7",
         "stats": {
           "mag": 5,
           "tec": 7
@@ -1386,7 +1386,7 @@
       {
         "reqSp": 28,
         "kind": "stat",
-        "label": "MAG+9 / TEC+9 / MP+20",
+        "label": "魔力+9 / 技+9 / MP+20",
         "stats": {
           "mag": 9,
           "tec": 9,
@@ -1401,7 +1401,7 @@
       {
         "reqSp": 48,
         "kind": "stat",
-        "label": "MAG+12 / TEC+10 / SPD+6",
+        "label": "魔力+12 / 技+10 / 速+6",
         "stats": {
           "mag": 12,
           "tec": 10,
@@ -1426,7 +1426,7 @@
       {
         "reqSp": 5,
         "kind": "stat",
-        "label": "ATK+5 / MAG+5 / MP+10",
+        "label": "攻撃+5 / 魔力+5 / MP+10",
         "stats": {
           "atk": 5,
           "mag": 5,
@@ -1450,7 +1450,7 @@
       {
         "reqSp": 28,
         "kind": "stat",
-        "label": "ATK+7 / MAG+7 / MP+15",
+        "label": "攻撃+7 / 魔力+7 / MP+15",
         "stats": {
           "atk": 7,
           "mag": 7,
@@ -1465,7 +1465,7 @@
       {
         "reqSp": 48,
         "kind": "stat",
-        "label": "ATK+10 / MAG+10 / TEC+6",
+        "label": "攻撃+10 / 魔力+10 / 技+6",
         "stats": {
           "atk": 10,
           "mag": 10,
@@ -1490,7 +1490,7 @@
       {
         "reqSp": 5,
         "kind": "stat",
-        "label": "TEC+7 / LUK+7",
+        "label": "技+7 / 運+7",
         "stats": {
           "tec": 7,
           "luk": 7
@@ -1513,7 +1513,7 @@
       {
         "reqSp": 28,
         "kind": "stat",
-        "label": "TEC+10 / LUK+10",
+        "label": "技+10 / 運+10",
         "stats": {
           "tec": 10,
           "luk": 10
@@ -1527,7 +1527,7 @@
       {
         "reqSp": 48,
         "kind": "stat",
-        "label": "TEC+12 / LUK+12 / SPD+5",
+        "label": "技+12 / 運+12 / 速+5",
         "stats": {
           "tec": 12,
           "luk": 12,
@@ -1552,7 +1552,7 @@
       {
         "reqSp": 5,
         "kind": "stat",
-        "label": "HP+20 / ATK+5",
+        "label": "HP+20 / 攻撃+5",
         "stats": {
           "maxHp": 20,
           "atk": 5
@@ -1575,7 +1575,7 @@
       {
         "reqSp": 28,
         "kind": "stat",
-        "label": "HP+29 / ATK+7 / DEF+5",
+        "label": "HP+29 / 攻撃+7 / 防御+5",
         "stats": {
           "maxHp": 29,
           "atk": 7,
@@ -1590,7 +1590,7 @@
       {
         "reqSp": 48,
         "kind": "stat",
-        "label": "HP+35 / ATK+9 / TEC+6",
+        "label": "HP+35 / 攻撃+9 / 技+6",
         "stats": {
           "maxHp": 35,
           "atk": 9,
@@ -1615,7 +1615,7 @@
       {
         "reqSp": 5,
         "kind": "stat",
-        "label": "MAG+5 / MP+15",
+        "label": "魔力+5 / MP+15",
         "stats": {
           "mag": 5,
           "maxMp": 15
@@ -1638,7 +1638,7 @@
       {
         "reqSp": 28,
         "kind": "stat",
-        "label": "MAG+8 / DEF+6 / MP+15",
+        "label": "魔力+8 / 防御+6 / MP+15",
         "stats": {
           "mag": 8,
           "def": 6,
@@ -1653,7 +1653,7 @@
       {
         "reqSp": 48,
         "kind": "stat",
-        "label": "MAG+10 / DEF+8 / HP+20",
+        "label": "魔力+10 / 防御+8 / HP+20",
         "stats": {
           "mag": 10,
           "def": 8,
@@ -1678,7 +1678,7 @@
       {
         "reqSp": 5,
         "kind": "stat",
-        "label": "ATK+6 / HP+17",
+        "label": "攻撃+6 / HP+17",
         "stats": {
           "atk": 6,
           "maxHp": 17
@@ -1701,7 +1701,7 @@
       {
         "reqSp": 28,
         "kind": "stat",
-        "label": "ATK+9 / SPD+6 / HP+23",
+        "label": "攻撃+9 / 速+6 / HP+23",
         "stats": {
           "atk": 9,
           "spd": 6,
@@ -1716,7 +1716,7 @@
       {
         "reqSp": 48,
         "kind": "stat",
-        "label": "ATK+12 / TEC+8 / SPD+6",
+        "label": "攻撃+12 / 技+8 / 速+6",
         "stats": {
           "atk": 12,
           "tec": 8,
@@ -1741,7 +1741,7 @@
       {
         "reqSp": 5,
         "kind": "stat",
-        "label": "TEC+7 / SPD+5",
+        "label": "技+7 / 速+5",
         "stats": {
           "tec": 7,
           "spd": 5
@@ -1764,7 +1764,7 @@
       {
         "reqSp": 28,
         "kind": "stat",
-        "label": "TEC+10 / ATK+7",
+        "label": "技+10 / 攻撃+7",
         "stats": {
           "tec": 10,
           "atk": 7
@@ -1778,7 +1778,7 @@
       {
         "reqSp": 48,
         "kind": "stat",
-        "label": "TEC+12 / SPD+8 / ATK+6",
+        "label": "技+12 / 速+8 / 攻撃+6",
         "stats": {
           "tec": 12,
           "spd": 8,
@@ -1919,7 +1919,7 @@
       {
         "reqSp": 5,
         "kind": "stat",
-        "label": "ATK+3",
+        "label": "攻撃+3",
         "stats": {
           "atk": 3
         }
@@ -1927,7 +1927,7 @@
       {
         "reqSp": 12,
         "kind": "stat",
-        "label": "ATK+4",
+        "label": "攻撃+4",
         "stats": {
           "atk": 4
         }
@@ -1935,7 +1935,7 @@
       {
         "reqSp": 20,
         "kind": "stat",
-        "label": "ATK+5",
+        "label": "攻撃+5",
         "stats": {
           "atk": 5
         }
@@ -1943,7 +1943,7 @@
       {
         "reqSp": 28,
         "kind": "stat",
-        "label": "ATK+6",
+        "label": "攻撃+6",
         "stats": {
           "atk": 6
         }
@@ -1951,7 +1951,7 @@
       {
         "reqSp": 38,
         "kind": "stat",
-        "label": "ATK+7",
+        "label": "攻撃+7",
         "stats": {
           "atk": 7
         }
@@ -1959,7 +1959,7 @@
       {
         "reqSp": 60,
         "kind": "stat",
-        "label": "ATK+7",
+        "label": "攻撃+7",
         "stats": {
           "atk": 7
         }
@@ -1977,7 +1977,7 @@
       {
         "reqSp": 5,
         "kind": "stat",
-        "label": "DEF+3",
+        "label": "防御+3",
         "stats": {
           "def": 3
         }
@@ -1985,7 +1985,7 @@
       {
         "reqSp": 12,
         "kind": "stat",
-        "label": "DEF+3",
+        "label": "防御+3",
         "stats": {
           "def": 3
         }
@@ -1993,7 +1993,7 @@
       {
         "reqSp": 20,
         "kind": "stat",
-        "label": "DEF+4",
+        "label": "防御+4",
         "stats": {
           "def": 4
         }
@@ -2001,7 +2001,7 @@
       {
         "reqSp": 28,
         "kind": "stat",
-        "label": "DEF+5",
+        "label": "防御+5",
         "stats": {
           "def": 5
         }
@@ -2009,7 +2009,7 @@
       {
         "reqSp": 38,
         "kind": "stat",
-        "label": "DEF+6",
+        "label": "防御+6",
         "stats": {
           "def": 6
         }
@@ -2017,7 +2017,7 @@
       {
         "reqSp": 60,
         "kind": "stat",
-        "label": "DEF+7",
+        "label": "防御+7",
         "stats": {
           "def": 7
         }
@@ -2035,7 +2035,7 @@
       {
         "reqSp": 5,
         "kind": "stat",
-        "label": "MAG+3",
+        "label": "魔力+3",
         "stats": {
           "mag": 3
         }
@@ -2043,7 +2043,7 @@
       {
         "reqSp": 12,
         "kind": "stat",
-        "label": "MAG+4",
+        "label": "魔力+4",
         "stats": {
           "mag": 4
         }
@@ -2051,7 +2051,7 @@
       {
         "reqSp": 20,
         "kind": "stat",
-        "label": "MAG+5",
+        "label": "魔力+5",
         "stats": {
           "mag": 5
         }
@@ -2059,7 +2059,7 @@
       {
         "reqSp": 28,
         "kind": "stat",
-        "label": "MAG+6",
+        "label": "魔力+6",
         "stats": {
           "mag": 6
         }
@@ -2067,7 +2067,7 @@
       {
         "reqSp": 38,
         "kind": "stat",
-        "label": "MAG+7",
+        "label": "魔力+7",
         "stats": {
           "mag": 7
         }
@@ -2075,7 +2075,7 @@
       {
         "reqSp": 60,
         "kind": "stat",
-        "label": "MAG+7",
+        "label": "魔力+7",
         "stats": {
           "mag": 7
         }
@@ -2093,7 +2093,7 @@
       {
         "reqSp": 5,
         "kind": "stat",
-        "label": "TEC+3",
+        "label": "技+3",
         "stats": {
           "tec": 3
         }
@@ -2101,7 +2101,7 @@
       {
         "reqSp": 12,
         "kind": "stat",
-        "label": "TEC+4",
+        "label": "技+4",
         "stats": {
           "tec": 4
         }
@@ -2109,7 +2109,7 @@
       {
         "reqSp": 20,
         "kind": "stat",
-        "label": "TEC+5",
+        "label": "技+5",
         "stats": {
           "tec": 5
         }
@@ -2117,7 +2117,7 @@
       {
         "reqSp": 28,
         "kind": "stat",
-        "label": "TEC+6",
+        "label": "技+6",
         "stats": {
           "tec": 6
         }
@@ -2125,7 +2125,7 @@
       {
         "reqSp": 38,
         "kind": "stat",
-        "label": "TEC+8",
+        "label": "技+8",
         "stats": {
           "tec": 8
         }
@@ -2133,7 +2133,7 @@
       {
         "reqSp": 60,
         "kind": "stat",
-        "label": "TEC+8",
+        "label": "技+8",
         "stats": {
           "tec": 8
         }
@@ -2151,7 +2151,7 @@
       {
         "reqSp": 5,
         "kind": "stat",
-        "label": "SPD+2",
+        "label": "速+2",
         "stats": {
           "spd": 2
         }
@@ -2159,7 +2159,7 @@
       {
         "reqSp": 12,
         "kind": "stat",
-        "label": "SPD+2",
+        "label": "速+2",
         "stats": {
           "spd": 2
         }
@@ -2167,7 +2167,7 @@
       {
         "reqSp": 20,
         "kind": "stat",
-        "label": "SPD+3",
+        "label": "速+3",
         "stats": {
           "spd": 3
         }
@@ -2175,7 +2175,7 @@
       {
         "reqSp": 28,
         "kind": "stat",
-        "label": "SPD+4",
+        "label": "速+4",
         "stats": {
           "spd": 4
         }
@@ -2183,7 +2183,7 @@
       {
         "reqSp": 38,
         "kind": "stat",
-        "label": "SPD+4",
+        "label": "速+4",
         "stats": {
           "spd": 4
         }
@@ -2191,7 +2191,7 @@
       {
         "reqSp": 60,
         "kind": "stat",
-        "label": "SPD+5",
+        "label": "速+5",
         "stats": {
           "spd": 5
         }
@@ -2209,7 +2209,7 @@
       {
         "reqSp": 5,
         "kind": "stat",
-        "label": "LUK+3",
+        "label": "運+3",
         "stats": {
           "luk": 3
         }
@@ -2217,7 +2217,7 @@
       {
         "reqSp": 12,
         "kind": "stat",
-        "label": "LUK+4",
+        "label": "運+4",
         "stats": {
           "luk": 4
         }
@@ -2225,7 +2225,7 @@
       {
         "reqSp": 20,
         "kind": "stat",
-        "label": "LUK+5",
+        "label": "運+5",
         "stats": {
           "luk": 5
         }
@@ -2233,7 +2233,7 @@
       {
         "reqSp": 28,
         "kind": "stat",
-        "label": "LUK+5",
+        "label": "運+5",
         "stats": {
           "luk": 5
         }
@@ -2241,7 +2241,7 @@
       {
         "reqSp": 38,
         "kind": "stat",
-        "label": "LUK+6",
+        "label": "運+6",
         "stats": {
           "luk": 6
         }
@@ -2249,7 +2249,7 @@
       {
         "reqSp": 60,
         "kind": "stat",
-        "label": "LUK+7",
+        "label": "運+7",
         "stats": {
           "luk": 7
         }

@@ -553,7 +553,7 @@
       "allMitFlat": 0.25,
       "defRate": 0.2
     },
-    "description": "2手番、全被ダメージ25%軽減＋DEF+20%。"
+    "description": "2手番、全被ダメージ25%軽減＋防御+20%。"
   },
   {
     "id": "sk_sub_endure",
@@ -603,7 +603,7 @@
     "mpCost": 14,
     "avWeight": 0.9,
     "grantAbsorbMagRatio": 1.4,
-    "description": "MAG×1.4相当のダメージ吸収バリアを展開する。"
+    "description": "魔力×1.4相当のダメージ吸収バリアを展開する。"
   },
   {
     "id": "sk_sub_spell_echo",
@@ -643,7 +643,7 @@
       "spdRate": 0.25,
       "evadeFlat": 0.12
     },
-    "description": "3手番、SPD+25%・回避率+12%。"
+    "description": "3手番、速+25%・回避率+12%。"
   },
   {
     "id": "sk_sub_wind_return",
@@ -786,7 +786,7 @@
     "avWeight": 0.9,
     "healHpRate": 0.28,
     "healMagRatio": 0.8,
-    "description": "最大HP28%＋MAG×0.8を回復する。"
+    "description": "最大HP28%＋魔力×0.8を回復する。"
   },
   {
     "id": "sk_sub_cure_regen",
@@ -918,9 +918,9 @@
       "overrideDefTo": 1,
       "atkMult": 2.0,
       "spdMult": 2.0,
-      "description": "ATK×2 / SPD×2 / DEF=1・戦闘終了まで継続"
+      "description": "攻撃×2 / 速×2 / 防御=1・戦闘終了まで継続"
     },
-    "description": "HP15%以下限定。ATK・DEF参照の貫通打撃＋装甲-1。攻撃後、戦闘終了まで暴竜化（ATK・SPD2倍／DEF=1）。回復しても解除されない。"
+    "description": "HP15%以下限定。攻撃・DEF参照の貫通打撃＋装甲-1。攻撃後、戦闘終了まで暴竜化（攻撃・SPD2倍／防御=1）。回復しても解除されない。"
   },
   {
     "id": "sk_desp_death_counter",
@@ -1283,7 +1283,7 @@
     "avWeight": 0.9,
     "grantAbsorbMagRatio": 0.85,
     "mpRecoverRate": 0.06,
-    "description": "MAG×0.85相当のダメージ吸収バリアを展開し、最大MPの6%を回復する。"
+    "description": "魔力×0.85相当のダメージ吸収バリアを展開し、最大MPの6%を回復する。"
   },
   {
     "id": "sk_sub_barrier_counter",

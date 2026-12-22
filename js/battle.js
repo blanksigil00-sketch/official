@@ -172,7 +172,7 @@ export function createTrainingDummyDef(mode = "normal", defChoice = "standard") 
       skills: Object.values(TRAINING_PARRY_SKILLS) };
   }
   const def = TRAINING_DEF_CHOICES[defChoice]?.def ?? 40;
-  return { ...base, id: "dummy_normal", name: "訓練木馬", tag: `訓練用・DEF${def}`,
+  return { ...base, id: "dummy_normal", name: "訓練木馬", tag: `訓練用・防御${def}`,
     stats: { ...base.stats, def }, skills: [TRAINING_POKE] };
 }
 
@@ -1147,7 +1147,7 @@ export function executePlayerAction(battle, action, player, expedition, data, op
     } else if (fx.type === "shredArmorAndFragile") {
       if (fx.armorBreak) shredEnemyArmor(battle, fx.armorBreak, item.name);
       applyBuff(e, { id: "debuff_acid", label: "腐食-20%", durationTurns: fx.durationTurns || 3, defRate: -0.20, magRate: -0.20 });
-      pushLog(battle, `[ポーチ:${item.name}] 敵のDEF/MAGを20%低下！`, "highlight");
+      pushLog(battle, `[ポーチ:${item.name}] 敵の防御・魔力を20%低下！`, "highlight");
       emitVfx(battle, { type: "hit", target: "enemy", flash: "cyan" });
       emitBossVoice(battle, "onStatus", "装甲腐食");
     } else if (fx.type === "dmgBuff") {
@@ -1234,12 +1234,12 @@ export function executePlayerAction(battle, action, player, expedition, data, op
       if (skill.selfBuff2) applyBuff(p, skill.selfBuff2);
       if (skill.selfBuff.overrideDefTo != null) {
         const after = computePlayerBuild(player, data, { buffs: p.buffs, meal: battle.meal });
-        pushLog(battle, `[${skill.name}] DEFを1にし、ATKが +${after.effects._defConvertedAtk || 0} 上昇！(2手番)`, "highlight");
+        pushLog(battle, `[${skill.name}] 防御を1にし、攻撃が +${after.effects._defConvertedAtk || 0} 上昇！(2手番)`, "highlight");
         emitVfx(battle, {
           type: "cutin",
           tone: "danger",
           speaker: `${skill.name}・防御を攻撃へ`,
-          text: `DEF → 1 / ATK +${after.effects._defConvertedAtk || 0} 変換完了！`,
+          text: `防御 → 1 / 攻撃 +${after.effects._defConvertedAtk || 0} 変換完了！`,
           duration: 1200,
         });
       } else {
@@ -1421,13 +1421,13 @@ export function executePlayerAction(battle, action, player, expedition, data, op
       if (already) {
         pushLog(battle, `[${sk.name}] 暴竜化は継続中（倍率は重ならない）。`, "warn");
       } else {
-        pushLog(battle, `[${sk.name}] 鎧を砕き暴竜化！ ATK・SPD2倍／DEF=1（戦闘終了まで継続）`, "highlight");
+        pushLog(battle, `[${sk.name}] 鎧を砕き暴竜化！ 攻撃・SPD2倍／防御=1（戦闘終了まで継続）`, "highlight");
         emitVfx(battle, { type: "hit", target: "player", flash: "red" });
         emitVfx(battle, { type: "shake" });
         emitVfx(battle, { type: "popup", target: "player", text: "暴竜化!", style: "danger" });
         emitVfx(battle, {
           type: "cutin", tone: "danger", speaker: `${sk.name}・暴竜化`,
-          text: "鎧を砕き暴竜化！ ATK・SPD2倍／DEF=1（戦闘終了まで継続）", duration: 1400,
+          text: "鎧を砕き暴竜化！ 攻撃・SPD2倍／防御=1（戦闘終了まで継続）", duration: 1400,
         });
       }
     }

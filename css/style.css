@@ -2780,3 +2780,11 @@ button.map-row:hover, button.map-row:focus-visible { background: rgba(96, 165, 2
 button,.cmd-btn,.skill-btn{line-height:1.32}
 @media(min-width:768px){.cmd-btn,.skill-btn{height:auto;min-height:42px;white-space:normal;overflow:visible}}
 .enemy-name,.battle-log,.ctb-strip{white-space:normal;overflow:visible;text-overflow:clip}
+/* boss battle clipping fix */
+.battle-stage{overflow:visible}
+.stage-center-visual{overflow:visible;min-height:0}
+.stage-center-visual .vs-enemy-stage{max-width:min(240px,60vw);max-height:100%}
+.vs-enemy-stage img{width:100%;height:100%;object-fit:contain;display:block}
+.battle-stage .narration-bar{height:auto;min-height:30px;white-space:normal;overflow:visible;line-height:1.35;padding-top:4px;padding-bottom:4px}
+.enemy-info-band,.enemy-status-band{flex-wrap:wrap;overflow:visible}
+.enemy-hud-name,.enemy-hud-tags{white-space:normal;overflow:visible;text-overflow:clip}

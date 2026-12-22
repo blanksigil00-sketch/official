@@ -1171,12 +1171,12 @@ export function executePlayerAction(battle, action, player, expedition, data, op
       pushLog(battle, `[自傷] HPを ${hpCost} 消費 (残HP ${p.hp}/${p.maxHp})。`, "warn");
       emitVfx(battle, { type: "hit", target: "player", flash: "red" });
       emitVfx(battle, { type: "popup", target: "player", text: `-${hpCost}`, style: "danger" });
-      if (build.effects.lowHpDoubleDmg && p.hp <= p.maxHp / 3) {
+      if (build.effects.lowHpDoubleDmg && p.hp <= p.maxHp * 0.25) {
         emitVfx(battle, {
           type: "cutin",
           tone: "danger",
           speaker: "火事場の馬鹿力・背水起動",
-          text: "HP1/3以下到達 — 全与ダメージ 2.0倍 状態へ移行！",
+          text: "HP25%以下到達 — 全与ダメージ 2.0倍 状態へ移行！",
           duration: 1200,
         });
       }

@@ -544,7 +544,7 @@ function renderCombatView(app) {
   const pMpPct = Math.max(0, Math.min(100, Math.round((b.player.mp / b.player.maxMp) * 100)));
   const eHpPct = b.isTraining ? 100 : Math.max(0, Math.min(100, Math.round((b.enemy.hp / b.enemy.maxHp) * 100)));
 
-  const lowHpActive = Boolean(build.effects.lowHpDoubleDmg && b.player.hp <= b.player.maxHp / 3);
+  const lowHpActive = Boolean(build.effects.lowHpDoubleDmg && b.player.hp <= b.player.maxHp * 0.25);
   const defConverted = build.effects._defConvertedAtk || 0;
 
   const pTags = [];

@@ -224,7 +224,7 @@ export function calcAttack(attacker, defender, skill, opts = {}) {
   }
 
   // Low HP double damage (捨身: 火事場の馬鹿力)
-  const lowHpActive = Boolean(atkFx.lowHpDoubleDmg && attacker.hp <= attacker.maxHp / 3);
+  const lowHpActive = Boolean(atkFx.lowHpDoubleDmg && attacker.hp <= attacker.maxHp * 0.25);
   if (lowHpActive) dmgMult *= 2.0;
 
   // Flat mitigations on defender

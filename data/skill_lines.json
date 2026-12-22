@@ -693,7 +693,7 @@
     "id": "sub_desperation",
     "category": "sub",
     "name": "捨身",
-    "role": "自傷1回障壁・HP1/3以下2倍・背水暴竜化",
+    "role": "自傷1回障壁・HP25%以下2倍・背水暴竜化",
     "maxSp": 60,
     "nodes": [
       {
@@ -731,7 +731,7 @@
       {
         "reqSp": 38,
         "kind": "passive",
-        "label": "火事場の馬鹿力 (現在HP1/3以下で最終与ダメ2.0倍)",
+        "label": "火事場の馬鹿力 (現在HP25%以下で最終与ダメ2.0倍)",
         "effects": {
           "lowHpDoubleDmg": true
         }
@@ -747,7 +747,7 @@
         "skillId": "sk_desp_death_counter"
       }
     ],
-    "shortDesc": "自傷1回障壁・HP1/3以下2倍・背水暴竜化"
+    "shortDesc": "自傷1回障壁・HP25%以下2倍・背水暴竜化"
   },
   {
     "id": "sub_brawn",

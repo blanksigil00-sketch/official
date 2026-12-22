@@ -1265,6 +1265,7 @@ function handleAction(el) {
     syncPlayerSettings();
     app.expedition = null;
     app.battle = null;
+    enqueueScenarios(checkPendingScenarios(app.player, { type: "onHomeReturn" }, app.data));
     render(false);
     return;
   }
@@ -1349,6 +1350,7 @@ function handleAction(el) {
       markScenarioRead(app.player, app.activeScenario.id);
       persist();
       openNextScenario();
+      if (!app.activeScenario) enqueueScenarios(checkPendingScenarios(app.player, { type: "onHomeReturn" }, app.data));
     }
     render(false);
     return;

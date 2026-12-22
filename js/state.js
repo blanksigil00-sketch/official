@@ -799,7 +799,9 @@ export function checkPendingScenarios(player, event, data) {
     if (readSet.has(sc.id)) continue;
     const tr = sc.trigger || {};
     if (tr.type !== event.type) continue;
-    if (tr.type === "onStart") {
+    if (tr.type === "onHomeReturn" && event.type === "onHomeReturn" && readSet.has("sc_52_king_clear")) {
+      matched.push(sc);
+    } else if (tr.type === "onStart") {
       matched.push(sc);
     } else if (
       (tr.type === "onEnterMap" || tr.type === "onFirstClear" || tr.type === "onFlag" || tr.type === "onBeforeBoss") &&

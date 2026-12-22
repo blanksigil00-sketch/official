@@ -316,6 +316,22 @@ const SE_DEFS = {
     tone({ freq: 2093, type: "triangle", at: 0.05, dur: 0.2, gain: 0.06 });
     noise({ dur: 0.06, gain: 0.06, type: "bandpass", freq: 2600, q: 1.6 });
   },
+  meal() {
+    // 食事専用ジングル：湯気ノイズ＋温かい上昇アルペジオ（D4→F#4→A4→D5）
+    noise({ dur: 0.08, gain: 0.035, type: "highpass", freq: 3200 });
+    [62, 66, 69, 74].forEach((m, i) =>
+      tone({ freq: midiHz(m), type: "triangle", at: 0.04 + i * 0.12, dur: i === 3 ? 0.85 : 0.42, gain: 0.085 })
+    );
+    tone({ freq: midiHz(86), type: "sine", at: 0.4, dur: 0.8, gain: 0.025 });
+    // BGMダッキング：35%へ下げて約1.1秒後に戻す
+    if (bgmGain && ctx) {
+      const target = bgmBaseTarget * (settings.bgmVolume / 100);
+      const now = ctx.currentTime;
+      bgmGain.gain.cancelScheduledValues(now);
+      bgmGain.gain.setTargetAtTime(target * 0.37, now, 0.08);
+      bgmGain.gain.setTargetAtTime(target, now + 1.1, 0.3);
+    }
+  },
   levelup() {
     [57, 60, 64, 69, 72, 76].forEach((m, i) =>
       tone({ freq: midiHz(m), type: "triangle", at: i * 0.07, dur: 0.3, gain: 0.075 })
@@ -326,6 +342,11 @@ const SE_DEFS = {
 
 export function playSe(name) {
   if (!settings.se) return;
+  if (name === "meal") {
+    const now = typeof performance !== "undefined" ? performance.now() : Date.now();
+    if (now - (playSe._lastMealAt || 0) < 900) return;
+    playSe._lastMealAt = now;
+  }
   if (name === "hover") {
     const now = typeof performance !== "undefined" ? performance.now() : Date.now();
     if (now - lastHoverAt < 90) return; // throttle so hovering isn't noisy

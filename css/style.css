@@ -2676,3 +2676,11 @@ button.map-row:hover, button.map-row:focus-visible { background: rgba(201, 162, 
 @keyframes encounterFade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .map-precheck { font-size: 11px; color: var(--ink-muted); margin-top: 4px; }
 .stage-center-visual { position: relative; }
+
+/* 戦闘中LvUP割り振りモーダル */
+.battle-growth-overlay { position: fixed; inset: 0; z-index: 90; background: rgba(0,0,0,0.72); display: flex; align-items: center; justify-content: center; padding: 10px; }
+.battle-growth-modal { width: min(980px, 100%); max-height: 90dvh; display: flex; flex-direction: column; background: var(--panel-bg); border: 1px solid var(--line-strong); padding: 10px; }
+.battle-growth-body { overflow-y: auto; min-height: 0; }
+.battle-growth-modal [data-action="ap-reset"], .battle-growth-modal [data-action="sp-reset"] { display: none; }
+.key-badge { display: none; font-size: 10px; color: var(--ink-muted); }
+@media (min-width: 641px) and (hover: hover) { .key-badge { display: inline; } }

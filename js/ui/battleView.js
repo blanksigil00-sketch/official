@@ -5,6 +5,7 @@ import { MAX_ACTIVE_QUESTS, getPouchCapacity, getQuestProgress } from "../state.
 import { esc, getSkillRoleClass, rarityLabel } from "./common.js";
 import { renderBattleBackground, renderVisualSlot } from "./svgAssets.js";
 import { renderEnemyVisual } from "./enemySvg.js";
+import { renderGrowthView } from "./skillsView.js";
 
 export function renderHuntView(app) {
   if (!app.expedition) {
@@ -608,6 +609,7 @@ function renderCombatView(app) {
           </div>
         </div>
         <div class="battle-result-actions">
+          ${res.leveledUp.length && !exp.isTraining ? `<button class="btn is-primary" data-action="battle-growth-open">今すぐ割り振る（LvUP）</button>` : ""}
           <button class="btn is-primary" data-action="exp-next-step">
             ${isLastStep ? "探索完了・戦利品確定 [Space]" : "次のステップへ進む [Space]"}
           </button>
@@ -678,7 +680,7 @@ function renderCombatView(app) {
                     return `
                     <button class="btn cmd-btn ${roleCls}" data-action="battle-skill" data-id="${sk.id}" data-hover-av="${sk.avWeight ?? 1.0}"
                             title="${esc(sk.description)}" ${locked || !chk.ok ? "disabled" : ""}>
-                      <span class="cmd-name">${esc(sk.name)}${dualSuffix}${sk.armorBreak ? ` <span class="c-shield num">[破甲${sk.armorBreak}]</span>` : ""}</span>
+                      <span class="cmd-name"><span class="key-badge">[${"QWERTY"[activeSkills.indexOf(sk)] || ""}]</span>${esc(sk.name)}${dualSuffix}${sk.armorBreak ? ` <span class="c-shield num">[破甲${sk.armorBreak}]</span>` : ""}</span>
                       <span class="cmd-desc">${esc(sk.description)}</span>
                       <span class="cmd-sub num">${esc(costStr)} / AV ${(sk.avWeight ?? 1.0).toFixed(2)}</span>
                     </button>`;
@@ -789,6 +791,11 @@ function renderCombatView(app) {
     </div>
 
     ${app.battleModal ? renderBattleModal(app, eUnit, pUnit, build) : ""}
+    ${app.battleGrowthOpen ? `<div class="battle-growth-overlay"><div class="battle-growth-modal">
+      <div class="panel-head"><span>レベルアップ割り振り（AP/SP）</span><span class="muted" style="font-size:11px;">※変更・振り直しは街/拠点のみ</span></div>
+      <div class="battle-growth-body">${renderGrowthView(app)}</div>
+      <div class="btn-row"><button class="btn is-primary" data-action="battle-growth-close">確定して戦闘へ戻る</button></div>
+    </div></div>` : ""}
   </div>`;
 }
 

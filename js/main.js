@@ -6,6 +6,7 @@ import {
   calcStartBonusUsed,
   getRecommendedStartBonus,
   normalizeStartBonus,
+  computePlayerBuild,
 } from "./growth.js";
 import {
   abandonQuest,
@@ -710,7 +711,7 @@ function enterCurrentExpeditionStep() {
   if (!exp) return;
   const step = exp.steps[exp.stepIdx];
   if (!step) {
-    finalizeExpeditionSafe(exp, app.player, "summary_clear");
+    finalizeExpeditionSafe(exp, app.player, "summary_clear", app.data);
     app.battle = null;
     checkFirstReturnTutorial();
     persist();
@@ -921,6 +922,27 @@ function handleAction(el) {
   if (!act) return;
   if (act !== "start-create") captureCreateName();
 
+  if (act === "battle-growth-open") {
+    app.battleGrowthOpen = true;
+    render(false);
+    return;
+  }
+  if (act === "battle-growth-close") {
+    app.battleGrowthOpen = false;
+    if (app.battle && app.expedition) {
+      const nb = computePlayerBuild(app.player, app.data, { meal: app.expedition.meal });
+      const dHp = nb.stats.maxHp - app.battle.player.maxHp;
+      const dMp = nb.stats.maxMp - app.battle.player.maxMp;
+      app.battle.player.maxHp = nb.stats.maxHp;
+      app.battle.player.maxMp = nb.stats.maxMp;
+      if (dHp > 0) app.battle.player.hp = Math.min(nb.stats.maxHp, app.battle.player.hp + dHp);
+      if (dMp > 0) app.battle.player.mp = Math.min(nb.stats.maxMp, app.battle.player.mp + dMp);
+      syncBattleToExpedition(app.battle, app.expedition);
+    }
+    persist();
+    render(false);
+    return;
+  }
   if (act === "encounter-start") {
     app.encounterGateResolve?.();
     return;
@@ -1419,7 +1441,7 @@ function handleAction(el) {
       app.battle.player.buffs = app.battle.player.buffs.filter((b) => !b.permanent); // 暴竜化は撤退で解除
       syncBattleToExpedition(app.battle, app.expedition);
     }
-    finalizeExpeditionSafe(app.expedition, app.player, "summary_retreat");
+    finalizeExpeditionSafe(app.expedition, app.player, "summary_retreat", app.data);
     app.battle = null;
     checkFirstReturnTutorial();
     persist();
@@ -1429,7 +1451,7 @@ function handleAction(el) {
   if (act === "exp-confirm-defeat") {
     if (!app.expedition || app.battleAnimating) return;
     cancelBattleSequence();
-    finalizeExpeditionDefeat(app.expedition, app.player);
+    finalizeExpeditionDefeat(app.expedition, app.player, app.data);
     app.battle = null;
     checkFirstReturnTutorial();
     persist();
@@ -1546,6 +1568,7 @@ function handleAction(el) {
     if (app.expedition) return;
     const res = orderMeal(app.player, el.dataset.meal);
     if (!res.ok) alert(res.msg);
+    else playSe("meal");
     persist();
     render(false);
     return;
@@ -1739,6 +1762,7 @@ function handleAction(el) {
     return;
   }
   if (act === "ap-direct") {
+    if (app.battleGrowthOpen && Number(el.dataset.amt) < 0) return;
     const applied = allocateAp(app.player, el.dataset.stat, Number(el.dataset.amt));
     if (applied !== 0) {
       persist();
@@ -1747,6 +1771,7 @@ function handleAction(el) {
     return;
   }
   if (act === "ap-reset") {
+    if (app.battleGrowthOpen) return;
     app.player.allocAp = Object.fromEntries(STAT_KEYS.map((k) => [k, 0]));
     persist();
     render(false);
@@ -1840,6 +1865,7 @@ function handleAction(el) {
     return;
   }
   if (act === "sp-reset") {
+    if (app.battleGrowthOpen) return;
     for (const k of Object.keys(app.player.lineSp)) app.player.lineSp[k] = 0;
     persist();
     render(false);
@@ -1966,6 +1992,7 @@ root.addEventListener("mouseover", (e) => {
 });
 
 window.addEventListener("keydown", (e) => {
+  if (e.repeat) return; // 長押しリピート無視
   if (app.renameOpen) {
     if (e.key === "Enter") {
       e.preventDefault();
@@ -1975,11 +2002,24 @@ window.addEventListener("keydown", (e) => {
     }
     return;
   }
-  if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
-  // ジャストパリィ入力（Space / P、長押しリピートは無効）
-  if (app.justParry && (e.key === " " || e.key.toLowerCase() === "p")) {
+  const tag = e.target?.tagName;
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+  const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  // 育成モーダル中は背面ロック（Escで確定して閉じる）
+  if (app.battleGrowthOpen) {
+    if (e.key === "Escape") handleAction({ dataset: { action: "battle-growth-close" } });
+    return;
+  }
+  // ジャストパリィ入力（Space / Z / Enter / P）
+  if (app.justParry && (e.key === " " || key === "z" || e.key === "Enter" || key === "p")) {
     e.preventDefault();
-    if (!e.repeat) handleJustParryInput();
+    handleJustParryInput();
+    return;
+  }
+  // 開幕ゲート解除
+  if (app.encounterBanner?.gate && (e.key === " " || e.key === "Enter" || key === "z")) {
+    e.preventDefault();
+    handleAction({ dataset: { action: "encounter-start" } });
     return;
   }
   if (app.activeScenario) {
@@ -1995,50 +2035,65 @@ window.addEventListener("keydown", (e) => {
     return;
   }
   if (app.screen !== "play") return;
+  if (app.equipSlotModal && e.key === "Escape") { app.equipSlotModal = null; render(false); return; }
+  if (app.helpOpen && e.key === "Escape") { app.helpOpen = false; render(false); return; }
 
-  if (app.equipSlotModal && e.key === "Escape") {
-    app.equipSlotModal = null;
-    render(false);
-    return;
-  }
-  if (app.helpOpen && e.key === "Escape") {
-    app.helpOpen = false;
-    render(false);
-    return;
-  }
-  if (app.battleModal && e.key === "Escape") {
-    app.battleModal = null;
-    render(false);
-    return;
-  }
-
-  if (e.key.toLowerCase() === "s" && (app.expedition || app.tab === "hunt" || app.tab === "settings")) {
-    setBattleSpeed((normalizeBattleSpeed(app.battleSpeed) % 3) + 1);
-    return;
-  }
   if (app.battle) {
-    if (app.tab !== "hunt") return; // 設定タブ表示中は戦闘キーを効かせない
-    if (app.battle.phase === "waiting_player" && !app.battleAnimating) {
-      if (performance.now() < app.battleInputLockUntil) return; // 着弾直後の誤爆防止
-      if (e.key === "1") runBattleAction({ type: "basic" });
-      else if (e.key === "2") runBattleAction({ type: "guard" });
-      else if (e.key === "3") {
-        app.showItemMenu = !app.showItemMenu;
-        render(false);
+    if (app.tab !== "hunt") return;
+    if ([" ", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Tab"].includes(e.key)) e.preventDefault();
+    // モーダル優先
+    if (app.battleModal) {
+      if (e.key === "Escape" || key === "x" || (app.battleModal === "log" && key === "l") || (app.battleModal === "analysis" && key === "i")) {
+        app.battleModal = null; render(false);
       }
-    } else if (app.battle.phase === "victory" && e.key === " ") {
-      e.preventDefault();
-      handleAction({ dataset: { action: "exp-next-step" } });
+      return;
+    }
+    if (key === "f" || key === "s") { setBattleSpeed((normalizeBattleSpeed(app.battleSpeed) % 3) + 1); return; }
+    if (key === "l") { app.battleModal = "log"; render(false); return; }
+    if (key === "i") { app.battleModal = "analysis"; render(false); return; }
+    if (key === "m") { handleAction({ dataset: { action: "toggle-mute" } }); return; }
+    if (app.battle.phase === "victory" || app.battle.phase === "defeat") {
+      if (e.key === "Enter" || e.key === " " || key === "z") {
+        e.preventDefault();
+        handleAction({ dataset: { action: app.battle.phase === "victory" ? "exp-next-step" : "exp-confirm-defeat" } });
+      }
+      return;
+    }
+    if (app.battle.phase !== "waiting_player" || app.battleAnimating) return;
+    if (performance.now() < app.battleInputLockUntil) return;
+    if (key === "b") {
+      if (confirm("撤退しますか？（戦利品を持ち帰る）")) handleAction({ dataset: { action: "exp-retreat-safe" } });
+      return;
+    }
+    if (key === "k" && app.expedition?.isTraining) { handleAction({ dataset: { action: "training-reset" } }); return; }
+    if (app.showItemMenu) {
+      if (e.key === "3" || e.key === "Escape" || key === "x") { app.showItemMenu = false; render(false); return; }
+      const items = [...new Set(app.expedition.pouch)];
+      const idx = "123456789".indexOf(e.key);
+      if (idx >= 0 && items[idx]) {
+        const pouchIndex = app.expedition.pouch.indexOf(items[idx]);
+        runBattleAction({ type: "pouch_item", pouchIndex });
+      }
+      return;
+    }
+    if (e.key === "1") runBattleAction({ type: "basic" });
+    else if (e.key === "2") runBattleAction({ type: "guard" });
+    else if (e.key === "3") { app.showItemMenu = true; render(false); }
+    else {
+      const skillIdx = "qwerty".indexOf(key) >= 0 ? "qwerty".indexOf(key) : "456789".indexOf(e.key);
+      if (skillIdx >= 0) {
+        const build = computePlayerBuild(app.player, app.data, { meal: app.expedition?.meal });
+        const skillId = build.activeSkillIds[skillIdx];
+        if (skillId) runBattleAction({ type: "skill", skillId });
+        else playSe("parry_lock");
+      }
     }
     return;
   }
 
   if (!app.expedition) {
     const tabMap = { "1": "hunt", "2": "town", "3": "equip", "4": "growth", "5": "base", "6": "settings" };
-    if (tabMap[e.key]) {
-      app.tab = tabMap[e.key];
-      render(false);
-    }
+    if (tabMap[e.key]) { app.tab = tabMap[e.key]; render(false); }
   }
 });
 

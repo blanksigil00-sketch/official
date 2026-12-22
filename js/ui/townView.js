@@ -111,6 +111,7 @@ function renderGuildBoardView(app, seg) {
         </div>
         <div class="notice-title">${esc(q.title)}</div>
         <p class="notice-desc">${esc(formatDialogText(q.description, p))}</p>
+        <p class="muted" style="font-size:10px; margin:0 0 4px;">※受注後の討伐／獲得分からカウント${q.type === "deliver" && st.isActive ? `（所持 ${st.owned} / 必要 ${st.required}）` : ""}</p>
 
         <div style="font-size:11px; display:flex; justify-content:space-between;" class="num">
           <span>${st.isActive ? "進行状況" : st.isCompleted ? `達成済(${p.quests.completed[q.id]}回)` : "未受注"}</span>
@@ -136,7 +137,7 @@ function renderGuildBoardView(app, seg) {
               ? `<button class="btn is-sm is-danger" data-action="quest-abandon" data-id="${q.id}">破棄</button>`
               : st.canAccept
               ? `<button class="btn is-sm" data-action="quest-accept" data-id="${q.id}">受注する</button>`
-              : ""
+              : `<button class="btn is-sm" data-action="quest-accept" data-id="${q.id}" disabled title="同時受注は最大${MAX_ACTIVE_QUESTS}件までです">受注する</button>`
           }
         </div>
       </div>`;
@@ -148,7 +149,7 @@ function renderGuildBoardView(app, seg) {
       ${seg}
       <div class="panel guild-board-panel">
         <div class="panel-head">
-          <span>掲示板（ギルド依頼・同時受注 ${activeCount}/${MAX_ACTIVE_QUESTS}）</span>
+          <span>掲示板（ギルド依頼・受注中：${activeCount} / ${MAX_ACTIVE_QUESTS}）</span>
           <span class="num c-warn">所持金 ${p.gold}G</span>
         </div>
         <div class="notice-grid">

@@ -1,5 +1,5 @@
 import { computePlayerBuild } from "./growth.js";
-import { sanitizePouch } from "./state.js";
+import { recordQuestDeliverGain, sanitizePouch } from "./state.js";
 
 // 戦場飯（街の食事処で1種だけ注文・注文時に支払い、次回探索開始で自動適用され消費される。
 // 効果はその探索の終了まで有効。出発画面では購入できない）
@@ -479,7 +479,7 @@ export function executeBranchCamp(exp, player, data) {
 }
 
 // Confirm all pending loot on safe return or clear
-export function finalizeExpeditionSafe(exp, player, mode = "summary_clear") {
+export function finalizeExpeditionSafe(exp, player, mode = "summary_clear", data = null) {
   // 踏破（最終戦まで完走）したら次ダンジョン解放のため記録する
   if (mode === "summary_clear") {
     if (!Array.isArray(player.clearedMaps)) player.clearedMaps = [];
@@ -497,6 +497,7 @@ export function finalizeExpeditionSafe(exp, player, mode = "summary_clear") {
     player.inventory.push(eq);
   }
   sanitizePouch(player);
+  if (data) recordQuestDeliverGain(player, loot.materials, data);
 
   exp.mode = mode;
   exp.summary = {
@@ -513,7 +514,7 @@ export function finalizeExpeditionSafe(exp, player, mode = "summary_clear") {
 }
 
 // Wipe penalty: forced return to base, lose 50% pending gold & materials, and 50% chance per unconfirmed equip
-export function finalizeExpeditionDefeat(exp, player) {
+export function finalizeExpeditionDefeat(exp, player, data = null) {
   const loot = exp.pendingLoot;
   const keptGold = Math.floor(loot.gold / 2);
   const lostGold = loot.gold - keptGold;
@@ -531,6 +532,7 @@ export function finalizeExpeditionDefeat(exp, player) {
     if (lose > 0) lostMaterials[mid] = lose;
   }
 
+  if (data) recordQuestDeliverGain(player, keptMaterials, data);
   const keptConsumables = {};
   const lostConsumables = {};
   for (const [cid, qty] of Object.entries(loot.consumables || {})) {

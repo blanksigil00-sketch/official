@@ -2,7 +2,7 @@ import { ENHANCE_GOLD_COSTS, ENHANCE_MAX, EQUIP_SLOTS, STAT_KEYS, normalizeStart
 
 export const STORAGE_KEY = "blank_sigil_act1_slots_v2";
 export const SLOT_COUNT = 3;
-export const MAX_ACTIVE_QUESTS = 3;
+export const MAX_ACTIVE_QUESTS = 5;
 // ポーチ容量＝戦闘に持ち込める消耗品の合計個数（1枠=1個）。
 // 1アイテムのスタック上限も容量と同値（pouchStackMax 参照）。
 export const MAX_POUCH_CAPACITY = 50;
@@ -650,15 +650,12 @@ export function getQuestProgress(player, quest) {
   const activeCount = Object.keys(player.quests.active || {}).length;
   const isActive = quest.id in (player.quests.active || {});
   const isCompleted = Boolean(player.quests.completed?.[quest.id]);
-  let current = 0;
-  if (quest.type === "deliver") {
-    current = player.materials?.[quest.targetId] || 0;
-  } else if (isActive) {
-    current = player.quests.active[quest.id].progress || 0;
-  }
-  const ready = isActive && current >= quest.required;
+  // 受注後カウント統一：納品系も受注後の獲得分（progress）のみ数える
+  const current = isActive ? player.quests.active[quest.id].progress || 0 : 0;
+  const owned = quest.type === "deliver" ? player.materials?.[quest.targetId] || 0 : current;
+  const ready = isActive && current >= quest.required && owned >= quest.required;
   const canAccept = !isActive && (quest.repeatable || !isCompleted) && activeCount < MAX_ACTIVE_QUESTS;
-  return { isActive, isCompleted, current, required: quest.required, ready, canAccept };
+  return { isActive, isCompleted, current, owned, required: quest.required, ready, canAccept };
 }
 
 export function acceptQuest(player, questId, data) {
@@ -681,6 +678,21 @@ export function recordQuestKill(player, enemyId, data) {
     if (!q || q.type !== "hunt" || q.targetId !== enemyId) continue;
     if (entry.progress < q.required) {
       entry.progress += 1;
+      updated.push({ quest: q, progress: entry.progress, done: entry.progress >= q.required });
+    }
+  }
+  return updated;
+}
+
+// 納品系：受注後に確定獲得した分だけ加算（購入・既存所持は数えない）
+export function recordQuestDeliverGain(player, materials, data) {
+  const updated = [];
+  for (const [qid, entry] of Object.entries(player.quests.active || {})) {
+    const q = data.byId.quests[qid];
+    if (!q || q.type !== "deliver") continue;
+    const gain = materials?.[q.targetId] || 0;
+    if (gain > 0 && entry.progress < q.required) {
+      entry.progress = Math.min(q.required, (entry.progress || 0) + gain);
       updated.push({ quest: q, progress: entry.progress, done: entry.progress >= q.required });
     }
   }

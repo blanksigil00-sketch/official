@@ -2754,3 +2754,11 @@ button.map-row:hover, button.map-row:focus-visible { background: rgba(96, 165, 2
 :root{--tier-n:#cbd5e1;--tier-r:#60a5fa;--tier-sr:#c084fc;--tier-ssr:#f5c542;--tier-ur:#f87171}
 .notice-card{background:#eee8dc !important;color:#1e242b !important}
 .notice-card .muted,.notice-card .notice-desc{color:#475569 !important}
+:root{--font-sigil:"Kaisei Tokumin","Shippori Mincho","Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif}
+.title-main span:last-child,.header-brand span:last-child{font-family:var(--font-sigil);font-weight:800;font-size:1.08em;letter-spacing:.08em;color:#d4a853 !important}
+.notice-title{color:#1e40af !important}
+.top-header{background:#1e3a8a !important;border-bottom:1px solid #3b5cbd;color:#f1f5f9}
+.nav-btn{background:#c2410c !important;color:#fff7ed !important;border-color:#9a3412 !important}
+.nav-btn:hover:not(:disabled){background:#d95f18 !important}
+.nav-btn.is-active{background:#fb923c !important;color:#14161a !important;box-shadow:inset 4px 0 0 #f8fafc}
+.nav-badge{background:#1e3a8a !important;color:#fff !important}

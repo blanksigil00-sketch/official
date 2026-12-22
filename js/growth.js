@@ -1,0 +1,347 @@
+export const STAT_KEYS = ["maxHp", "maxMp", "atk", "mag", "def", "spd", "tec", "luk"];
+
+export const EQUIP_SLOTS = ["weapon", "head", "body", "legs", "accessory"];
+
+export const SLOT_LABELS = {
+  weapon: "武器",
+  head: "頭",
+  body: "胴",
+  legs: "脚",
+  accessory: "装飾",
+};
+
+export const STAT_LABELS = {
+  maxHp: "HP",
+  maxMp: "MP",
+  atk: "攻撃",
+  mag: "魔力",
+  def: "防御",
+  spd: "素早さ",
+  tec: "技",
+  luk: "運",
+};
+
+export const GROWTH_CONFIG = {
+  // バランス再設計：基礎値を引き締め、HPではなく防御・耐爆・パリィ・
+  // 回復・装甲解体で生き残る手応えにする（Lv1標準HP110〜140目安）
+  baseStats: { maxHp: 90, maxMp: 35, atk: 14, mag: 14, def: 14, spd: 14, tec: 14, luk: 14 },
+  apValuePerPoint: { maxHp: 5, maxMp: 3, atk: 1, mag: 1, def: 1, spd: 1, tec: 1, luk: 1 },
+  // 初期AP5はキャラメイクの初期ボーナス5ptに集約する（作成時にallocApへ入る）
+  initAp: 5,
+  apPerLv: 3,
+  apMilestoneStep: 5,
+  apMilestoneBonus: 2,
+  // 初期SP12は作成時にメイン職業へ自動投資され、自由SPは0で始まる
+  initSp: 12,
+  spPerLv: 3,
+  spMilestoneStep: 5,
+  spMilestoneBonus: 2,
+};
+
+// 装備強化（+1〜+5）：1段ごとに基礎ステータス+12%
+export const ENHANCE_MAX = 5;
+export const ENHANCE_RATE_PER_LV = 0.12;
+export const ENHANCE_GOLD_COSTS = [120, 240, 450, 800, 1400]; // index=現在の強化段階
+
+export function calcNeedExp(lv) {
+  const raw = 35 + 15 * lv + 8 * lv * lv + 0.15 * lv * lv * lv;
+  return Math.round(raw / 10) * 10;
+}
+
+export function calcTotalAp(lv) {
+  const milestones = Math.floor(lv / GROWTH_CONFIG.apMilestoneStep);
+  return GROWTH_CONFIG.initAp + (lv - 1) * GROWTH_CONFIG.apPerLv + milestones * GROWTH_CONFIG.apMilestoneBonus;
+}
+
+export function calcTotalSp(lv, bonusSp = 0) {
+  const milestones = Math.floor(lv / GROWTH_CONFIG.spMilestoneStep);
+  return GROWTH_CONFIG.initSp + (lv - 1) * GROWTH_CONFIG.spPerLv + milestones * GROWTH_CONFIG.spMilestoneBonus + (bonusSp || 0);
+}
+
+export function calcUsedAp(allocAp = {}) {
+  return STAT_KEYS.reduce((sum, k) => sum + (allocAp[k] || 0), 0);
+}
+
+export function calcUsedSp(lineSp = {}) {
+  return Object.values(lineSp).reduce((sum, v) => sum + (v || 0), 0);
+}
+
+// 旧数値で振り済みの既存セーブでも残り表示がマイナスにならないようクランプする
+// （振り済み分を剥奪はしない。レベルが上がれば再び振れるようになる）
+export function calcFreeAp(player) {
+  if (!player) return 0;
+  return Math.max(0, calcTotalAp(player.lv) - calcUsedAp(player.allocAp));
+}
+
+export function calcFreeSp(player) {
+  if (!player) return 0;
+  return Math.max(0, calcTotalSp(player.lv, player.bonusSp) - calcUsedSp(player.lineSp));
+}
+
+// --- キャラメイク初期ボーナス（合計5pt） ---
+export const START_BONUS_POINTS = 5;
+
+export const RECOMMENDED_START_BONUS = {
+  job_sword_saint: { atk: 2, tec: 2, spd: 1 },
+  job_heavy_knight: { maxHp: 2, def: 2, atk: 1 },
+  job_sage: { mag: 3, maxMp: 1, tec: 1 },
+  job_assassin: { atk: 2, spd: 2, tec: 1 },
+  job_gambler: { luk: 3, atk: 1, maxMp: 1 },
+  main_greatsword: { atk: 3, maxHp: 2 },
+  main_sniper: { tec: 2, atk: 2, luk: 1 },
+  main_monk: { atk: 2, spd: 2, maxHp: 1 },
+};
+
+export function getRecommendedStartBonus(mainJobId) {
+  const base = RECOMMENDED_START_BONUS[mainJobId] || { atk: 2, maxHp: 1, def: 1, spd: 1 };
+  return Object.fromEntries(STAT_KEYS.map((k) => [k, base[k] || 0]));
+}
+
+// 入力を8項目・合計5pt以内に整える。fillToFull=true なら未振り分を
+// おすすめ配分の優先順で埋め、5ptを無駄にしない。
+export function normalizeStartBonus(input, mainJobId, { fillToFull = false } = {}) {
+  const out = Object.fromEntries(STAT_KEYS.map((k) => [k, 0]));
+  let total = 0;
+  for (const k of STAT_KEYS) {
+    const v = Math.max(0, Math.floor(Number(input?.[k]) || 0));
+    const take = Math.min(v, START_BONUS_POINTS - total);
+    out[k] = take;
+    total += take;
+  }
+  if (fillToFull && total < START_BONUS_POINTS) {
+    const rec = getRecommendedStartBonus(mainJobId);
+    const order = STAT_KEYS.filter((k) => rec[k] > 0).sort((a, b) => rec[b] - rec[a]);
+    for (const k of [...order, ...STAT_KEYS]) {
+      while (total < START_BONUS_POINTS && out[k] < (rec[k] || 0)) {
+        out[k] += 1;
+        total += 1;
+      }
+      if (total >= START_BONUS_POINTS) break;
+    }
+    // おすすめ枠を超えても残る場合は攻撃へ寄せる（通常はここに来ない）
+    if (total < START_BONUS_POINTS) out.atk += START_BONUS_POINTS - total;
+  }
+  return out;
+}
+
+export function calcStartBonusUsed(bonus) {
+  return STAT_KEYS.reduce((sum, k) => sum + Math.max(0, Math.floor(Number(bonus?.[k]) || 0)), 0);
+}
+
+export function gainExp(player, gainedExp) {
+  player.exp += gainedExp;
+  const leveledUp = [];
+  while (player.exp >= calcNeedExp(player.lv)) {
+    player.exp -= calcNeedExp(player.lv);
+    player.lv += 1;
+    leveledUp.push(player.lv);
+  }
+  return leveledUp;
+}
+
+function addEffect(effects, key, value) {
+  if (typeof value === "boolean") {
+    effects[key] = Boolean(effects[key] || value);
+  } else if (typeof value === "number") {
+    effects[key] = (effects[key] || 0) + value;
+  }
+}
+
+export function collectLineUnlocks(player, data) {
+  const lineIds = [player.mainJobId, ...(player.subLineIds || [])].filter(Boolean);
+  const activeSkillIds = [];
+  const triggerSkillIds = [];
+  const lineStats = Object.fromEntries(STAT_KEYS.map((k) => [k, 0]));
+  const effects = {};
+
+  for (const lineId of lineIds) {
+    const line = data.byId.skillLines[lineId];
+    if (!line) continue;
+    const spent = player.lineSp?.[lineId] || 0;
+
+    if (line.baseBonus) {
+      for (const [k, v] of Object.entries(line.baseBonus)) {
+        if (k in lineStats) lineStats[k] += v;
+      }
+    }
+
+    for (const node of line.nodes) {
+      if (spent < node.reqSp) continue;
+      if (node.kind === "stat" && node.stats) {
+        for (const [k, v] of Object.entries(node.stats)) {
+          if (k in lineStats) lineStats[k] += v;
+        }
+      } else if (node.kind === "passive" && node.effects) {
+        for (const [k, v] of Object.entries(node.effects)) {
+          addEffect(effects, k, v);
+        }
+      } else if (node.kind === "active" && node.skillId) {
+        if (!activeSkillIds.includes(node.skillId)) activeSkillIds.push(node.skillId);
+      } else if (node.kind === "trigger" && node.skillId) {
+        if (!triggerSkillIds.includes(node.skillId)) triggerSkillIds.push(node.skillId);
+      }
+    }
+  }
+
+  return { activeSkillIds, triggerSkillIds, lineStats, effects };
+}
+
+export function resolveEquipmentInstance(inst, data) {
+  if (!inst) return null;
+  const base = data.byId.equipments[inst.baseId];
+  if (!base) return null;
+  const enhanceLv = Math.max(0, Math.min(ENHANCE_MAX, Math.floor(inst.enhanceLv || 0)));
+  const enhanceMult = 1 + ENHANCE_RATE_PER_LV * enhanceLv;
+  const stats = {};
+  for (const k of STAT_KEYS) {
+    const raw = (base.stats?.[k] || 0) + (inst.bonusStats?.[k] || 0);
+    // 強化は正の基礎ステータスにのみ乗る（SPDマイナス等の弱点は据え置き）
+    const val = raw > 0 ? Math.round(raw * enhanceMult) : raw;
+    if (val !== 0) stats[k] = val;
+  }
+  const traits = [...(base.traits || []), ...(inst.traits || [])];
+  const slot = inst.slot === "armor" ? "body" : (base.slot || inst.slot);
+  return {
+    ...inst,
+    baseName: base.name,
+    enhanceLv,
+    name: `${inst.name || base.name}${enhanceLv > 0 ? ` +${enhanceLv}` : ""}`,
+    slot,
+    weaponType: base.weaponType || null,
+    tier: base.tier,
+    rarity: inst.rarity || base.rarity || (base.tier >= 3 ? "epic" : base.tier >= 2 ? "rare" : "common"),
+    plus: inst.plus || 0,
+    sellPrice: inst.sellPrice ?? base.sellPrice ?? 50,
+    stats,
+    traits,
+  };
+}
+
+export function computePlayerBuild(player, data, options = {}) {
+  const { allocOverride = null, equipsOverride = null, tempEquipPreview = null, buffs = [], meal = null } = options;
+  const alloc = allocOverride || player.allocAp || {};
+  const equipsMap = equipsOverride || player.equips || {};
+  const unlocks = collectLineUnlocks(player, data);
+  const effects = { ...unlocks.effects };
+
+  const stats = {};
+  for (const k of STAT_KEYS) {
+    stats[k] =
+      GROWTH_CONFIG.baseStats[k] +
+      (alloc[k] || 0) * GROWTH_CONFIG.apValuePerPoint[k] +
+      (unlocks.lineStats[k] || 0);
+  }
+
+  const invByUid = Object.fromEntries((player.inventory || []).map((it) => [it.uid, it]));
+  for (const slot of EQUIP_SLOTS) {
+    let resolved = null;
+    if (tempEquipPreview && tempEquipPreview.slot === slot) {
+      resolved = tempEquipPreview;
+    } else {
+      const uid = equipsMap[slot];
+      if (uid) resolved = resolveEquipmentInstance(invByUid[uid], data);
+    }
+    if (!resolved) continue;
+    for (const [k, v] of Object.entries(resolved.stats || {})) {
+      if (k in stats) stats[k] += v;
+    }
+    for (const tr of resolved.traits || []) {
+      addEffect(effects, tr.type, tr.value);
+    }
+  }
+
+  if (effects.lukFlat) stats.luk += effects.lukFlat;
+  if (effects.maxHpRate) stats.maxHp = Math.round(stats.maxHp * (1 + effects.maxHpRate));
+  if (effects.maxMpRate) stats.maxMp = Math.round(stats.maxMp * (1 + effects.maxMpRate));
+
+  // 食事（1探索バフ）：街の食事処で注文し、出発時に自動適用されて探索終了まで有効
+  if (meal?.effects) {
+    const me = meal.effects;
+    if (me.maxHpRate) stats.maxHp = Math.round(stats.maxHp * (1 + me.maxHpRate));
+    if (me.atkRate) stats.atk = Math.round(stats.atk * (1 + me.atkRate));
+    if (me.magRate) stats.mag = Math.round(stats.mag * (1 + me.magRate));
+    if (me.allMitFlat) addEffect(effects, "allMitFlat", me.allMitFlat);
+    if (me.dropRateMult) addEffect(effects, "dropRateMult", me.dropRateMult);
+    if (me.mpRegenBonus) addEffect(effects, "mpRegenBonus", me.mpRegenBonus);
+  }
+
+  let defOverride = null;
+  let lostDefToAtk = 0;
+  let spdRateBuff = 0;
+  let defRateBuff = 0;
+  let atkMultBuff = 1.0;
+  let spdMultBuff = 1.0;
+
+  for (const b of buffs) {
+    if (b.overrideDefTo != null) {
+      defOverride = b.overrideDefTo;
+      if (b.convertLostDefToAtk) lostDefToAtk = Math.max(lostDefToAtk, b.convertLostDefToAtk);
+    }
+    if (b.spdRate) spdRateBuff += b.spdRate;
+    if (b.defRate) defRateBuff += b.defRate;
+    if (b.atkMult) atkMultBuff *= b.atkMult;
+    if (b.spdMult) spdMultBuff *= b.spdMult;
+    if (b.allMitFlat) addEffect(effects, "allMitFlat", b.allMitFlat);
+    if (b.counterMultBonus) addEffect(effects, "counterMultBonus", b.counterMultBonus);
+    if (b.counterDelay) addEffect(effects, "counterDelay", b.counterDelay);
+    if (b.evadeFlat) addEffect(effects, "evadeFlat", b.evadeFlat);
+    if (b.dmgMultBonus) addEffect(effects, "dmgMultBonus", b.dmgMultBonus);
+    if (b.physDmgMult) addEffect(effects, "physDmgMult", b.physDmgMult);
+    if (b.defPenBonus) addEffect(effects, "defPen", b.defPenBonus);
+    if (b.nextFreeMp) effects.nextFreeMp = true;
+  }
+
+  // DEF割合バフ（堅牢の守り等）は現在DEFに乗せてから変換・固定判定へ。
+  // 暴竜化のDEF=1固定はこの後で上書きするため、DEFバフでは戻らない。
+  if (defRateBuff !== 0) stats.def = Math.max(1, Math.round(stats.def * (1 + defRateBuff)));
+  const preConvertDef = Math.max(1, stats.def);
+  const preConvertTec = Math.max(1, stats.tec);
+
+  if (defOverride !== null) {
+    const lost = Math.max(0, preConvertDef - defOverride);
+    stats.def = defOverride;
+    stats.atk += Math.round(lost * lostDefToAtk);
+    effects._defConvertedAtk = Math.round(lost * lostDefToAtk);
+  } else if (effects.defToAtkRatio) {
+    stats.atk += Math.round(preConvertDef * effects.defToAtkRatio);
+  }
+
+  if (effects.tecToAtkRatio) {
+    stats.atk += Math.round(preConvertTec * effects.tecToAtkRatio);
+  }
+
+  // 暴竜化等の倍率バフは変換後の最終値へ乗算する（ATK×2 / SPD×2）。
+  if (atkMultBuff !== 1.0) stats.atk = Math.round(stats.atk * atkMultBuff);
+  if (spdRateBuff !== 0) {
+    stats.spd = Math.max(1, Math.round(stats.spd * (1 + spdRateBuff)));
+  }
+  if (spdMultBuff !== 1.0) stats.spd = Math.max(1, Math.round(stats.spd * spdMultBuff));
+
+  for (const k of STAT_KEYS) {
+    stats[k] = Math.max(1, Math.round(stats[k]));
+  }
+
+  return {
+    stats,
+    effects,
+    activeSkillIds: unlocks.activeSkillIds,
+    triggerSkillIds: unlocks.triggerSkillIds,
+  };
+}
+
+// 育成画面の直接振り（-5/-1/+1/+5）。不足分・下限は自動で丸め、
+// 実際に反映された増減量を返す。呼び出し側で即セーブする。
+export function allocateAp(player, stat, delta) {
+  if (!player || !STAT_KEYS.includes(stat)) return 0;
+  if (!player.allocAp) player.allocAp = Object.fromEntries(STAT_KEYS.map((k) => [k, 0]));
+  const cur = player.allocAp[stat] || 0;
+  let applied = 0;
+  if (delta > 0) {
+    const free = calcFreeAp(player);
+    applied = Math.max(0, Math.min(delta, free));
+  } else if (delta < 0) {
+    applied = -Math.min(-delta, cur);
+  }
+  player.allocAp[stat] = cur + applied;
+  return applied;
+}

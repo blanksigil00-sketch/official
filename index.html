@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#171310" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>白紙の刻印 — BLANK SIGIL</title>
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body data-theme="dark">
+  <div id="app">
+    <div class="boot-screen">
+      <div class="panel">
+        <div class="panel-head">白紙の刻印 — BLANK SIGIL</div>
+        <p class="muted">データを読み込んでいます...</p>
+      </div>
+    </div>
+  </div>
+  <!-- カットイン層は #app の外（body直下）に置き、画面再描画で消えないようにする -->
+  <div id="cutin-layer" class="cutin-layer"></div>
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,3893 @@
+[
+  {
+    "id": "exp_wasteland",
+    "name": "荒野の鉄鋼回廊",
+    "act": 1,
+    "storyNo": "1-1",
+    "recommendedLv": 1,
+    "category": "story",
+    "focusLabel": "基礎素材・納品品",
+    "description": "拠点から要塞へ続く荒野の突破路。廃鉄の猟犬と鉄甲殻の魔獣を解体し、基礎素材と識別鉄片を持ち帰る。",
+    "scavengePool": [
+      "mat_scrap_iron",
+      "mat_hound_fang",
+      "mat_carapace_shard",
+      "del_hound_tag"
+    ],
+    "steps": [
+      {
+        "label": "荒野入口",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_scrap_hound",
+            "weight": 100
+          }
+        ]
+      },
+      {
+        "label": "廃材置場",
+        "type": "branch",
+        "desc": "崩れた輸送車の残骸が広がっている。進む前に態勢を整えるか、資材を漁るか選べる。"
+      },
+      {
+        "label": "甲殻の巣穴",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_carapace_beetle",
+            "weight": 100
+          }
+        ],
+        "isFinal": true
+      }
+    ],
+    "chapterName": "鉄と砲火の要塞"
+  },
+  {
+    "id": "exp_supply_road",
+    "name": "封鎖された補給路",
+    "act": 1,
+    "storyNo": "1-2",
+    "recommendedLv": 3,
+    "category": "story",
+    "focusLabel": "機械素材・金策",
+    "description": "要塞への物資輸送ルートを断つ。群狼と護衛ドローンを退け、最奥の装甲輸送車を止めれば物資と暗号盤が手に入る。",
+    "scavengePool": [
+      "mat_scrap_iron",
+      "mat_sensor_lens",
+      "del_supply_cipher",
+      "del_hound_tag"
+    ],
+    "steps": [
+      {
+        "label": "補給路の検問",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_rustfang_wolf",
+            "weight": 60
+          },
+          {
+            "enemyId": "mob_scrap_hound",
+            "weight": 40
+          },
+          {
+            "enemyId": "mob_carapace_beetle",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_escort_drone",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "荷崩れした貨物",
+        "type": "branch",
+        "desc": "崩れた貨物の山。機械部品と暗号盤が転がっている。漁るか、息を整えるか。"
+      },
+      {
+        "label": "護衛哨戒線",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_escort_drone",
+            "weight": 70
+          },
+          {
+            "enemyId": "mob_rustfang_wolf",
+            "weight": 30
+          },
+          {
+            "enemyId": "mob_carapace_beetle",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_heavy_carapace",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "装甲輸送車（中ボス）",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_armored_transport",
+            "weight": 100
+          }
+        ],
+        "isFinal": true
+      }
+    ],
+    "chapterName": "鉄と砲火の要塞"
+  },
+  {
+    "id": "exp_carapace_trench",
+    "name": "甲殻の防衛壕",
+    "act": 1,
+    "storyNo": "1-3",
+    "recommendedLv": 5,
+    "category": "story",
+    "focusLabel": "防具素材・耐爆甲殻",
+    "description": "要塞手前の塹壕地帯を突破する。鉄甲殻の魔獣と重甲種が巣食い、最奥では紅殻の主が待ち構える。破甲と魔法が鍵。",
+    "scavengePool": [
+      "mat_carapace_shard",
+      "mat_dense_carapace",
+      "del_carapace_horn"
+    ],
+    "steps": [
+      {
+        "label": "防衛壕入口",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_carapace_beetle",
+            "weight": 100
+          },
+          {
+            "enemyId": "mob_scrap_hound",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_rustfang_wolf",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_escort_drone",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "脱皮殻の堆積",
+        "type": "branch",
+        "desc": "脱ぎ捨てられた外殻が山になっている。良質な欠片を漁れるかもしれない。"
+      },
+      {
+        "label": "重甲種の巣",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_heavy_carapace",
+            "weight": 70
+          },
+          {
+            "enemyId": "mob_carapace_beetle",
+            "weight": 30
+          },
+          {
+            "enemyId": "mob_fortress_drone",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_escort_drone",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "紅殻の主の巣（中ボス）",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_crimson_carapace",
+            "weight": 100
+          }
+        ],
+        "isFinal": true
+      }
+    ],
+    "chapterName": "鉄と砲火の要塞"
+  },
+  {
+    "id": "exp_fortress_outer",
+    "name": "砲火の外縁防衛線",
+    "act": 1,
+    "storyNo": "1-4",
+    "recommendedLv": 7,
+    "category": "story",
+    "focusLabel": "耐爆・貫通素材",
+    "description": "要塞外壁ラインの制圧。偵察機と移動砲台・鉄壁改が巡回する前線区画。対ハルファス用の耐爆素材と射撃記録盤が集まる。",
+    "scavengePool": [
+      "mat_carapace_shard",
+      "mat_sensor_lens",
+      "mat_aether_coil",
+      "mat_dense_carapace",
+      "del_turret_log"
+    ],
+    "steps": [
+      {
+        "label": "外周監視網",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_fortress_drone",
+            "weight": 60
+          },
+          {
+            "enemyId": "mob_heavy_carapace",
+            "weight": 40
+          },
+          {
+            "enemyId": "mob_escort_drone",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_rustfang_wolf",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "弾薬庫跡",
+        "type": "branch",
+        "desc": "砲撃の届かない遮蔽物の陰。廃材漁りか野営、あるいは戦利品を持って帰還できる。"
+      },
+      {
+        "label": "防衛哨戒線",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_fortress_drone",
+            "weight": 70
+          },
+          {
+            "enemyId": "mob_carapace_beetle",
+            "weight": 30
+          },
+          {
+            "enemyId": "mob_heavy_carapace",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_escort_drone",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "砲台陣地（中ボス）",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_siege_turret",
+            "weight": 100
+          }
+        ],
+        "isFinal": true
+      }
+    ],
+    "chapterName": "鉄と砲火の要塞"
+  },
+  {
+    "id": "exp_halphas_citadel",
+    "name": "鉄と砲火の要塞・最深部",
+    "act": 1,
+    "storyNo": "1-5",
+    "recommendedLv": 9,
+    "category": "story",
+    "focusLabel": "魔将決戦",
+    "description": "司令塔への最終突入。魔将『ハルファス』の鉄鋼装甲3と大技『全砲門・解体斉射』を、装備・スキル・閃光玉で解体せよ。",
+    "scavengePool": [
+      "mat_dense_carapace",
+      "mat_aether_coil",
+      "mat_blast_core"
+    ],
+    "steps": [
+      {
+        "label": "要塞正門",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_fortress_drone",
+            "weight": 50
+          },
+          {
+            "enemyId": "mob_heavy_carapace",
+            "weight": 50
+          },
+          {
+            "enemyId": "mob_escort_drone",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_rustfang_wolf",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "整備区画",
+        "type": "branch",
+        "desc": "重厚な隔壁の裏側。ハルファス決戦の前にHP・MPを整える絶好のポイント。"
+      },
+      {
+        "label": "砲撃管制室",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_siege_turret",
+            "weight": 100
+          },
+          {
+            "enemyId": "mob_fortress_drone",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_heavy_carapace",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_escort_drone",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "鉄と砲火の要塞・最深部（工兵長・魔将『ハルファス』）",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_boss_halphas",
+            "weight": 100
+          }
+        ],
+        "isFinal": true,
+        "isBossNode": true,
+        "beforeScenarioId": "sc_02_halphas_pre"
+      }
+    ],
+    "chapterName": "鉄と砲火の要塞"
+  },
+  {
+    "id": "exp_salt_wharf",
+    "name": "雨煙る塹壕跡",
+    "act": 2,
+    "storyNo": "2-1",
+    "recommendedLv": 11,
+    "category": "story",
+    "focusLabel": "霧雨の鉄片・真鍮の軍配・陣中日誌",
+    "description": "霧雨の古戦場への入口。霧に紛れる徘徊者と塹壕の亡霊兵を退け、軍用甲殻兵の巣を崩す。",
+    "scavengePool": [
+      "mat_salt_shell",
+      "mat_brass_valve",
+      "del_port_ledger"
+    ],
+    "steps": [
+      {
+        "label": "廃桟橋入口",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_rust_sailor",
+            "weight": 60
+          },
+          {
+            "enemyId": "mob_fog_wanderer",
+            "weight": 40
+          },
+          {
+            "enemyId": "mob_salt_dead",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_salt_slinger",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "荷崩れした桟橋",
+        "type": "branch",
+        "desc": "潮の満ち引きで足場が変わる。態勢を整えるか、積荷を漁るか選べる。"
+      },
+      {
+        "label": "霧の係留場",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_fog_wanderer",
+            "weight": 60
+          },
+          {
+            "enemyId": "mob_rust_sailor",
+            "weight": 40
+          },
+          {
+            "enemyId": "mob_salt_dead",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_salt_slinger",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "軍用甲殻兵の巣（中ボス）",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_cargo_carapace",
+            "weight": 100
+          }
+        ],
+        "isFinal": true
+      }
+    ],
+    "chapterName": "霧雨の古戦場"
+  },
+  {
+    "id": "exp_sunken_ship",
+    "name": "折れた旗の丘",
+    "act": 2,
+    "storyNo": "2-2",
+    "recommendedLv": 12,
+    "category": "story",
+    "focusLabel": "霧毒対策・認識票",
+    "description": "半ば沈んだ貨物船の船腹。雨晒しの亡者の毒と、塹壕の魔術兵の水圧魔法が待ち受ける。",
+    "scavengePool": [
+      "mat_salt_shell",
+      "del_salt_tag",
+      "mat_brass_valve"
+    ],
+    "steps": [
+      {
+        "label": "破れた船腹",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_salt_dead",
+            "weight": 60
+          },
+          {
+            "enemyId": "mob_rust_sailor",
+            "weight": 40
+          },
+          {
+            "enemyId": "mob_fog_wanderer",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_salt_slinger",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "水没した貨物室",
+        "type": "branch",
+        "desc": "水位が膝まで来ている。息を整えるか、積荷を漁るか選べる。"
+      },
+      {
+        "label": "機関室への通路",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_fog_wanderer",
+            "weight": 50
+          },
+          {
+            "enemyId": "mob_salt_dead",
+            "weight": 50
+          },
+          {
+            "enemyId": "mob_rust_sailor",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_salt_slinger",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "塹壕の魔術兵（中ボス）",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_drowned_mage",
+            "weight": 100
+          }
+        ],
+        "isFinal": true
+      }
+    ],
+    "chapterName": "霧雨の古戦場"
+  },
+  {
+    "id": "exp_salt_tower",
+    "name": "斥候の死角路",
+    "act": 2,
+    "storyNo": "2-3",
+    "recommendedLv": 13,
+    "category": "story",
+    "focusLabel": "予見核・航行記録",
+    "description": "塩田を見下ろす監視塔。投石兵の高所攻撃をかいくぐり、偽装陣地の番人を落とす。",
+    "scavengePool": [
+      "mat_salt_shell",
+      "mat_brass_valve",
+      "del_foghorn_record"
+    ],
+    "steps": [
+      {
+        "label": "塩田の畦道",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_salt_slinger",
+            "weight": 60
+          },
+          {
+            "enemyId": "mob_salt_dead",
+            "weight": 40
+          },
+          {
+            "enemyId": "mob_fog_wanderer",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_rust_sailor",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "監視塔の踊り場",
+        "type": "branch",
+        "desc": "塔の中腹。霧雨の音が近い。態勢を整えるか、資材を漁るか選べる。"
+      },
+      {
+        "label": "塔頂への螺旋",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_salt_slinger",
+            "weight": 50
+          },
+          {
+            "enemyId": "mob_fog_wanderer",
+            "weight": 50
+          },
+          {
+            "enemyId": "mob_salt_dead",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_rust_sailor",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "偽装陣地の番人（中ボス）",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_foghorn_warden",
+            "weight": 100
+          }
+        ],
+        "isFinal": true
+      }
+    ],
+    "chapterName": "霧雨の古戦場"
+  },
+  {
+    "id": "exp_fog_breakwater",
+    "name": "偽装陣地・迷霧",
+    "act": 2,
+    "storyNo": "2-4",
+    "recommendedLv": 14,
+    "category": "story",
+    "focusLabel": "連射対策・耐圧装備",
+    "description": "霧雨が鳴り続ける防波堤。廃棄された自動銃の制圧射撃を、耐圧装備で受け切って進む。",
+    "scavengePool": [
+      "mat_brass_valve",
+      "mat_foghorn_core",
+      "del_foghorn_record"
+    ],
+    "steps": [
+      {
+        "label": "防波堤の付け根",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_foghorn_warden",
+            "weight": 50
+          },
+          {
+            "enemyId": "mob_salt_slinger",
+            "weight": 50
+          },
+          {
+            "enemyId": "mob_deep_crawler",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_salt_dead",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "灯台の影",
+        "type": "branch",
+        "desc": "霧雨の影で風が止む。態勢を整えるか、資材を漁るか選べる。"
+      },
+      {
+        "label": "砲座の列",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_rust_sailor",
+            "weight": 50
+          },
+          {
+            "enemyId": "mob_foghorn_warden",
+            "weight": 50
+          },
+          {
+            "enemyId": "mob_salt_slinger",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_deep_crawler",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "廃棄された自動銃（中ボス）",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_rust_auto_gun",
+            "weight": 100
+          }
+        ],
+        "isFinal": true
+      }
+    ],
+    "chapterName": "霧雨の古戦場"
+  },
+  {
+    "id": "exp_undersea_engine",
+    "name": "古戦場中枢・観戦台",
+    "act": 2,
+    "storyNo": "2-5",
+    "recommendedLv": 15,
+    "category": "story",
+    "focusLabel": "魔将決戦",
+    "description": "古戦場全体を見下ろす観戦台。予見の軍師エリゴスの魔眼を狂わせ、24通りの敗北図を破れ。",
+    "scavengePool": [
+      "mat_tide_tentacle",
+      "mat_foghorn_core",
+      "mat_brass_valve"
+    ],
+    "steps": [
+      {
+        "label": "機関庫の水門",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_deep_crawler",
+            "weight": 60
+          },
+          {
+            "enemyId": "mob_rust_auto_gun",
+            "weight": 40
+          },
+          {
+            "enemyId": "mob_salt_slinger",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_salt_dead",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "圧力隔壁の裏",
+        "type": "branch",
+        "desc": "重い隔壁の裏側。幾何学の守門将決戦の前にHP・MPを整える絶好のポイント。"
+      },
+      {
+        "label": "予見管制室",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_foghorn_warden",
+            "weight": 100
+          },
+          {
+            "enemyId": "mob_salt_slinger",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_deep_crawler",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_salt_dead",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "古戦場中枢・観戦台（予見の軍師・魔将『エリゴス』）",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_boss_forneus",
+            "weight": 100
+          }
+        ],
+        "isFinal": true,
+        "isBossNode": true,
+        "beforeScenarioId": "sc_08_forneus_pre"
+      }
+    ],
+    "chapterName": "霧雨の古戦場"
+  },
+  {
+    "id": "exp_spore_path",
+    "name": "検疫の外壁",
+    "act": 3,
+    "storyNo": "3-1",
+    "recommendedLv": 18,
+    "category": "story",
+    "focusLabel": "腐食薬の傘・焼却炉の繊維・毒対策",
+    "description": "腐食の廃都への入口。腐食獣と毒花の毒を受け流し、焼却炉の巨躯の再生を上回って崩す。",
+    "scavengePool": [
+      "mat_poison_cap",
+      "mat_mycelium_fiber",
+      "del_spore_sample"
+    ],
+    "steps": [
+      {
+        "label": "検疫の外壁入口",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_spore_beast",
+            "weight": 60
+          },
+          {
+            "enemyId": "mob_poison_flower",
+            "weight": 40
+          },
+          {
+            "enemyId": "mob_parasite_carapace",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_swamp_leech",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "倒れた巨木の陰",
+        "type": "branch",
+        "desc": "腐食の薄い場所。態勢を整えるか、素材を漁るか選べる。"
+      },
+      {
+        "label": "腐食薬の群生地",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_poison_flower",
+            "weight": 55
+          },
+          {
+            "enemyId": "mob_spore_beast",
+            "weight": 45
+          },
+          {
+            "enemyId": "mob_parasite_carapace",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_swamp_leech",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "焼却炉の巨躯（中ボス）",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_mycelium_brute",
+            "weight": 100
+          }
+        ],
+        "isFinal": true
+      }
+    ],
+    "chapterName": "腐食の廃都"
+  },
+  {
+    "id": "exp_fallen_village",
+    "name": "沈黙の診療街",
+    "act": 3,
+    "storyNo": "3-2",
+    "recommendedLv": 19,
+    "category": "story",
+    "focusLabel": "記録板・隔離区の護符",
+    "description": "隔離された民が暮らした集落跡。検疫甲殻を退け、隔離区の長を鎮める。",
+    "scavengePool": [
+      "mat_mycelium_fiber",
+      "del_nameless_charm",
+      "del_village_record"
+    ],
+    "steps": [
+      {
+        "label": "集落跡の門",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_parasite_carapace",
+            "weight": 60
+          },
+          {
+            "enemyId": "mob_spore_beast",
+            "weight": 40
+          },
+          {
+            "enemyId": "mob_poison_flower",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_swamp_leech",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "空き家の竈",
+        "type": "branch",
+        "desc": "まだ温かい竈。態勢を整えるか、資材を漁るか選べる。"
+      },
+      {
+        "label": "倒木の広場",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_parasite_carapace",
+            "weight": 50
+          },
+          {
+            "enemyId": "mob_poison_flower",
+            "weight": 50
+          },
+          {
+            "enemyId": "mob_spore_beast",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_swamp_leech",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "隔離区の長（中ボス）",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_parasitized_elder",
+            "weight": 100
+          }
+        ],
+        "isFinal": true
+      }
+    ],
+    "chapterName": "腐食の廃都"
+  },
+  {
+    "id": "exp_poison_swamp",
+    "name": "薬液の排水渠",
+    "act": 3,
+    "storyNo": "3-3",
+    "recommendedLv": 20,
+    "category": "story",
+    "focusLabel": "検疫殻片・薬液核",
+    "description": "薬液を渡る唯一の渡し場。排水渠の蛭と渡し守の瘴気を、毒耐性装備で受け切って進む。",
+    "scavengePool": [
+      "mat_poison_cap",
+      "mat_parasite_shell",
+      "del_spore_sample"
+    ],
+    "steps": [
+      {
+        "label": "沼のほとり",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_swamp_leech",
+            "weight": 60
+          },
+          {
+            "enemyId": "mob_poison_flower",
+            "weight": 40
+          },
+          {
+            "enemyId": "mob_parasite_carapace",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_miasma_wraith",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "渡し小屋の裏",
+        "type": "branch",
+        "desc": "瘴気の薄い場所。態勢を整えるか、資材を漁るか選べる。"
+      },
+      {
+        "label": "沈んだ桟橋",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_swamp_leech",
+            "weight": 50
+          },
+          {
+            "enemyId": "mob_parasite_carapace",
+            "weight": 50
+          },
+          {
+            "enemyId": "mob_miasma_wraith",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_poison_flower",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "薬液の渡し守（中ボス）",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_swamp_ferryman",
+            "weight": 100
+          }
+        ],
+        "isFinal": true
+      }
+    ],
+    "chapterName": "腐食の廃都"
+  },
+  {
+    "id": "exp_mycelium_corridor",
+    "name": "焼却炉前広場",
+    "act": 3,
+    "storyNo": "3-4",
+    "recommendedLv": 21,
+    "category": "story",
+    "focusLabel": "薬液核・回復強化素材",
+    "description": "大樹の根が張る地下回廊。瘴気の亡霊をかわし、焼却炉の女王の再生を断つ。",
+    "scavengePool": [
+      "mat_mycelium_fiber",
+      "mat_sap_core",
+      "del_village_record"
+    ],
+    "steps": [
+      {
+        "label": "回廊の入口",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_miasma_wraith",
+            "weight": 60
+          },
+          {
+            "enemyId": "mob_parasite_carapace",
+            "weight": 40
+          },
+          {
+            "enemyId": "mob_swamp_leech",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_root_warden",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "焼却の泉",
+        "type": "branch",
+        "desc": "澄んだ泉が湧いている。態勢を整えるか、素材を漁るか選べる。"
+      },
+      {
+        "label": "根の迷路",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_miasma_wraith",
+            "weight": 50
+          },
+          {
+            "enemyId": "mob_swamp_leech",
+            "weight": 50
+          },
+          {
+            "enemyId": "mob_root_warden",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_parasite_carapace",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "焼却炉の女王（中ボス）",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_mycelium_queen",
+            "weight": 100
+          }
+        ],
+        "isFinal": true
+      }
+    ],
+    "chapterName": "腐食の廃都"
+  },
+  {
+    "id": "exp_great_tree_heart",
+    "name": "隔離塔・最上層",
+    "act": 3,
+    "storyNo": "3-5",
+    "recommendedLv": 22,
+    "category": "story",
+    "focusLabel": "魔将決戦",
+    "description": "薬液の霧が立ち込める隔離塔の最上層。剪定官バティンの浄化を拒み、不良品の烙印を砕け。",
+    "scavengePool": [
+      "mat_sap_core",
+      "mat_parasite_shell",
+      "mat_mycelium_fiber"
+    ],
+    "steps": [
+      {
+        "label": "大樹の根元",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_root_warden",
+            "weight": 60
+          },
+          {
+            "enemyId": "mob_miasma_wraith",
+            "weight": 40
+          },
+          {
+            "enemyId": "mob_swamp_leech",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_parasite_carapace",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "心臓部への空洞",
+        "type": "branch",
+        "desc": "大樹の鼓動が近い。バティン決戦の前にHP・MPを整える絶好のポイント。"
+      },
+      {
+        "label": "根の祭壇",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_mycelium_queen",
+            "weight": 100
+          },
+          {
+            "enemyId": "mob_root_warden",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_miasma_wraith",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_swamp_leech",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "隔離塔・最上層（剪定官・魔将『バティン』）",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_boss_buer",
+            "weight": 100
+          }
+        ],
+        "isFinal": true,
+        "isBossNode": true,
+        "beforeScenarioId": "sc_13_buer_pre"
+      }
+    ],
+    "chapterName": "腐食の廃都"
+  },
+  {
+    "id": "exp_caravan_road",
+    "name": "血錆の闘技外縁",
+    "act": 4,
+    "storyNo": "4-1",
+    "recommendedLv": 25,
+    "category": "story",
+    "focusLabel": "血錆ガラス・闘技場の鈴・火対策",
+    "description": "紅蓮の狂宴場への入口。闘技場の獣と狂宴の監視機の灼熱を受け流し、闘技場の番人を崩す。",
+    "scavengePool": [
+      "mat_heat_glass",
+      "mat_caravan_bell",
+      "del_caravan_ledger"
+    ],
+    "steps": [
+      {
+        "label": "闘技場路の入口",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_sand_beast",
+            "weight": 60
+          },
+          {
+            "enemyId": "mob_heat_drone",
+            "weight": 40
+          },
+          {
+            "enemyId": "mob_canal_serpent",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_glass_scorpion",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "朽ちた荷車の陰",
+        "type": "branch",
+        "desc": "日陰で一息つける。態勢を整えるか、資材を漁るか選べる。"
+      },
+      {
+        "label": "血錆の吹き溜まり",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_heat_drone",
+            "weight": 55
+          },
+          {
+            "enemyId": "mob_sand_beast",
+            "weight": 45
+          },
+          {
+            "enemyId": "mob_canal_serpent",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_glass_scorpion",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "闘技場の番人（中ボス）",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_dune_warden",
+            "weight": 100
+          }
+        ],
+        "isFinal": true
+      }
+    ],
+    "chapterName": "紅蓮の狂宴場"
+  },
+  {
+    "id": "exp_buried_canal",
+    "name": "狂騒の地下回廊",
+    "act": 4,
+    "storyNo": "4-2",
+    "recommendedLv": 26,
+    "category": "story",
+    "focusLabel": "狂宴場の薬草・紅蓮片",
+    "description": "砂に埋もれた古い水路。水はもう流れていないが、守り手の熱線だけが今も堰を守っている。",
+    "scavengePool": [
+      "mat_caravan_bell",
+      "mat_heat_glass",
+      "del_dried_herb"
+    ],
+    "steps": [
+      {
+        "label": "水路の取水口",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_canal_serpent",
+            "weight": 60
+          },
+          {
+            "enemyId": "mob_sand_beast",
+            "weight": 40
+          },
+          {
+            "enemyId": "mob_heat_drone",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_glass_scorpion",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "干上がった貯水槽",
+        "type": "branch",
+        "desc": "槽の底は涼しい。態勢を整えるか、薬草を漁るか選べる。"
+      },
+      {
+        "label": "崩れた石橋",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_canal_serpent",
+            "weight": 50
+          },
+          {
+            "enemyId": "mob_heat_drone",
+            "weight": 50
+          },
+          {
+            "enemyId": "mob_sand_beast",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_glass_scorpion",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "鎖の守り手（中ボス）",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_canal_keeper",
+            "weight": 100
+          }
+        ],
+        "isFinal": true
+      }
+    ],
+    "chapterName": "紅蓮の狂宴場"
+  },
+  {
+    "id": "exp_glass_dunes",
+    "name": "処刑人の控室",
+    "act": 4,
+    "storyNo": "4-3",
+    "recommendedLv": 27,
+    "category": "story",
+    "focusLabel": "血錆の砂・会心素材",
+    "description": "熱でガラス化した砂丘が光を乱反射する。血錆の蠍と狂気の影に惑わされず、巨像を砕け。",
+    "scavengePool": [
+      "mat_heat_glass",
+      "mat_mirage_sand",
+      "del_market_coin"
+    ],
+    "steps": [
+      {
+        "label": "ガラス砂の斜面",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_glass_scorpion",
+            "weight": 60
+          },
+          {
+            "enemyId": "mob_heat_drone",
+            "weight": 40
+          },
+          {
+            "enemyId": "mob_canal_serpent",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_mirage_shade",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "岩陰の泉跡",
+        "type": "branch",
+        "desc": "干上がった泉跡。態勢を整えるか、素材を漁るか選べる。"
+      },
+      {
+        "label": "陽炎の稜線",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_mirage_shade",
+            "weight": 55
+          },
+          {
+            "enemyId": "mob_glass_scorpion",
+            "weight": 45
+          },
+          {
+            "enemyId": "mob_sun_guardian",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_canal_serpent",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "処刑人の巨像（中ボス）",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_glass_golem",
+            "weight": 100
+          }
+        ],
+        "isFinal": true
+      }
+    ],
+    "chapterName": "紅蓮の狂宴場"
+  },
+  {
+    "id": "exp_mirage_market",
+    "name": "鎖の円形舞台",
+    "act": 4,
+    "storyNo": "4-4",
+    "recommendedLv": 28,
+    "category": "story",
+    "focusLabel": "古銭・紅蓮片",
+    "description": "実在しないはずの市場の跡。狂気の影が行き交い、幻影主が値切り損ねた客を待っている。",
+    "scavengePool": [
+      "mat_mirage_sand",
+      "mat_caravan_bell",
+      "del_market_coin"
+    ],
+    "steps": [
+      {
+        "label": "市場跡の大通り",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_mirage_shade",
+            "weight": 60
+          },
+          {
+            "enemyId": "mob_glass_scorpion",
+            "weight": 40
+          },
+          {
+            "enemyId": "mob_sun_guardian",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_canal_serpent",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "幻の天幕の裏",
+        "type": "branch",
+        "desc": "天幕の影は涼しい。態勢を整えるか、古銭を漁るか選べる。"
+      },
+      {
+        "label": "消えた屋台の列",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_mirage_shade",
+            "weight": 50
+          },
+          {
+            "enemyId": "mob_heat_drone",
+            "weight": 50
+          },
+          {
+            "enemyId": "mob_glass_scorpion",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_sun_guardian",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "円形舞台の幻影主（中ボス）",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_market_phantom",
+            "weight": 100
+          }
+        ],
+        "isFinal": true
+      }
+    ],
+    "chapterName": "紅蓮の狂宴場"
+  },
+  {
+    "id": "exp_solar_temple",
+    "name": "紅蓮の玉座",
+    "act": 4,
+    "storyNo": "4-5",
+    "recommendedLv": 29,
+    "category": "story",
+    "focusLabel": "魔将決戦",
+    "description": "血錆に染まった闘技場の最奥。狂乱の魔将アンドラスの瘴気に狂わず、正気の手綱を握り直せ。",
+    "scavengePool": [
+      "mat_solar_shard",
+      "mat_mirage_sand",
+      "mat_heat_glass"
+    ],
+    "steps": [
+      {
+        "label": "神殿の参道",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_sun_guardian",
+            "weight": 60
+          },
+          {
+            "enemyId": "mob_mirage_shade",
+            "weight": 40
+          },
+          {
+            "enemyId": "mob_glass_scorpion",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_canal_serpent",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "炉前の回廊",
+        "type": "branch",
+        "desc": "紅蓮炉の熱が近い。アンドラス決戦の前にHP・MPを整える絶好のポイント。"
+      },
+      {
+        "label": "幻影の祭壇",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_market_phantom",
+            "weight": 100
+          },
+          {
+            "enemyId": "mob_sun_guardian",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_mirage_shade",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_glass_scorpion",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "紅蓮の玉座（狂乱の魔将『アンドラス』）",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_boss_gaap",
+            "weight": 100
+          }
+        ],
+        "isFinal": true,
+        "isBossNode": true,
+        "beforeScenarioId": "sc_18_gaap_pre"
+      }
+    ],
+    "chapterName": "紅蓮の狂宴場"
+  },
+  {
+    "id": "exp_frozen_gate",
+    "name": "採掘の縦坑",
+    "act": 5,
+    "storyNo": "5-1",
+    "recommendedLv": 32,
+    "category": "story",
+    "focusLabel": "白銀の鋳柱・灼熱対策",
+    "description": "白銀の刻印炉の城門。採掘斥候と重装兵の炉熱を受け流し、縦坑の石像を砕く。",
+    "scavengePool": [
+      "mat_frost_pillar",
+      "mat_frozen_ink",
+      "del_merchant_keepsake"
+    ],
+    "steps": [
+      {
+        "label": "炉口の熱風",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_frost_scout",
+            "weight": 60
+          },
+          {
+            "enemyId": "mob_frozen_heavy",
+            "weight": 40
+          },
+          {
+            "enemyId": "mob_frozen_merchant",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_record_drone",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "門番の詰所跡",
+        "type": "branch",
+        "desc": "詰所跡は炉熱が弱い。態勢を整えるか、資材を漁るか選べる。"
+      },
+      {
+        "label": "鋳柱の壁",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_frozen_heavy",
+            "weight": 55
+          },
+          {
+            "enemyId": "mob_frost_scout",
+            "weight": 45
+          },
+          {
+            "enemyId": "mob_frozen_merchant",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_record_drone",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "縦坑の石像（中ボス）",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_gate_ice_statue",
+            "weight": 100
+          }
+        ],
+        "isFinal": true
+      }
+    ],
+    "chapterName": "白銀の刻印炉"
+  },
+  {
+    "id": "exp_still_market",
+    "name": "溶鉄の運河",
+    "act": 5,
+    "storyNo": "5-2",
+    "recommendedLv": 33,
+    "category": "story",
+    "focusLabel": "溶鉄インク・選別ドローン",
+    "description": "溶鉄の運河沿いの選別場。選別ドローンの書き換えに備え、管理者の選別を退けろ。",
+    "scavengePool": [
+      "mat_frozen_ink",
+      "mat_frost_pillar",
+      "del_frozen_ledger"
+    ],
+    "steps": [
+      {
+        "label": "溶鉄の桟橋",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_frozen_merchant",
+            "weight": 60
+          },
+          {
+            "enemyId": "mob_frost_scout",
+            "weight": 40
+          },
+          {
+            "enemyId": "mob_frozen_heavy",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_record_drone",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "鋳型置場の裏",
+        "type": "branch",
+        "desc": "鋳型の影は熱気が弱い。態勢を整えるか、遺品を漁るか選べる。"
+      },
+      {
+        "label": "選別ドローンの巡回路",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_record_drone",
+            "weight": 55
+          },
+          {
+            "enemyId": "mob_frozen_merchant",
+            "weight": 45
+          },
+          {
+            "enemyId": "mob_knowledge_remnant",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_burst_ice_statue",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "選別場の管理者（中ボス）",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_still_market_master",
+            "weight": 100
+          }
+        ],
+        "isFinal": true
+      }
+    ],
+    "chapterName": "白銀の刻印炉"
+  },
+  {
+    "id": "exp_frozen_library",
+    "name": "刻印選別場",
+    "act": 5,
+    "storyNo": "5-3",
+    "recommendedLv": 34,
+    "category": "story",
+    "focusLabel": "破損した記憶板・封印対策",
+    "description": "刻印選別の墓場。刻印の残滓の封印と鋳型ゴーレムの型送りを退けろ。",
+    "scavengePool": [
+      "mat_memory_plate",
+      "mat_frozen_ink",
+      "del_banned_index"
+    ],
+    "steps": [
+      {
+        "label": "選別場の入口",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_knowledge_remnant",
+            "weight": 60
+          },
+          {
+            "enemyId": "mob_record_drone",
+            "weight": 40
+          },
+          {
+            "enemyId": "mob_frozen_merchant",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_burst_ice_statue",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "選別室の残り火",
+        "type": "branch",
+        "desc": "炉の余熱が残る。態勢を整えるか、選別札を漁るか選べる。"
+      },
+      {
+        "label": "鋳型庫の通路",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_knowledge_remnant",
+            "weight": 50
+          },
+          {
+            "enemyId": "mob_burst_ice_statue",
+            "weight": 50
+          },
+          {
+            "enemyId": "mob_record_drone",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_frozen_merchant",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "鋳型ゴーレム（中ボス）",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_librarian_golem",
+            "weight": 100
+          }
+        ],
+        "isFinal": true
+      }
+    ],
+    "chapterName": "白銀の刻印炉"
+  },
+  {
+    "id": "exp_palace_corridor",
+    "name": "炉心制御橋",
+    "act": 5,
+    "storyNo": "5-4",
+    "recommendedLv": 35,
+    "category": "story",
+    "focusLabel": "刻印炉の紋章・炉心核",
+    "description": "永遠に終わらない警備の回廊。爆発する鋳像をいなし、炉心騎士の誓いを解け。",
+    "scavengePool": [
+      "mat_palace_crest",
+      "mat_ice_core",
+      "mat_frost_pillar"
+    ],
+    "steps": [
+      {
+        "label": "回廊の入口",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_burst_ice_statue",
+            "weight": 55
+          },
+          {
+            "enemyId": "mob_record_drone",
+            "weight": 45
+          },
+          {
+            "enemyId": "mob_knowledge_remnant",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_frozen_merchant",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "謁見の間手前",
+        "type": "branch",
+        "desc": "第一刻印炉・中枢が近い。態勢を整えるか、紋章を漁るか選べる。"
+      },
+      {
+        "label": "警備の巡回路",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_frozen_heavy",
+            "weight": 50
+          },
+          {
+            "enemyId": "mob_knowledge_remnant",
+            "weight": 50
+          },
+          {
+            "enemyId": "mob_record_drone",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_frozen_merchant",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "炉心騎士（中ボス）",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_palace_knight",
+            "weight": 100
+          }
+        ],
+        "isFinal": true
+      }
+    ],
+    "chapterName": "白銀の刻印炉"
+  },
+  {
+    "id": "exp_frozen_throne",
+    "name": "第一刻印炉・中枢",
+    "act": 5,
+    "storyNo": "5-5",
+    "recommendedLv": 36,
+    "category": "story",
+    "focusLabel": "魔将決戦",
+    "description": "白熱する巨大溶炉の中枢。鋳造官マルファスの慈悲の鋳型を砕き、第一刻印炉を止めよ。",
+    "scavengePool": [
+      "mat_ice_core",
+      "mat_palace_crest",
+      "mat_memory_plate"
+    ],
+    "steps": [
+      {
+        "label": "炉心回廊",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_burst_ice_statue",
+            "weight": 55
+          },
+          {
+            "enemyId": "mob_record_drone",
+            "weight": 45
+          },
+          {
+            "enemyId": "mob_knowledge_remnant",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_frozen_merchant",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "第一刻印炉・中枢の前室",
+        "type": "branch",
+        "desc": "マルファス決戦の前にHP・MPを整える絶好のポイント。"
+      },
+      {
+        "label": "鋳型の祭壇",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_palace_knight",
+            "weight": 100
+          },
+          {
+            "enemyId": "mob_burst_ice_statue",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_record_drone",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_knowledge_remnant",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "第一刻印炉・中枢（鋳造官・魔将『マルファス』）",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_boss_gremory",
+            "weight": 100
+          }
+        ],
+        "isFinal": true,
+        "isBossNode": true,
+        "beforeScenarioId": "sc_23_gremory_pre"
+      }
+    ],
+    "chapterName": "白銀の刻印炉"
+  },
+  {
+    "id": "exp_lift_tower",
+    "name": "氷結した書庫門",
+    "act": 6,
+    "storyNo": "6-1",
+    "recommendedLv": 39,
+    "category": "story",
+    "focusLabel": "氷晶石・凍傷対策",
+    "description": "凍てつく記録廊へ続く氷結した書庫門。氷精の残骸と書庫の警備兵の凍傷を受け流し、守衛を退けろ。",
+    "scavengePool": [
+      "mat_float_stone",
+      "mat_wind_feather",
+      "del_maintenance_oil"
+    ],
+    "steps": [
+      {
+        "label": "吹き込む冷気",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_wind_sprite",
+            "weight": 60
+          },
+          {
+            "enemyId": "mob_steam_deck",
+            "weight": 40
+          },
+          {
+            "enemyId": "mob_gale_wyvern",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_tracking_drone",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "整備用足場",
+        "type": "branch",
+        "desc": "書架の陰は冷気が弱い。態勢を整えるか、資材を漁るか選べる。"
+      },
+      {
+        "label": "氷結の書架路",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_steam_deck",
+            "weight": 55
+          },
+          {
+            "enemyId": "mob_wind_sprite",
+            "weight": 45
+          },
+          {
+            "enemyId": "mob_gale_wyvern",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_tracking_drone",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "書庫門の守衛（中ボス）",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_lift_warden",
+            "weight": 100
+          }
+        ],
+        "isFinal": true
+      }
+    ],
+    "chapterName": "凍てつく記録廊"
+  },
+  {
+    "id": "exp_wind_deck",
+    "name": "削除された年表廊",
+    "act": 6,
+    "storyNo": "6-2",
+    "recommendedLv": 40,
+    "category": "story",
+    "focusLabel": "氷結羽・回避対策",
+    "description": "凍てつく年表廊。氷結の翼竜の高回避と検閲追尾機の追尾を、命中と速度で上回れ。",
+    "scavengePool": [
+      "mat_wind_feather",
+      "mat_float_stone",
+      "del_wing_fragment"
+    ],
+    "steps": [
+      {
+        "label": "年表廊の吹雪",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_gale_wyvern",
+            "weight": 60
+          },
+          {
+            "enemyId": "mob_wind_sprite",
+            "weight": 40
+          },
+          {
+            "enemyId": "mob_steam_deck",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_tracking_drone",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "書架の物陰",
+        "type": "branch",
+        "desc": "物陰で息を整えられる。態勢を整えるか、氷晶片を漁るか選べる。"
+      },
+      {
+        "label": "追尾機の巡回路",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_tracking_drone",
+            "weight": 55
+          },
+          {
+            "enemyId": "mob_gale_wyvern",
+            "weight": 45
+          },
+          {
+            "enemyId": "mob_cyclone_beast",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_gatling",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "年表廊の管理者（中ボス）",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_deck_captain",
+            "weight": 100
+          }
+        ],
+        "isFinal": true
+      }
+    ],
+    "chapterName": "凍てつく記録廊"
+  },
+  {
+    "id": "exp_engine_wing",
+    "name": "記憶の沈殿池",
+    "act": 6,
+    "storyNo": "6-3",
+    "recommendedLv": 41,
+    "category": "story",
+    "focusLabel": "凍結弁・記録保存油",
+    "description": "振動する記憶の沈殿池。吹雪の魔獣と守護者の凍傷を退け、沈殿池の封印を解け。",
+    "scavengePool": [
+      "mat_pressure_valve",
+      "mat_pure_oil",
+      "del_maintenance_oil"
+    ],
+    "steps": [
+      {
+        "label": "沈殿池の軋み",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_cyclone_beast",
+            "weight": 60
+          },
+          {
+            "enemyId": "mob_tracking_drone",
+            "weight": 40
+          },
+          {
+            "enemyId": "mob_gale_wyvern",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_gatling",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "冷却水の水槽脇",
+        "type": "branch",
+        "desc": "冷気で熱を逃がせる。態勢を整えるか、凍結弁を漁るか選べる。"
+      },
+      {
+        "label": "凍結配管の回廊",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_steam_deck",
+            "weight": 50
+          },
+          {
+            "enemyId": "mob_cyclone_beast",
+            "weight": 50
+          },
+          {
+            "enemyId": "mob_tracking_drone",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_gale_wyvern",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "沈殿池の守護者（中ボス）",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_engine_guardian",
+            "weight": 100
+          }
+        ],
+        "isFinal": true
+      }
+    ],
+    "chapterName": "凍てつく記録廊"
+  },
+  {
+    "id": "exp_cloud_battery",
+    "name": "検閲官の審問室",
+    "act": 6,
+    "storyNo": "6-4",
+    "recommendedLv": 42,
+    "category": "story",
+    "focusLabel": "書庫のボルト・暗号鍵",
+    "description": "零度の書架を見下ろす砲台群。検閲ガトリングの掃射をいなし、砲台長の主砲を封じろ。",
+    "scavengePool": [
+      "mat_fortress_bolt",
+      "mat_pure_oil",
+      "del_cipher_key"
+    ],
+    "steps": [
+      {
+        "label": "砲台への連絡橋",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_gatling",
+            "weight": 55
+          },
+          {
+            "enemyId": "mob_gale_wyvern",
+            "weight": 45
+          },
+          {
+            "enemyId": "mob_tracking_drone",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_cyclone_beast",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "弾薬庫の陰",
+        "type": "branch",
+        "desc": "零度の記録中枢が近い。態勢を整えるか、暗号鍵を漁るか選べる。"
+      },
+      {
+        "label": "迎撃網の只中",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_tracking_drone",
+            "weight": 50
+          },
+          {
+            "enemyId": "mob_gatling",
+            "weight": 50
+          },
+          {
+            "enemyId": "mob_cyclone_beast",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_gale_wyvern",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "審問室の砲台長（中ボス）",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_cloud_cannon",
+            "weight": 100
+          }
+        ],
+        "isFinal": true
+      }
+    ],
+    "chapterName": "凍てつく記録廊"
+  },
+  {
+    "id": "exp_command_dome",
+    "name": "零度の記録中枢",
+    "act": 6,
+    "storyNo": "6-5",
+    "recommendedLv": 43,
+    "category": "story",
+    "focusLabel": "魔将決戦",
+    "description": "氷晶の書架が連なる零度の中枢。書記官フォルネウスの検閲を破り、千年前の歴史を解き放て。",
+    "scavengePool": [
+      "mat_fortress_bolt",
+      "mat_wind_feather",
+      "mat_pressure_valve"
+    ],
+    "steps": [
+      {
+        "label": "氷晶の階段",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_gatling",
+            "weight": 55
+          },
+          {
+            "enemyId": "mob_cyclone_beast",
+            "weight": 45
+          },
+          {
+            "enemyId": "mob_tracking_drone",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_gale_wyvern",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "零度の記録中枢の前室",
+        "type": "branch",
+        "desc": "フォルネウス決戦の前にHP・MPを整える絶好のポイント。"
+      },
+      {
+        "label": "検閲の記録室",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_cloud_cannon",
+            "weight": 100
+          },
+          {
+            "enemyId": "mob_gatling",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_tracking_drone",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_cyclone_beast",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "零度の記録中枢（書記官・魔将『フォルネウス』）",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_boss_andras",
+            "weight": 100
+          }
+        ],
+        "isFinal": true,
+        "isBossNode": true,
+        "beforeScenarioId": "sc_28_andras_pre"
+      }
+    ],
+    "chapterName": "凍てつく記録廊"
+  },
+  {
+    "id": "exp_pit_village",
+    "name": "無名戦士の参道",
+    "act": 7,
+    "storyNo": "7-1",
+    "recommendedLv": 46,
+    "category": "story",
+    "focusLabel": "英霊の黒鉄・重圧対策",
+    "description": "黒鉄の英霊墓の入口に残る集落跡。錆びた英霊兵と黒鉄の亀の重圧を受け止め、門番を退けろ。",
+    "scavengePool": [
+      "mat_deep_ore",
+      "mat_core_coal",
+      "del_miner_tag"
+    ],
+    "steps": [
+      {
+        "label": "崩れた坑口",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_rusted_miner",
+            "weight": 60
+          },
+          {
+            "enemyId": "mob_lava_turtle",
+            "weight": 40
+          },
+          {
+            "enemyId": "mob_shadow_slave",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_core_drone",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "集落跡の井戸端",
+        "type": "branch",
+        "desc": "井戸の水はまだ冷たい。態勢を整えるか、認識票を漁るか選べる。"
+      },
+      {
+        "label": "英霊兵小屋の並び",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_lava_turtle",
+            "weight": 50
+          },
+          {
+            "enemyId": "mob_rusted_miner",
+            "weight": 50
+          },
+          {
+            "enemyId": "mob_shadow_slave",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_core_drone",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "参道の門番（中ボス）",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_pit_gatekeeper",
+            "weight": 100
+          }
+        ],
+        "isFinal": true
+      }
+    ],
+    "chapterName": "黒鉄の英霊墓"
+  },
+  {
+    "id": "exp_mining_rail",
+    "name": "折れぬ槍の林",
+    "act": 7,
+    "storyNo": "7-2",
+    "recommendedLv": 47,
+    "category": "story",
+    "focusLabel": "黒鉄・連撃対策",
+    "description": "闇に沈む折れぬ槍の林。闇影の従兵の連撃と祭壇ドローンの火炎を退け、槍林の機殻を止めろ。",
+    "scavengePool": [
+      "mat_deep_ore",
+      "mat_miner_lamp",
+      "del_old_chain"
+    ],
+    "steps": [
+      {
+        "label": "錆びた軌道",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_shadow_slave",
+            "weight": 60
+          },
+          {
+            "enemyId": "mob_rusted_miner",
+            "weight": 40
+          },
+          {
+            "enemyId": "mob_lava_turtle",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_core_drone",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "軌道脇の待避所",
+        "type": "branch",
+        "desc": "待避所は重圧が弱い。態勢を整えるか、英霊の鎖を漁るか選べる。"
+      },
+      {
+        "label": "祭壇ドローンの巡回路",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_core_drone",
+            "weight": 55
+          },
+          {
+            "enemyId": "mob_shadow_slave",
+            "weight": 45
+          },
+          {
+            "enemyId": "mob_lava_lizard",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_gray_watcher",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "槍林の機殻（中ボス）",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_rail_driller",
+            "weight": 100
+          }
+        ],
+        "isFinal": true
+      }
+    ],
+    "chapterName": "黒鉄の英霊墓"
+  },
+  {
+    "id": "exp_lava_ferry",
+    "name": "騎士団の練兵跡",
+    "act": 7,
+    "storyNo": "7-3",
+    "recommendedLv": 48,
+    "category": "story",
+    "focusLabel": "英霊の結晶・炎対策",
+    "description": "黒鉄流を渡る石橋。墓守トカゲの灼熱と灰色の監視者の抹消を退け、渡し守を越えろ。",
+    "scavengePool": [
+      "mat_geothermal_crystal",
+      "mat_core_coal",
+      "del_ritual_ash"
+    ],
+    "steps": [
+      {
+        "label": "黒鉄流の石橋",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_lava_lizard",
+            "weight": 60
+          },
+          {
+            "enemyId": "mob_core_drone",
+            "weight": 40
+          },
+          {
+            "enemyId": "mob_shadow_slave",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_gray_watcher",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "冷えた岩陰",
+        "type": "branch",
+        "desc": "岩陰で熱を逃がせる。態勢を整えるか、英霊の結晶を漁るか選べる。"
+      },
+      {
+        "label": "監視者の見張り台",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_gray_watcher",
+            "weight": 55
+          },
+          {
+            "enemyId": "mob_lava_lizard",
+            "weight": 45
+          },
+          {
+            "enemyId": "mob_core_drone",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_shadow_slave",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "石橋の渡し守（中ボス）",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_lava_ferryman",
+            "weight": 100
+          }
+        ],
+        "isFinal": true
+      }
+    ],
+    "chapterName": "黒鉄の英霊墓"
+  },
+  {
+    "id": "exp_deep_altar",
+    "name": "決闘の石橋",
+    "act": 7,
+    "storyNo": "7-4",
+    "recommendedLv": 49,
+    "category": "story",
+    "focusLabel": "黒鉄・英霊の灰",
+    "description": "血筋の刻印が刻まれた祭壇。監視者と渡し守の残党を退け、英霊の祭司を解体しろ。",
+    "scavengePool": [
+      "mat_abyss_iron",
+      "mat_miner_lamp",
+      "del_ritual_ash"
+    ],
+    "steps": [
+      {
+        "label": "祭壇への石段",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_gray_watcher",
+            "weight": 55
+          },
+          {
+            "enemyId": "mob_shadow_slave",
+            "weight": 45
+          },
+          {
+            "enemyId": "mob_core_drone",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_lava_lizard",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "祭壇脇の祈祷所",
+        "type": "branch",
+        "desc": "炉心が近い。態勢を整えるか、英霊の灰を漁るか選べる。"
+      },
+      {
+        "label": "刻印の回廊",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_lava_lizard",
+            "weight": 50
+          },
+          {
+            "enemyId": "mob_gray_watcher",
+            "weight": 50
+          },
+          {
+            "enemyId": "mob_core_drone",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_shadow_slave",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "決闘の石橋（中ボス：刻印兵レオン）",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_leon",
+            "weight": 100
+          }
+        ],
+        "isFinal": true,
+        "isBossNode": true
+      }
+    ],
+    "chapterName": "黒鉄の英霊墓"
+  },
+  {
+    "id": "exp_earth_core",
+    "name": "英霊の祭壇",
+    "act": 7,
+    "storyNo": "7-5",
+    "recommendedLv": 50,
+    "category": "story",
+    "focusLabel": "魔将決戦",
+    "description": "黒鉄の槍が林立する英霊の祭壇。孤高の武人キマリスと、型を超えた先を競え。",
+    "scavengePool": [
+      "mat_abyss_iron",
+      "mat_geothermal_crystal",
+      "mat_core_coal"
+    ],
+    "steps": [
+      {
+        "label": "炉心への下降路",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_core_drone",
+            "weight": 55
+          },
+          {
+            "enemyId": "mob_lava_lizard",
+            "weight": 45
+          },
+          {
+            "enemyId": "mob_shadow_slave",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_gray_watcher",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "炉心の前室",
+        "type": "branch",
+        "desc": "キマリス決戦の前にHP・MPを整える絶好のポイント。"
+      },
+      {
+        "label": "祭壇の残り火",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_soot_priest",
+            "weight": 100
+          },
+          {
+            "enemyId": "mob_gray_watcher",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_core_drone",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_lava_lizard",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "英霊の祭壇（孤高の武人・魔将『キマリス』）",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_boss_asmodeus",
+            "weight": 100
+          }
+        ],
+        "isFinal": true,
+        "isBossNode": true,
+        "beforeScenarioId": "sc_33_asmodeus_pre"
+      }
+    ],
+    "chapterName": "黒鉄の英霊墓"
+  },
+  {
+    "id": "exp_sleep_corridor",
+    "name": "白亜の巡礼路",
+    "act": 8,
+    "storyNo": "8-1",
+    "recommendedLv": 53,
+    "category": "story",
+    "focusLabel": "均等の糸・混乱対策",
+    "description": "眠りに沈む回廊。巡礼路の兵と均等の写し身の混乱を退け、回廊の番人を越えろ。",
+    "scavengePool": [
+      "mat_sleep_thread",
+      "mat_dream_glass",
+      "del_dream_ticket"
+    ],
+    "steps": [
+      {
+        "label": "薄明の回廊",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_dream_soldier",
+            "weight": 60
+          },
+          {
+            "enemyId": "mob_mirror_blank",
+            "weight": 40
+          },
+          {
+            "enemyId": "mob_inverted_shadow",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_glass_beast",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "回廊の休憩所",
+        "type": "branch",
+        "desc": "夢の中でも息は整う。態勢を整えるか、劇場券を漁るか選べる。"
+      },
+      {
+        "label": "鏡張りの廊下",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_mirror_blank",
+            "weight": 55
+          },
+          {
+            "enemyId": "mob_dream_soldier",
+            "weight": 45
+          },
+          {
+            "enemyId": "mob_inverted_shadow",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_glass_beast",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "均等回廊の番人（中ボス）",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_corridor_warden",
+            "weight": 100
+          }
+        ],
+        "isFinal": true
+      }
+    ],
+    "chapterName": "黄金の秤宮"
+  },
+  {
+    "id": "exp_mirror_hall",
+    "name": "均等の回廊",
+    "act": 8,
+    "storyNo": "8-2",
+    "recommendedLv": 54,
+    "category": "story",
+    "focusLabel": "天秤片・命中対策",
+    "description": "無数の鏡が並ぶ間。天秤の影の高回避と白亜の魔獣の硬さを、命中と破甲で崩せ。",
+    "scavengePool": [
+      "mat_mirror_shard",
+      "mat_dream_glass",
+      "del_dream_diary"
+    ],
+    "steps": [
+      {
+        "label": "鏡の迷路",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_inverted_shadow",
+            "weight": 60
+          },
+          {
+            "enemyId": "mob_mirror_blank",
+            "weight": 40
+          },
+          {
+            "enemyId": "mob_dream_soldier",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_glass_beast",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "割れた鏡の陰",
+        "type": "branch",
+        "desc": "鏡の陰は夢が薄い。態勢を整えるか、議事録の頁を漁るか選べる。"
+      },
+      {
+        "label": "硝子の獣道",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_glass_beast",
+            "weight": 55
+          },
+          {
+            "enemyId": "mob_inverted_shadow",
+            "weight": 45
+          },
+          {
+            "enemyId": "mob_dream_eater",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_mirror_blank",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "秤宮の騎士（中ボス）",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_mirror_knight",
+            "weight": 100
+          }
+        ],
+        "isFinal": true
+      }
+    ],
+    "chapterName": "黄金の秤宮"
+  },
+  {
+    "id": "exp_inverted_town",
+    "name": "歓声なき劇場",
+    "act": 8,
+    "storyNo": "8-3",
+    "recommendedLv": 55,
+    "category": "story",
+    "focusLabel": "幸福の残滓・天秤の硬貨",
+    "description": "天井に街が広がる歓声なき劇場。白亜の魔獣と影を退け、街長の書き換えを止めろ。",
+    "scavengePool": [
+      "mat_illusion_residue",
+      "mat_dream_glass",
+      "del_inverted_coin"
+    ],
+    "steps": [
+      {
+        "label": "歓声なき商店街",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_glass_beast",
+            "weight": 55
+          },
+          {
+            "enemyId": "mob_inverted_shadow",
+            "weight": 45
+          },
+          {
+            "enemyId": "mob_dream_eater",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_mirror_blank",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "天井の広場",
+        "type": "branch",
+        "desc": "重力が夢に寄っている。態勢を整えるか、天秤の硬貨を漁るか選べる。"
+      },
+      {
+        "label": "反転した市境界壁前",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_dream_soldier",
+            "weight": 50
+          },
+          {
+            "enemyId": "mob_glass_beast",
+            "weight": 50
+          },
+          {
+            "enemyId": "mob_inverted_shadow",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_dream_eater",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "歓声なき劇場長（中ボス）",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_inverted_mayor",
+            "weight": 100
+          }
+        ],
+        "isFinal": true
+      }
+    ],
+    "chapterName": "黄金の秤宮"
+  },
+  {
+    "id": "exp_dream_theater",
+    "name": "天秤の審判庭",
+    "act": 8,
+    "storyNo": "8-4",
+    "recommendedLv": 56,
+    "category": "story",
+    "focusLabel": "調停の角・封印対策",
+    "description": "終わらない芝居が続く劇場。幸福喰らいの封印と虚無の傀儡の抹消を退け、支配人を解体しろ。",
+    "scavengePool": [
+      "mat_dream_horn",
+      "mat_illusion_residue",
+      "del_dream_ticket"
+    ],
+    "steps": [
+      {
+        "label": "客席の闇",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_dream_eater",
+            "weight": 60
+          },
+          {
+            "enemyId": "mob_void_puppet",
+            "weight": 40
+          },
+          {
+            "enemyId": "mob_glass_beast",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_inverted_shadow",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "楽屋裏",
+        "type": "branch",
+        "desc": "黄金の議事堂が近い。態勢を整えるか、劇場券を漁るか選べる。"
+      },
+      {
+        "label": "舞台袖",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_void_puppet",
+            "weight": 55
+          },
+          {
+            "enemyId": "mob_dream_eater",
+            "weight": 45
+          },
+          {
+            "enemyId": "mob_glass_beast",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_inverted_shadow",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "劇場支配人（中ボス）",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_theater_director",
+            "weight": 100
+          }
+        ],
+        "isFinal": true
+      }
+    ],
+    "chapterName": "黄金の秤宮"
+  },
+  {
+    "id": "exp_blank_bedroom",
+    "name": "黄金の議事堂",
+    "act": 8,
+    "storyNo": "8-5",
+    "recommendedLv": 57,
+    "category": "story",
+    "focusLabel": "魔将決戦",
+    "description": "黄金の天秤が吊るされた白亜の議事堂。調停の宰相パイモンの問いに、転ぶ権利で応えよ。",
+    "scavengePool": [
+      "mat_dream_horn",
+      "mat_illusion_residue",
+      "mat_mirror_shard"
+    ],
+    "steps": [
+      {
+        "label": "寝室への廊下",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_void_puppet",
+            "weight": 55
+          },
+          {
+            "enemyId": "mob_dream_eater",
+            "weight": 45
+          },
+          {
+            "enemyId": "mob_glass_beast",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_inverted_shadow",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "寝室の前室",
+        "type": "branch",
+        "desc": "パイモン決戦の前にHP・MPを整える絶好のポイント。"
+      },
+      {
+        "label": "天秤の審判庭の残響",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_theater_director",
+            "weight": 100
+          },
+          {
+            "enemyId": "mob_void_puppet",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_dream_eater",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_glass_beast",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "黄金の議事堂（調停の宰相・魔将『パイモン』）",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_boss_belial",
+            "weight": 100
+          }
+        ],
+        "isFinal": true,
+        "isBossNode": true,
+        "beforeScenarioId": "sc_38_belial_pre"
+      }
+    ],
+    "chapterName": "黄金の秤宮"
+  },
+  {
+    "id": "exp_office_plaza",
+    "name": "六角の境界壁",
+    "act": 9,
+    "storyNo": "9-1",
+    "recommendedLv": 60,
+    "category": "story",
+    "focusLabel": "境界印・剥離対策",
+    "description": "幾何学の門の六角の境界壁。警備兵と監視ドローンの剥離を退け、法典執行兵を越えろ。",
+    "scavengePool": [
+      "mat_office_seal",
+      "mat_peel_blade",
+      "del_resident_registry"
+    ],
+    "steps": [
+      {
+        "label": "大理石の広場",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_office_guard",
+            "weight": 60
+          },
+          {
+            "enemyId": "mob_watch_drone",
+            "weight": 40
+          },
+          {
+            "enemyId": "mob_registry_drone",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_peel_worker",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "広場の柱廊",
+        "type": "branch",
+        "desc": "監視の視線が薄い。態勢を整えるか、律法記録を漁るか選べる。"
+      },
+      {
+        "label": "境界壁の正面階段",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_watch_drone",
+            "weight": 55
+          },
+          {
+            "enemyId": "mob_office_guard",
+            "weight": 45
+          },
+          {
+            "enemyId": "mob_registry_drone",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_peel_worker",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "法典執行兵（中ボス）",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_law_enforcer",
+            "weight": 100
+          }
+        ],
+        "isFinal": true
+      }
+    ],
+    "chapterName": "幾何学の門"
+  },
+  {
+    "id": "exp_registry_archive",
+    "name": "反転の迷宮層",
+    "act": 9,
+    "storyNo": "9-2",
+    "recommendedLv": 61,
+    "category": "story",
+    "focusLabel": "律法の頁・バフ消去対策",
+    "description": "剥がされた名前が眠る書庫。律法ドローンの抹消と剥離を退け、書庫長を解体しろ。",
+    "scavengePool": [
+      "mat_registry_page",
+      "mat_office_seal",
+      "del_resident_registry"
+    ],
+    "steps": [
+      {
+        "label": "紙片の舞う書庫",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_registry_drone",
+            "weight": 60
+          },
+          {
+            "enemyId": "mob_office_guard",
+            "weight": 40
+          },
+          {
+            "enemyId": "mob_watch_drone",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_peel_worker",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "書架の陰",
+        "type": "branch",
+        "desc": "律法の頁が散らばっている。態勢を整えるか、頁を漁るか選べる。"
+      },
+      {
+        "label": "抹消区画",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_watch_drone",
+            "weight": 50
+          },
+          {
+            "enemyId": "mob_registry_drone",
+            "weight": 50
+          },
+          {
+            "enemyId": "mob_office_guard",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_peel_worker",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "迷宮層の管理者（中ボス）",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_archive_keeper",
+            "weight": 100
+          }
+        ],
+        "isFinal": true
+      }
+    ],
+    "chapterName": "幾何学の門"
+  },
+  {
+    "id": "exp_peel_workshop",
+    "name": "律法の断頭橋",
+    "act": 9,
+    "storyNo": "9-3",
+    "recommendedLv": 62,
+    "category": "story",
+    "focusLabel": "律法刃・破甲対策",
+    "description": "名前を削ぎ落とす工場。結界工と解体人形を退け、増幅塔の主任の機械を止めろ。",
+    "scavengePool": [
+      "mat_peel_blade",
+      "mat_registry_page",
+      "del_broken_peeler"
+    ],
+    "steps": [
+      {
+        "label": "剥離機の列",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_peel_worker",
+            "weight": 60
+          },
+          {
+            "enemyId": "mob_dismantle_doll",
+            "weight": 40
+          },
+          {
+            "enemyId": "mob_inquisitor",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_registry_drone",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "工房の休憩所",
+        "type": "branch",
+        "desc": "薬品の臭いが薄い。態勢を整えるか、剥離機の部品を漁るか選べる。"
+      },
+      {
+        "label": "解体ライン",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_dismantle_doll",
+            "weight": 55
+          },
+          {
+            "enemyId": "mob_peel_worker",
+            "weight": 45
+          },
+          {
+            "enemyId": "mob_inquisitor",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_registry_drone",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "増幅塔の主任（中ボス）",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_peel_chief",
+            "weight": 100
+          }
+        ],
+        "isFinal": true
+      }
+    ],
+    "chapterName": "幾何学の門"
+  },
+  {
+    "id": "exp_judgment_hall",
+    "name": "結界増幅塔",
+    "act": 9,
+    "storyNo": "9-4",
+    "recommendedLv": 63,
+    "category": "story",
+    "focusLabel": "審判の墨・封印対策",
+    "description": "罪状を宣告される結界増幅塔。審問官の封印を退け、審判長の判決を覆せ。",
+    "scavengePool": [
+      "mat_judgment_ink",
+      "mat_registry_page",
+      "del_forbidden_code"
+    ],
+    "steps": [
+      {
+        "label": "宣告の回廊",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_inquisitor",
+            "weight": 60
+          },
+          {
+            "enemyId": "mob_dismantle_doll",
+            "weight": 40
+          },
+          {
+            "enemyId": "mob_peel_worker",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_registry_drone",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "傍聴席",
+        "type": "branch",
+        "desc": "幾何学の天門が近い。態勢を整えるか、禁制の法典を漁るか選べる。"
+      },
+      {
+        "label": "判決の壇上",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_inquisitor",
+            "weight": 55
+          },
+          {
+            "enemyId": "mob_registry_drone",
+            "weight": 45
+          },
+          {
+            "enemyId": "mob_dismantle_doll",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_peel_worker",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "審判長（中ボス）",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_chief_judge",
+            "weight": 100
+          }
+        ],
+        "isFinal": true
+      }
+    ],
+    "chapterName": "幾何学の門"
+  },
+  {
+    "id": "exp_director_office",
+    "name": "幾何学の天門",
+    "act": 9,
+    "storyNo": "9-5",
+    "recommendedLv": 64,
+    "category": "story",
+    "focusLabel": "幾何学の守門将決着・魔将決戦",
+    "description": "巨大な六角結界が脈打つ天門。律法の番人ベリアルの存在抹消を解体し、玉座への門を開け。",
+    "scavengePool": [
+      "mat_bael_sigil",
+      "mat_judgment_ink",
+      "mat_registry_page"
+    ],
+    "steps": [
+      {
+        "label": "幾何学の天門への廊下",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_inquisitor",
+            "weight": 55
+          },
+          {
+            "enemyId": "mob_registry_drone",
+            "weight": 45
+          },
+          {
+            "enemyId": "mob_dismantle_doll",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_peel_worker",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "幾何学の天門の前室",
+        "type": "branch",
+        "desc": "幾何学の守門将とベリアル決戦の前にHP・MPを整える絶好のポイント。"
+      },
+      {
+        "label": "幾何学の守門将（決着戦）",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_eligos",
+            "weight": 100
+          },
+          {
+            "enemyId": "mob_inquisitor",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_dismantle_doll",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_peel_worker",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "幾何学の天門（律法の番人・魔将『ベリアル』）",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_boss_bael",
+            "weight": 100
+          }
+        ],
+        "isFinal": true,
+        "isBossNode": true,
+        "beforeScenarioId": "sc_45_bael_pre"
+      }
+    ],
+    "chapterName": "幾何学の門"
+  },
+  {
+    "id": "exp_name_corridor",
+    "name": "空白の階段",
+    "act": 10,
+    "storyNo": "10-1",
+    "recommendedLv": 67,
+    "category": "story",
+    "focusLabel": "階段の記憶片・忘却対策",
+    "description": "魔将たちの記憶がこだまする回廊。名無しの群れと記憶の残影を退け、回廊の番人を越えろ。",
+    "scavengePool": [
+      "mat_memory_fragment",
+      "mat_return_page",
+      "del_forgotten_poem"
+    ],
+    "steps": [
+      {
+        "label": "記憶のこだまする回廊",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_nameless_swarm",
+            "weight": 55
+          },
+          {
+            "enemyId": "mob_memory_shadow",
+            "weight": 45
+          },
+          {
+            "enemyId": "mob_accumulation_machine",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_crystal_guardian",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "回廊の休憩所",
+        "type": "branch",
+        "desc": "魔将たちの残響が背中を押す。態勢を整えるか、忘れ去られた祈りを漁るか選べる。"
+      },
+      {
+        "label": "残影の間",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_memory_shadow",
+            "weight": 55
+          },
+          {
+            "enemyId": "mob_nameless_swarm",
+            "weight": 45
+          },
+          {
+            "enemyId": "mob_accumulation_machine",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_crystal_guardian",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "空白階段の番人（中ボス）",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_corridor_keeper",
+            "weight": 100
+          }
+        ],
+        "isFinal": true
+      }
+    ],
+    "chapterName": "白紙の玉座"
+  },
+  {
+    "id": "exp_accumulation_tower",
+    "name": "記憶の残響回廊",
+    "act": 10,
+    "storyNo": "10-2",
+    "recommendedLv": 69,
+    "category": "story",
+    "focusLabel": "調停の結晶・自己回復対策",
+    "description": "名前が結晶化して浮かぶ塔。調停機械の修復と結晶守護者の硬さを崩し、管理者を解体しろ。",
+    "scavengePool": [
+      "mat_accumulation_crystal",
+      "mat_memory_fragment",
+      "del_tower_core"
+    ],
+    "steps": [
+      {
+        "label": "結晶の浮かぶ塔",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_accumulation_machine",
+            "weight": 55
+          },
+          {
+            "enemyId": "mob_crystal_guardian",
+            "weight": 45
+          },
+          {
+            "enemyId": "mob_return_apostle",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_nameless_swarm",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "塔の踊り場",
+        "type": "branch",
+        "desc": "アスモダイの過去が刻まれている。態勢を整えるか、調停環の核を漁るか選べる。"
+      },
+      {
+        "label": "調停の間",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_crystal_guardian",
+            "weight": 55
+          },
+          {
+            "enemyId": "mob_accumulation_machine",
+            "weight": 45
+          },
+          {
+            "enemyId": "mob_return_apostle",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_nameless_swarm",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "調停環の管理者（中ボス）",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_tower_keeper",
+            "weight": 100
+          }
+        ],
+        "isFinal": true
+      }
+    ],
+    "chapterName": "白紙の玉座"
+  },
+  {
+    "id": "exp_return_hall",
+    "name": "第一調停環",
+    "act": 10,
+    "storyNo": "10-3",
+    "recommendedLv": 70,
+    "category": "story",
+    "focusLabel": "残響の頁・バフ消去対策",
+    "description": "奪った名前を保管する間。残響の使徒と記録の番人を退け、調停の祭司の儀式を止めろ。",
+    "scavengePool": [
+      "mat_return_page",
+      "mat_accumulation_crystal",
+      "del_return_sake"
+    ],
+    "steps": [
+      {
+        "label": "名前の保管庫",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_return_apostle",
+            "weight": 55
+          },
+          {
+            "enemyId": "mob_record_keeper",
+            "weight": 45
+          },
+          {
+            "enemyId": "mob_accumulation_machine",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_crystal_guardian",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "残響の祭壇",
+        "type": "branch",
+        "desc": "玉座が近い。態勢を整えるか、残響の神酒を漁るか選べる。"
+      },
+      {
+        "label": "記録の回廊",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_record_keeper",
+            "weight": 55
+          },
+          {
+            "enemyId": "mob_return_apostle",
+            "weight": 45
+          },
+          {
+            "enemyId": "mob_accumulation_machine",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_crystal_guardian",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "調停の祭司（中ボス）",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_return_priest",
+            "weight": 100
+          }
+        ],
+        "isFinal": true
+      }
+    ],
+    "chapterName": "白紙の玉座"
+  },
+  {
+    "id": "exp_throne_stairs",
+    "name": "第二調停環",
+    "act": 10,
+    "storyNo": "10-4",
+    "recommendedLv": 72,
+    "category": "story",
+    "focusLabel": "玉座の欠片・最終調整",
+    "description": "虚無に浮かぶ白い階段。記録の番人と残響の使徒を退け、玉座守護者を越えろ。",
+    "scavengePool": [
+      "mat_throne_shard",
+      "mat_return_page",
+      "del_return_sake"
+    ],
+    "steps": [
+      {
+        "label": "終わりなき白い階段",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_record_keeper",
+            "weight": 55
+          },
+          {
+            "enemyId": "mob_memory_shadow",
+            "weight": 45
+          },
+          {
+            "enemyId": "mob_return_apostle",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_accumulation_machine",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "階段の踊り場",
+        "type": "branch",
+        "desc": "最終決戦の前にHP・MPを整える絶好のポイント。"
+      },
+      {
+        "label": "玉座の前庭",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_return_apostle",
+            "weight": 50
+          },
+          {
+            "enemyId": "mob_crystal_guardian",
+            "weight": 50
+          },
+          {
+            "enemyId": "mob_accumulation_machine",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_record_keeper",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "玉座守護者（中ボス）",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_throne_guardian",
+            "weight": 100
+          }
+        ],
+        "isFinal": true
+      }
+    ],
+    "chapterName": "白紙の玉座"
+  },
+  {
+    "id": "exp_blank_throne",
+    "name": "幾何学の玉座・終極",
+    "act": 10,
+    "storyNo": "10-5",
+    "recommendedLv": 74,
+    "category": "story",
+    "focusLabel": "最終決戦",
+    "description": "虚空の中心に浮かぶ幾何学の玉座。調停の魔神王アスモダイの設計図を破り、白紙に最初の一行を刻め。",
+    "scavengePool": [
+      "mat_nameless_crown",
+      "mat_throne_shard",
+      "mat_return_page"
+    ],
+    "steps": [
+      {
+        "label": "玉座への回廊",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_record_keeper",
+            "weight": 55
+          },
+          {
+            "enemyId": "mob_return_apostle",
+            "weight": 45
+          },
+          {
+            "enemyId": "mob_accumulation_machine",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_crystal_guardian",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "玉座の前室",
+        "type": "branch",
+        "desc": "アスモダイ決戦の前にHP・MPを整える絶好のポイント。"
+      },
+      {
+        "label": "玉座守護者の残響",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_throne_guardian",
+            "weight": 100
+          },
+          {
+            "enemyId": "mob_record_keeper",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_return_apostle",
+            "weight": 25
+          },
+          {
+            "enemyId": "mob_accumulation_machine",
+            "weight": 25
+          }
+        ]
+      },
+      {
+        "label": "幾何学の玉座・終極（調停の魔神王『アスモダイ』）",
+        "type": "battle",
+        "encounters": [
+          {
+            "enemyId": "mob_boss_nameless_king",
+            "weight": 100
+          }
+        ],
+        "isFinal": true,
+        "isBossNode": true,
+        "beforeScenarioId": "sc_51_king_pre"
+      }
+    ],
+    "chapterName": "白紙の玉座"
+  }
+]

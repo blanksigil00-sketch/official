@@ -1,0 +1,1778 @@
+[
+  {
+    "id": "job_sword_saint",
+    "category": "main",
+    "name": "剣聖",
+    "role": "物理高命中・多段斬撃・物理パリィ",
+    "maxSp": 100,
+    "baseBonus": {
+      "atk": 6,
+      "tec": 8,
+      "spd": 4
+    },
+    "nodes": [
+      {
+        "reqSp": 5,
+        "kind": "stat",
+        "label": "ATK+6 / TEC+6",
+        "stats": {
+          "atk": 6,
+          "tec": 6
+        }
+      },
+      {
+        "reqSp": 12,
+        "kind": "active",
+        "skillId": "sk_ss_flash"
+      },
+      {
+        "reqSp": 20,
+        "kind": "passive",
+        "label": "無双の剣理 (物理命中+10%・会心倍率+0.20)",
+        "effects": {
+          "physAccBonus": 0.1,
+          "critMultFlat": 0.2
+        }
+      },
+      {
+        "reqSp": 28,
+        "kind": "active",
+        "skillId": "sk_ss_parry"
+      },
+      {
+        "reqSp": 36,
+        "kind": "stat",
+        "label": "ATK+10 / SPD+6 / TEC+8",
+        "stats": {
+          "atk": 10,
+          "spd": 6,
+          "tec": 8
+        }
+      },
+      {
+        "reqSp": 46,
+        "kind": "active",
+        "skillId": "sk_ss_mubyoshi"
+      },
+      {
+        "reqSp": 58,
+        "kind": "passive",
+        "label": "剣意集中 (TECの25%をATK加算)",
+        "effects": {
+          "tecToAtkRatio": 0.25
+        }
+      },
+      {
+        "reqSp": 72,
+        "kind": "trigger",
+        "skillId": "sk_ss_mikiri"
+      },
+      {
+        "reqSp": 86,
+        "kind": "stat",
+        "label": "HP+35 / ATK+14 / TEC+14",
+        "stats": {
+          "maxHp": 35,
+          "atk": 14,
+          "tec": 14
+        }
+      },
+      {
+        "reqSp": 100,
+        "kind": "active",
+        "skillId": "sk_ss_zekku"
+      }
+    ]
+  },
+  {
+    "id": "job_heavy_knight",
+    "category": "main",
+    "name": "重騎士",
+    "role": "物理鉄壁・DEF固定迎撃・DEF変換",
+    "maxSp": 100,
+    "baseBonus": {
+      "maxHp": 22,
+      "def": 9,
+      "spd": -2
+    },
+    "nodes": [
+      {
+        "reqSp": 5,
+        "kind": "stat",
+        "label": "HP+18 / DEF+6",
+        "stats": {
+          "maxHp": 18,
+          "def": 6
+        }
+      },
+      {
+        "reqSp": 12,
+        "kind": "active",
+        "skillId": "sk_knight_rampart_return"
+      },
+      {
+        "reqSp": 20,
+        "kind": "passive",
+        "label": "不動の重装甲 (物理軽減12%・反撃+15%)",
+        "effects": {
+          "physMitFlat": 0.12,
+          "counterMultBonus": 0.15
+        }
+      },
+      {
+        "reqSp": 28,
+        "kind": "active",
+        "skillId": "sk_hk_shield_bash"
+      },
+      {
+        "reqSp": 36,
+        "kind": "stat",
+        "label": "HP+46 / DEF+14",
+        "stats": {
+          "maxHp": 46,
+          "def": 14
+        }
+      },
+      {
+        "reqSp": 46,
+        "kind": "active",
+        "skillId": "sk_hk_iron_wall"
+      },
+      {
+        "reqSp": 58,
+        "kind": "stat",
+        "label": "HP+52 / DEF+18 / MAG+8",
+        "stats": {
+          "maxHp": 52,
+          "def": 18,
+          "mag": 8
+        }
+      },
+      {
+        "reqSp": 72,
+        "kind": "trigger",
+        "skillId": "sk_hk_retaliate"
+      },
+      {
+        "reqSp": 86,
+        "kind": "passive",
+        "label": "鋼の変換 (DEF30%をATK加算・HP+15%)",
+        "effects": {
+          "defToAtkRatio": 0.3,
+          "maxHpRate": 0.15
+        }
+      },
+      {
+        "reqSp": 100,
+        "kind": "active",
+        "skillId": "sk_hk_aegis_fort"
+      }
+    ]
+  },
+  {
+    "id": "job_sage",
+    "category": "main",
+    "name": "賢者",
+    "role": "対高防御魔法・MP連動火力・MP循環",
+    "maxSp": 100,
+    "baseBonus": {
+      "maxMp": 30,
+      "mag": 10,
+      "tec": 4
+    },
+    "nodes": [
+      {
+        "reqSp": 5,
+        "kind": "stat",
+        "label": "MP+25 / MAG+8 / HP+18",
+        "stats": {
+          "maxMp": 25,
+          "mag": 8,
+          "maxHp": 18
+        }
+      },
+      {
+        "reqSp": 12,
+        "kind": "active",
+        "skillId": "sk_sg_arcane_bolt"
+      },
+      {
+        "reqSp": 20,
+        "kind": "passive",
+        "label": "深淵の魔導回路 (魔法与ダメ+15%・行動MP5%回復)",
+        "effects": {
+          "magicalDmgMult": 0.15,
+          "turnEndMpRegenRate": 0.05
+        }
+      },
+      {
+        "reqSp": 30,
+        "kind": "stat",
+        "label": "MP+35 / MAG+14 / TEC+6",
+        "stats": {
+          "maxMp": 35,
+          "mag": 14,
+          "tec": 6
+        }
+      },
+      {
+        "reqSp": 42,
+        "kind": "active",
+        "skillId": "sk_sg_mana_burst"
+      },
+      {
+        "reqSp": 56,
+        "kind": "passive",
+        "label": "魔導の叡智 (最大MP+20%・消費MP-18%)",
+        "effects": {
+          "maxMpRate": 0.2,
+          "mpCostReduce": 0.18
+        }
+      },
+      {
+        "reqSp": 70,
+        "kind": "trigger",
+        "skillId": "sk_sg_mana_recharge"
+      },
+      {
+        "reqSp": 85,
+        "kind": "stat",
+        "label": "MP+45 / MAG+20 / TEC+10 / HP-18",
+        "stats": {
+          "maxMp": 45,
+          "mag": 20,
+          "tec": 10,
+          "maxHp": -18
+        }
+      },
+      {
+        "reqSp": 100,
+        "kind": "active",
+        "skillId": "sk_sg_astral_nova"
+      }
+    ]
+  },
+  {
+    "id": "job_assassin",
+    "category": "main",
+    "name": "アサシン",
+    "role": "高速CTB・空蝉パリィ・毒＆回避反撃",
+    "maxSp": 100,
+    "baseBonus": {
+      "spd": 10,
+      "tec": 6,
+      "atk": 4
+    },
+    "nodes": [
+      {
+        "reqSp": 5,
+        "kind": "stat",
+        "label": "SPD+8 / TEC+6",
+        "stats": {
+          "spd": 8,
+          "tec": 6
+        }
+      },
+      {
+        "reqSp": 12,
+        "kind": "active",
+        "skillId": "sk_as_shadow_stitch"
+      },
+      {
+        "reqSp": 20,
+        "kind": "passive",
+        "label": "先手の影 (開幕AV-25%・異常特効+18%)",
+        "effects": {
+          "initialAvReduce": 0.25,
+          "statusTargetDmgMult": 0.18
+        }
+      },
+      {
+        "reqSp": 28,
+        "kind": "active",
+        "skillId": "sk_as_utsusemi"
+      },
+      {
+        "reqSp": 36,
+        "kind": "stat",
+        "label": "ATK+10 / SPD+12 / TEC+8",
+        "stats": {
+          "atk": 10,
+          "spd": 12,
+          "tec": 8
+        }
+      },
+      {
+        "reqSp": 46,
+        "kind": "active",
+        "skillId": "sk_as_vital_strike"
+      },
+      {
+        "reqSp": 58,
+        "kind": "passive",
+        "label": "急所見抜き (異常付与+18%・会心率+8%)",
+        "effects": {
+          "statusRateBonus": 0.18,
+          "critBonus": 0.08
+        }
+      },
+      {
+        "reqSp": 72,
+        "kind": "trigger",
+        "skillId": "sk_as_afterimage"
+      },
+      {
+        "reqSp": 86,
+        "kind": "stat",
+        "label": "ATK+12 / SPD+18 / TEC+12",
+        "stats": {
+          "atk": 12,
+          "spd": 18,
+          "tec": 12
+        }
+      },
+      {
+        "reqSp": 100,
+        "kind": "active",
+        "skillId": "sk_as_phantom_kill"
+      }
+    ]
+  },
+  {
+    "id": "job_gambler",
+    "category": "main",
+    "name": "賭博王",
+    "role": "運極ロマン砲・博打受け・トレハン",
+    "maxSp": 100,
+    "baseBonus": {
+      "luk": 14,
+      "maxMp": 15
+    },
+    "nodes": [
+      {
+        "reqSp": 5,
+        "kind": "stat",
+        "label": "LUK+12 / MP+15 / HP+20 / DEF+3",
+        "stats": {
+          "luk": 12,
+          "maxMp": 15,
+          "maxHp": 20,
+          "def": 3
+        }
+      },
+      {
+        "reqSp": 12,
+        "kind": "active",
+        "skillId": "sk_gm_dice_shot"
+      },
+      {
+        "reqSp": 20,
+        "kind": "passive",
+        "label": "王者のイカサマ (ドロップ+15%・トリガー+8%・博打下限+0.20)",
+        "effects": {
+          "dropRateMult": 0.15,
+          "triggerBonus": 0.08,
+          "gambleMinFloorBonus": 0.2
+        }
+      },
+      {
+        "reqSp": 28,
+        "kind": "active",
+        "skillId": "sk_gm_russian_counter"
+      },
+      {
+        "reqSp": 36,
+        "kind": "stat",
+        "label": "LUK+16 / ATK+8 / MAG+8",
+        "stats": {
+          "luk": 16,
+          "atk": 8,
+          "mag": 8
+        }
+      },
+      {
+        "reqSp": 46,
+        "kind": "active",
+        "skillId": "sk_gm_all_in"
+      },
+      {
+        "reqSp": 58,
+        "kind": "passive",
+        "label": "豪運の相場師 (LUK+12・追加ドロップ+12%・会心与ダメ+15%)",
+        "effects": {
+          "lukFlat": 12,
+          "extraDropBonus": 0.12,
+          "critDmgBonus": 0.15
+        }
+      },
+      {
+        "reqSp": 72,
+        "kind": "trigger",
+        "skillId": "sk_gm_double_up"
+      },
+      {
+        "reqSp": 86,
+        "kind": "stat",
+        "label": "LUK+24 / MP+30 / HP+3 / DEF-3",
+        "stats": {
+          "luk": 24,
+          "maxMp": 30,
+          "maxHp": 3,
+          "def": -3
+        }
+      },
+      {
+        "reqSp": 100,
+        "kind": "active",
+        "skillId": "sk_gm_royal_flush"
+      }
+    ]
+  },
+  {
+    "id": "main_greatsword",
+    "category": "main",
+    "name": "重剣士",
+    "role": "双刻蓄積・ボス戦特化・終極の一閃",
+    "maxSp": 100,
+    "baseBonus": {
+      "atk": 10,
+      "tec": 4,
+      "maxHp": 16,
+      "spd": -2
+    },
+    "nodes": [
+      {
+        "reqSp": 5,
+        "kind": "stat",
+        "label": "HP+20 / ATK+7",
+        "stats": {
+          "maxHp": 20,
+          "atk": 7
+        }
+      },
+      {
+        "reqSp": 12,
+        "kind": "active",
+        "skillId": "sk_gs_sun_slash"
+      },
+      {
+        "reqSp": 20,
+        "kind": "passive",
+        "label": "重刃の圧 (ブレイク中与ダメ+15%・物理与ダメ+6%)",
+        "effects": {
+          "breakDmgBonus": 0.15,
+          "physDmgMult": 0.06
+        }
+      },
+      {
+        "reqSp": 28,
+        "kind": "active",
+        "skillId": "sk_gs_moon_slash"
+      },
+      {
+        "reqSp": 36,
+        "kind": "stat",
+        "label": "HP+40 / ATK+14 / DEF+6",
+        "stats": {
+          "maxHp": 40,
+          "atk": 14,
+          "def": 6
+        }
+      },
+      {
+        "reqSp": 46,
+        "kind": "active",
+        "skillId": "sk_gs_dual_stance"
+      },
+      {
+        "reqSp": 58,
+        "kind": "stat",
+        "label": "HP+48 / ATK+18 / TEC+8",
+        "stats": {
+          "maxHp": 48,
+          "atk": 18,
+          "tec": 8
+        }
+      },
+      {
+        "reqSp": 72,
+        "kind": "trigger",
+        "skillId": "sk_gs_retaliate"
+      },
+      {
+        "reqSp": 86,
+        "kind": "passive",
+        "label": "双刻共鳴 (陽6でATK+15%・陰6で会心率+18%)",
+        "effects": {
+          "sunMoonResonance": true
+        }
+      },
+      {
+        "reqSp": 100,
+        "kind": "active",
+        "skillId": "sk_gs_final_cleave"
+      }
+    ]
+  },
+  {
+    "id": "main_sniper",
+    "category": "main",
+    "name": "スナイパー",
+    "role": "照準・確定会心・対装甲精密射撃",
+    "maxSp": 100,
+    "baseBonus": {
+      "tec": 8,
+      "atk": 5,
+      "luk": 4
+    },
+    "nodes": [
+      {
+        "reqSp": 5,
+        "kind": "stat",
+        "label": "TEC+7 / ATK+5 / LUK+4",
+        "stats": {
+          "tec": 7,
+          "atk": 5,
+          "luk": 4
+        }
+      },
+      {
+        "reqSp": 12,
+        "kind": "active",
+        "skillId": "sk_snp_precise_shot"
+      },
+      {
+        "reqSp": 20,
+        "kind": "passive",
+        "label": "鷹の目 (会心ダメージ+20%・物理命中+10%)",
+        "effects": {
+          "critDmgBonus": 0.2,
+          "physAccBonus": 0.1
+        }
+      },
+      {
+        "reqSp": 28,
+        "kind": "active",
+        "skillId": "sk_snp_lock_on"
+      },
+      {
+        "reqSp": 36,
+        "kind": "stat",
+        "label": "TEC+14 / ATK+10 / HP+46 / DEF+6",
+        "stats": {
+          "tec": 14,
+          "atk": 10,
+          "maxHp": 46,
+          "def": 6
+        }
+      },
+      {
+        "reqSp": 46,
+        "kind": "active",
+        "skillId": "sk_snp_armor_piercer"
+      },
+      {
+        "reqSp": 58,
+        "kind": "stat",
+        "label": "TEC+18 / ATK+14 / LUK+10 / HP+12",
+        "stats": {
+          "tec": 18,
+          "atk": 14,
+          "luk": 10,
+          "maxHp": 12
+        }
+      },
+      {
+        "reqSp": 72,
+        "kind": "trigger",
+        "skillId": "sk_snp_reactive_aim"
+      },
+      {
+        "reqSp": 86,
+        "kind": "passive",
+        "label": "零距離の静寂 (装甲による物理軽減を半分無視)",
+        "effects": {
+          "armorMitIgnoreRate": 0.5
+        }
+      },
+      {
+        "reqSp": 100,
+        "kind": "active",
+        "skillId": "sk_snp_final_shot"
+      }
+    ]
+  },
+  {
+    "id": "main_monk",
+    "category": "main",
+    "name": "武闘家",
+    "role": "通常2連・気功MP自給・累積連撃",
+    "maxSp": 100,
+    "baseBonus": {
+      "atk": 6,
+      "spd": 7,
+      "maxHp": 10
+    },
+    "nodes": [
+      {
+        "reqSp": 5,
+        "kind": "stat",
+        "label": "ATK+6 / SPD+6 / HP+16",
+        "stats": {
+          "atk": 6,
+          "spd": 6,
+          "maxHp": 16
+        }
+      },
+      {
+        "reqSp": 12,
+        "kind": "active",
+        "skillId": "sk_mnk_palm_combo"
+      },
+      {
+        "reqSp": 20,
+        "kind": "passive",
+        "label": "体術の極意 (通常攻撃2連化・各段0.60・MP回復+3)",
+        "effects": {
+          "normalAttackHits": 2,
+          "normalAttackMult": 0.6,
+          "normalAttackMpBonus": 3
+        }
+      },
+      {
+        "reqSp": 28,
+        "kind": "active",
+        "skillId": "sk_mnk_qi_breath"
+      },
+      {
+        "reqSp": 36,
+        "kind": "stat",
+        "label": "ATK+12 / SPD+10 / HP+34",
+        "stats": {
+          "atk": 12,
+          "spd": 10,
+          "maxHp": 34
+        }
+      },
+      {
+        "reqSp": 46,
+        "kind": "active",
+        "skillId": "sk_mnk_crushing_fist"
+      },
+      {
+        "reqSp": 58,
+        "kind": "stat",
+        "label": "ATK+16 / SPD+12 / HP+40",
+        "stats": {
+          "atk": 16,
+          "spd": 12,
+          "maxHp": 40
+        }
+      },
+      {
+        "reqSp": 72,
+        "kind": "trigger",
+        "skillId": "sk_mnk_chain_kick"
+      },
+      {
+        "reqSp": 86,
+        "kind": "passive",
+        "label": "闘神の呼吸 (攻撃ごとに与ダメ+8%累積・最大4重、防御/スタンでリセット)",
+        "effects": {
+          "attackStackDmg": 0.08
+        }
+      },
+      {
+        "reqSp": 100,
+        "kind": "active",
+        "skillId": "sk_mnk_hundred_palms"
+      }
+    ]
+  },
+  {
+    "id": "sub_desperation",
+    "category": "sub",
+    "name": "捨身",
+    "role": "自傷1回障壁・HP1/3以下2倍・背水暴竜化",
+    "maxSp": 60,
+    "nodes": [
+      {
+        "reqSp": 5,
+        "kind": "stat",
+        "label": "HP+23 / ATK+6",
+        "stats": {
+          "maxHp": 23,
+          "atk": 6
+        }
+      },
+      {
+        "reqSp": 12,
+        "kind": "active",
+        "skillId": "sk_desp_blood_shield"
+      },
+      {
+        "reqSp": 20,
+        "kind": "passive",
+        "label": "痛覚変換 (HP消費スキル使用後、次AV-20%)",
+        "effects": {
+          "hpCostAvReduce": 0.2
+        }
+      },
+      {
+        "reqSp": 28,
+        "kind": "stat",
+        "label": "HP+29 / ATK+8 / DEF+8",
+        "stats": {
+          "maxHp": 29,
+          "atk": 8,
+          "def": 8
+        }
+      },
+      {
+        "reqSp": 38,
+        "kind": "passive",
+        "label": "火事場の馬鹿力 (現在HP1/3以下で最終与ダメ2.0倍)",
+        "effects": {
+          "lowHpDoubleDmg": true
+        }
+      },
+      {
+        "reqSp": 48,
+        "kind": "active",
+        "skillId": "sk_desp_break_armor"
+      },
+      {
+        "reqSp": 60,
+        "kind": "trigger",
+        "skillId": "sk_desp_death_counter"
+      }
+    ]
+  },
+  {
+    "id": "sub_brawn",
+    "category": "sub",
+    "name": "剛腕",
+    "role": "純物理火力・防御貫通・高倍率重撃",
+    "maxSp": 60,
+    "nodes": [
+      {
+        "reqSp": 5,
+        "kind": "stat",
+        "label": "ATK+6 / HP+17",
+        "stats": {
+          "atk": 6,
+          "maxHp": 17
+        }
+      },
+      {
+        "reqSp": 12,
+        "kind": "active",
+        "skillId": "sk_sub_crush"
+      },
+      {
+        "reqSp": 20,
+        "kind": "passive",
+        "label": "剛力 (物理与ダメ+12%)",
+        "effects": {
+          "physDmgMult": 0.12
+        }
+      },
+      {
+        "reqSp": 28,
+        "kind": "stat",
+        "label": "ATK+10 / HP+23",
+        "stats": {
+          "atk": 10,
+          "maxHp": 23
+        }
+      },
+      {
+        "reqSp": 38,
+        "kind": "trigger",
+        "skillId": "sk_sub_fighting_spirit"
+      },
+      {
+        "reqSp": 48,
+        "kind": "stat",
+        "label": "ATK+14 / DEF+6",
+        "stats": {
+          "atk": 14,
+          "def": 6
+        }
+      },
+      {
+        "reqSp": 60,
+        "kind": "active",
+        "skillId": "sk_sub_full_swing"
+      }
+    ]
+  },
+  {
+    "id": "sub_iron",
+    "category": "sub",
+    "name": "鉄壁",
+    "role": "耐久補強・食いしばり・HP＆DEF依存打撃",
+    "maxSp": 60,
+    "nodes": [
+      {
+        "reqSp": 5,
+        "kind": "stat",
+        "label": "HP+26 / DEF+6",
+        "stats": {
+          "maxHp": 26,
+          "def": 6
+        }
+      },
+      {
+        "reqSp": 12,
+        "kind": "active",
+        "skillId": "sk_sub_fortify"
+      },
+      {
+        "reqSp": 20,
+        "kind": "passive",
+        "label": "頑強な体躯 (最大HP+12%・魔法被ダメ-8%)",
+        "effects": {
+          "maxHpRate": 0.12,
+          "magMitFlat": 0.08
+        }
+      },
+      {
+        "reqSp": 28,
+        "kind": "stat",
+        "label": "HP+38 / DEF+10",
+        "stats": {
+          "maxHp": 38,
+          "def": 10
+        }
+      },
+      {
+        "reqSp": 38,
+        "kind": "trigger",
+        "skillId": "sk_sub_endure"
+      },
+      {
+        "reqSp": 48,
+        "kind": "stat",
+        "label": "DEF+14 / HP+35",
+        "stats": {
+          "def": 14,
+          "maxHp": 35
+        }
+      },
+      {
+        "reqSp": 60,
+        "kind": "active",
+        "skillId": "sk_sub_rampart_blow"
+      }
+    ]
+  },
+  {
+    "id": "sub_arcane",
+    "category": "sub",
+    "name": "魔導",
+    "role": "必中魔法・吸収バリア・魔法追撃",
+    "maxSp": 60,
+    "nodes": [
+      {
+        "reqSp": 5,
+        "kind": "stat",
+        "label": "MAG+6 / MP+20",
+        "stats": {
+          "mag": 6,
+          "maxMp": 20
+        }
+      },
+      {
+        "reqSp": 12,
+        "kind": "active",
+        "skillId": "sk_sub_magic_missile"
+      },
+      {
+        "reqSp": 20,
+        "kind": "passive",
+        "label": "魔力親和 (行動MP+4・魔法与ダメ+10%)",
+        "effects": {
+          "mpRegenBonus": 4,
+          "magicalDmgMult": 0.1
+        }
+      },
+      {
+        "reqSp": 28,
+        "kind": "stat",
+        "label": "MAG+10 / MP+25",
+        "stats": {
+          "mag": 10,
+          "maxMp": 25
+        }
+      },
+      {
+        "reqSp": 38,
+        "kind": "active",
+        "skillId": "sk_sub_mana_barrier"
+      },
+      {
+        "reqSp": 48,
+        "kind": "stat",
+        "label": "MAG+14 / TEC+8",
+        "stats": {
+          "mag": 14,
+          "tec": 8
+        }
+      },
+      {
+        "reqSp": 60,
+        "kind": "trigger",
+        "skillId": "sk_sub_spell_echo"
+      }
+    ]
+  },
+  {
+    "id": "sub_gale",
+    "category": "sub",
+    "name": "疾風",
+    "role": "最速CTBスロット奪取・回避・SPD火力",
+    "maxSp": 60,
+    "nodes": [
+      {
+        "reqSp": 5,
+        "kind": "stat",
+        "label": "SPD+8",
+        "stats": {
+          "spd": 8
+        }
+      },
+      {
+        "reqSp": 12,
+        "kind": "active",
+        "skillId": "sk_sub_gale_slash"
+      },
+      {
+        "reqSp": 20,
+        "kind": "passive",
+        "label": "韋駄天 (回避上限+5%・速度計算+10)",
+        "effects": {
+          "evadeCapBonus": 0.05,
+          "ctbSpdBonus": 10
+        }
+      },
+      {
+        "reqSp": 28,
+        "kind": "stat",
+        "label": "SPD+12 / TEC+6",
+        "stats": {
+          "spd": 12,
+          "tec": 6
+        }
+      },
+      {
+        "reqSp": 38,
+        "kind": "active",
+        "skillId": "sk_sub_tailwind"
+      },
+      {
+        "reqSp": 48,
+        "kind": "trigger",
+        "skillId": "sk_sub_wind_return"
+      },
+      {
+        "reqSp": 60,
+        "kind": "active",
+        "skillId": "sk_sub_flash_combo"
+      }
+    ]
+  },
+  {
+    "id": "sub_assassination",
+    "category": "sub",
+    "name": "暗殺術",
+    "role": "猛毒・防御低下デバフ・貫通＆毒起爆",
+    "maxSp": 60,
+    "nodes": [
+      {
+        "reqSp": 5,
+        "kind": "stat",
+        "label": "TEC+8 / ATK+4",
+        "stats": {
+          "tec": 8,
+          "atk": 4
+        }
+      },
+      {
+        "reqSp": 12,
+        "kind": "active",
+        "skillId": "sk_sub_poison_blade"
+      },
+      {
+        "reqSp": 20,
+        "kind": "passive",
+        "label": "弱点解析 (全貫通+12%・異常付与+12%)",
+        "effects": {
+          "defPen": 0.12,
+          "statusRateBonus": 0.12
+        }
+      },
+      {
+        "reqSp": 28,
+        "kind": "stat",
+        "label": "TEC+12 / SPD+6",
+        "stats": {
+          "tec": 12,
+          "spd": 6
+        }
+      },
+      {
+        "reqSp": 38,
+        "kind": "active",
+        "skillId": "sk_sub_armor_strip"
+      },
+      {
+        "reqSp": 48,
+        "kind": "stat",
+        "label": "TEC+14 / ATK+8",
+        "stats": {
+          "tec": 14,
+          "atk": 8
+        }
+      },
+      {
+        "reqSp": 60,
+        "kind": "active",
+        "skillId": "sk_sub_venom_burst"
+      }
+    ]
+  },
+  {
+    "id": "sub_gamble",
+    "category": "sub",
+    "name": "博徒",
+    "role": "運特化・コイントス・金策＆リスク砲",
+    "maxSp": 60,
+    "nodes": [
+      {
+        "reqSp": 5,
+        "kind": "stat",
+        "label": "LUK+10",
+        "stats": {
+          "luk": 10
+        }
+      },
+      {
+        "reqSp": 12,
+        "kind": "active",
+        "skillId": "sk_sub_coin_flip"
+      },
+      {
+        "reqSp": 20,
+        "kind": "passive",
+        "label": "強運の加護 (会心率+7%・トリガー率+8%)",
+        "effects": {
+          "critBonus": 0.07,
+          "triggerBonus": 0.08
+        }
+      },
+      {
+        "reqSp": 28,
+        "kind": "stat",
+        "label": "LUK+14 / MP+15",
+        "stats": {
+          "luk": 14,
+          "maxMp": 15
+        }
+      },
+      {
+        "reqSp": 38,
+        "kind": "trigger",
+        "skillId": "sk_sub_lucky_guard"
+      },
+      {
+        "reqSp": 48,
+        "kind": "stat",
+        "label": "LUK+18 / TEC+6",
+        "stats": {
+          "luk": 18,
+          "tec": 6
+        }
+      },
+      {
+        "reqSp": 60,
+        "kind": "active",
+        "skillId": "sk_sub_risk_bet"
+      }
+    ]
+  },
+  {
+    "id": "sub_recovery",
+    "category": "sub",
+    "name": "回復術",
+    "role": "HP回復・異常解除・自動応急処置",
+    "maxSp": 60,
+    "nodes": [
+      {
+        "reqSp": 5,
+        "kind": "stat",
+        "label": "HP+20 / MP+20",
+        "stats": {
+          "maxHp": 20,
+          "maxMp": 20
+        }
+      },
+      {
+        "reqSp": 12,
+        "kind": "active",
+        "skillId": "sk_sub_heal"
+      },
+      {
+        "reqSp": 20,
+        "kind": "passive",
+        "label": "慈愛の心得 (全回復効果+20%)",
+        "effects": {
+          "healMultBonus": 0.2
+        }
+      },
+      {
+        "reqSp": 28,
+        "kind": "stat",
+        "label": "HP+26 / MAG+10 / MP+20",
+        "stats": {
+          "maxHp": 26,
+          "mag": 10,
+          "maxMp": 20
+        }
+      },
+      {
+        "reqSp": 38,
+        "kind": "active",
+        "skillId": "sk_sub_cure_regen"
+      },
+      {
+        "reqSp": 48,
+        "kind": "trigger",
+        "skillId": "sk_sub_auto_aid"
+      },
+      {
+        "reqSp": 60,
+        "kind": "active",
+        "skillId": "sk_sub_sanctuary"
+      }
+    ]
+  },
+  {
+    "id": "sub_hunter",
+    "category": "sub",
+    "name": "狩人の勘",
+    "role": "精密射撃・予兆キャンセル罠・ドロップ増加",
+    "maxSp": 60,
+    "nodes": [
+      {
+        "reqSp": 5,
+        "kind": "stat",
+        "label": "TEC+6 / LUK+6",
+        "stats": {
+          "tec": 6,
+          "luk": 6
+        }
+      },
+      {
+        "reqSp": 12,
+        "kind": "active",
+        "skillId": "sk_sub_aim_shot"
+      },
+      {
+        "reqSp": 20,
+        "kind": "passive",
+        "label": "目利き (ドロップ率+20%・追加ドロップ+10%)",
+        "effects": {
+          "dropRateMult": 0.2,
+          "extraDropBonus": 0.1
+        }
+      },
+      {
+        "reqSp": 28,
+        "kind": "stat",
+        "label": "TEC+10 / LUK+10 / SPD+6",
+        "stats": {
+          "tec": 10,
+          "luk": 10,
+          "spd": 6
+        }
+      },
+      {
+        "reqSp": 38,
+        "kind": "active",
+        "skillId": "sk_sub_flash_trap"
+      },
+      {
+        "reqSp": 48,
+        "kind": "stat",
+        "label": "ATK+8 / TEC+10 / LUK+10",
+        "stats": {
+          "atk": 8,
+          "tec": 10,
+          "luk": 10
+        }
+      },
+      {
+        "reqSp": 60,
+        "kind": "active",
+        "skillId": "sk_sub_finisher"
+      }
+    ]
+  },
+  {
+    "id": "sub_dismantle",
+    "category": "sub",
+    "name": "解体術",
+    "role": "装甲解体・解体中火力・貫通連打",
+    "maxSp": 60,
+    "nodes": [
+      {
+        "reqSp": 5,
+        "kind": "stat",
+        "label": "ATK+5 / TEC+7",
+        "stats": {
+          "atk": 5,
+          "tec": 7
+        }
+      },
+      {
+        "reqSp": 12,
+        "kind": "active",
+        "skillId": "sk_sub_wedge_strike"
+      },
+      {
+        "reqSp": 20,
+        "kind": "passive",
+        "label": "解体眼 (解体中与ダメ+20%・物理命中+5%)",
+        "effects": {
+          "breakDmgBonus": 0.2,
+          "physAccBonus": 0.05
+        }
+      },
+      {
+        "reqSp": 28,
+        "kind": "stat",
+        "label": "ATK+8 / TEC+10",
+        "stats": {
+          "atk": 8,
+          "tec": 10
+        }
+      },
+      {
+        "reqSp": 38,
+        "kind": "active",
+        "skillId": "sk_sub_fissure_rush"
+      },
+      {
+        "reqSp": 48,
+        "kind": "stat",
+        "label": "ATK+10 / TEC+12 / HP+23",
+        "stats": {
+          "atk": 10,
+          "tec": 12,
+          "maxHp": 23
+        }
+      },
+      {
+        "reqSp": 60,
+        "kind": "active",
+        "skillId": "sk_sub_collapse_blow"
+      }
+    ]
+  },
+  {
+    "id": "sub_counter",
+    "category": "sub",
+    "name": "返し技",
+    "role": "パリィ・反撃強化・受け流し",
+    "maxSp": 60,
+    "nodes": [
+      {
+        "reqSp": 5,
+        "kind": "stat",
+        "label": "TEC+6 / SPD+6",
+        "stats": {
+          "tec": 6,
+          "spd": 6
+        }
+      },
+      {
+        "reqSp": 12,
+        "kind": "active",
+        "skillId": "sk_sub_deflect"
+      },
+      {
+        "reqSp": 20,
+        "kind": "passive",
+        "label": "返し眼 (反撃倍率+20%・パリィ時追加装甲-1＆MP回復)",
+        "effects": {
+          "counterMultBonus": 0.2,
+          "parryArmorBreak": 1
+        }
+      },
+      {
+        "reqSp": 28,
+        "kind": "stat",
+        "label": "DEF+8 / TEC+8 / HP+23",
+        "stats": {
+          "def": 8,
+          "tec": 8,
+          "maxHp": 23
+        }
+      },
+      {
+        "reqSp": 38,
+        "kind": "active",
+        "skillId": "sk_sub_counter_stance"
+      },
+      {
+        "reqSp": 48,
+        "kind": "stat",
+        "label": "TEC+12 / DEF+8 / SPD+6",
+        "stats": {
+          "tec": 12,
+          "def": 8,
+          "spd": 6
+        }
+      },
+      {
+        "reqSp": 60,
+        "kind": "active",
+        "skillId": "sk_sub_absolute_counter"
+      }
+    ]
+  },
+  {
+    "id": "sub_chronobind",
+    "category": "sub",
+    "name": "時縛り",
+    "role": "CTB遅延・予兆妨害・スタン",
+    "maxSp": 60,
+    "nodes": [
+      {
+        "reqSp": 5,
+        "kind": "stat",
+        "label": "MAG+5 / TEC+7",
+        "stats": {
+          "mag": 5,
+          "tec": 7
+        }
+      },
+      {
+        "reqSp": 12,
+        "kind": "active",
+        "skillId": "sk_sub_delay_bolt"
+      },
+      {
+        "reqSp": 20,
+        "kind": "passive",
+        "label": "時圧 (魔法命中時敵AV+12遅延・速度計算+6)",
+        "effects": {
+          "magicDelay": 12,
+          "ctbSpdBonus": 6
+        }
+      },
+      {
+        "reqSp": 28,
+        "kind": "stat",
+        "label": "MAG+9 / TEC+9 / MP+20",
+        "stats": {
+          "mag": 9,
+          "tec": 9,
+          "maxMp": 20
+        }
+      },
+      {
+        "reqSp": 38,
+        "kind": "active",
+        "skillId": "sk_sub_omen_break"
+      },
+      {
+        "reqSp": 48,
+        "kind": "stat",
+        "label": "MAG+12 / TEC+10 / SPD+6",
+        "stats": {
+          "mag": 12,
+          "tec": 10,
+          "spd": 6
+        }
+      },
+      {
+        "reqSp": 60,
+        "kind": "active",
+        "skillId": "sk_sub_stasis_field"
+      }
+    ]
+  },
+  {
+    "id": "sub_hybrid",
+    "category": "sub",
+    "name": "混成術",
+    "role": "物理×魔法の複合・MP循環",
+    "maxSp": 60,
+    "nodes": [
+      {
+        "reqSp": 5,
+        "kind": "stat",
+        "label": "ATK+5 / MAG+5 / MP+10",
+        "stats": {
+          "atk": 5,
+          "mag": 5,
+          "maxMp": 10
+        }
+      },
+      {
+        "reqSp": 12,
+        "kind": "active",
+        "skillId": "sk_sub_spellblade"
+      },
+      {
+        "reqSp": 20,
+        "kind": "passive",
+        "label": "双極回路 (消費MP-10%・行動MP回復+2)",
+        "effects": {
+          "mpCostReduce": 0.1,
+          "mpRegenBonus": 2
+        }
+      },
+      {
+        "reqSp": 28,
+        "kind": "stat",
+        "label": "ATK+7 / MAG+7 / MP+15",
+        "stats": {
+          "atk": 7,
+          "mag": 7,
+          "maxMp": 15
+        }
+      },
+      {
+        "reqSp": 38,
+        "kind": "active",
+        "skillId": "sk_sub_dual_release"
+      },
+      {
+        "reqSp": 48,
+        "kind": "stat",
+        "label": "ATK+10 / MAG+10 / TEC+6",
+        "stats": {
+          "atk": 10,
+          "mag": 10,
+          "tec": 6
+        }
+      },
+      {
+        "reqSp": 60,
+        "kind": "active",
+        "skillId": "sk_sub_dual_blade"
+      }
+    ]
+  },
+  {
+    "id": "sub_critical",
+    "category": "sub",
+    "name": "必殺術",
+    "role": "会心率・会心倍率・確定会心",
+    "maxSp": 60,
+    "nodes": [
+      {
+        "reqSp": 5,
+        "kind": "stat",
+        "label": "TEC+7 / LUK+7",
+        "stats": {
+          "tec": 7,
+          "luk": 7
+        }
+      },
+      {
+        "reqSp": 12,
+        "kind": "active",
+        "skillId": "sk_sub_vital_thrust"
+      },
+      {
+        "reqSp": 20,
+        "kind": "passive",
+        "label": "必殺眼 (会心率+6%・会心倍率+0.12)",
+        "effects": {
+          "critBonus": 0.06,
+          "critMultFlat": 0.12
+        }
+      },
+      {
+        "reqSp": 28,
+        "kind": "stat",
+        "label": "TEC+10 / LUK+10",
+        "stats": {
+          "tec": 10,
+          "luk": 10
+        }
+      },
+      {
+        "reqSp": 38,
+        "kind": "active",
+        "skillId": "sk_sub_issen"
+      },
+      {
+        "reqSp": 48,
+        "kind": "stat",
+        "label": "TEC+12 / LUK+12 / SPD+5",
+        "stats": {
+          "tec": 12,
+          "luk": 12,
+          "spd": 5
+        }
+      },
+      {
+        "reqSp": 60,
+        "kind": "active",
+        "skillId": "sk_sub_execution_cut"
+      }
+    ]
+  },
+  {
+    "id": "sub_vampiric",
+    "category": "sub",
+    "name": "吸命術",
+    "role": "攻撃しながら回復・連戦耐久",
+    "maxSp": 60,
+    "nodes": [
+      {
+        "reqSp": 5,
+        "kind": "stat",
+        "label": "HP+20 / ATK+5",
+        "stats": {
+          "maxHp": 20,
+          "atk": 5
+        }
+      },
+      {
+        "reqSp": 12,
+        "kind": "active",
+        "skillId": "sk_sub_drain_slash"
+      },
+      {
+        "reqSp": 20,
+        "kind": "passive",
+        "label": "血の循環 (回復効果+15%・最大HP+6%)",
+        "effects": {
+          "healMultBonus": 0.15,
+          "maxHpRate": 0.06
+        }
+      },
+      {
+        "reqSp": 28,
+        "kind": "stat",
+        "label": "HP+29 / ATK+7 / DEF+5",
+        "stats": {
+          "maxHp": 29,
+          "atk": 7,
+          "def": 5
+        }
+      },
+      {
+        "reqSp": 38,
+        "kind": "trigger",
+        "skillId": "sk_sub_thirst"
+      },
+      {
+        "reqSp": 48,
+        "kind": "stat",
+        "label": "HP+35 / ATK+9 / TEC+6",
+        "stats": {
+          "maxHp": 35,
+          "atk": 9,
+          "tec": 6
+        }
+      },
+      {
+        "reqSp": 60,
+        "kind": "active",
+        "skillId": "sk_sub_soul_devour"
+      }
+    ]
+  },
+  {
+    "id": "sub_barrier",
+    "category": "sub",
+    "name": "結界術",
+    "role": "障壁・吸収バリア・障壁反撃",
+    "maxSp": 60,
+    "nodes": [
+      {
+        "reqSp": 5,
+        "kind": "stat",
+        "label": "MAG+5 / MP+15",
+        "stats": {
+          "mag": 5,
+          "maxMp": 15
+        }
+      },
+      {
+        "reqSp": 12,
+        "kind": "active",
+        "skillId": "sk_sub_thin_barrier"
+      },
+      {
+        "reqSp": 20,
+        "kind": "passive",
+        "label": "結界維持 (最大MP+5%・魔法被ダメ-4%)",
+        "effects": {
+          "maxMpRate": 0.05,
+          "magMitFlat": 0.04
+        }
+      },
+      {
+        "reqSp": 28,
+        "kind": "stat",
+        "label": "MAG+8 / DEF+6 / MP+15",
+        "stats": {
+          "mag": 8,
+          "def": 6,
+          "maxMp": 15
+        }
+      },
+      {
+        "reqSp": 38,
+        "kind": "active",
+        "skillId": "sk_sub_absorb_barrier"
+      },
+      {
+        "reqSp": 48,
+        "kind": "stat",
+        "label": "MAG+10 / DEF+8 / HP+20",
+        "stats": {
+          "mag": 10,
+          "def": 8,
+          "maxHp": 20
+        }
+      },
+      {
+        "reqSp": 60,
+        "kind": "trigger",
+        "skillId": "sk_sub_barrier_counter"
+      }
+    ]
+  },
+  {
+    "id": "sub_aura",
+    "category": "sub",
+    "name": "闘気",
+    "role": "構え・自己強化・防御貫通",
+    "maxSp": 60,
+    "nodes": [
+      {
+        "reqSp": 5,
+        "kind": "stat",
+        "label": "ATK+6 / HP+17",
+        "stats": {
+          "atk": 6,
+          "maxHp": 17
+        }
+      },
+      {
+        "reqSp": 12,
+        "kind": "active",
+        "skillId": "sk_sub_aura_release"
+      },
+      {
+        "reqSp": 20,
+        "kind": "passive",
+        "label": "昂揚 (物理与ダメ+8%・速度計算+5)",
+        "effects": {
+          "physDmgMult": 0.08,
+          "ctbSpdBonus": 5
+        }
+      },
+      {
+        "reqSp": 28,
+        "kind": "stat",
+        "label": "ATK+9 / SPD+6 / HP+23",
+        "stats": {
+          "atk": 9,
+          "spd": 6,
+          "maxHp": 23
+        }
+      },
+      {
+        "reqSp": 38,
+        "kind": "active",
+        "skillId": "sk_sub_aura_chain_stance"
+      },
+      {
+        "reqSp": 48,
+        "kind": "stat",
+        "label": "ATK+12 / TEC+8 / SPD+6",
+        "stats": {
+          "atk": 12,
+          "tec": 8,
+          "spd": 6
+        }
+      },
+      {
+        "reqSp": 60,
+        "kind": "active",
+        "skillId": "sk_sub_limit_release"
+      }
+    ]
+  },
+  {
+    "id": "sub_combo",
+    "category": "sub",
+    "name": "連撃術",
+    "role": "多段攻撃・追撃・命中",
+    "maxSp": 60,
+    "nodes": [
+      {
+        "reqSp": 5,
+        "kind": "stat",
+        "label": "TEC+7 / SPD+5",
+        "stats": {
+          "tec": 7,
+          "spd": 5
+        }
+      },
+      {
+        "reqSp": 12,
+        "kind": "active",
+        "skillId": "sk_sub_triple_slash"
+      },
+      {
+        "reqSp": 20,
+        "kind": "passive",
+        "label": "連環 (物理命中+8%・反応発動率+6%)",
+        "effects": {
+          "physAccBonus": 0.08,
+          "triggerBonus": 0.06
+        }
+      },
+      {
+        "reqSp": 28,
+        "kind": "stat",
+        "label": "TEC+10 / ATK+7",
+        "stats": {
+          "tec": 10,
+          "atk": 7
+        }
+      },
+      {
+        "reqSp": 38,
+        "kind": "trigger",
+        "skillId": "sk_sub_follow_up"
+      },
+      {
+        "reqSp": 48,
+        "kind": "stat",
+        "label": "TEC+12 / SPD+8 / ATK+6",
+        "stats": {
+          "tec": 12,
+          "spd": 8,
+          "atk": 6
+        }
+      },
+      {
+        "reqSp": 60,
+        "kind": "active",
+        "skillId": "sk_sub_thousand_strikes"
+      }
+    ]
+  }
+]

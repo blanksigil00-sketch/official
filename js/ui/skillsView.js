@@ -1,0 +1,140 @@
+import {
+  calcActionValue,
+  calcCritChance,
+  calcEvadeChance,
+  calcMitigation,
+} from "../calc.js";
+import {
+  STAT_KEYS,
+  STAT_LABELS,
+  calcFreeAp,
+  calcFreeSp,
+  calcTotalAp,
+  calcTotalSp,
+  calcUsedAp,
+  calcUsedSp,
+  computePlayerBuild,
+} from "../growth.js";
+import { esc } from "./common.js";
+
+// 育成画面：左にステータス直接振り（AP）、右にスキルライン（SP）を置き、
+// レベルアップ時の育成を1画面で完結させる。
+export function renderGrowthView(app) {
+  const p = app.player;
+  const data = app.data;
+  const build = computePlayerBuild(p, data);
+  const totalAp = calcTotalAp(p.lv);
+  const usedAp = calcUsedAp(p.allocAp);
+  const freeAp = calcFreeAp(p);
+  const totalSp = calcTotalSp(p.lv, p.bonusSp);
+  const usedSp = calcUsedSp(p.lineSp);
+  const freeSp = calcFreeSp(p);
+  const lineIds = [p.mainJobId, ...(p.subLineIds || [])];
+
+  const dummyEnemy = { def: 78, mag: 50, spd: 34, tec: 48, luk: 22 };
+  const physMit = Math.round((1 - calcMitigation(build.stats, { damageType: "physical" })) * 100);
+  const heavyMit = Math.round((build.effects.heavyMitFlat || 0) * 100);
+  const evade = Math.round(
+    calcEvadeChance(dummyEnemy.tec, build.stats.spd, 0, build.effects.evadeFlat || 0, build.effects.evadeCapBonus || 0) * 100
+  );
+  const crit = Math.round(calcCritChance(build.stats.luk, dummyEnemy.luk, build.effects.critBonus || 0) * 100);
+  const baseAv = Math.round(calcActionValue(build.stats.spd, 1.0, build.effects.ctbSpdBonus || 0));
+
+  const statRows = STAT_KEYS.map((k) => {
+    const alloc = p.allocAp[k] || 0;
+    return `
+      <div class="growth-stat-row">
+        <span class="growth-stat-name">${STAT_LABELS[k]}</span>
+        <span class="num growth-stat-alloc">${alloc}pt</span>
+        <span class="num growth-stat-value">${build.stats[k]}</span>
+        <span class="growth-stat-btns">
+          <button class="btn is-sm" data-action="ap-direct" data-stat="${k}" data-amt="-5" ${alloc <= 0 ? "disabled" : ""}>-5</button>
+          <button class="btn is-sm" data-action="ap-direct" data-stat="${k}" data-amt="-1" ${alloc <= 0 ? "disabled" : ""}>-1</button>
+          <button class="btn is-sm" data-action="ap-direct" data-stat="${k}" data-amt="1" ${freeAp <= 0 ? "disabled" : ""}>+1</button>
+          <button class="btn is-sm" data-action="ap-direct" data-stat="${k}" data-amt="5" ${freeAp <= 0 ? "disabled" : ""}>+5</button>
+        </span>
+      </div>`;
+  }).join("");
+
+  const lineCards = lineIds
+    .map((lid) => {
+      const line = data.byId.skillLines[lid];
+      if (!line) return "";
+      const spent = p.lineSp[lid] || 0;
+      const pct = Math.min(100, Math.round((spent / line.maxSp) * 100));
+      const nextNode = line.nodes.find((n) => n.reqSp > spent);
+      const toNext = nextNode ? nextNode.reqSp - spent : 0;
+      const kindMap = { stat: "能力", passive: "常在", active: "技", trigger: "反応" };
+      return `
+        <div class="card growth-line-card">
+          <div class="panel-head">
+            <span>${esc(line.name)} <span class="tag">${line.category === "main" ? "主職" : "継ぎ接ぎ"}</span></span>
+            <span class="num">${spent} / ${line.maxSp}</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill is-sp" style="width:${pct}%"></div></div>
+          <div class="btn-row" style="margin:6px 0 8px;">
+            <button class="btn is-sm" data-action="sp-add" data-line="${lid}" data-amt="1" ${freeSp < 1 || spent >= line.maxSp ? "disabled" : ""}>+1</button>
+            <button class="btn is-sm" data-action="sp-add" data-line="${lid}" data-amt="5" ${freeSp < 1 || spent >= line.maxSp ? "disabled" : ""}>+5</button>
+            ${
+              nextNode
+                ? `<button class="btn is-sm is-primary" data-action="sp-add" data-line="${lid}" data-amt="${toNext}" ${freeSp < toNext ? "disabled" : ""}>次の節目(+${toNext})</button>`
+                : `<span class="tag is-hp">極み</span>`
+            }
+          </div>
+          <div>
+            ${line.nodes
+              .map((n) => {
+                const unlocked = spent >= n.reqSp;
+                let text = n.label || "";
+                let desc = "";
+                if ((n.kind === "active" || n.kind === "trigger") && n.skillId) {
+                  const sk = data.byId.skills[n.skillId];
+                  text = sk ? sk.name : n.skillId;
+                  desc = sk ? sk.description : "";
+                }
+                return `
+                  <div class="node-row ${unlocked ? "is-unlocked" : "is-locked"}" title="${esc(desc)}">
+                    <span class="num">${n.reqSp}pt</span>
+                    <span class="tag ${unlocked ? "is-hp" : ""}">${kindMap[n.kind] || "能力"}</span>
+                    <div>
+                      <div><strong>${esc(text)}</strong></div>
+                      ${desc ? `<div class="muted" style="font-size:11px;">${esc(desc)}</div>` : ""}
+                    </div>
+                  </div>`;
+              })
+              .join("")}
+          </div>
+        </div>`;
+    })
+    .join("");
+
+  return `
+    <div class="growth-screen">
+      <section class="panel growth-pane growth-stats-pane" data-scroll-key="growth-stats-pane">
+        <div class="panel-head">
+          <span class="num">能力振り分け　残りAP <strong class="c-warn">${freeAp}</strong>（振り済み${usedAp}／総量${totalAp}）</span>
+          <button class="btn is-sm is-danger" data-action="ap-reset">無料全リセット</button>
+        </div>
+        <div class="growth-stat-list">${statRows}</div>
+        <div class="growth-metrics num">
+          <span>物理軽減 <strong>${physMit}%</strong></span>
+          <span>耐爆 <strong class="c-hp">${heavyMit}%</strong></span>
+          <span>回避 <strong>${evade}%</strong></span>
+          <span>会心 <strong>${crit}%</strong></span>
+          <span>行動基準AV <strong>${baseAv}</strong></span>
+        </div>
+      </section>
+
+      <section class="panel growth-pane growth-skills-pane" data-scroll-key="growth-skills-pane">
+        <div class="panel-head">
+          <span class="num">スキルライン　残りSP <strong class="c-warn">${freeSp}</strong>（投資済み${usedSp}／総量${totalSp}）</span>
+          <button class="btn is-sm is-danger" data-action="sp-reset">SP無料全リセット</button>
+        </div>
+        <div class="growth-line-list">${lineCards}</div>
+      </section>
+    </div>
+  `;
+}
+
+// 旧名称の互換用
+export const renderSkillsView = renderGrowthView;

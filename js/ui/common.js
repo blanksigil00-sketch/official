@@ -1,0 +1,136 @@
+import { STAT_LABELS } from "../growth.js";
+
+// セリフ・シナリオ・チュートリアル文言の {{name}} をプレイヤー名へ置換する。
+// 種別用語「白紙（ブランク）」はプレースホルダーではないのでそのまま残る。
+// HTML表示時は esc(formatDialogText(text, player)) の順で呼ぶこと
+// （名前側の < > 等もエスケープされる）。
+export function formatDialogText(text, player) {
+  return String(text ?? "").replaceAll("{{name}}", player?.name || "白紙");
+}
+
+export function esc(s) {
+  return String(s ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+export function fmtStatsInline(stats) {
+  return Object.entries(stats || {})
+    .filter(([, v]) => v !== 0)
+    .map(([k, v]) => `${STAT_LABELS[k] || k}${v > 0 ? "+" : ""}${v}`)
+    .join("・");
+}
+
+// Tier2以上のレシピはバルドの設計図解禁が必要（購入 or ギルド依頼報酬）。
+// 既存セーブは移行時に解禁済み扱いになる。
+export function isBlueprintUnlocked(player) {
+  return Boolean(player?.blueprintUnlocked || player?.flags?.blueprint_tier2);
+}
+
+// 武器種カテゴリ（工房の2段目フィルタ・装備画面の小タグ用）。
+// 装備制限ではなく分類・視認性のためのタグで、全職装備可能なまま。
+// weaponType 未設定・未知コードの武器は other（その他）として扱い、エラーにしない。
+// equipments.json に該当武器を足すだけで、工房のタブは自動で出現する。
+export const WEAPON_TYPES = [
+  { id: "sword", label: "剣" },
+  { id: "greatsword", label: "大剣" },
+  { id: "dagger", label: "短剣" },
+  { id: "axe", label: "斧・槌" },
+  { id: "spear", label: "槍" },
+  { id: "staff", label: "杖" },
+  { id: "bow", label: "弓" },
+  { id: "crossbow", label: "弩・銃" },
+  { id: "fist", label: "拳甲" },
+  { id: "other", label: "その他" },
+];
+
+const WEAPON_TYPE_LABELS = Object.fromEntries(WEAPON_TYPES.map((t) => [t.id, t.label]));
+
+export function weaponTypeOf(eq) {
+  const t = eq?.weaponType;
+  return t && WEAPON_TYPE_LABELS[t] ? t : "other";
+}
+
+export function weaponTypeLabel(eq) {
+  return WEAPON_TYPE_LABELS[weaponTypeOf(eq)];
+}
+
+export function canCraftEquip(eq, player) {
+  if (!eq || eq.craftable === false || !eq.recipe) return false;
+  if ((eq.tier || 0) >= 2 && !isBlueprintUnlocked(player)) return false;
+  if (player.gold < eq.recipe.gold) return false;
+  return eq.recipe.materials.every((m) => (player.materials[m.itemId] || 0) >= m.qty);
+}
+
+export function getEquipRarity(eq) {
+  if (!eq) return "common";
+  if (eq.rarity) return eq.rarity;
+  if ((eq.tier || 0) >= 3) return "epic";
+  if ((eq.tier || 0) >= 2) return "rare";
+  return "common";
+}
+
+export function isDropEquip(eq) {
+  return Boolean(eq && eq.source === "drop");
+}
+
+export function getEquipRarityClasses(eq) {
+  const r = getEquipRarity(eq);
+  return `rarity-${r}${isDropEquip(eq) ? " is-drop" : ""}`;
+}
+
+export function getSkillRoleClass(sk) {
+  if (!sk) return "role-phys";
+  if (
+    sk.hpCostMaxRate ||
+    sk.hpCostCurRate ||
+    sk.selfBuff?.overrideDefTo != null ||
+    sk.allCritBonus ||
+    (sk.mpCost || 0) >= 24
+  ) {
+    return "role-crimson";
+  }
+  if (sk.healHpRate || sk.cureStatus) {
+    return "role-heal";
+  }
+  if (sk.parryStance || sk.addHitShield || sk.grantAbsorbMagRatio || sk.selfBuff?.allMitFlat) {
+    return "role-guard";
+  }
+  if (sk.inflict || sk.enemyDebuff || sk.cancelCharge || sk.detonatePoisonRate) {
+    return "role-debuff";
+  }
+  if (sk.damageType === "magical") {
+    return "role-magic";
+  }
+  return "role-phys";
+}
+
+// ヘッダー／タイトルに残すのはミュート用の小ボタン1つだけ。
+// 個別のON/OFFと音量は設定タブに集約する。
+export function renderMuteButton(app) {
+  const snd = app.sound || { bgm: true, se: true };
+  const anyOn = snd.bgm || snd.se;
+  return `<button class="btn is-sm sound-toggle" data-action="toggle-mute" title="音の入／切（詳しくは設定タブ）">音:${anyOn ? "入" : "切"}</button>`;
+}
+
+// 設定タブ用の個別トグル
+export function renderSoundToggles(app) {
+  const snd = app.sound || { bgm: true, se: true };
+  return `
+    <button class="btn is-sm sound-toggle" data-action="toggle-bgm" title="BGMの入／切">BGM:${snd.bgm ? "入" : "切"}</button>
+    <button class="btn is-sm sound-toggle" data-action="toggle-se" title="効果音の入／切">SE:${snd.se ? "入" : "切"}</button>`;
+}
+
+export function rarityLabel(rarity) {
+  return { common: "通常", rare: "希少", epic: "英雄級" }[rarity] || "通常";
+}
+
+// 旧セーブに残る装備特性の旧表記を表示時に整える
+export function cleanTraitText(text) {
+  return String(text ?? "")
+    .replace(/^OP:/, "特性：")
+    .replace(/^TRG/, "反応")
+    .replace(/\/\//g, "・");
+}

@@ -1,0 +1,952 @@
+[
+  {
+    "id": "q_01_hound_clean",
+    "rank": 1,
+    "icon": "enemy_hound",
+    "title": "回廊の猟犬間引き",
+    "description": "荒野の鉄鋼回廊に出没する「廃鉄の猟犬」を2体解体せよ。",
+    "type": "hunt",
+    "targetId": "mob_scrap_hound",
+    "required": 2,
+    "repeatable": false,
+    "rewards": {
+      "gold": 150,
+      "consumables": {
+        "con_potion": 2
+      },
+      "flag": "cleared_q01"
+    }
+  },
+  {
+    "id": "q_02_carapace_study",
+    "rank": 1,
+    "icon": "enemy_beetle",
+    "title": "装甲解体の実地試験",
+    "description": "鉄鋼装甲を持つ「鉄甲殻の魔獣」を2体撃破せよ。破甲・魔法・閃光玉が有効。",
+    "type": "hunt",
+    "targetId": "mob_carapace_beetle",
+    "required": 2,
+    "repeatable": false,
+    "rewards": {
+      "gold": 220,
+      "consumables": {
+        "con_flash_bomb": 1
+      },
+      "flag": "cleared_q02"
+    }
+  },
+  {
+    "id": "q_03_baldo_shell",
+    "rank": 1,
+    "icon": "forge",
+    "title": "猟犬の識別鉄片の納品",
+    "description": "ギルドの討伐記録用に「猟犬の識別鉄片」を3個納品せよ。猟犬や群狼から回収できる。",
+    "type": "deliver",
+    "targetId": "del_hound_tag",
+    "required": 3,
+    "repeatable": true,
+    "rewards": {
+      "gold": 180
+    }
+  },
+  {
+    "id": "q_04_drone_sweep",
+    "rank": 2,
+    "icon": "enemy_drone",
+    "title": "補給路の護衛網破壊",
+    "description": "封鎖された補給路の「補給路の護衛ドローン」を2機撃墜せよ。達成でバルドの上位設計図が解禁される。",
+    "type": "hunt",
+    "targetId": "mob_escort_drone",
+    "required": 2,
+    "repeatable": false,
+    "rewards": {
+      "gold": 320,
+      "consumables": {
+        "con_mana_potion": 2
+      },
+      "flag": "blueprint_tier2"
+    }
+  },
+  {
+    "id": "q_07_supply_cipher",
+    "rank": 2,
+    "icon": "enemy_drone",
+    "title": "輸送暗号盤の回収",
+    "description": "解析班のために「要塞の輸送暗号盤」を2個納品せよ。補給路の護衛機や輸送車から回収できる。",
+    "type": "deliver",
+    "targetId": "del_supply_cipher",
+    "required": 2,
+    "repeatable": true,
+    "rewards": {
+      "gold": 260,
+      "consumables": {
+        "con_antidote": 1
+      }
+    }
+  },
+  {
+    "id": "q_08_crimson_hunt",
+    "rank": 2,
+    "icon": "enemy_beetle",
+    "title": "紅殻の主の討伐",
+    "description": "甲殻の防衛壕の主「紅殻の主」を撃破せよ。装甲2と高DEF、タメ強撃に注意。",
+    "type": "hunt",
+    "targetId": "mob_crimson_carapace",
+    "required": 1,
+    "repeatable": false,
+    "rewards": {
+      "gold": 450,
+      "consumables": {
+        "con_armor_acid": 1,
+        "con_flash_bomb": 1
+      },
+      "flag": "cleared_q08"
+    }
+  },
+  {
+    "id": "q_09_carapace_horn",
+    "rank": 2,
+    "icon": "enemy_beetle",
+    "title": "紅殻の討伐角の納品",
+    "description": "討伐証明として「紅殻の討伐角」を2個納品せよ。甲殻種から回収できる。",
+    "type": "deliver",
+    "targetId": "del_carapace_horn",
+    "required": 2,
+    "repeatable": true,
+    "rewards": {
+      "gold": 340
+    }
+  },
+  {
+    "id": "q_05_turret_break",
+    "rank": 3,
+    "icon": "enemy_turret",
+    "title": "移動砲台の炉心回収",
+    "description": "外縁防衛線の中ボス「移動砲台・鉄壁改」を撃破せよ。",
+    "type": "hunt",
+    "targetId": "mob_siege_turret",
+    "required": 1,
+    "repeatable": false,
+    "rewards": {
+      "gold": 650,
+      "consumables": {
+        "con_mega_potion": 1
+      },
+      "flag": "cleared_q05"
+    }
+  },
+  {
+    "id": "q_10_turret_log",
+    "rank": 3,
+    "icon": "enemy_turret",
+    "title": "射撃記録盤の納品",
+    "description": "防衛線解析のため「砲台の射撃記録盤」を2個納品せよ。偵察機や移動砲台から回収できる。",
+    "type": "deliver",
+    "targetId": "del_turret_log",
+    "required": 2,
+    "repeatable": true,
+    "rewards": {
+      "gold": 480,
+      "consumables": {
+        "con_power_dust": 1
+      }
+    }
+  },
+  {
+    "id": "q_06_halphas_clear",
+    "rank": 3,
+    "icon": "boss_halphas",
+    "title": "【第1章決戦】魔将ハルファス解体",
+    "description": "鉄と砲火の要塞・最深部に座す工兵長・魔将『ハルファス』を撃破せよ。",
+    "type": "hunt",
+    "targetId": "mob_boss_halphas",
+    "required": 1,
+    "repeatable": false,
+    "rewards": {
+      "gold": 1500,
+      "consumables": {
+        "con_heavy_breaker": 2
+      },
+      "flag": "cleared_act1_halphas"
+    }
+  },
+  {
+    "id": "q_11_halphas_crest",
+    "rank": 3,
+    "icon": "boss_halphas",
+    "title": "工兵長の指令印章の納品",
+    "description": "第1章踏破の証「工兵長の指令印章」を1個納品せよ。ハルファスから回収できる。",
+    "type": "deliver",
+    "targetId": "del_halphas_crest",
+    "required": 1,
+    "repeatable": true,
+    "rewards": {
+      "gold": 800
+    }
+  },
+  {
+    "id": "q_12_fog_wanderer",
+    "rank": 4,
+    "icon": "enemy_fog_wanderer",
+    "title": "霧雨の徘徊者間引き",
+    "description": "雨煙る塹壕跡に出没する「霧雨の徘徊者」を2体解体せよ。霧の中では命中補助が効く。",
+    "type": "hunt",
+    "targetId": "mob_fog_wanderer",
+    "required": 2,
+    "repeatable": false,
+    "rewards": {
+      "gold": 700,
+      "consumables": {
+        "con_flash_bomb": 2
+      },
+      "flag": "cleared_q12"
+    }
+  },
+  {
+    "id": "q_13_port_ledger",
+    "rank": 4,
+    "icon": "forge",
+    "title": "古戦場の陣中日誌の写しの納品",
+    "description": "幾何学の門の輸送網解析のため「古戦場の陣中日誌の写し」を3個納品せよ。塹壕の亡霊兵や徘徊者から回収できる。",
+    "type": "deliver",
+    "targetId": "del_port_ledger",
+    "required": 3,
+    "repeatable": true,
+    "rewards": {
+      "gold": 650
+    }
+  },
+  {
+    "id": "q_14_salt_purify",
+    "rank": 4,
+    "icon": "enemy_salt_dead",
+    "title": "霧雨の浄化",
+    "description": "沈没貨物船の「雨晒しの亡者」を3体鎮めよ。霧毒には解毒の備えを。",
+    "type": "hunt",
+    "targetId": "mob_salt_dead",
+    "required": 3,
+    "repeatable": false,
+    "rewards": {
+      "gold": 850,
+      "consumables": {
+        "con_antidote": 2
+      },
+      "flag": "cleared_q14"
+    }
+  },
+  {
+    "id": "q_15_foghorn_record",
+    "rank": 4,
+    "icon": "enemy_foghorn",
+    "title": "斥候の記録盤の納品",
+    "description": "防波堤の哨戒網解析のため「斥候の記録盤」を2個納品せよ。偽装陣地の番人や自動銃から回収できる。",
+    "type": "deliver",
+    "targetId": "del_foghorn_record",
+    "required": 2,
+    "repeatable": true,
+    "rewards": {
+      "gold": 900,
+      "consumables": {
+        "con_power_dust": 1
+      }
+    }
+  },
+  {
+    "id": "q_16_forneus_clear",
+    "rank": 4,
+    "icon": "boss_forneus",
+    "title": "魔将幾何学の守門将解体",
+    "description": "古戦場中枢・観戦台に座す予見の軍師・魔将『幾何学の守門将』を撃破せよ。",
+    "type": "hunt",
+    "targetId": "mob_boss_forneus",
+    "required": 1,
+    "repeatable": false,
+    "rewards": {
+      "gold": 3000,
+      "consumables": {
+        "con_heavy_breaker": 2
+      },
+      "flag": "cleared_act2_forneus"
+    }
+  },
+  {
+    "id": "q_17_spore_beast",
+    "rank": 5,
+    "icon": "enemy_spore_beast",
+    "title": "腐食獣の間引き",
+    "description": "検疫の外壁に出没する「腐食獣」を2体解体せよ。毒腐食には解毒の備えを。",
+    "type": "hunt",
+    "targetId": "mob_spore_beast",
+    "required": 2,
+    "repeatable": false,
+    "rewards": {
+      "gold": 950,
+      "consumables": {
+        "con_antidote": 2
+      },
+      "flag": "cleared_q17"
+    }
+  },
+  {
+    "id": "q_18_spore_sample",
+    "rank": 5,
+    "icon": "forge",
+    "title": "腐食薬の標本の納品",
+    "description": "解毒薬の研究のため「腐食薬の標本」を3個納品せよ。腐食獣や毒花から回収できる。",
+    "type": "deliver",
+    "targetId": "del_spore_sample",
+    "required": 3,
+    "repeatable": true,
+    "rewards": {
+      "gold": 900
+    }
+  },
+  {
+    "id": "q_19_village_record",
+    "rank": 5,
+    "icon": "enemy_elder",
+    "title": "廃人の手記の納品",
+    "description": "隔離された民の暮らしを残すため「廃人の手記」を2個納品せよ。集落長や焼却炉の女王から回収できる。",
+    "type": "deliver",
+    "targetId": "del_village_record",
+    "required": 2,
+    "repeatable": true,
+    "rewards": {
+      "gold": 1200,
+      "consumables": {
+        "con_power_dust": 1
+      }
+    }
+  },
+  {
+    "id": "q_20_miasma_wraith",
+    "rank": 5,
+    "icon": "enemy_wraith",
+    "title": "瘴気の亡霊の浄化",
+    "description": "焼却炉前広場の「瘴気の亡霊」を3体鎮めよ。高速回避には命中補助が効く。",
+    "type": "hunt",
+    "targetId": "mob_miasma_wraith",
+    "required": 3,
+    "repeatable": false,
+    "rewards": {
+      "gold": 1250,
+      "consumables": {
+        "con_flash_bomb": 2
+      },
+      "flag": "cleared_q20"
+    }
+  },
+  {
+    "id": "q_21_buer_clear",
+    "rank": 5,
+    "icon": "boss_buer",
+    "title": "魔将バティン解体",
+    "description": "隔離塔・最上層に座す剪定官・魔将『バティン』を撃破せよ。",
+    "type": "hunt",
+    "targetId": "mob_boss_buer",
+    "required": 1,
+    "repeatable": false,
+    "rewards": {
+      "gold": 4200,
+      "consumables": {
+        "con_heavy_breaker": 2
+      },
+      "flag": "cleared_act3_buer"
+    }
+  },
+  {
+    "id": "q_22_sand_beast",
+    "rank": 6,
+    "icon": "enemy_sand_beast",
+    "title": "闘技場の獣の間引き",
+    "description": "血錆の闘技外縁に出没する「闘技場の獣」を2体解体せよ。血錆の噛みつきには火耐性の備えを。",
+    "type": "hunt",
+    "targetId": "mob_sand_beast",
+    "required": 2,
+    "repeatable": false,
+    "rewards": {
+      "gold": 1300,
+      "consumables": {
+        "con_antidote": 2
+      },
+      "flag": "cleared_q22"
+    }
+  },
+  {
+    "id": "q_23_caravan_ledger",
+    "rank": 6,
+    "icon": "forge",
+    "title": "闘技場の賭け帳簿の納品",
+    "description": "埋もれた闘技場の足跡を残すため「闘技場の賭け帳簿」を3個納品せよ。闘技場の獣や紅蓮の守護像から回収できる。",
+    "type": "deliver",
+    "targetId": "del_caravan_ledger",
+    "required": 3,
+    "repeatable": true,
+    "rewards": {
+      "gold": 1250
+    }
+  },
+  {
+    "id": "q_24_market_coin",
+    "rank": 6,
+    "icon": "enemy_market_phantom",
+    "title": "狂宴場の賭け札の納品",
+    "description": "実在しない市場の証拠として「狂宴場の賭け札」を2個納品せよ。狂気の影や幻影主から回収できる。",
+    "type": "deliver",
+    "targetId": "del_market_coin",
+    "required": 2,
+    "repeatable": true,
+    "rewards": {
+      "gold": 1650,
+      "consumables": {
+        "con_power_dust": 1
+      }
+    }
+  },
+  {
+    "id": "q_25_mirage_shade",
+    "rank": 6,
+    "icon": "enemy_mirage_shade",
+    "title": "狂気の影の払拭",
+    "description": "処刑人の控室から市場跡に漂う「狂気の影」を3体払え。高速回避には命中補助が効く。",
+    "type": "hunt",
+    "targetId": "mob_mirage_shade",
+    "required": 3,
+    "repeatable": false,
+    "rewards": {
+      "gold": 1700,
+      "consumables": {
+        "con_flash_bomb": 2
+      },
+      "flag": "cleared_q25"
+    }
+  },
+  {
+    "id": "q_26_gaap_clear",
+    "rank": 6,
+    "icon": "boss_gaap",
+    "title": "魔将アンドラス解体",
+    "description": "紅蓮の玉座に座す狂乱の魔将・魔将『アンドラス』を撃破せよ。",
+    "type": "hunt",
+    "targetId": "mob_boss_gaap",
+    "required": 1,
+    "repeatable": false,
+    "rewards": {
+      "gold": 5800,
+      "consumables": {
+        "con_heavy_breaker": 2
+      },
+      "flag": "cleared_act4_gaap"
+    }
+  },
+  {
+    "id": "q_27_frost_scout",
+    "rank": 7,
+    "icon": "enemy_frost_scout",
+    "title": "刻印の選別の調査",
+    "description": "採掘の縦坑に出没する「採掘斥候」を2体解体し、刻印の型の正体を確かめよ。炉熱には火耐性の備えを。",
+    "type": "hunt",
+    "targetId": "mob_frost_scout",
+    "required": 2,
+    "repeatable": false,
+    "rewards": {
+      "gold": 1900,
+      "consumables": {
+        "con_antidote": 2
+      },
+      "flag": "cleared_q27"
+    }
+  },
+  {
+    "id": "q_28_merchant_keepsake",
+    "rank": 7,
+    "icon": "forge",
+    "title": "沈黙した市場の品",
+    "description": "溶鉄の運河で「選別された者の鍵束」を3個回収して納品せよ。選別された亡者から回収できる。",
+    "type": "deliver",
+    "targetId": "del_merchant_keepsake",
+    "required": 3,
+    "repeatable": true,
+    "rewards": {
+      "gold": 1800
+    }
+  },
+  {
+    "id": "q_29_banned_index",
+    "rank": 7,
+    "icon": "enemy_librarian_golem",
+    "title": "選別帳の回収",
+    "description": "黒塗りの記録を調べるため「刻印選別の目録頁」を2個納品せよ。刻印の残滓や鋳型ゴーレムから回収できる。",
+    "type": "deliver",
+    "targetId": "del_banned_index",
+    "required": 2,
+    "repeatable": true,
+    "rewards": {
+      "gold": 2400,
+      "consumables": {
+        "con_power_dust": 1
+      }
+    }
+  },
+  {
+    "id": "q_30_palace_knight",
+    "rank": 7,
+    "icon": "enemy_palace_knight",
+    "title": "刻印炉の亡霊",
+    "description": "炉心制御橋を守り続ける「炉心騎士」を2体解き放て。封印には封印耐性が効く。",
+    "type": "hunt",
+    "targetId": "mob_palace_knight",
+    "required": 2,
+    "repeatable": false,
+    "rewards": {
+      "gold": 2600,
+      "consumables": {
+        "con_flash_bomb": 2
+      },
+      "flag": "cleared_q30"
+    }
+  },
+  {
+    "id": "q_31_gremory_clear",
+    "rank": 7,
+    "icon": "boss_gremory",
+    "title": "魔将マルファス解体",
+    "description": "第一刻印炉・中枢に座す鋳造官・魔将『マルファス』を撃破せよ。",
+    "type": "hunt",
+    "targetId": "mob_boss_gremory",
+    "required": 1,
+    "repeatable": false,
+    "rewards": {
+      "gold": 8200,
+      "consumables": {
+        "con_heavy_breaker": 2
+      },
+      "flag": "cleared_act5_gremory"
+    }
+  },
+  {
+    "id": "q_32_wind_sprite",
+    "rank": 8,
+    "icon": "enemy_wind_sprite",
+    "title": "書庫門の氷結調査",
+    "description": "氷結した書庫門に出没する「氷精の残骸」を2体解体し、吹雪の発生源を確かめよ。凍傷には氷耐性の備えを。",
+    "type": "hunt",
+    "targetId": "mob_wind_sprite",
+    "required": 2,
+    "repeatable": false,
+    "rewards": {
+      "gold": 2300,
+      "consumables": {
+        "con_antidote": 2
+      },
+      "flag": "cleared_q32"
+    }
+  },
+  {
+    "id": "q_33_wing_fragment",
+    "rank": 8,
+    "icon": "forge",
+    "title": "氷結の記録を読む",
+    "description": "削除された年表廊で「破損した氷晶片」を3個回収して納品せよ。氷結の翼竜から回収できる。",
+    "type": "deliver",
+    "targetId": "del_wing_fragment",
+    "required": 3,
+    "repeatable": true,
+    "rewards": {
+      "gold": 2200
+    }
+  },
+  {
+    "id": "q_34_cipher_key",
+    "rank": 8,
+    "icon": "enemy_tracking_drone",
+    "title": "検閲の仕組み",
+    "description": "要塞の放送を調べるため「検閲官の暗号鍵」を2個納品せよ。検閲追尾機や検閲ガトリングから回収できる。",
+    "type": "deliver",
+    "targetId": "del_cipher_key",
+    "required": 2,
+    "repeatable": true,
+    "rewards": {
+      "gold": 2900,
+      "consumables": {
+        "con_power_dust": 1
+      }
+    }
+  },
+  {
+    "id": "q_35_cloud_cannon",
+    "rank": 8,
+    "icon": "enemy_cloud_cannon",
+    "title": "審問室の砲台の無力化",
+    "description": "検閲官の審問室を守る「審問室の砲台長」を2体解体せよ。主砲の予兆には閃光弾が効く。",
+    "type": "hunt",
+    "targetId": "mob_cloud_cannon",
+    "required": 2,
+    "repeatable": false,
+    "rewards": {
+      "gold": 3100,
+      "consumables": {
+        "con_flash_bomb": 2
+      },
+      "flag": "cleared_q35"
+    }
+  },
+  {
+    "id": "q_36_andras_clear",
+    "rank": 8,
+    "icon": "boss_andras",
+    "title": "魔将フォルネウス解体",
+    "description": "零度の記録中枢に座す書記官・魔将『フォルネウス』を撃破せよ。",
+    "type": "hunt",
+    "targetId": "mob_boss_andras",
+    "required": 1,
+    "repeatable": false,
+    "rewards": {
+      "gold": 9800,
+      "consumables": {
+        "con_heavy_breaker": 2
+      },
+      "flag": "cleared_act6_andras"
+    }
+  },
+  {
+    "id": "q_37_rusted_miner",
+    "rank": 9,
+    "icon": "enemy_rusted_miner",
+    "title": "参道の補強",
+    "description": "無名戦士の参道に出没する「錆びた英霊兵」を2体解体し、墓石の崩落の危険を除け。重圧には重圧耐性の備えを。",
+    "type": "hunt",
+    "targetId": "mob_rusted_miner",
+    "required": 2,
+    "repeatable": false,
+    "rewards": {
+      "gold": 2700,
+      "consumables": {
+        "con_antidote": 2
+      },
+      "flag": "cleared_q37"
+    }
+  },
+  {
+    "id": "q_38_old_chain",
+    "rank": 9,
+    "icon": "forge",
+    "title": "英霊の遺品回収",
+    "description": "折れぬ槍の林で「英霊の鎖」を3個回収して納品せよ。闇影の従兵から回収できる。",
+    "type": "deliver",
+    "targetId": "del_old_chain",
+    "required": 3,
+    "repeatable": true,
+    "rewards": {
+      "gold": 2600
+    }
+  },
+  {
+    "id": "q_39_miner_tag",
+    "rank": 9,
+    "icon": "enemy_pit_gatekeeper",
+    "title": "名のある英霊たち",
+    "description": "英霊の認識票を2個納品せよ。無名戦士の参道の敵から回収できる。刻まれた名を、遺族へ届ける。",
+    "type": "deliver",
+    "targetId": "del_miner_tag",
+    "required": 2,
+    "repeatable": true,
+    "rewards": {
+      "gold": 3000,
+      "consumables": {
+        "con_power_dust": 1
+      }
+    }
+  },
+  {
+    "id": "q_40_lava_ferryman",
+    "rank": 9,
+    "icon": "enemy_lava_ferryman",
+    "title": "暴走ドローンの停止と渡しの確保",
+    "description": "騎士団の練兵跡を守る「石橋の渡し守」を2体解体せよ。噴流の予兆には閃光弾が効く。",
+    "type": "hunt",
+    "targetId": "mob_lava_ferryman",
+    "required": 2,
+    "repeatable": false,
+    "rewards": {
+      "gold": 3700,
+      "consumables": {
+        "con_flash_bomb": 2
+      },
+      "flag": "cleared_q40"
+    }
+  },
+  {
+    "id": "q_41_asmodeus_clear",
+    "rank": 9,
+    "icon": "boss_asmodeus",
+    "title": "魔将キマリス解体",
+    "description": "英霊の祭壇に座す魔将『キマリス』を撃破せよ。",
+    "type": "hunt",
+    "targetId": "mob_boss_asmodeus",
+    "required": 1,
+    "repeatable": false,
+    "rewards": {
+      "gold": 11500,
+      "consumables": {
+        "con_heavy_breaker": 2
+      },
+      "flag": "cleared_act7_asmodeus"
+    }
+  },
+  {
+    "id": "q_42_dream_soldier",
+    "rank": 10,
+    "icon": "enemy_dream_soldier",
+    "title": "巡礼路の調査",
+    "description": "白亜の巡礼路に出没する「巡礼路の兵」を2体解体し、夢の広がりを確かめよ。混乱には混乱耐性の備えを。",
+    "type": "hunt",
+    "targetId": "mob_dream_soldier",
+    "required": 2,
+    "repeatable": false,
+    "rewards": {
+      "gold": 3100,
+      "consumables": {
+        "con_antidote": 2
+      },
+      "flag": "cleared_q42"
+    }
+  },
+  {
+    "id": "q_43_inverted_coin",
+    "rank": 10,
+    "icon": "forge",
+    "title": "天秤の鑑定",
+    "description": "歓声なき劇場で「天秤の硬貨」を3個回収して納品せよ。天秤の影や白亜の魔獣から回収できる。",
+    "type": "deliver",
+    "targetId": "del_inverted_coin",
+    "required": 3,
+    "repeatable": true,
+    "rewards": {
+      "gold": 3000
+    }
+  },
+  {
+    "id": "q_44_dream_diary",
+    "rank": 10,
+    "icon": "enemy_mirror_knight",
+    "title": "議事録の収集",
+    "description": "議事録の頁を2個納品せよ。均等の写し身や秤宮の騎士から回収できる。誰の幸福かは、まだ分からない。",
+    "type": "deliver",
+    "targetId": "del_dream_diary",
+    "required": 2,
+    "repeatable": true,
+    "rewards": {
+      "gold": 3500,
+      "consumables": {
+        "con_power_dust": 1
+      }
+    }
+  },
+  {
+    "id": "q_45_theater_director",
+    "rank": 10,
+    "icon": "enemy_theater_director",
+    "title": "劇場支配人の浄化",
+    "description": "天秤の審判庭を支配する「劇場支配人」を2体解体せよ。幕引きの一撃には閃光弾が効く。",
+    "type": "hunt",
+    "targetId": "mob_theater_director",
+    "required": 2,
+    "repeatable": false,
+    "rewards": {
+      "gold": 4300,
+      "consumables": {
+        "con_flash_bomb": 2
+      },
+      "flag": "cleared_q45"
+    }
+  },
+  {
+    "id": "q_46_belial_clear",
+    "rank": 10,
+    "icon": "boss_belial",
+    "title": "魔将パイモン解体",
+    "description": "黄金の議事堂に座す魔将『パイモン』を撃破せよ。",
+    "type": "hunt",
+    "targetId": "mob_boss_belial",
+    "required": 1,
+    "repeatable": false,
+    "rewards": {
+      "gold": 13500,
+      "consumables": {
+        "con_heavy_breaker": 2
+      },
+      "flag": "cleared_act8_belial"
+    }
+  },
+  {
+    "id": "q_47_office_guard",
+    "rank": 11,
+    "icon": "enemy_office_guard",
+    "title": "境界壁の害虫駆除",
+    "description": "六角の境界壁の「境界壁の警備兵」を2体解体し、境界壁への道を開け。剥離には剥離耐性の備えを。",
+    "type": "hunt",
+    "targetId": "mob_office_guard",
+    "required": 2,
+    "repeatable": false,
+    "rewards": {
+      "gold": 3800,
+      "consumables": {
+        "con_antidote": 2
+      },
+      "flag": "cleared_q47"
+    }
+  },
+  {
+    "id": "q_48_resident_registry",
+    "rank": 11,
+    "icon": "forge",
+    "title": "律法記録の回収",
+    "description": "「未整理の律法記録」を3個回収して納品せよ。律法ドローンや書庫長から回収できる。",
+    "type": "deliver",
+    "targetId": "del_resident_registry",
+    "required": 3,
+    "repeatable": true,
+    "rewards": {
+      "gold": 3700
+    }
+  },
+  {
+    "id": "q_49_broken_peeler",
+    "rank": 11,
+    "icon": "enemy_peel_chief",
+    "title": "暴走結界人形の停止",
+    "description": "「破損した結界機の部品」を3個納品せよ。結界工や解体人形から回収できる。",
+    "type": "deliver",
+    "targetId": "del_broken_peeler",
+    "required": 3,
+    "repeatable": true,
+    "rewards": {
+      "gold": 4200,
+      "consumables": {
+        "con_power_dust": 1
+      }
+    }
+  },
+  {
+    "id": "q_50_chief_judge",
+    "rank": 11,
+    "icon": "enemy_chief_judge",
+    "title": "律法の断頭橋の突破",
+    "description": "結界増幅塔を支配する「審判長」を2体解体せよ。名前剥奪の判決には剥離耐性が効く。",
+    "type": "hunt",
+    "targetId": "mob_chief_judge",
+    "required": 2,
+    "repeatable": false,
+    "rewards": {
+      "gold": 5200,
+      "consumables": {
+        "con_flash_bomb": 2
+      },
+      "flag": "cleared_q50"
+    }
+  },
+  {
+    "id": "q_51_bael_clear",
+    "rank": 11,
+    "icon": "boss_bael",
+    "title": "魔将ベリアル解体",
+    "description": "幾何学の天門に座す魔将『ベリアル』を撃破せよ。",
+    "type": "hunt",
+    "targetId": "mob_boss_bael",
+    "required": 1,
+    "repeatable": false,
+    "rewards": {
+      "gold": 16000,
+      "consumables": {
+        "con_heavy_breaker": 2
+      },
+      "flag": "cleared_act9_bael"
+    }
+  },
+  {
+    "id": "q_52_nameless_swarm",
+    "rank": 12,
+    "icon": "enemy_nameless_swarm",
+    "title": "過去の残響の鎮魂",
+    "description": "空白の階段の「名無しの群れ」を2体解体し、残響を鎮めよ。忘却には忘却耐性の備えを。",
+    "type": "hunt",
+    "targetId": "mob_nameless_swarm",
+    "required": 2,
+    "repeatable": false,
+    "rewards": {
+      "gold": 4600,
+      "consumables": {
+        "con_antidote": 2
+      },
+      "flag": "cleared_q52"
+    }
+  },
+  {
+    "id": "q_53_tower_core",
+    "rank": 12,
+    "icon": "forge",
+    "title": "調停環の暴走停止",
+    "description": "「調停環の核」を3個回収して納品せよ。調停機械や結晶守護者から回収できる。",
+    "type": "deliver",
+    "targetId": "del_tower_core",
+    "required": 3,
+    "repeatable": true,
+    "rewards": {
+      "gold": 4500
+    }
+  },
+  {
+    "id": "q_54_return_sake",
+    "rank": 12,
+    "icon": "enemy_return_priest",
+    "title": "残響の回収作業の補助",
+    "description": "「残響の神酒」を2個納品せよ。残響の使徒や調停の祭司から回収できる。",
+    "type": "deliver",
+    "targetId": "del_return_sake",
+    "required": 2,
+    "repeatable": true,
+    "rewards": {
+      "gold": 5400,
+      "consumables": {
+        "con_power_dust": 1
+      }
+    }
+  },
+  {
+    "id": "q_55_throne_guardian",
+    "rank": 12,
+    "icon": "enemy_throne_guardian",
+    "title": "玉座の階段の修復",
+    "description": "第二調停環を守る「玉座守護者」を2体解体せよ。白紙の光には忘却耐性が効く。",
+    "type": "hunt",
+    "targetId": "mob_throne_guardian",
+    "required": 2,
+    "repeatable": false,
+    "rewards": {
+      "gold": 6400,
+      "consumables": {
+        "con_flash_bomb": 2
+      },
+      "flag": "cleared_q55"
+    }
+  },
+  {
+    "id": "q_56_king_clear",
+    "rank": 12,
+    "icon": "boss_nameless_king",
+    "title": "最終決戦：アスモダイ",
+    "description": "幾何学の玉座・終極に座すアスモダイを撃破し、幾何学結界を砕け。",
+    "type": "hunt",
+    "targetId": "mob_boss_nameless_king",
+    "required": 1,
+    "repeatable": false,
+    "rewards": {
+      "gold": 24000,
+      "consumables": {
+        "con_heavy_breaker": 3
+      },
+      "flag": "cleared_act10_king"
+    }
+  }
+]

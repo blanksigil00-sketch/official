@@ -1,0 +1,570 @@
+import { computePlayerBuild } from "./growth.js";
+import { sanitizePouch } from "./state.js";
+
+// 戦場飯（街の食事処で1種だけ注文・注文時に支払い、次回探索開始で自動適用され消費される。
+// 効果はその探索の終了まで有効。出発画面では購入できない）
+export const MEAL_DEFS = [
+  {
+    id: "meal_stew",
+    name: "荒野の干し肉スープ",
+    price: 60,
+    desc: "探索中、最大HP+12%・全被ダメ-6%",
+    effects: { maxHpRate: 0.12, allMitFlat: 0.06 },
+  },
+  {
+    id: "meal_grill",
+    name: "香辛料の鉄板焼き",
+    price: 80,
+    desc: "探索中、攻撃+10%・魔力+10%",
+    effects: { atkRate: 0.1, magRate: 0.1 },
+  },
+  {
+    id: "meal_tea",
+    name: "解体屋の強壮茶",
+    price: 100,
+    desc: "探索中、ドロップ率+15%・行動MP回復+2",
+    effects: { dropRateMult: 0.15, mpRegenBonus: 2 },
+  },
+];
+
+export function getMealDef(mealId) {
+  return MEAL_DEFS.find((m) => m.id === mealId) || null;
+}
+
+// --- 食事処の注文（player.nextMealId に保持。旧セーブは migrate で null になる） ---
+export function getOrderedMeal(player) {
+  return getMealDef(player?.nextMealId);
+}
+
+// 注文する。既存の注文があれば全額返金してから新規注文する（変更）。
+// 返金込みでも代金に届かない場合は、既存の注文を残したまま失敗する。
+export function orderMeal(player, mealId) {
+  const meal = getMealDef(mealId);
+  if (!player || !meal) return { ok: false, msg: "その献立は見つかりません" };
+  const current = getOrderedMeal(player);
+  if (current && current.id === meal.id) {
+    return { ok: false, msg: `「${meal.name}」は注文済みです` };
+  }
+  const refund = current ? current.price : 0;
+  if ((player.gold || 0) + refund < meal.price) {
+    return { ok: false, msg: `ゴールドが足りません（必要 ${meal.price}G）` };
+  }
+  player.gold = (player.gold || 0) + refund - meal.price;
+  player.nextMealId = meal.id;
+  return { ok: true, meal, refunded: refund, paid: meal.price, changed: Boolean(current) };
+}
+
+// 注文を取り消し、全額返金する（出発前のみ。探索開始で消費済みの注文は戻らない）。
+export function cancelMealOrder(player) {
+  const current = getOrderedMeal(player);
+  if (!player || !current) {
+    if (player) player.nextMealId = null; // 不明なIDの注文は注文なしとして片付ける
+    return { ok: false, msg: "注文中の食事はありません" };
+  }
+  player.gold = (player.gold || 0) + current.price;
+  player.nextMealId = null;
+  return { ok: true, meal: current, refunded: current.price };
+}
+
+// 探索開始時に注文を消費して食事IDを返す。課金は注文時に済んでいるため、
+// ここでは一切引かない（二重課金防止）。不明なIDは注文なしとして片付ける。
+export function consumeOrderedMeal(player) {
+  if (!player) return null;
+  const meal = getOrderedMeal(player);
+  player.nextMealId = null;
+  return meal ? meal.id : null;
+}
+
+// ストーリーダンジョンの進行順と、各マップの踏破判定に使う最終敵。
+// 既存セーブは撃破記録から到達済み範囲が解放される（締め出し防止）。
+export const STORY_MAP_ORDER = [
+  { mapId: "exp_wasteland", finalEnemyId: "mob_carapace_beetle" },
+  { mapId: "exp_supply_road", finalEnemyId: "mob_armored_transport" },
+  { mapId: "exp_carapace_trench", finalEnemyId: "mob_crimson_carapace" },
+  { mapId: "exp_fortress_outer", finalEnemyId: "mob_siege_turret" },
+  { mapId: "exp_halphas_citadel", finalEnemyId: "mob_boss_halphas" },
+  { mapId: "exp_salt_wharf", finalEnemyId: "mob_cargo_carapace" },
+  { mapId: "exp_sunken_ship", finalEnemyId: "mob_drowned_mage" },
+  { mapId: "exp_salt_tower", finalEnemyId: "mob_foghorn_warden" },
+  { mapId: "exp_fog_breakwater", finalEnemyId: "mob_rust_auto_gun" },
+  { mapId: "exp_undersea_engine", finalEnemyId: "mob_boss_forneus" },
+  { mapId: "exp_spore_path", finalEnemyId: "mob_mycelium_brute" },
+  { mapId: "exp_fallen_village", finalEnemyId: "mob_parasitized_elder" },
+  { mapId: "exp_poison_swamp", finalEnemyId: "mob_swamp_ferryman" },
+  { mapId: "exp_mycelium_corridor", finalEnemyId: "mob_mycelium_queen" },
+  { mapId: "exp_great_tree_heart", finalEnemyId: "mob_boss_buer" },
+  { mapId: "exp_caravan_road", finalEnemyId: "mob_dune_warden" },
+  { mapId: "exp_buried_canal", finalEnemyId: "mob_canal_keeper" },
+  { mapId: "exp_glass_dunes", finalEnemyId: "mob_glass_golem" },
+  { mapId: "exp_mirage_market", finalEnemyId: "mob_market_phantom" },
+  { mapId: "exp_solar_temple", finalEnemyId: "mob_boss_gaap" },
+  { mapId: "exp_frozen_gate", finalEnemyId: "mob_gate_ice_statue" },
+  { mapId: "exp_still_market", finalEnemyId: "mob_still_market_master" },
+  { mapId: "exp_frozen_library", finalEnemyId: "mob_librarian_golem" },
+  { mapId: "exp_palace_corridor", finalEnemyId: "mob_palace_knight" },
+  { mapId: "exp_frozen_throne", finalEnemyId: "mob_boss_gremory" },
+  { mapId: "exp_lift_tower", finalEnemyId: "mob_lift_warden" },
+  { mapId: "exp_wind_deck", finalEnemyId: "mob_deck_captain" },
+  { mapId: "exp_engine_wing", finalEnemyId: "mob_engine_guardian" },
+  { mapId: "exp_cloud_battery", finalEnemyId: "mob_cloud_cannon" },
+  { mapId: "exp_command_dome", finalEnemyId: "mob_boss_andras" },
+  { mapId: "exp_pit_village", finalEnemyId: "mob_pit_gatekeeper" },
+  { mapId: "exp_mining_rail", finalEnemyId: "mob_rail_driller" },
+  { mapId: "exp_lava_ferry", finalEnemyId: "mob_lava_ferryman" },
+  { mapId: "exp_deep_altar", finalEnemyId: "mob_soot_priest" },
+  { mapId: "exp_earth_core", finalEnemyId: "mob_boss_asmodeus" },
+  { mapId: "exp_sleep_corridor", finalEnemyId: "mob_corridor_warden" },
+  { mapId: "exp_mirror_hall", finalEnemyId: "mob_mirror_knight" },
+  { mapId: "exp_inverted_town", finalEnemyId: "mob_inverted_mayor" },
+  { mapId: "exp_dream_theater", finalEnemyId: "mob_theater_director" },
+  { mapId: "exp_blank_bedroom", finalEnemyId: "mob_boss_belial" },
+  { mapId: "exp_office_plaza", finalEnemyId: "mob_law_enforcer" },
+  { mapId: "exp_registry_archive", finalEnemyId: "mob_archive_keeper" },
+  { mapId: "exp_peel_workshop", finalEnemyId: "mob_peel_chief" },
+  { mapId: "exp_judgment_hall", finalEnemyId: "mob_chief_judge" },
+  { mapId: "exp_director_office", finalEnemyId: "mob_boss_bael" },
+  { mapId: "exp_name_corridor", finalEnemyId: "mob_corridor_keeper" },
+  { mapId: "exp_accumulation_tower", finalEnemyId: "mob_tower_keeper" },
+  { mapId: "exp_return_hall", finalEnemyId: "mob_return_priest" },
+  { mapId: "exp_throne_stairs", finalEnemyId: "mob_throne_guardian" },
+  { mapId: "exp_blank_throne", finalEnemyId: "mob_boss_nameless_king" },
+];
+
+export function isMapCleared(mapDef, player) {
+  if (!mapDef || !player) return false;
+  if ((player.clearedMaps || []).includes(mapDef.id)) return true;
+  const entry = STORY_MAP_ORDER.find((s) => s.mapId === mapDef.id);
+  if (entry && (player.defeatedEnemies?.[entry.finalEnemyId] || 0) > 0) return true;
+  return false;
+}
+
+// 旧セーブのマイグレーション補完：各ダンジョン最終戦の敵を撃破済みなら
+// clearedMaps へ登録する（[CLEAR]表示と解放判定の実績を揃える）。
+export function completeClearedMapsFromDefeated(player) {
+  if (!player) return [];
+  if (!Array.isArray(player.clearedMaps)) player.clearedMaps = [];
+  const added = [];
+  for (const entry of STORY_MAP_ORDER) {
+    if ((player.defeatedEnemies?.[entry.finalEnemyId] || 0) > 0 && !player.clearedMaps.includes(entry.mapId)) {
+      player.clearedMaps.push(entry.mapId);
+      added.push(entry.mapId);
+    }
+  }
+  return added;
+}
+
+function pickWeighted(list, rng = Math.random) {
+  const total = list.reduce((s, it) => s + (it.weight || 1), 0);
+  let r = rng() * total;
+  for (const it of list) {
+    r -= it.weight || 1;
+    if (r <= 0) return it;
+  }
+  return list[list.length - 1];
+}
+
+export const COURSE_DEFS = {
+  3: { battles: 3, label: "短期偵察", rewardMult: 1.0, opBoost: 0 },
+  5: { battles: 5, label: "標準踏破", rewardMult: 1.35, opBoost: 0.06 },
+  10: { battles: 10, label: "深部強行", rewardMult: 2.0, opBoost: 0.16 },
+};
+
+export function normalizeCourse(course) {
+  const n = Number(course);
+  return COURSE_DEFS[n] ? n : 3;
+}
+
+function cleanStepLabel(label) {
+  return String(label || "")
+    .replace(/\(BOSS:\s*/g, "（魔将：")
+    .replace(/BOSS/g, "魔将")
+    .replace(/\(中ボス\)/g, "（中ボス）");
+}
+
+// 宝箱の出現抽選：最終戦以外の各戦闘後に抽選し、1探索に最大1個まで差し込む。
+// 出現率（少なくとも1個）は 3戦 約21%／5戦 約22%／10戦 約24%。
+export const TREASURE_ROLL_RATE = { 3: 0.11, 5: 0.06, 10: 0.03 };
+export const TREASURE_GOLDEN_RATE = 0.2;
+
+// 元マップの戦闘テンプレートから、選択コース分のステップ列を生成する。
+// 最終戦は常に従来の中ボス／ボス。10戦コースは5戦目が中間強敵になる。
+// 道中は encounters の重み付き抽選で毎回変わり、乱数で宝箱ステップが混ざる。
+export function buildExpeditionSteps(mapDef, course = 3, rng = Math.random) {
+  const courseDef = COURSE_DEFS[normalizeCourse(course)];
+  const totalBattles = courseDef.battles;
+  const battleTemplates = (mapDef.steps || []).filter((st) => st.type === "battle");
+  const finalTemplate = battleTemplates.find((st) => st.isFinal) || battleTemplates[battleTemplates.length - 1];
+  const normalTemplates = battleTemplates.filter((st) => st !== finalTemplate);
+  const branchTemplate = (mapDef.steps || []).find((st) => st.type === "branch") || {
+    label: "休憩地点",
+    desc: "進む前に行動を選択できます。",
+  };
+  const branchAfter =
+    totalBattles === 3 ? new Set([1]) : totalBattles === 5 ? new Set([2, 4]) : new Set([3, 6, 9]);
+
+  const steps = [];
+  let normalIdx = 0;
+  let treasureInserted = false;
+  for (let battleNo = 1; battleNo <= totalBattles; battleNo++) {
+    const isFinal = battleNo === totalBattles;
+    const isMidBoss = totalBattles === 10 && battleNo === 5;
+    let template;
+    if (isFinal) {
+      template = finalTemplate;
+    } else if (isMidBoss) {
+      // 中間強敵：最終戦を除く中で最も奥の戦闘テンプレートを使う
+      template = normalTemplates[normalTemplates.length - 1] || finalTemplate;
+    } else {
+      template = normalTemplates[normalIdx % Math.max(1, normalTemplates.length)] || finalTemplate;
+      normalIdx += 1;
+    }
+    steps.push({
+      ...template,
+      label: isMidBoss ? `中間強敵：${cleanStepLabel(template.label)}` : cleanStepLabel(template.label),
+      type: "battle",
+      battleIndex: battleNo,
+      battleTotal: totalBattles,
+      isFinal,
+      isMidBoss,
+      isBossNode: Boolean(isFinal && template.isBossNode),
+      encounters: (template.encounters || []).map((e) => ({ ...e })),
+    });
+    // 宝箱：道中の戦闘勝利後に見つかる想定で、戦闘ステップの直後へ差し込む
+    if (!isFinal && !treasureInserted && rng() < (TREASURE_ROLL_RATE[totalBattles] ?? 0.06)) {
+      treasureInserted = true;
+      const golden = rng() < TREASURE_GOLDEN_RATE;
+      steps.push({
+        type: "treasure",
+        label: golden ? "黄金の宝箱" : "鉄の宝箱",
+        desc: golden
+          ? "幾何学の紋様が刻まれた黄金の宝箱が、瓦礫の陰に静かに鎮座している。"
+          : "錆びた鉄の宝箱が、崩れた資材の陰に埋もれている。",
+        golden,
+        opened: false,
+        reward: null,
+        afterBattle: battleNo,
+      });
+    }
+    if (branchAfter.has(battleNo) && !isFinal) {
+      steps.push({
+        ...branchTemplate,
+        label: cleanStepLabel(branchTemplate.label),
+        type: "branch",
+        afterBattle: battleNo,
+      });
+    }
+  }
+  return steps;
+}
+
+// ダンジョン解放判定：ストーリー順に、前のダンジョン踏破で次が解放される。
+// ハルファス撃破済み（既存セーブ含む）なら第1幕全域と第2幕入口（2-1）が解放される。
+// 踏破済みマップも常に出撃可（既得権を奪わない）。
+export function isMapUnlocked(mapDef, player) {
+  if (!mapDef || !player) return false;
+  const idx = STORY_MAP_ORDER.findIndex((s) => s.mapId === mapDef.id);
+  if (idx <= 0) return true;
+  if (idx <= 5 && (player.defeatedEnemies?.mob_boss_halphas || 0) > 0) return true;
+  if (idx <= 10 && (player.defeatedEnemies?.mob_boss_forneus || 0) > 0) return true;
+  if (idx <= 15 && (player.defeatedEnemies?.mob_boss_buer || 0) > 0) return true;
+  if (idx <= 20 && (player.defeatedEnemies?.mob_boss_gaap || 0) > 0) return true;
+  if (idx <= 25 && (player.defeatedEnemies?.mob_boss_gremory || 0) > 0) return true;
+  if (idx <= 30 && (player.defeatedEnemies?.mob_boss_andras || 0) > 0) return true;
+  if (idx <= 35 && (player.defeatedEnemies?.mob_boss_asmodeus || 0) > 0) return true;
+  if (idx <= 40 && (player.defeatedEnemies?.mob_boss_belial || 0) > 0) return true;
+  if (idx <= 45 && (player.defeatedEnemies?.mob_boss_bael || 0) > 0) return true;
+  if (idx <= 50 && (player.defeatedEnemies?.mob_boss_nameless_king || 0) > 0) return true;
+  if (isMapCleared(mapDef, player)) return true;
+  const prev = STORY_MAP_ORDER[idx - 1];
+  return isMapCleared({ id: prev.mapId }, player);
+}
+
+// mealId を明示した場合はそれを使い、注文には触れない（互換用）。
+// 通常は mealId=null で、食事処の注文（player.nextMealId）を自動適用して消費する。
+export function createExpedition(player, mapId, data, course = 3, mealId = null, rng = Math.random) {
+  const mapDef = data.byId.maps[mapId];
+  const meal = getMealDef(mealId ?? consumeOrderedMeal(player));
+  const build = computePlayerBuild(player, data, { meal });
+  sanitizePouch(player);
+  const courseNo = normalizeCourse(course);
+  const courseDef = COURSE_DEFS[courseNo];
+
+  return {
+    mapId,
+    mapName: mapDef.name,
+    course: courseNo,
+    courseLabel: courseDef.label,
+    rewardMult: courseDef.rewardMult,
+    courseDropBonus: courseDef.rewardMult - 1,
+    courseOpBoost: courseDef.opBoost,
+    // 装備ドロップは全マップ撤去（装備は素材で鍛造するサイクルに集中）
+    equipDropAllowed: false,
+    meal: meal ? { id: meal.id, name: meal.name, effects: { ...meal.effects } } : null,
+    goldMult: Number(mapDef.goldMult) || 1,
+    expMult: Number(mapDef.expMult) || 1,
+    materialDropMult: Number(mapDef.materialDropMult) || 1,
+    act: mapDef.act || 1,
+    steps: buildExpeditionSteps(mapDef, courseNo, rng),
+    stepIdx: 0,
+    lastEnemyId: null, // 道中の連続出現を避けるための直近敵ID
+    mode: "battle", // battle | branch | treasure | summary_clear | summary_retreat | summary_defeat
+    hp: build.stats.maxHp,
+    mp: build.stats.maxMp,
+    maxHp: build.stats.maxHp,
+    maxMp: build.stats.maxMp,
+    statuses: {},
+    pouch: [...(player.pouch || [])], // consumable IDs remaining in this run
+    pendingLoot: {
+      gold: 0,
+      materials: {}, // { matId: qty }
+      consumables: {}, // { consumableId: qty }（宝箱報酬など。帰還で確定）
+      equips: [], // equipment instances
+    },
+    branchResult: null,
+    summary: null,
+  };
+}
+
+// 道中モンスターの重み付き抽選。候補が複数ある場合は直前の敵を除外し、
+// 同じ敵ばかり連続しないようにする（最終戦・中ボスは候補1件で固定のまま）。
+export function pickStepEnemyId(step, rng = Math.random, prevEnemyId = null) {
+  const list = step.encounters || [];
+  if (list.length === 0) return null;
+  const filtered = prevEnemyId && list.length > 1 ? list.filter((e) => e.enemyId !== prevEnemyId) : list;
+  return pickWeighted(filtered.length > 0 ? filtered : list, rng).enemyId;
+}
+
+export function addPendingLoot(exp, { gold = 0, materials = [], consumables = [], equip = null }) {
+  exp.pendingLoot.gold += gold;
+  for (const mid of materials) {
+    exp.pendingLoot.materials[mid] = (exp.pendingLoot.materials[mid] || 0) + 1;
+  }
+  if (!exp.pendingLoot.consumables) exp.pendingLoot.consumables = {};
+  for (const cid of consumables) {
+    exp.pendingLoot.consumables[cid] = (exp.pendingLoot.consumables[cid] || 0) + 1;
+  }
+  if (equip) {
+    exp.pendingLoot.equips.push(equip);
+  }
+}
+
+export function getPendingLootCount(exp) {
+  if (!exp) return { matTotal: 0, consumableTotal: 0, equipCount: 0, gold: 0 };
+  const matTotal = Object.values(exp.pendingLoot.materials).reduce((s, n) => s + n, 0);
+  const consumableTotal = Object.values(exp.pendingLoot.consumables || {}).reduce((s, n) => s + n, 0);
+  return {
+    matTotal,
+    consumableTotal,
+    equipCount: exp.pendingLoot.equips.length,
+    gold: exp.pendingLoot.gold,
+  };
+}
+
+// --- 宝箱報酬 ---
+// 章ごとのゴールド基準（鉄の宝箱。黄金は約2.2倍）。道中敵のゴールド水準に合わせた。
+export const TREASURE_GOLD_BASE = [80, 220, 380, 560, 850, 1150, 1600, 2300, 3000, 4300];
+const TREASURE_CONSUMABLES_IRON = [
+  ["con_potion", 30], ["con_mana_potion", 25], ["con_antidote", 15],
+  ["con_flash_bomb", 12], ["con_armor_acid", 10], ["con_power_dust", 8],
+];
+const TREASURE_CONSUMABLES_GOLDEN = [
+  ["con_potion", 18], ["con_mana_potion", 15], ["con_flash_bomb", 14],
+  ["con_armor_acid", 12], ["con_power_dust", 10], ["con_mega_potion", 16], ["con_heavy_breaker", 15],
+];
+
+function pickWeightedPair(pairs, rng) {
+  const total = pairs.reduce((s, [, w]) => s + w, 0);
+  let r = rng() * total;
+  for (const [id, w] of pairs) {
+    r -= w;
+    if (r <= 0) return id;
+  }
+  return pairs[pairs.length - 1][0];
+}
+
+// その章の敵ドロップ＋採取プールから、素材・納品品の候補を希少度別に集める。
+function chapterItemPools(exp, data) {
+  const act = exp.act || data.byId.maps[exp.mapId]?.act || 1;
+  const ids = new Set(data.byId.maps[exp.mapId]?.scavengePool || []);
+  for (const m of data.maps) {
+    if ((m.act || 1) !== act) continue;
+    for (const st of m.steps || []) {
+      for (const enc of st.encounters || []) {
+        for (const d of data.byId.enemies[enc.enemyId]?.drops || []) ids.add(d.itemId);
+      }
+    }
+  }
+  const pools = { common: [], rare: [], epic: [] };
+  for (const id of ids) {
+    const item = data.byId.materials[id];
+    if (item) pools[item.rarity || "common"]?.push(id);
+  }
+  return pools;
+}
+
+export function rollTreasureReward(exp, data, golden = false, rng = Math.random) {
+  const act = Math.min(10, Math.max(1, exp.act || data.byId.maps[exp.mapId]?.act || 1));
+  const gold = Math.round(TREASURE_GOLD_BASE[act - 1] * (0.8 + rng() * 0.6) * (golden ? 2.2 : 1));
+  const pools = chapterItemPools(exp, data);
+  const rarityWeights = golden
+    ? [["common", 30], ["rare", 50], ["epic", 20]]
+    : [["common", 70], ["rare", 25], ["epic", 5]];
+  const itemCount = golden ? 2 + (rng() < 0.5 ? 1 : 0) : 1 + Math.floor(rng() * 3);
+  const materials = [];
+  for (let i = 0; i < itemCount; i++) {
+    let rarity = pickWeightedPair(rarityWeights, rng);
+    if (!pools[rarity]?.length) rarity = ["rare", "common", "epic"].find((r) => pools[r]?.length);
+    if (!rarity) break;
+    materials.push(pools[rarity][Math.floor(rng() * pools[rarity].length)]);
+  }
+  const consumables = [];
+  if (golden) {
+    consumables.push(pickWeightedPair(TREASURE_CONSUMABLES_GOLDEN, rng));
+    if (rng() < 0.5) consumables.push(pickWeightedPair(TREASURE_CONSUMABLES_GOLDEN, rng));
+  } else if (rng() < 0.6) {
+    consumables.push(pickWeightedPair(TREASURE_CONSUMABLES_IRON, rng));
+  }
+  return { gold, materials, consumables, golden: Boolean(golden) };
+}
+
+// 宝箱を開封し、報酬をすべて未確定戦利品バッグへ入れる（帰還・踏破で確定）。
+export function openTreasureStep(exp, data, rng = Math.random) {
+  const step = exp?.steps?.[exp.stepIdx];
+  if (!step || step.type !== "treasure" || step.opened) return null;
+  const reward = rollTreasureReward(exp, data, step.golden, rng);
+  step.opened = true;
+  step.reward = reward;
+  addPendingLoot(exp, reward);
+  return reward;
+}
+
+// Branch Node Actions
+export function executeBranchScavenge(exp, player, data) {
+  const mapDef = data.byId.maps[exp.mapId];
+  const pool = mapDef.scavengePool || [];
+  const gainedMats = [];
+  const rewardMult = exp.rewardMult || 1;
+  const count = Math.max(2, Math.round((2 + (Math.random() < 0.45 ? 1 : 0)) * rewardMult));
+  for (let i = 0; i < count; i++) {
+    if (pool.length > 0) {
+      gainedMats.push(pool[Math.floor(Math.random() * pool.length)]);
+    }
+  }
+
+  // 採取は素材・納品品のみ（装備ドロップは撤去）
+  addPendingLoot(exp, { materials: gainedMats });
+  exp.branchResult = {
+    kind: "scavenge",
+    gainedMats,
+    gainedEquip: null,
+    text: `崩れた資材から素材・納品品を ${gainedMats.length} 個回収した。`,
+  };
+}
+
+export function executeBranchCamp(exp, player, data) {
+  const build = computePlayerBuild(player, data, { meal: exp.meal });
+  exp.maxHp = build.stats.maxHp;
+  exp.maxMp = build.stats.maxMp;
+  const healHp = Math.round(exp.maxHp * 0.40 * (1 + (build.effects.healMultBonus || 0)));
+  const healMp = Math.round(exp.maxMp * 0.40);
+  exp.hp = Math.min(exp.maxHp, exp.hp + healHp);
+  exp.mp = Math.min(exp.maxMp, exp.mp + healMp);
+  exp.statuses = {};
+  exp.branchResult = {
+    kind: "camp",
+    healHp,
+    healMp,
+    text: `焚き火で息を整えた。HP +${healHp} / MP +${healMp} 回復し、状態異常を解除した。`,
+  };
+}
+
+// Confirm all pending loot on safe return or clear
+export function finalizeExpeditionSafe(exp, player, mode = "summary_clear") {
+  // 踏破（最終戦まで完走）したら次ダンジョン解放のため記録する
+  if (mode === "summary_clear") {
+    if (!Array.isArray(player.clearedMaps)) player.clearedMaps = [];
+    if (!player.clearedMaps.includes(exp.mapId)) player.clearedMaps.push(exp.mapId);
+  }
+  const loot = exp.pendingLoot;
+  player.gold += loot.gold;
+  for (const [mid, qty] of Object.entries(loot.materials)) {
+    player.materials[mid] = (player.materials[mid] || 0) + qty;
+  }
+  for (const [cid, qty] of Object.entries(loot.consumables || {})) {
+    player.consumables[cid] = (player.consumables[cid] || 0) + qty;
+  }
+  for (const eq of loot.equips) {
+    player.inventory.push(eq);
+  }
+  sanitizePouch(player);
+
+  exp.mode = mode;
+  exp.summary = {
+    confirmedGold: loot.gold,
+    confirmedMaterials: { ...loot.materials },
+    confirmedConsumables: { ...(loot.consumables || {}) },
+    confirmedEquips: [...loot.equips],
+    lostGold: 0,
+    lostMaterials: {},
+    lostConsumables: {},
+    lostEquips: [],
+  };
+  exp.pendingLoot = { gold: 0, materials: {}, consumables: {}, equips: [] };
+}
+
+// Wipe penalty: forced return to base, lose 50% pending gold & materials, and 50% chance per unconfirmed equip
+export function finalizeExpeditionDefeat(exp, player) {
+  const loot = exp.pendingLoot;
+  const keptGold = Math.floor(loot.gold / 2);
+  const lostGold = loot.gold - keptGold;
+  player.gold += keptGold;
+
+  const keptMaterials = {};
+  const lostMaterials = {};
+  for (const [mid, qty] of Object.entries(loot.materials)) {
+    const keep = Math.floor(qty / 2);
+    const lose = qty - keep;
+    if (keep > 0) {
+      keptMaterials[mid] = keep;
+      player.materials[mid] = (player.materials[mid] || 0) + keep;
+    }
+    if (lose > 0) lostMaterials[mid] = lose;
+  }
+
+  const keptConsumables = {};
+  const lostConsumables = {};
+  for (const [cid, qty] of Object.entries(loot.consumables || {})) {
+    const keep = Math.floor(qty / 2);
+    const lose = qty - keep;
+    if (keep > 0) {
+      keptConsumables[cid] = keep;
+      player.consumables[cid] = (player.consumables[cid] || 0) + keep;
+    }
+    if (lose > 0) lostConsumables[cid] = lose;
+  }
+
+  const keptEquips = [];
+  const lostEquips = [];
+  for (const eq of loot.equips) {
+    if (Math.random() < 0.5) {
+      keptEquips.push(eq);
+      player.inventory.push(eq);
+    } else {
+      lostEquips.push(eq);
+    }
+  }
+  sanitizePouch(player);
+
+  exp.mode = "summary_defeat";
+  exp.summary = {
+    confirmedGold: keptGold,
+    confirmedMaterials: keptMaterials,
+    confirmedConsumables: keptConsumables,
+    confirmedEquips: keptEquips,
+    lostGold,
+    lostMaterials,
+    lostConsumables,
+    lostEquips,
+  };
+  exp.pendingLoot = { gold: 0, materials: {}, consumables: {}, equips: [] };
+}

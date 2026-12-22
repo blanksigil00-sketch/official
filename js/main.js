@@ -1,0 +1,2028 @@
+import { loadGameData } from "./dataLoader.js";
+import {
+  STAT_KEYS,
+  allocateAp,
+  calcFreeSp,
+  calcStartBonusUsed,
+  getRecommendedStartBonus,
+  normalizeStartBonus,
+} from "./growth.js";
+import {
+  abandonQuest,
+  acceptQuest,
+  buyBlueprint,
+  buyConsumable,
+  clearPouch,
+  moveFromPouch,
+  moveToPouch,
+  restockPouchFromPreset,
+  sellConsumable,
+  sellEquipment,
+  syncPouchPreset,
+  buyPouchExpansion,
+  getPouchCapacity,
+  getPouchUpgradeCost,
+  pouchExpansionNeedsConfirm,
+  enhanceEquipment,
+  sellDeliveryItem,
+  checkPendingScenarios,
+  claimQuestReward,
+  createEquipmentInstance,
+  createNewPlayer,
+  createRandomDropEquipment,
+  deleteSlot,
+  exportPlayerCode,
+  importPlayerCode,
+  loadAllSlots,
+  markScenarioRead,
+  applyEquipPreset,
+  clearEquipPreset,
+  renameEquipPreset,
+  saveEquipPreset,
+  renamePlayer,
+  saveSlot,
+} from "./state.js";
+import {
+  cancelMealOrder,
+  completeClearedMapsFromDefeated,
+  createExpedition,
+  executeBranchCamp,
+  executeBranchScavenge,
+  finalizeExpeditionDefeat,
+  finalizeExpeditionSafe,
+  isMapUnlocked,
+  normalizeCourse,
+  openTreasureStep,
+  orderMeal,
+  pickStepEnemyId,
+} from "./expedition.js";
+import { battleSpeedDef, battleWaitFor, normalizeBattleSpeed } from "./calc.js";
+import {
+  JUST_PARRY_CONFIG,
+  advanceBattleStep,
+  advanceUntilPlayerTurn,
+  createBattle,
+  createTrainingSession,
+  executePlayerAction,
+  getPendingEnemyAttack,
+  judgeJustParryInput,
+  resetTrainingSession,
+  restoreTrainingSnapshot,
+  syncBattleToExpedition,
+} from "./battle.js";
+import { flushBattleVfx, setVfxSpeedScale, triggerForgeStrikeAnimation } from "./vfx.js";
+import {
+  getSoundSettings,
+  initSoundOnFirstGesture,
+  playSe,
+  setBgm,
+  setBgmEnabled,
+  setBgmVolume,
+  setSeEnabled,
+  setSeVolume,
+} from "./sound.js";
+import { renderApp } from "./ui/index.js";
+import { isBlueprintUnlocked } from "./ui/common.js";
+import { renderTimelineCells } from "./ui/battleView.js";
+
+const root = document.getElementById("app");
+
+const BALDO_QUOTES = {
+  enter: "「おう、{{name}}。魔獣の甲殻を持ってこい。要塞の砲撃に耐える防具を叩き出してやるぜ」",
+  selectReady: (name) => `「『${name}』だな、{{name}}。素材は揃ってる。今すぐ炉にぶち込んで叩き上げてやるよ！」`,
+  selectMissing: (name) => `「『${name}』を作るなら、まだ素材か金が足りねえな、{{name}}。荒野か外縁防衛線で剥ぎ取ってこい」`,
+  forged: (name) => `「カンッ……よし、上出来だ、{{name}}！ 『${name}』の完成だ。そいつでハルファスの鉄装甲をブチ抜け！」`,
+  enhanced: (name) => `「カンッ……いい音だ、{{name}}。『${name}』、一段と鋭くなったぜ」`,
+};
+
+const THEME_STORAGE_KEY = "blank_sigil_theme_v1";
+let memoryTheme = null;
+function loadTheme() {
+  try {
+    const t = typeof localStorage !== "undefined" ? localStorage.getItem(THEME_STORAGE_KEY) : null;
+    return t === "light" || t === "dark" ? t : memoryTheme || "dark";
+  } catch {
+    return memoryTheme || "dark";
+  }
+}
+function persistTheme(theme) {
+  memoryTheme = theme;
+  try {
+    if (typeof localStorage !== "undefined") localStorage.setItem(THEME_STORAGE_KEY, theme);
+  } catch {
+    /* 保存できない環境ではメモリで保持する */
+  }
+}
+
+const SPEED_STORAGE_KEY = "blank_sigil_battle_speed_v1";
+let memorySpeed = null;
+function loadBattleSpeed() {
+  try {
+    const t = typeof localStorage !== "undefined" ? localStorage.getItem(SPEED_STORAGE_KEY) : null;
+    return t === null ? memorySpeed || 1 : normalizeBattleSpeed(t);
+  } catch {
+    return memorySpeed || 1;
+  }
+}
+function persistBattleSpeed(speed) {
+  memorySpeed = speed;
+  try {
+    if (typeof localStorage !== "undefined") localStorage.setItem(SPEED_STORAGE_KEY, String(speed));
+  } catch {
+    /* 保存できない環境ではメモリで保持する */
+  }
+}
+
+const JUST_PARRY_STORAGE_KEY = "blank_sigil_just_parry_v1";
+let memoryJustParry = null;
+function loadJustParryEnabled() {
+  try {
+    const t = typeof localStorage !== "undefined" ? localStorage.getItem(JUST_PARRY_STORAGE_KEY) : null;
+    if (t === "0") return false;
+    if (t === "1") return true;
+    return memoryJustParry ?? true;
+  } catch {
+    return memoryJustParry ?? true;
+  }
+}
+function persistJustParryEnabled(enabled) {
+  memoryJustParry = Boolean(enabled);
+  try {
+    if (typeof localStorage !== "undefined") {
+      localStorage.setItem(JUST_PARRY_STORAGE_KEY, enabled ? "1" : "0");
+    }
+  } catch {
+    /* 保存できない環境ではメモリで保持する */
+  }
+}
+
+const app = {
+  data: null,
+  theme: loadTheme(),
+  justParryEnabled: loadJustParryEnabled(), // 1x時ジャストパリィ（既定ON）
+  justParry: null, // 予兆フェーズ中のみ { tier, windowMs, hitTime, input, ... }
+  parryTapOverlay: false, // 予兆〜着弾後220msの全画面タップ受付・吸収オーバーレイ表示中か
+  parryOverlayTimer: 0, // オーバーレイ解除タイマー
+  battleInputLockUntil: 0, // 着弾後の誤爆防止ロック（performance.now基準）
+  screen: "home", // home | select | create | play
+  slotIdx: 0,
+  player: null,
+  tab: "hunt",
+  townSubTab: "forge",
+  equipSelectedSlot: "weapon",
+  forgeSlotFilter: "weapon",
+  forgeWeaponTypeFilter: "all", // all | sword | greatsword | dagger | axe | spear | staff | bow | crossbow | fist | other
+  forgeMode: "craft", // craft | enhance
+  forgeEnhanceUid: null,
+  forgeSelectedId: null,
+  helpOpen: false,
+  tutorial: null,
+  forgeOnlyCraftable: false,
+  baldoQuote: BALDO_QUOTES.enter,
+  selectedCourse: 3,
+  trainingMode: "normal", // normal | armored | parry
+  trainingDefChoice: "standard", // soft | standard | hard
+  trainingHpPreset: 100, // 100 | 30 | 15
+  trainingPrevSpeed: null, // 模擬戦人形で1xへ寄せた速度の復元用
+  battleSpeed: loadBattleSpeed(), // 1 | 2 | 3
+  saveCopyMsg: "",
+  debugOpen: false,
+  renameOpen: false,
+  expedition: null,
+  battle: null,
+  showItemMenu: false,
+  battleModal: null, // null | "log" | "analysis"
+  battleAnimating: false,
+  battleSeq: 0, // 非同期戦闘シーケンスの世代（撤退・画面遷移で無効化）
+  sound: getSoundSettings(),
+  hoverAvWeight: 1.0,
+  scenarioQueue: [],
+  activeScenario: null,
+  scenarioLineIdx: 0,
+  exportedCode: "",
+  presetMsg: "",
+  equipSubTab: "gear", // gear（武具・マイセット）| pouch（ポーチ・ボックス）
+  exploreChapter: null, // 探索タブで前回選択した章（null=解放済み最新章）
+  exploreSelectedMapId: null, // 探索2段階UIで展開中のダンジョンID（null=未展開）
+  equipSlotModal: null, // 装備スロット選択モーダルの部位（null=閉）
+  equipWeaponTypeFilter: "all", // 装備モーダル（武器）の武器種フィルタ
+  boxFilter: "consumable", // consumable | material | all
+  shopMode: "buy", // buy | sell
+  shopSellFilter: "consumable", // consumable | material | equip
+  itemMsg: "", // ポーチ＆ボックス／道具屋の1行フィードバック
+  createForm: {
+    name: "",
+    mainJobId: null,
+    subLineIds: [],
+    bonusStartStats: Object.fromEntries(STAT_KEYS.map((k) => [k, 0])),
+    bonusTouched: false,
+  },
+};
+
+function persist() {
+  // 訓練中はポーチ消費等がセーブへ漏れないよう保存しない（終了時に復元して保存）
+  if (app.expedition?.isTraining) return;
+  if (app.player) saveSlot(app.slotIdx, app.player);
+}
+
+function enqueueScenarios(list) {
+  if (!list || list.length === 0) return;
+  for (const sc of list) {
+    if (!app.scenarioQueue.some((q) => q.id === sc.id) && app.activeScenario?.id !== sc.id) {
+      app.scenarioQueue.push(sc);
+    }
+  }
+  if (!app.activeScenario) openNextScenario();
+}
+
+function openNextScenario() {
+  if (app.scenarioQueue.length === 0) {
+    app.activeScenario = null;
+    app.scenarioLineIdx = 0;
+    return;
+  }
+  app.activeScenario = app.scenarioQueue.shift();
+  app.scenarioLineIdx = 0;
+}
+
+// 初回実戦チュートリアル（各タイミング1回のみ・スキップ可・既読はplayer.flags）
+function maybeShowTutorial(flagId, title, text) {
+  if (!app.player || app.tutorial) return false;
+  if (app.player.flags?.[flagId]) return false;
+  app.tutorial = { id: flagId, title, text };
+  return true;
+}
+
+function checkFirstReturnTutorial() {
+  maybeShowTutorial(
+    "tut_first_return",
+    "帰還したら",
+    "「おう、{{name}}、よく戻った。持ち帰った素材で鍛冶屋の装備を鍛造・強化し、装備タブのポーチ・ボックスで一括補充してから次へ挑みな。納品品の換金は道具屋、依頼は掲示板だ。腹ごしらえは食事処『灰の竈』で注文しておけ」"
+  );
+}
+
+function syncPlayerSettings() {
+  if (!app.player) return;
+  app.selectedCourse = normalizeCourse(app.player.settings?.expeditionCourse || 3);
+  // 速度はセーブ側の設定を優先し、無ければlocalStorageの保持値を使う
+  app.battleSpeed = normalizeBattleSpeed(app.player.settings?.battleSpeed ?? loadBattleSpeed());
+  applyBattleSpeed();
+  if (app.player.settings?.theme === "light" || app.player.settings?.theme === "dark") {
+    app.theme = app.player.settings.theme;
+    persistTheme(app.theme);
+  }
+  if (typeof app.player.settings?.justParry === "boolean") {
+    app.justParryEnabled = app.player.settings.justParry;
+    persistJustParryEnabled(app.justParryEnabled);
+  }
+}
+
+function savePlayerSettings() {
+  if (!app.player) return;
+  if (!app.player.settings) app.player.settings = {};
+  app.player.settings.expeditionCourse = normalizeCourse(app.selectedCourse);
+  delete app.player.settings.autoBranchPolicy;
+  app.player.settings.battleSpeed = normalizeBattleSpeed(app.battleSpeed);
+  app.player.settings.theme = app.theme;
+  app.player.settings.justParry = Boolean(app.justParryEnabled);
+  persist();
+}
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+// 戦闘の間：1xは360/420ms、2xは50%、3xは25%（下限100ms）
+const battleWaitMs = (normalMs) => battleWaitFor(app.battleSpeed, normalMs);
+
+// 速度設定をCSS変数（--vfx-speed）とVFXモジュールへ反映する
+function applyBattleSpeed() {
+  const def = battleSpeedDef(app.battleSpeed);
+  setVfxSpeedScale(def.vfxMult, def.cutinMult);
+  if (typeof document !== "undefined") {
+    document.documentElement.style.setProperty("--vfx-speed", String(def.vfxMult));
+  }
+}
+
+function updateSpeedButtonLabels() {
+  for (const btn of root.querySelectorAll('[data-action="cycle-battle-speed"] .speed-label')) {
+    btn.textContent = `速度: ${app.battleSpeed}x`;
+  }
+}
+
+function setBattleSpeed(next) {
+  app.battleSpeed = normalizeBattleSpeed(next);
+  persistBattleSpeed(app.battleSpeed);
+  applyBattleSpeed();
+  // 予兆中に倍速へ切り替えたら受付を終了する（早押しロック済みならMISS維持）
+  if (app.battleSpeed !== 1) cancelJustParry();
+  if (app.player) savePlayerSettings();
+  if (app.battleAnimating) {
+    // 演出中は全体再描画せずボタン表示だけ差し替える（ポップアップ消滅防止）
+    updateSpeedButtonLabels();
+    return;
+  }
+  render(false);
+}
+
+function cancelBattleSequence() {
+  app.battleSeq += 1;
+  app.battleAnimating = false;
+  app.battleModal = null;
+  cancelJustParry();
+}
+
+// ---------------------------------------------------------------------------
+// ジャストパリィ予兆フェーズ（1xのみ）
+// 敵のダメージ攻撃の直前に告知SE＋収束リングを出し、着弾時刻 hitTime との
+// 差で JUST / MISS（早押しロック）/ 見送り を判定する。全体再描画はせず、
+// リングとボタンのDOMだけを直接更新する（ポップアップ消滅・遅延防止）。
+// ---------------------------------------------------------------------------
+// 全画面タップ受付オーバーレイ（#parry-tap-overlay）。
+// 予兆開始で有効化し、着弾・解決後も postAttackInputLockMs（220ms）残して
+// 遅押しタップを吸収する（下のコマンドボタンを誤爆させない）。
+// システムボタン帯（戦闘上段バー・訓練HUD・ステージ右上ツール・
+// デッキ内の速度／撤退／訓練終了）はオーバーレイの外／上にある。
+function ensureParryTapOverlay() {
+  app.parryTapOverlay = true;
+  if (app.parryOverlayTimer) {
+    clearTimeout(app.parryOverlayTimer);
+    app.parryOverlayTimer = 0;
+  }
+  if (typeof document === "undefined" || document.getElementById("parry-tap-overlay")) return;
+  const wrap = document.querySelector(".battle-main-wrap");
+  if (!wrap) return;
+  const overlay = document.createElement("div");
+  overlay.id = "parry-tap-overlay";
+  overlay.setAttribute("aria-hidden", "true");
+  wrap.appendChild(overlay);
+}
+
+function scheduleParryOverlayRelease() {
+  if (app.parryOverlayTimer) clearTimeout(app.parryOverlayTimer);
+  app.parryOverlayTimer = setTimeout(() => {
+    app.parryOverlayTimer = 0;
+    if (app.justParry) return; // 次の予兆が始まっていたら残す
+    app.parryTapOverlay = false;
+    document.getElementById("parry-tap-overlay")?.remove();
+  }, JUST_PARRY_CONFIG.postAttackInputLockMs);
+}
+
+function resetJustParryGuide() {
+  const btn = document.getElementById("just-parry-btn");
+  if (!btn) return;
+  if (app.battleSpeed !== 1) {
+    btn.className = "just-parry-guide is-disabled";
+    btn.disabled = true;
+    btn.innerHTML = `<span class="just-parry-btn-main">PARRY (1x専用)</span><span class="just-parry-btn-sub">倍速中は周回モード</span>`;
+  } else if (!app.justParryEnabled) {
+    btn.className = "just-parry-guide is-disabled";
+    btn.disabled = true;
+    btn.innerHTML = `<span class="just-parry-btn-main">PARRY (設定OFF)</span><span class="just-parry-btn-sub">設定タブで有効化できる</span>`;
+  } else {
+    btn.className = "just-parry-guide is-idle";
+    btn.disabled = false;
+    btn.innerHTML = `<span class="just-parry-btn-main">PARRY</span><span class="just-parry-btn-sub">着弾に合わせてタップ</span>`;
+  }
+}
+
+function finishJustParry(result) {
+  const jp = app.justParry;
+  if (!jp || jp.done) return;
+  jp.done = true;
+  app.lastJustParryDiffMs = jp.diffMs ?? null;
+  for (const t of jp.timers) clearTimeout(t);
+  if (jp.rafId) cancelAnimationFrame(jp.rafId);
+  app.justParry = null;
+  document.querySelector(".just-parry-ring-wrap")?.remove();
+  resetJustParryGuide();
+  // 解決直後もオーバーレイを220ms残して遅押しを吸収する
+  if (app.parryTapOverlay) scheduleParryOverlayRelease();
+  jp.resolve(result);
+}
+
+// 撤退・タイトル・タブ切替・倍速化・設定OFFで受付を打ち切る。
+// 早押しロック済みの場合はMISSを維持し、それ以外は見送り扱い。
+function cancelJustParry() {
+  const jp = app.justParry;
+  if (!jp) return;
+  finishJustParry(jp.input === "miss" ? "miss" : "pass");
+}
+
+function handleJustParryInput(now = performance.now()) {
+  const jp = app.justParry;
+  if (!jp || jp.done || jp.input) return; // 1攻撃につき最初の1入力のみ（連打無効）
+  jp.diffMs = now - jp.hitTime;
+  const judged = judgeJustParryInput(jp.diffMs, jp.windowMs);
+  if (judged === "just") {
+    jp.input = "just";
+    finishJustParry("just"); // 即時着弾処理へ（ヒットストップはシーケンス側）
+  } else if (judged === "miss") {
+    jp.input = "miss"; // 即時ロック。以後の入力は無効、着弾でカウンター
+    playSe("parry_lock");
+    const btn = document.getElementById("just-parry-btn");
+    if (btn) {
+      btn.className = "just-parry-guide is-locked";
+      btn.innerHTML = `<span class="just-parry-btn-main">LOCKED</span><span class="just-parry-btn-sub">早押し！ カウンター被弾 ×2.0 警戒</span>`;
+    }
+  }
+  // "late"（遅押し）は見送り。着弾後220msのオーバーレイ吸収で誤爆も防ぐ。
+}
+
+function runJustParryTelegraph(pending) {
+  return new Promise((resolve) => {
+    const start = performance.now();
+    const jp = {
+      tier: pending.tier,
+      windowMs: pending.windowMs,
+      hitTime: start + pending.approachMs,
+      input: null,
+      done: false,
+      timers: [],
+      rafId: 0,
+      resolve,
+    };
+    app.justParry = jp;
+    playSe(pending.tier === "heavy" ? "parry_warn_heavy" : "parry_warn");
+
+    // 全画面タップ受付を有効化し、リングとガイドバーをDOM直接更新で点灯
+    // （全体再描画しない）。リングはモンスターSVG専用ステージ内のみに重ねる。
+    ensureParryTapOverlay();
+    const visual = document.querySelector(".stage-center-visual") || document.getElementById("battle-enemy-panel");
+    if (visual && !visual.querySelector(".just-parry-ring-wrap")) {
+      const wrap = document.createElement("div");
+      wrap.className = "just-parry-ring-wrap";
+      wrap.setAttribute("aria-hidden", "true");
+      const heavyCls = pending.tier === "heavy" ? " is-heavy" : "";
+      wrap.innerHTML =
+        `<div class="just-parry-ring-target${heavyCls}"></div>` +
+        `<div class="just-parry-ring-outer${heavyCls}" id="just-parry-ring-outer"></div>`;
+      visual.appendChild(wrap);
+    }
+    const btn = document.getElementById("just-parry-btn");
+    if (btn) {
+      btn.disabled = false;
+      btn.className = `just-parry-guide is-active${pending.tier === "heavy" ? " is-heavy" : ""}`;
+      btn.innerHTML =
+        `<span class="just-parry-btn-main">PARRY！</span>` +
+        `<span class="just-parry-btn-sub">${pending.tier === "heavy" ? "大技の着弾に合わせろ！" : "リングが重なる瞬間にタップ！"}</span>`;
+    }
+
+    const animate = () => {
+      if (jp.done) return;
+      const now = performance.now();
+      const remain = jp.hitTime - now;
+      const ring = document.getElementById("just-parry-ring-outer");
+      if (ring) {
+        const progress = Math.min(1, Math.max(0, 1 - remain / pending.approachMs));
+        const scale = 2.3 - 1.3 * progress; // 着弾時刻に基準円（scale 1.0）と重なる
+        ring.style.transform = `scale(${scale.toFixed(3)})`;
+        ring.style.opacity = String(0.45 + 0.55 * progress);
+      }
+      jp.rafId = requestAnimationFrame(animate);
+    };
+    jp.rafId = requestAnimationFrame(animate);
+
+    // 着弾時刻：早押しロック済みならカウンターヒットとして即解決。
+    // 未入力の場合は判定幅の後半（+windowMs）までJUST受付を続ける。
+    jp.timers.push(
+      setTimeout(() => {
+        if (jp.input === "miss") finishJustParry("miss");
+      }, pending.approachMs)
+    );
+    jp.timers.push(
+      setTimeout(
+        () => finishJustParry(jp.input === "miss" ? "miss" : "pass"),
+        pending.approachMs + pending.windowMs
+      )
+    );
+  });
+}
+
+// 画面状態に合わせてBGMを自動切替する（同一トラックなら再起動しない）
+function syncBgm() {
+  if (app.screen === "home" || app.screen === "select" || app.screen === "create") {
+    setBgm("town");
+    return;
+  }
+  if (app.expedition?.mode === "battle" && app.battle) {
+    if (app.battle.phase === "victory" || app.battle.phase === "defeat") {
+      setBgm(null); // 勝利ジングル／敗北の余韻を邪魔しない
+    } else if (app.battle.enemy.isBoss) {
+      setBgm("battle_boss", { intensity: app.battle.enemy.phase2Active ? 2 : 1 });
+    } else {
+      setBgm("battle_normal");
+    }
+    return;
+  }
+  // 拠点・街・編成・スキル・探索分岐／結果画面は控えめな街BGM
+  setBgm("town");
+}
+
+// 直近ステップのログから、実況ウィンドウに出す1行を選ぶ
+function updateNarration(fromLogIdx) {
+  if (!app.battle) return;
+  const logs = app.battle.logs.slice(fromLogIdx);
+  if (logs.length === 0) return;
+  const score = (l) => {
+    let v = { highlight: 65, danger: 60, voice: 58, warn: 50, good: 48, normal: 40, sys: 35, muted: 20 }[l.tone] || 40;
+    if (l.text.includes("装甲解体")) v = 100;
+    else if (l.text.includes("第二形態")) v = 96;
+    else if (l.text.includes("撃破")) v = 94;
+    else if (l.text.includes("壊滅")) v = 92;
+    else if (l.text.includes("ジャストパリィ")) v = 91;
+    else if (l.text.includes("カウンター被弾") || l.text.includes("早押しカウンター")) v = 93;
+    else if (l.text.includes("パリィ") && l.text.includes("成功")) v = 90;
+    else if (l.text.includes("予兆") && (l.text.includes("粉砕") || l.text.includes("キャンセル"))) v = 84;
+    else if (l.text.includes("会心") || l.text.includes("背水")) v = 82;
+    if (l.text.startsWith("[恩恵")) v -= 25;
+    return v;
+  };
+  const best = logs.reduce((a, b) => (score(b) >= score(a) ? b : a), logs[0]);
+  app.battle.narration = best.text;
+}
+
+// 1ステップ分のログ／VFXイベントからSEを選んで鳴らす
+function playStepSe({ logs = [], events = [], actor = null }) {
+  const text = logs.map((l) => l.text).join("\n");
+  const hasEffect = (kind) => events.some((e) => e.type === "effect" && e.kind === kind);
+  const popups = events.filter((e) => e.type === "popup");
+  const isParry = hasEffect("parry") || (text.includes("パリィ") && text.includes("成功"));
+  const isCrit = popups.some((e) => e.label && (e.label.includes("会心") || e.label.includes("背水")));
+
+  if (hasEffect("armor_break") || text.includes("装甲解体")) playSe("armor_break");
+  if (isParry) playSe("parry");
+  else if (isCrit) playSe("crit");
+  else if (hasEffect("magic")) playSe("magic");
+  else if (hasEffect("slash")) playSe("slash");
+
+  if (popups.some((e) => e.target === "player" && e.style === "heal")) playSe("heal");
+  const isParryCounter = popups.some((e) => e.target === "player" && e.style === "counter")
+    || text.includes("カウンター被弾");
+  if (isParryCounter) playSe("parry_counter");
+  else if (actor === "enemy" && !isParry && popups.some((e) => e.target === "player" && e.style === "danger")) {
+    playSe("damage");
+  }
+}
+
+function playTerminalSe() {
+  if (!app.battle) return;
+  if (app.battle.phase === "victory") {
+    playSe("victory");
+    if (app.battle.result?.leveledUp?.length) {
+      setTimeout(() => playSe("levelup"), Math.round(520 * battleSpeedDef(app.battleSpeed).vfxMult));
+    }
+  } else if (app.battle.phase === "defeat") {
+    playSe("damage");
+  }
+}
+
+async function waitWhileScenario(token) {
+  while (token === app.battleSeq && (app.activeScenario || app.tutorial)) {
+    await sleep(180);
+  }
+}
+
+// プレイヤー行動後（または戦闘開始時）に、間を置きながら敵ターン→次手番まで進める。
+// phase="animating" の間は操作ロックされ、撤退・画面遷移で token が変われば即中断する。
+async function runBattleSequence(token, initialWaitMs) {
+  try {
+    await waitWhileScenario(token);
+    if (token !== app.battleSeq || !app.battle) return;
+    await sleep(battleWaitMs(initialWaitMs));
+
+    let guard = 0;
+    while (token === app.battleSeq && app.battle && guard++ < 24) {
+      if (app.battle.phase === "victory" || app.battle.phase === "defeat") break;
+      await waitWhileScenario(token);
+      if (token !== app.battleSeq || !app.battle) return;
+
+      // ジャストパリィ予兆フェーズ（1x・設定ON・探索画面表示中のみ）。
+      // 2x/3x、継続ダメージ、バフ/デバフ行動、スキル版パリィ構え中は
+      // getPendingEnemyAttack が null を返すか条件で弾かれ、完全スキップ。
+      let jpResult = null;
+      const jpPending =
+        app.battleSpeed === 1 &&
+        app.justParryEnabled &&
+        app.tab === "hunt" &&
+        !app.battleModal &&
+        !document.hidden
+          ? getPendingEnemyAttack(app.battle, app.player, app.data)
+          : null;
+      if (jpPending) {
+        jpResult = await runJustParryTelegraph(jpPending);
+        if (token !== app.battleSeq || !app.battle) return;
+      }
+
+      const fromLogIdx = app.battle.logs.length;
+      const step = advanceBattleStep(app.battle, app.player, app.expedition, app.data, {
+        justParry: jpResult,
+        justParryDiffMs: jpPending ? app.lastJustParryDiffMs : null,
+      });
+      if (jpPending) {
+        // 着弾直後の遅押しが次ターンのコマンドへ誤爆しないよう220msロック
+        app.battleInputLockUntil = performance.now() + JUST_PARRY_CONFIG.postAttackInputLockMs;
+      }
+      const logs = app.battle.logs.slice(fromLogIdx);
+      const events = [...app.battle.vfxQueue];
+      updateNarration(fromLogIdx);
+
+      if (step.actor === "player" && app.battle.phase === "waiting_player") {
+        // 次手番到達：420msの間を置いてから操作ロックを解除する
+        app.battle.phase = "animating";
+        persist();
+        render(true);
+        playStepSe({ logs, events, actor: "player" });
+        await sleep(battleWaitMs(420));
+        if (token !== app.battleSeq || !app.battle) return;
+        app.battle.phase = "waiting_player";
+        app.battleAnimating = false;
+        render(false);
+        return;
+      }
+
+      const terminal = app.battle.phase === "victory" || app.battle.phase === "defeat";
+      if (!terminal) app.battle.phase = "animating";
+      if (app.battle.phase === "victory" && app.battle.result?.pendingScenarios?.length) {
+        enqueueScenarios(app.battle.result.pendingScenarios);
+      }
+      persist();
+      render(true);
+      playStepSe({ logs, events, actor: step.actor });
+      if (terminal) {
+        playTerminalSe();
+        app.battleAnimating = false;
+        return;
+      }
+      // JUST成功時は短いヒットストップを挟む
+      await sleep(battleWaitMs(420) + (jpResult === "just" ? JUST_PARRY_CONFIG.hitStopMs : 0));
+    }
+
+    // ガード上限到達時のフォールバック（ロック解除漏れ防止）
+    if (token === app.battleSeq && app.battle && (app.battle.phase === "animating" || app.battle.phase === "running")) {
+      app.battle.phase = "running";
+      advanceUntilPlayerTurn(app.battle, app.player, app.expedition, app.data);
+      app.battleAnimating = false;
+      persist();
+      render(true);
+    }
+  } catch (err) {
+    console.error("battle sequence error", err);
+    if (token === app.battleSeq && app.battle && app.battle.phase === "animating") {
+      app.battle.phase = app.battle.player.hp > 0 && app.battle.enemy.hp > 0 ? "waiting_player" : app.battle.phase;
+      app.battleAnimating = false;
+      render(false);
+    }
+  }
+}
+
+function render(flushVfx = true) {
+  document.body.setAttribute("data-theme", app.theme);
+  renderApp(root, app);
+  syncBgm();
+  if (flushVfx && app.battle) {
+    flushBattleVfx(app.battle);
+  }
+}
+
+// --- Expedition Step Runner ---
+function enterCurrentExpeditionStep() {
+  const exp = app.expedition;
+  if (!exp) return;
+  const step = exp.steps[exp.stepIdx];
+  if (!step) {
+    finalizeExpeditionSafe(exp, app.player, "summary_clear");
+    app.battle = null;
+    checkFirstReturnTutorial();
+    persist();
+    render(false);
+    return;
+  }
+
+  if (step.type === "treasure") {
+    exp.mode = "treasure";
+    app.battle = null;
+    persist();
+    render(false);
+    return;
+  }
+
+  if (step.type === "branch") {
+    maybeShowTutorial(
+      "tut_first_branch",
+      "分かれ道",
+      "「{{name}}、ここが分かれ道だ。採取で素材を漁るか、野営でHP・MPを40%回復するか、戦利品を持って帰還するか選べ。全滅すると未確定の戦利品の半分を失う。引き際も腕のうちだぜ」"
+    );
+    exp.mode = "branch";
+    exp.branchResult = null;
+    app.battle = null;
+    persist();
+    render(false);
+    return;
+  }
+
+  // Battle step
+  exp.mode = "battle";
+  app.showItemMenu = false;
+  app.hoverAvWeight = 1.0;
+  // 道中は重み付き抽選（直前の敵は除外して連続を避ける）。最終戦は候補1件で固定。
+  const enemyId = pickStepEnemyId(step, Math.random, step.isFinal ? null : exp.lastEnemyId);
+  exp.lastEnemyId = enemyId;
+
+  if (step.isBossNode) {
+    const preBoss = checkPendingScenarios(app.player, { type: "onBeforeBoss", targetId: enemyId }, app.data);
+    enqueueScenarios(preBoss);
+  }
+
+  const enemyDef = app.data.byId.enemies[enemyId];
+  if (!app.player.flags?.tut_first_battle) {
+    maybeShowTutorial(
+      "tut_first_battle",
+      "初戦闘",
+      "「{{name}}、上のタイムラインが行動順だ。スキルボタンで攻撃し、予兆を見て防御やパリィを選べ。速度1xでは敵の着弾に合わせて画面をタップ（またはSpace）するジャストパリィが使える。早押しは禁物だ。まずは一匹、解体してみな」"
+    );
+  } else if ((enemyDef?.maxArmor || 0) > 0) {
+    maybeShowTutorial(
+      "tut_first_armor",
+      "鉄鋼装甲",
+      "「そいつは鉄鋼装甲持ちだ、{{name}}。物理がカットされるから、破甲スキル・パリィ・閃光玉・魔法で装甲を削り切れ。解体中は被ダメ1.5倍、そこを叩き込むのが解体屋の仕事だ」"
+    );
+  }
+  app.battleModal = null;
+  app.battle = createBattle(app.player, exp, enemyId, app.data);
+  app.battle.narration = app.battle.logs[app.battle.logs.length - 1]?.text || "戦闘開始！";
+  app.battle.phase = "animating"; // 敵が先手でも間を置いてステップ実行する
+  app.battleAnimating = true;
+  const token = ++app.battleSeq;
+  persist();
+  render(true);
+  runBattleSequence(token, 360);
+}
+
+
+// --- 訓練場（訓練木馬） ---
+function startTraining() {
+  if (!app.player || app.expedition) return;
+  const session = createTrainingSession(app.player, app.data, {
+    mode: app.trainingMode,
+    defChoice: app.trainingDefChoice,
+    hpPreset: app.trainingHpPreset,
+  });
+  app.expedition = session.expedition;
+  app.battle = session.battle;
+  app.tab = "hunt";
+  app.showItemMenu = false;
+  app.battleModal = null;
+  app.hoverAvWeight = 1.0;
+  if (app.trainingMode === "parry" && app.battleSpeed !== 1) {
+    // ジャストパリィ練習のため自動で1xへ（保存設定は変えず、終了時に戻す）
+    app.trainingPrevSpeed = app.battleSpeed;
+    app.battleSpeed = 1;
+    applyBattleSpeed();
+  }
+  app.battle.narration = app.battle.logs[app.battle.logs.length - 1]?.text || "訓練開始！";
+  app.battle.phase = "animating";
+  app.battleAnimating = true;
+  const token = ++app.battleSeq;
+  render(true);
+  runBattleSequence(token, 360);
+}
+
+function endTraining() {
+  if (!app.expedition?.isTraining) return;
+  cancelBattleSequence();
+  restoreTrainingSnapshot(app.player, app.expedition);
+  app.expedition = null;
+  app.battle = null;
+  app.showItemMenu = false;
+  app.battleModal = null;
+  if (app.trainingPrevSpeed != null) {
+    app.battleSpeed = app.trainingPrevSpeed;
+    app.trainingPrevSpeed = null;
+    applyBattleSpeed();
+  }
+  persist();
+  render(false);
+}
+
+function resetTraining() {
+  if (!app.expedition?.isTraining || app.battleAnimating) return;
+  cancelBattleSequence();
+  const fresh = resetTrainingSession(app.player, app.expedition, app.data);
+  if (!fresh) return;
+  app.expedition = fresh.expedition;
+  app.battle = fresh.battle;
+  app.showItemMenu = false;
+  app.battleModal = null;
+  app.battle.narration = "計測をリセットした。開幕コンボをどうぞ。";
+  app.battle.phase = "animating";
+  app.battleAnimating = true;
+  const token = ++app.battleSeq;
+  render(true);
+  runBattleSequence(token, 360);
+}
+
+function startExpedition(mapId, course = app.selectedCourse) {
+  // 出撃時のポーチ構成を一括補充の目標として記憶する（空ポーチでは上書きしない）
+  if ((app.player.pouch || []).length > 0) syncPouchPreset(app.player);
+  if (!app.player.visitedMaps.includes(mapId)) {
+    app.player.visitedMaps.push(mapId);
+    const pending = checkPendingScenarios(app.player, { type: "onEnterMap", targetId: mapId }, app.data);
+    enqueueScenarios(pending);
+  }
+  // 食事処の注文（player.nextMealId）はここで自動適用・消費される。課金は注文時に済んでいる。
+  app.expedition = createExpedition(app.player, mapId, app.data, normalizeCourse(course));
+  persist();
+  enterCurrentExpeditionStep();
+}
+
+function runBattleAction(action) {
+  if (!app.battle || app.battle.phase !== "waiting_player" || app.battleAnimating) return;
+  if (performance.now() < app.battleInputLockUntil) return; // 着弾直後の誤爆防止
+  const token = ++app.battleSeq;
+  app.battleAnimating = true;
+  app.hoverAvWeight = 1.0;
+  app.showItemMenu = false;
+  app.battleModal = null;
+
+  const fromLogIdx = app.battle.logs.length;
+  executePlayerAction(app.battle, action, app.player, app.expedition, app.data, { deferAdvance: true });
+
+  // 無効な行動（MP不足スキル等）で手番が進まなかった場合はロックを戻す
+  if (app.battle.phase === "waiting_player") {
+    app.battleAnimating = false;
+    render(false);
+    return;
+  }
+
+  const logs = app.battle.logs.slice(fromLogIdx);
+  const events = [...app.battle.vfxQueue];
+  updateNarration(fromLogIdx);
+  if (app.battle.phase === "victory" && app.battle.result?.pendingScenarios?.length) {
+    enqueueScenarios(app.battle.result.pendingScenarios);
+  }
+  persist();
+  render(true);
+  playStepSe({ logs, events, actor: "player" });
+
+  if (app.battle.phase === "victory" || app.battle.phase === "defeat") {
+    playTerminalSe();
+    app.battleAnimating = false;
+    return;
+  }
+  // 360msの間 → 敵ターン → 420msの間 → 次手番（速度設定で短縮）
+  runBattleSequence(token, 360);
+}
+
+function updateSoundToggleLabels() {
+  const muteBtn = root.querySelector('[data-action="toggle-mute"]');
+  if (muteBtn) muteBtn.textContent = `音:${app.sound.bgm || app.sound.se ? "入" : "切"}`;
+}
+
+function captureCreateName() {
+  if (app.screen !== "create") return;
+  const input = document.getElementById("create-name-input");
+  if (input) app.createForm.name = input.value;
+}
+
+function handleAction(el) {
+  const act = el.dataset.action;
+  if (!act) return;
+  if (act !== "start-create") captureCreateName();
+
+  if (act === "toggle-mute") {
+    const turnOn = !(app.sound.bgm || app.sound.se);
+    app.sound = setBgmEnabled(turnOn);
+    app.sound = setSeEnabled(turnOn);
+    if (app.tab === "settings" && app.screen === "play") render(false);
+    else updateSoundToggleLabels();
+    playSe("click");
+    return;
+  }
+  if (act === "toggle-bgm") {
+    app.sound = setBgmEnabled(!app.sound.bgm);
+    if (app.tab === "settings" && app.screen === "play") render(false);
+    else updateSoundToggleLabels();
+    playSe("click");
+    return;
+  }
+  if (act === "toggle-se") {
+    app.sound = setSeEnabled(!app.sound.se);
+    if (app.tab === "settings" && app.screen === "play") render(false);
+    else updateSoundToggleLabels();
+    playSe("click");
+    return;
+  }
+  if (act === "set-theme") {
+    app.theme = el.dataset.theme === "light" ? "light" : "dark";
+    persistTheme(app.theme);
+    if (app.player) savePlayerSettings();
+    render(false);
+    return;
+  }
+  if (act === "set-battle-speed") {
+    setBattleSpeed(el.dataset.speed);
+    return;
+  }
+  if (act === "cycle-battle-speed") {
+    setBattleSpeed((normalizeBattleSpeed(app.battleSpeed) % 3) + 1);
+    return;
+  }
+  if (act === "toggle-just-parry") {
+    app.justParryEnabled = el.dataset.enabled === "1";
+    persistJustParryEnabled(app.justParryEnabled);
+    if (!app.justParryEnabled) cancelJustParry();
+    if (app.player) savePlayerSettings();
+    render(false);
+    return;
+  }
+  if (act === "battle-just-parry") {
+    // 入力判定は pointerdown / Space・Pキーで行う。click は誤爆防止のため無効。
+    return;
+  }
+  if (act === "settings-rename") {
+    const input = document.getElementById("settings-rename-input");
+    renamePlayer(app.player, input ? input.value : app.player.name);
+    persist();
+    render(false);
+    return;
+  }
+  if (act === "copy-save-code") {
+    if (!app.exportedCode) app.exportedCode = exportPlayerCode(app.player);
+    const code = app.exportedCode;
+    const done = (msg) => {
+      app.saveCopyMsg = msg;
+      render(false);
+      const ta = document.getElementById("settings-save-code");
+      if (ta && msg.includes("手で")) {
+        ta.focus();
+        ta.select();
+      }
+    };
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(code).then(
+        () => done("セーブコードをコピーした。"),
+        () => done("自動コピーできなかった。下の欄を選んで手でコピーしてほしい。")
+      );
+    } else {
+      done("自動コピーできない環境のため、下の欄を選んで手でコピーしてほしい。");
+    }
+    return;
+  }
+  if (act === "pouch-edit") {
+    // ポーチ編成は装備タブ→ポーチ・ボックス（探索の[編成へ]・道具屋の[ポーチ編成へ]共通）
+    if (app.expedition) return;
+    app.tab = "equip";
+    app.equipSubTab = "pouch";
+    render(false);
+    return;
+  }
+  if (act === "goto-board") {
+    if (app.expedition) return;
+    app.tab = "town";
+    app.townSubTab = "board";
+    render(false);
+    return;
+  }
+  if (act === "goto-shop") {
+    // ポーチ容量拡張の購入先（道具屋[買う]）への導線
+    if (app.expedition) return;
+    app.tab = "town";
+    app.townSubTab = "shop";
+    app.shopMode = "buy";
+    render(false);
+    return;
+  }
+  if (act === "set-equip-sub") {
+    app.equipSubTab = el.dataset.sub === "pouch" ? "pouch" : "gear";
+    app.equipSlotModal = null;
+    render(false);
+    return;
+  }
+  if (act === "set-explore-chapter") {
+    const chapter = Number(el.dataset.chapter);
+    if (Number.isInteger(chapter) && chapter >= 1 && chapter <= 10) app.exploreChapter = chapter;
+    app.exploreSelectedMapId = null; // 章を変えたら展開を閉じる
+    render(false);
+    return;
+  }
+  if (act === "select-explore-map") {
+    // 探索2段階UI：ダンジョン行タップで連戦数選択を展開／折りたたむ
+    const mapDef = app.data.byId.maps[el.dataset.map];
+    if (!mapDef || !isMapUnlocked(mapDef, app.player)) return;
+    app.exploreSelectedMapId = app.exploreSelectedMapId === mapDef.id ? null : mapDef.id;
+    render(false);
+    return;
+  }
+  if (act === "meal-edit") {
+    if (app.expedition) return;
+    app.tab = "town";
+    app.townSubTab = "diner";
+    render(false);
+    return;
+  }
+  if (act === "open-battle-modal") {
+    app.battleModal = el.dataset.modal;
+    render(false);
+    const logEl = root.querySelector(".battle-log-modal");
+    if (logEl) logEl.scrollTop = logEl.scrollHeight;
+    return;
+  }
+  if (act === "close-battle-modal") {
+    app.battleModal = null;
+    render(false);
+    return;
+  }
+
+  if (act === "toggle-theme") {
+    app.theme = app.theme === "dark" ? "light" : "dark";
+    persistTheme(app.theme);
+    if (app.player) savePlayerSettings();
+    render(false);
+    return;
+  }
+  if (act === "toggle-debug") {
+    app.debugOpen = !app.debugOpen;
+    render(false);
+    return;
+  }
+  if (act === "open-rename") {
+    if (!app.player || app.expedition) return;
+    app.renameOpen = true;
+    render(false);
+    const input = document.getElementById("rename-input");
+    if (input) {
+      input.focus();
+      input.select();
+    }
+    return;
+  }
+  if (act === "cancel-rename") {
+    app.renameOpen = false;
+    render(false);
+    return;
+  }
+  if (act === "confirm-rename") {
+    const input = document.getElementById("rename-input");
+    renamePlayer(app.player, input ? input.value : app.player.name);
+    app.renameOpen = false;
+    persist();
+    render(false);
+    return;
+  }
+  if (act === "set-course") {
+    app.selectedCourse = normalizeCourse(el.dataset.course);
+    savePlayerSettings();
+    render(false);
+    return;
+  }
+  if (act === "open-help") {
+    app.helpOpen = true;
+    render(false);
+    return;
+  }
+  if (act === "close-help") {
+    app.helpOpen = false;
+    render(false);
+    return;
+  }
+  if (act === "tutorial-close") {
+    if (app.tutorial && app.player) {
+      app.player.flags[app.tutorial.id] = true;
+      app.tutorial = null;
+      persist();
+    }
+    render(false);
+    return;
+  }
+  // --- Home / Select / Create ---
+  if (act === "start-game") {
+    app.screen = "select";
+    render(false);
+    return;
+  }
+  if (act === "back-home") {
+    app.screen = "home";
+    render(false);
+    return;
+  }
+  if (act === "back-title") {
+    // 新規登録画面の「戻る」はセーブデータ選択画面へ
+    if (app.screen === "create") {
+      app.screen = "select";
+      render(false);
+      return;
+    }
+    // 訓練中は状態を復元して訓練終了として扱う（確認なし）
+    if (app.expedition?.isTraining) {
+      endTraining();
+      app.screen = "home";
+      render(false);
+      return;
+    }
+    // 設定タブの「タイトルへ戻る」：探索中は未確定戦利品を失うため確認する
+    const inExpedition =
+      app.expedition && !["summary_clear", "summary_retreat", "summary_defeat"].includes(app.expedition.mode);
+    if (
+      inExpedition &&
+      !confirm("探索を中断してタイトルへ戻りますか？（未確定の戦利品は失われます）")
+    ) {
+      return; // キャンセル時は探索をそのまま維持する
+    }
+    cancelBattleSequence();
+    app.renameOpen = false;
+    app.expedition = null;
+    app.battle = null;
+    app.activeScenario = null;
+    app.scenarioQueue = [];
+    app.tutorial = null;
+    persist(); // 現在のデータを即時保存してからホームへ（BGMはrender→syncBgmで街用へ）
+    app.screen = "home";
+    render(false);
+    return;
+  }
+  if (act === "start-create") {
+    app.slotIdx = Number(el.dataset.slot);
+    // 新規登録を開くたび完全未選択から始める（前回の選択を持ち越さない）
+    app.createForm = {
+      name: "",
+      mainJobId: null,
+      subLineIds: [],
+      bonusStartStats: Object.fromEntries(STAT_KEYS.map((k) => [k, 0])),
+      bonusTouched: false,
+    };
+    app.screen = "create";
+    render(false);
+    return;
+  }
+  if (act === "bonus-inc" || act === "bonus-dec") {
+    const stat = el.dataset.stat;
+    if (!STAT_KEYS.includes(stat)) return;
+    const bonus = normalizeStartBonus(app.createForm.bonusStartStats, app.createForm.mainJobId);
+    if (act === "bonus-inc" && calcStartBonusUsed(bonus) < 5) bonus[stat] += 1;
+    if (act === "bonus-dec" && bonus[stat] > 0) bonus[stat] -= 1;
+    app.createForm.bonusStartStats = bonus;
+    app.createForm.bonusTouched = true;
+    render(false);
+    return;
+  }
+  if (act === "bonus-recommend") {
+    if (!app.createForm.mainJobId) return;
+    app.createForm.bonusStartStats = getRecommendedStartBonus(app.createForm.mainJobId);
+    app.createForm.bonusTouched = false;
+    render(false);
+    return;
+  }
+  if (act === "load-slot") {
+    const idx = Number(el.dataset.slot);
+    const slots = loadAllSlots();
+    if (!slots[idx]) return;
+    cancelBattleSequence();
+    app.slotIdx = idx;
+    app.player = slots[idx];
+    // 旧セーブ補完：最終戦撃破済みダンジョンを clearedMaps へ登録する
+    if (completeClearedMapsFromDefeated(app.player).length > 0) persist();
+    app.screen = "play";
+    app.tab = "hunt";
+    app.debugOpen = false;
+    app.renameOpen = false;
+    syncPlayerSettings();
+    app.expedition = null;
+    app.battle = null;
+    render(false);
+    return;
+  }
+  if (act === "delete-slot") {
+    const idx = Number(el.dataset.slot);
+    if (confirm(`記録枠 ${idx + 1} のセーブデータを削除しますか？`)) {
+      deleteSlot(idx);
+      render(false);
+    }
+    return;
+  }
+  if (act === "import-to-slot") {
+    const idx = Number(el.dataset.slot);
+    const code = document.getElementById("title-import-code")?.value || "";
+    try {
+      const imported = importPlayerCode(code);
+      const existing = loadAllSlots()[idx];
+      if (
+        existing &&
+        !confirm(
+          `記録枠 ${idx + 1} には「${existing.name}」（Lv.${existing.lv}）の記録があります。\nセーブコードの内容で上書きしますか？元の記録は戻せません。`
+        )
+      ) {
+        return;
+      }
+      completeClearedMapsFromDefeated(imported);
+      saveSlot(idx, imported);
+      alert(`記録枠 ${idx + 1} に復元しました。`);
+      render(false);
+    } catch (err) {
+      alert(`復元エラー: ${err.message}`);
+    }
+    return;
+  }
+  if (act === "pick-main-job") {
+    app.createForm.mainJobId = el.dataset.id;
+    render(false);
+    return;
+  }
+  if (act === "toggle-sub-line") {
+    const id = el.dataset.id;
+    const list = app.createForm.subLineIds;
+    if (list.includes(id)) {
+      app.createForm.subLineIds = list.filter((x) => x !== id);
+    } else if (list.length < 2) {
+      app.createForm.subLineIds = [...list, id];
+    } else {
+      app.createForm.subLineIds = [list[1], id];
+    }
+    render(false);
+    return;
+  }
+  if (act === "confirm-create") {
+    const nameInput = document.getElementById("create-name-input");
+    if (nameInput) app.createForm.name = nameInput.value;
+    if (!app.createForm.mainJobId || app.createForm.subLineIds.length !== 2) return;
+    // 未振り分はおすすめ配分で自動補完してから開始する（5ptを無駄にしない）
+    app.createForm.bonusStartStats = normalizeStartBonus(
+      app.createForm.bonusStartStats,
+      app.createForm.mainJobId,
+      { fillToFull: true }
+    );
+    app.player = createNewPlayer(app.createForm, app.data);
+    syncPlayerSettings();
+    persist();
+    app.screen = "play";
+    app.tab = "hunt";
+    app.expedition = null;
+    app.battle = null;
+    enqueueScenarios(checkPendingScenarios(app.player, { type: "onStart" }, app.data));
+    render(false);
+    return;
+  }
+
+  // --- Scenario Overlay ---
+  if (act === "scenario-next") {
+    if (!app.activeScenario) return;
+    if (app.scenarioLineIdx + 1 < app.activeScenario.lines.length) {
+      app.scenarioLineIdx += 1;
+    } else {
+      markScenarioRead(app.player, app.activeScenario.id);
+      persist();
+      openNextScenario();
+    }
+    render(false);
+    return;
+  }
+  if (act === "scenario-skip") {
+    if (!app.activeScenario) return;
+    markScenarioRead(app.player, app.activeScenario.id);
+    persist();
+    openNextScenario();
+    render(false);
+    return;
+  }
+
+  // --- Main Navigation ---
+  if (act === "switch-tab") {
+    // 探索中は探索／設定のみ（設定からタイトルへ戻る確認へ到達できるように）
+    if (app.expedition && el.dataset.tab !== "hunt" && el.dataset.tab !== "settings") return;
+    if (el.dataset.tab !== "hunt") cancelJustParry(); // 予兆中に画面を離れたら見送り
+    const tabAlias = { build: "equip", skills: "growth" };
+    app.tab = tabAlias[el.dataset.tab] || el.dataset.tab;
+    app.equipSlotModal = null;
+    if (app.tab === "town" && app.townSubTab === "forge") {
+      app.baldoQuote = BALDO_QUOTES.enter;
+    }
+    render(false);
+    return;
+  }
+
+  // --- Expedition & Battle ---
+  if (act === "set-training-mode") {
+    if (app.expedition) return;
+    app.trainingMode = el.dataset.mode;
+    render(false);
+    return;
+  }
+  if (act === "set-training-def") {
+    if (app.expedition) return;
+    app.trainingDefChoice = el.dataset.def;
+    render(false);
+    return;
+  }
+  if (act === "set-training-hp") {
+    if (app.expedition) return;
+    app.trainingHpPreset = Number(el.dataset.hp);
+    render(false);
+    return;
+  }
+  if (act === "start-training") {
+    startTraining();
+    return;
+  }
+  if (act === "training-reset") {
+    resetTraining();
+    return;
+  }
+  if (act === "training-end") {
+    endTraining();
+    return;
+  }
+  if (act === "set-training-pattern") {
+    if (!app.expedition?.isTraining || !app.battle) return;
+    app.expedition.trainingPattern = el.dataset.pattern;
+    app.battle.trainingPattern = el.dataset.pattern;
+    render(false);
+    return;
+  }
+  if (act === "start-expedition") {
+    const mapDef = app.data.byId.maps[el.dataset.map];
+    if (!mapDef || !isMapUnlocked(mapDef, app.player)) return;
+    // 食事の代金は食事処での注文時に支払い済み。出発時は課金しない。
+    startExpedition(el.dataset.map, app.selectedCourse);
+    return;
+  }
+  if (act === "open-treasure") {
+    if (!app.expedition || app.expedition.mode !== "treasure") return;
+    const reward = openTreasureStep(app.expedition, app.data);
+    if (!reward) return;
+    persist();
+    render(false);
+    playSe("treasure");
+    return;
+  }
+  if (act === "branch-scavenge") {
+    if (!app.expedition) return;
+    executeBranchScavenge(app.expedition, app.player, app.data);
+    persist();
+    render(false);
+    return;
+  }
+  if (act === "branch-camp") {
+    if (!app.expedition) return;
+    executeBranchCamp(app.expedition, app.player, app.data);
+    persist();
+    render(false);
+    playSe("heal");
+    return;
+  }
+  if (act === "exp-next-step") {
+    if (!app.expedition || app.expedition.isTraining || app.battleAnimating) return;
+    app.battleModal = null;
+    app.expedition.stepIdx += 1;
+    enterCurrentExpeditionStep();
+    return;
+  }
+  if (act === "exp-retreat-safe") {
+    if (app.expedition?.isTraining) return endTraining();
+    if (!app.expedition || app.battleAnimating) return;
+    cancelBattleSequence();
+    if (app.battle) {
+      app.battle.player.buffs = app.battle.player.buffs.filter((b) => !b.permanent); // 暴竜化は撤退で解除
+      syncBattleToExpedition(app.battle, app.expedition);
+    }
+    finalizeExpeditionSafe(app.expedition, app.player, "summary_retreat");
+    app.battle = null;
+    checkFirstReturnTutorial();
+    persist();
+    render(false);
+    return;
+  }
+  if (act === "exp-confirm-defeat") {
+    if (!app.expedition || app.battleAnimating) return;
+    cancelBattleSequence();
+    finalizeExpeditionDefeat(app.expedition, app.player);
+    app.battle = null;
+    checkFirstReturnTutorial();
+    persist();
+    render(false);
+    return;
+  }
+  if (act === "exp-redeploy") {
+    if (!app.expedition) return;
+    const { mapId, course } = app.expedition;
+    cancelBattleSequence();
+    app.expedition = null;
+    app.battle = null;
+    app.showItemMenu = false;
+    startExpedition(mapId, course);
+    return;
+  }
+  if (act === "exp-close" || act === "exp-close-to-forge") {
+    cancelBattleSequence();
+    app.expedition = null;
+    app.battle = null;
+    app.showItemMenu = false;
+    if (act === "exp-close-to-forge") {
+      app.tab = "town";
+      app.townSubTab = "forge";
+      app.baldoQuote = BALDO_QUOTES.enter;
+    }
+    render(false);
+    return;
+  }
+
+  if (act === "battle-basic") return runBattleAction({ type: "basic" });
+  if (act === "battle-guard") return runBattleAction({ type: "guard" });
+  if (act === "battle-skill") return runBattleAction({ type: "skill", skillId: el.dataset.id });
+  if (act === "battle-pouch-item") {
+    app.showItemMenu = false;
+    return runBattleAction({ type: "pouch_item", pouchIndex: Number(el.dataset.index) });
+  }
+  if (act === "toggle-item-menu") {
+    if (app.battleAnimating) return;
+    app.showItemMenu = !app.showItemMenu;
+    render(false);
+    return;
+  }
+  // --- Town (鍛冶屋 / 道具屋 / 掲示板 / 食事処 / 訓練場) ---
+  if (act === "set-town-sub") {
+    app.townSubTab = el.dataset.sub;
+    if (app.townSubTab === "forge") app.baldoQuote = BALDO_QUOTES.enter;
+    render(false);
+    return;
+  }
+  if (act === "set-forge-mode") {
+    app.forgeMode = el.dataset.mode === "enhance" ? "enhance" : "craft";
+    render(false);
+    return;
+  }
+  if (act === "select-enhance-item") {
+    app.forgeEnhanceUid = el.dataset.uid;
+    render(false);
+    return;
+  }
+  if (act === "enhance-equip") {
+    const res = enhanceEquipment(app.player, el.dataset.uid, app.data);
+    if (!res.ok) {
+      alert(res.msg);
+      return;
+    }
+    const inst = app.player.inventory.find((x) => x.uid === el.dataset.uid);
+    const base = app.data.byId.equipments[inst?.baseId];
+    app.baldoQuote = BALDO_QUOTES.enhanced(`${base?.name || "装備"} +${res.enhanceLv}`);
+    persist();
+    render(false);
+    triggerForgeStrikeAnimation();
+    playSe("forge");
+    return;
+  }
+  if (act === "buy-blueprint") {
+    const res = buyBlueprint(app.player);
+    if (!res.ok) alert(res.msg);
+    persist();
+    render(false);
+    return;
+  }
+  if (act === "buy-pouch-expansion") {
+    // 10,000G以上（30枠以降）は誤タップ防止の確認を挟む。
+    const cap = getPouchCapacity(app.player);
+    const cost = getPouchUpgradeCost(cap);
+    if (pouchExpansionNeedsConfirm(cost)
+      && !confirm(`ポーチ容量を ${cap}枠 → ${cap + 1}枠 に拡張しますか？（${cost.toLocaleString("ja-JP")}G）`)) {
+      return;
+    }
+    const res = buyPouchExpansion(app.player);
+    if (!res.ok) {
+      app.itemMsg = res.msg;
+    } else {
+      app.itemMsg = `ポーチ容量を ${res.capacity}枠 に拡張しました！（現在 ${res.capacity}/50枠）`;
+      playSe("buy");
+    }
+    persist();
+    render(false);
+    return;
+  }
+  if (act === "sell-delivery") {
+    const res = sellDeliveryItem(app.player, el.dataset.id, Number(el.dataset.qty), app.data);
+    if (!res.ok) alert(res.msg);
+    else {
+      const item = app.data.byId.materials[el.dataset.id];
+      app.itemMsg = `${item?.name || el.dataset.id} ×${res.qty} を売却（+${res.gold}G）`;
+    }
+    persist();
+    render(false);
+    return;
+  }
+  if (act === "meal-order") {
+    if (app.expedition) return;
+    const res = orderMeal(app.player, el.dataset.meal);
+    if (!res.ok) alert(res.msg);
+    persist();
+    render(false);
+    return;
+  }
+  if (act === "meal-cancel") {
+    if (app.expedition) return;
+    const res = cancelMealOrder(app.player);
+    if (!res.ok) alert(res.msg);
+    persist();
+    render(false);
+    return;
+  }
+  if (act === "set-forge-slot") {
+    app.forgeSlotFilter = el.dataset.slot;
+    render(false);
+    return;
+  }
+  if (act === "set-forge-weapon-type") {
+    app.forgeWeaponTypeFilter = el.dataset.weaponType || "all";
+    render(false);
+    return;
+  }
+  if (act === "toggle-forge-filter") {
+    app.forgeOnlyCraftable = !app.forgeOnlyCraftable;
+    render(false);
+    return;
+  }
+  if (act === "select-forge-recipe") {
+    const eq = app.data.byId.equipments[el.dataset.id];
+    if (!eq) return;
+    app.forgeSelectedId = eq.id;
+    const ready =
+      app.player.gold >= eq.recipe.gold &&
+      eq.recipe.materials.every((m) => (app.player.materials[m.itemId] || 0) >= m.qty);
+    app.baldoQuote = ready ? BALDO_QUOTES.selectReady(eq.name) : BALDO_QUOTES.selectMissing(eq.name);
+    render(false);
+    return;
+  }
+  if (act === "craft-equip" || act === "craft-equip-and-wear") {
+    const eq = app.data.byId.equipments[el.dataset.id];
+    if (!eq) return;
+    if ((eq.tier || 0) >= 2 && !isBlueprintUnlocked(app.player)) return;
+    if (app.player.gold < eq.recipe.gold) return;
+    for (const m of eq.recipe.materials) {
+      if ((app.player.materials[m.itemId] || 0) < m.qty) return;
+    }
+    app.player.gold -= eq.recipe.gold;
+    for (const m of eq.recipe.materials) app.player.materials[m.itemId] -= m.qty;
+    const inst = createEquipmentInstance(eq, { source: "craft" });
+    app.player.inventory.push(inst);
+    if (act === "craft-equip-and-wear") {
+      app.player.equips[eq.slot] = inst.uid;
+    }
+    app.baldoQuote = BALDO_QUOTES.forged(eq.name);
+    persist();
+    render(false);
+    triggerForgeStrikeAnimation();
+    playSe("forge");
+    return;
+  }
+  if (act === "quest-accept") {
+    const res = acceptQuest(app.player, el.dataset.id, app.data);
+    if (!res.ok) alert(res.msg);
+    persist();
+    render(false);
+    return;
+  }
+  if (act === "quest-abandon") {
+    abandonQuest(app.player, el.dataset.id);
+    persist();
+    render(false);
+    return;
+  }
+  if (act === "quest-claim") {
+    const res = claimQuestReward(app.player, el.dataset.id, app.data);
+    if (res.ok) {
+      for (const fl of res.newFlags) {
+        enqueueScenarios(checkPendingScenarios(app.player, { type: "onFlag", targetId: fl }, app.data));
+      }
+      persist();
+      render(false);
+    }
+    return;
+  }
+  // --- ポーチ＆ボックス / 道具屋 ---
+  if (act === "set-box-filter") {
+    app.boxFilter = el.dataset.filter;
+    render(false);
+    return;
+  }
+  if (act === "set-shop-mode") {
+    app.shopMode = el.dataset.mode === "sell" ? "sell" : "buy";
+    app.itemMsg = "";
+    render(false);
+    return;
+  }
+  if (act === "set-shop-sell-filter") {
+    app.shopSellFilter = el.dataset.filter;
+    render(false);
+    return;
+  }
+  if (act === "buy-item") {
+    // 購入品は常にボックスへ格納（合計所持数だけ増える）
+    const res = buyConsumable(app.player, el.dataset.id, Number(el.dataset.qty), app.data);
+    if (!res.ok) {
+      app.itemMsg = res.msg;
+    } else {
+      app.itemMsg = `${res.item.name} ×${res.qty} を購入（ボックスへ格納）`;
+      playSe("buy");
+    }
+    persist();
+    render(false);
+    return;
+  }
+  if (act === "sell-consumable") {
+    const res = sellConsumable(app.player, el.dataset.id, Number(el.dataset.qty), app.data);
+    app.itemMsg = res.ok ? `${res.item.name} ×${res.qty} を売却（+${res.gold}G）` : res.msg;
+    persist();
+    render(false);
+    return;
+  }
+  if (act === "pouch-move-in") {
+    const moved = moveToPouch(app.player, el.dataset.id, Number(el.dataset.qty));
+    if (moved > 0) {
+      syncPouchPreset(app.player); // 手動編成＝目標構成の更新
+      const item = app.data.byId.consumables[el.dataset.id];
+      app.itemMsg = `${item?.name || el.dataset.id} ×${moved} をポーチへ積んだ`;
+    }
+    persist();
+    render(false);
+    return;
+  }
+  if (act === "pouch-move-out") {
+    const moved = moveFromPouch(app.player, el.dataset.id, Number(el.dataset.qty));
+    if (moved > 0) {
+      syncPouchPreset(app.player); // 手動編成＝目標構成の更新
+      const item = app.data.byId.consumables[el.dataset.id];
+      app.itemMsg = `${item?.name || el.dataset.id} ×${moved} をボックスへ戻した`;
+    }
+    persist();
+    render(false);
+    return;
+  }
+  if (act === "pouch-clear") {
+    // 全戻しでは目標構成を更新しない（直後の一括補充で元の構成へ復帰できる）
+    clearPouch(app.player);
+    app.itemMsg = "ポーチの中身をすべてボックスへ戻した（[一括補充]で元の構成に戻せる）";
+    persist();
+    render(false);
+    return;
+  }
+  if (act === "pouch-restock") {
+    const res = restockPouchFromPreset(app.player);
+    const shortName = (id) => app.data.byId.consumables[id]?.shortName || app.data.byId.consumables[id]?.name || id;
+    if (res.noTarget) {
+      app.itemMsg = "補充対象がありません";
+    } else if (res.alreadyFull) {
+      app.itemMsg = "ポーチはすでに目標構成どおりです";
+    } else {
+      const addedText = Object.entries(res.added).map(([id, n]) => `${shortName(id)}+${n}`).join(" / ");
+      const shortageText = res.shortages.length
+        ? `※${res.shortages.map(shortName).join("・")}はボックス在庫不足`
+        : "";
+      app.itemMsg = addedText
+        ? `一括補充完了（${addedText}）${shortageText}`
+        : `一括補充できませんでした${shortageText}`;
+      if (addedText) playSe("equip");
+    }
+    persist();
+    render(false);
+    return;
+  }
+
+  // --- 装備（全身5枠）／育成（直接振り） ---
+  if (act === "select-equip-slot" || act === "open-equip-slot") {
+    // スロットタップで該当部位だけの選択モーダルを開く（背面スクロールは保持）
+    app.equipSelectedSlot = el.dataset.slot;
+    app.equipSlotModal = el.dataset.slot;
+    app.equipWeaponTypeFilter = "all";
+    render(false);
+    return;
+  }
+  if (act === "close-equip-slot-modal") {
+    app.equipSlotModal = null;
+    render(false);
+    return;
+  }
+  if (act === "set-equip-weapon-type") {
+    app.equipWeaponTypeFilter = el.dataset.weaponType || "all";
+    render(false);
+    return;
+  }
+  if (act === "ap-direct") {
+    const applied = allocateAp(app.player, el.dataset.stat, Number(el.dataset.amt));
+    if (applied !== 0) {
+      persist();
+      render(false);
+    }
+    return;
+  }
+  if (act === "ap-reset") {
+    app.player.allocAp = Object.fromEntries(STAT_KEYS.map((k) => [k, 0]));
+    persist();
+    render(false);
+    return;
+  }
+  if (act === "preset-save" || act === "preset-apply" || act === "preset-rename" || act === "preset-clear") {
+    const idx = Number(el.dataset.index);
+    const slotLabels = { weapon: "武器", head: "頭", body: "胴", legs: "脚", accessory: "装飾" };
+    if (act === "preset-save") {
+      const res = saveEquipPreset(app.player, idx);
+      app.presetMsg = res.ok ? `「${res.preset.name}」に現在の装備を保存した。` : res.msg;
+    } else if (act === "preset-apply") {
+      const res = applyEquipPreset(app.player, idx);
+      if (!res.ok) {
+        app.presetMsg = res.msg;
+      } else {
+        app.presetMsg =
+          res.skipped.length > 0
+            ? `「${res.preset.name}」を装着した。売却済みのため ${res.skipped.map((s) => slotLabels[s]).join("・")} は現在の装備のまま。`
+            : `「${res.preset.name}」を装着した。`;
+        playSe("equip");
+      }
+    } else if (act === "preset-rename") {
+      const input = document.getElementById(`preset-name-${idx}`);
+      const res = renameEquipPreset(app.player, idx, input ? input.value : "");
+      app.presetMsg = res.ok ? `名前を「${res.preset.name}」に変更した。` : res.msg;
+    } else {
+      const res = clearEquipPreset(app.player, idx);
+      app.presetMsg = res.ok ? `マイセット${idx + 1}を消去した。` : res.msg;
+    }
+    persist();
+    render(false);
+    return;
+  }
+  if (act === "equip-item") {
+    const inst = app.player.inventory.find((x) => x.uid === el.dataset.uid);
+    if (!inst) return;
+    const slot = inst.slot === "armor" ? "body" : inst.slot;
+    app.player.equips[slot] = inst.uid;
+    app.equipSlotModal = null; // 1タップ換装で自動で閉じる
+    playSe("equip");
+    persist();
+    render(false);
+    return;
+  }
+  if (act === "unequip-slot") {
+    app.player.equips[el.dataset.slot] = null;
+    app.equipSlotModal = null;
+    persist();
+    render(false);
+    return;
+  }
+  if (act === "toggle-lock-item") {
+    const inst = app.player.inventory.find((x) => x.uid === el.dataset.uid);
+    if (!inst) return;
+    inst.locked = !inst.locked;
+    persist();
+    render(false);
+    return;
+  }
+  if (act === "sell-equip") {
+    let res = sellEquipment(app.player, el.dataset.uid, app.data);
+    if (res.needsConfirm) {
+      const label = `${res.base?.name || res.inst.name}${res.enhanceLv > 0 ? ` +${res.enhanceLv}` : ""}`;
+      if (!confirm(`「${label}」は${res.enhanceLv >= 1 ? "強化済み" : "高Tier"}装備です。本当に売却しますか？`)) return;
+      res = sellEquipment(app.player, el.dataset.uid, app.data, { confirmed: true });
+    }
+    if (res.ok) {
+      app.itemMsg = `${res.base?.name || res.inst.name} を売却（+${res.gold}G）`;
+    } else if (res.msg) {
+      app.itemMsg = res.msg;
+    }
+    persist();
+    render(false);
+    return;
+  }
+
+  // --- 育成：スキルライン ---
+  if (act === "sp-add") {
+    const lid = el.dataset.line;
+    const amt = Number(el.dataset.amt);
+    const line = app.data.byId.skillLines[lid];
+    if (!line) return;
+    const freeSp = calcFreeSp(app.player);
+    const cur = app.player.lineSp[lid] || 0;
+    const add = Math.min(amt, freeSp, line.maxSp - cur);
+    if (add <= 0) return;
+    app.player.lineSp[lid] = cur + add;
+    persist();
+    render(false);
+    return;
+  }
+  if (act === "sp-reset") {
+    for (const k of Object.keys(app.player.lineSp)) app.player.lineSp[k] = 0;
+    persist();
+    render(false);
+    return;
+  }
+
+  // --- Base & Dev Tools ---
+  if (act === "replay-scenario") {
+    const sc = app.data.byId.scenarios[el.dataset.id];
+    if (sc) {
+      app.activeScenario = sc;
+      app.scenarioLineIdx = 0;
+      render(false);
+    }
+    return;
+  }
+  if (act === "export-save") {
+    app.exportedCode = exportPlayerCode(app.player);
+    app.saveCopyMsg = "";
+    render(false);
+    return;
+  }
+  if (act === "dev-lv") {
+    app.player.lv += Number(el.dataset.amt);
+    playSe("levelup");
+    enqueueScenarios(checkPendingScenarios(app.player, { type: "onReachLv" }, app.data));
+    persist();
+    render(false);
+    return;
+  }
+  if (act === "dev-gold") {
+    app.player.gold += 500;
+    persist();
+    render(false);
+    return;
+  }
+  if (act === "dev-mats") {
+    for (const m of app.data.materials) {
+      app.player.materials[m.id] = (app.player.materials[m.id] || 0) + 3;
+    }
+    persist();
+    render(false);
+    return;
+  }
+  if (act === "dev-drop-equip") {
+    const pool = app.data.equipments.filter((e) => e.tier >= 1);
+    const base = pool[Math.floor(Math.random() * pool.length)];
+    const inst = createRandomDropEquipment(base, 1);
+    app.player.inventory.push(inst);
+    persist();
+    alert(`補正付き装備を生成しました：${inst.name}`);
+    render(false);
+    return;
+  }
+}
+
+// ジャストパリィ入力：click の遅延を排除するため pointerdown で即判定する。
+// 予兆中は全画面タップオーバーレイ（システムボタン帯を除く）が受け付け、
+// 着弾後220msの吸収中もここでタップを止めて下のコマンドへ通さない。
+root.addEventListener("pointerdown", (e) => {
+  if (e.target.closest("#parry-tap-overlay, #just-parry-btn")) {
+    e.preventDefault();
+    handleJustParryInput();
+  }
+});
+
+root.addEventListener("click", (e) => {
+  const target = e.target.closest("[data-action]");
+  if (!target) return;
+  const act = target.dataset.action;
+  // 着弾直後220msはコマンド入力をロックし、遅押しの誤爆を防ぐ
+  if (
+    act.startsWith("battle-") &&
+    act !== "battle-just-parry" &&
+    performance.now() < app.battleInputLockUntil
+  ) {
+    return;
+  }
+  // モーダル／シナリオの箱の中をクリックしただけでは閉じ・送りしない
+  // （箱内のボタンは data-action を持つので通常どおり処理される）
+  if (act === "close-battle-modal" && target.classList.contains("battle-modal-overlay") && e.target.closest(".battle-modal")) return;
+  if (act === "scenario-next" && target.classList.contains("scenario-overlay") && e.target.closest(".scenario-box")) return;
+  if (act === "cancel-rename" && target.classList.contains("battle-modal-overlay") && e.target.closest(".rename-modal")) return;
+  if (act === "close-help" && target.classList.contains("battle-modal-overlay") && e.target.closest(".help-modal")) return;
+  if (act === "close-equip-slot-modal" && target.classList.contains("equip-slot-overlay") && e.target.closest(".equip-slot-sheet")) return;
+  if (!act.startsWith("battle-") && act !== "toggle-bgm" && act !== "toggle-se" && act !== "toggle-mute" && !target.disabled) {
+    playSe("click");
+  }
+  handleAction(target);
+});
+
+root.addEventListener("input", (e) => {
+  if (e.target.id === "create-name-input") {
+    app.createForm.name = e.target.value;
+    return;
+  }
+  const volKind = e.target.dataset?.volume;
+  if (volKind === "bgm" || volKind === "se") {
+    app.sound = volKind === "bgm" ? setBgmVolume(e.target.value) : setSeVolume(e.target.value);
+    const num = document.getElementById(`volume-num-${volKind}`);
+    if (num) num.textContent = `${volKind === "bgm" ? app.sound.bgmVolume : app.sound.seVolume}%`;
+  }
+});
+
+// Hover AV preview: 全体再描画は絶対にしない（ダメージポップアップ／
+// ヒット振動／カットインが消えるバグの再発防止）。
+// .timeline-strip の innerHTML のみを差し替える軽量更新に限定する。
+function updateTimelineOnly() {
+  const strip = root.querySelector(".timeline-strip");
+  if (!strip || !app.battle) return;
+  strip.innerHTML = renderTimelineCells(app);
+}
+
+root.addEventListener("mouseover", (e) => {
+  const hoverBtn = e.target.closest("[data-hover-av], .nav-btn");
+  if (hoverBtn && !hoverBtn.disabled) playSe("hover"); // sound.js側で間引き済み
+  if (!app.battle || app.battle.phase !== "waiting_player") return;
+  const btn = e.target.closest("[data-hover-av]");
+  const nextW = btn ? Number(btn.dataset.hoverAv) : 1.0;
+  if (nextW !== app.hoverAvWeight) {
+    app.hoverAvWeight = nextW;
+    updateTimelineOnly();
+  }
+});
+
+window.addEventListener("keydown", (e) => {
+  if (app.renameOpen) {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      handleAction({ dataset: { action: "confirm-rename" } });
+    } else if (e.key === "Escape") {
+      handleAction({ dataset: { action: "cancel-rename" } });
+    }
+    return;
+  }
+  if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+  // ジャストパリィ入力（Space / P、長押しリピートは無効）
+  if (app.justParry && (e.key === " " || e.key.toLowerCase() === "p")) {
+    e.preventDefault();
+    if (!e.repeat) handleJustParryInput();
+    return;
+  }
+  if (app.activeScenario) {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      handleAction({ dataset: { action: "scenario-next" } });
+    }
+    return;
+  }
+  if (app.screen === "home" && e.key === "Enter") {
+    e.preventDefault();
+    handleAction({ dataset: { action: "start-game" } });
+    return;
+  }
+  if (app.screen !== "play") return;
+
+  if (app.equipSlotModal && e.key === "Escape") {
+    app.equipSlotModal = null;
+    render(false);
+    return;
+  }
+  if (app.helpOpen && e.key === "Escape") {
+    app.helpOpen = false;
+    render(false);
+    return;
+  }
+  if (app.battleModal && e.key === "Escape") {
+    app.battleModal = null;
+    render(false);
+    return;
+  }
+
+  if (e.key.toLowerCase() === "s" && (app.expedition || app.tab === "hunt" || app.tab === "settings")) {
+    setBattleSpeed((normalizeBattleSpeed(app.battleSpeed) % 3) + 1);
+    return;
+  }
+  if (app.battle) {
+    if (app.tab !== "hunt") return; // 設定タブ表示中は戦闘キーを効かせない
+    if (app.battle.phase === "waiting_player" && !app.battleAnimating) {
+      if (performance.now() < app.battleInputLockUntil) return; // 着弾直後の誤爆防止
+      if (e.key === "1") runBattleAction({ type: "basic" });
+      else if (e.key === "2") runBattleAction({ type: "guard" });
+      else if (e.key === "3") {
+        app.showItemMenu = !app.showItemMenu;
+        render(false);
+      }
+    } else if (app.battle.phase === "victory" && e.key === " ") {
+      e.preventDefault();
+      handleAction({ dataset: { action: "exp-next-step" } });
+    }
+    return;
+  }
+
+  if (!app.expedition) {
+    const tabMap = { "1": "hunt", "2": "town", "3": "equip", "4": "growth", "5": "base", "6": "settings" };
+    if (tabMap[e.key]) {
+      app.tab = tabMap[e.key];
+      render(false);
+    }
+  }
+});
+
+async function init() {
+  initSoundOnFirstGesture();
+  applyBattleSpeed();
+  try {
+    app.data = await loadGameData();
+    render(false);
+  } catch (err) {
+    root.innerHTML = `
+      <div class="boot-screen">
+        <div class="panel">
+          <div class="panel-head c-danger">データ読み込みエラー</div>
+          <p>${err.message}</p>
+          <p class="muted" style="font-size:12px;">
+            JSONファイルを <code>fetch()</code> で読み込むES Modules構成のため、VS Code の Live Server、<code>python -m http.server 8000</code>、または GitHub Pages 経由で開いてください。
+          </p>
+        </div>
+      </div>
+    `;
+  }
+}
+
+init();

@@ -1,0 +1,103 @@
+[
+  {
+    "id": "con_potion",
+    "name": "野戦回復薬",
+    "shortName": "回復薬",
+    "price": 40,
+    "avWeight": 0.65,
+    "effect": {
+      "type": "healHpRate",
+      "value": 0.45
+    },
+    "description": "最大HPの45%を回復する。連戦の生命線。"
+  },
+  {
+    "id": "con_mana_potion",
+    "name": "凝縮マナ液",
+    "shortName": "マナ液",
+    "price": 50,
+    "avWeight": 0.65,
+    "effect": {
+      "type": "healMpRate",
+      "value": 0.4
+    },
+    "description": "最大MPの40%を回復する。"
+  },
+  {
+    "id": "con_antidote",
+    "name": "浄化軟膏",
+    "shortName": "浄化膏",
+    "price": 35,
+    "avWeight": 0.55,
+    "effect": {
+      "type": "cureStatus",
+      "healHpRate": 0.15
+    },
+    "description": "状態異常を全解除し、HPを15%回復する。"
+  },
+  {
+    "id": "con_flash_bomb",
+    "name": "閃光玉",
+    "shortName": "閃光玉",
+    "price": 90,
+    "avWeight": 0.6,
+    "effect": {
+      "type": "cancelIntentAndDelay",
+      "delay": 40,
+      "armorBreak": 2
+    },
+    "description": "敵のタメ・強撃予兆を崩し、装甲-2 ＆ AV+40遅延。"
+  },
+  {
+    "id": "con_armor_acid",
+    "name": "腐食酸瓶",
+    "shortName": "腐食瓶",
+    "price": 100,
+    "avWeight": 0.65,
+    "effect": {
+      "type": "shredArmorAndFragile",
+      "armorBreak": 2,
+      "durationTurns": 3
+    },
+    "description": "敵の鉄鋼装甲を即座に-2削り、3手番DEF/MAGを20%低下。"
+  },
+  {
+    "id": "con_power_dust",
+    "name": "狂戦の粉",
+    "shortName": "狂戦粉",
+    "price": 110,
+    "avWeight": 0.6,
+    "effect": {
+      "type": "dmgBuff",
+      "durationTurns": 3,
+      "dmgMultBonus": 0.25
+    },
+    "description": "3手番の間、自身の与ダメージを+25%強化する。"
+  },
+  {
+    "id": "con_mega_potion",
+    "name": "特効回復薬",
+    "shortName": "特効薬",
+    "price": 180,
+    "avWeight": 0.65,
+    "effect": {
+      "type": "healHpRate",
+      "value": 0.8,
+      "cureStatus": true
+    },
+    "description": "最大HPの80%を回復し、状態異常を全解除する。ボス戦の切り札。"
+  },
+  {
+    "id": "con_heavy_breaker",
+    "name": "重破甲爆弾",
+    "shortName": "重破甲弾",
+    "price": 220,
+    "avWeight": 0.7,
+    "effect": {
+      "type": "armorBreakDelay",
+      "armorBreak": 3,
+      "delay": 35
+    },
+    "description": "敵の鉄鋼装甲を即座に-3削り、行動順を+35遅延させる。"
+  }
+]

@@ -1,0 +1,3739 @@
+[
+  {
+    "id": "eq_w_rusty_knife",
+    "name": "解体屋の錆びナイフ",
+    "slot": "weapon",
+    "weaponType": "dagger",
+    "tier": 0,
+    "rarity": "common",
+    "craftable": false,
+    "targetArchetype": "初期装備",
+    "sellPrice": 10,
+    "stats": {
+      "atk": 8,
+      "tec": 4
+    },
+    "traits": [],
+    "recipe": null
+  },
+  {
+    "id": "eq_b_work_coat",
+    "name": "辺境の作業外套",
+    "slot": "body",
+    "tier": 0,
+    "rarity": "common",
+    "craftable": false,
+    "targetArchetype": "初期装備",
+    "sellPrice": 10,
+    "stats": {
+      "maxHp": 17,
+      "def": 6
+    },
+    "traits": [],
+    "recipe": null
+  },
+  {
+    "id": "eq_w_scrap_blade",
+    "name": "解体屋の廃鉄剣",
+    "slot": "weapon",
+    "weaponType": "sword",
+    "tier": 1,
+    "targetArchetype": "汎用・物理",
+    "sellPrice": 45,
+    "stats": {
+      "atk": 14,
+      "tec": 8
+    },
+    "traits": [
+      {
+        "type": "armorBreakBonus",
+        "value": 1,
+        "label": "装甲削り+1",
+        "short": "破甲+1"
+      }
+    ],
+    "recipe": {
+      "gold": 60,
+      "materials": [
+        {
+          "itemId": "mat_scrap_iron",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_hound_fang",
+          "qty": 2
+        }
+      ]
+    },
+    "craftable": true,
+    "rarity": "common"
+  },
+  {
+    "id": "eq_w_coil_rod",
+    "name": "旧式魔導の錫杖",
+    "slot": "weapon",
+    "weaponType": "staff",
+    "tier": 1,
+    "targetArchetype": "賢者・魔導",
+    "sellPrice": 55,
+    "stats": {
+      "mag": 18,
+      "maxMp": 25,
+      "tec": 6
+    },
+    "traits": [
+      {
+        "type": "magicDelay",
+        "value": 14,
+        "label": "魔法ヒット時敵AV+14遅延",
+        "short": "魔遅延"
+      },
+      {
+        "type": "mpRegenBonus",
+        "value": 2,
+        "label": "行動MP回復+2",
+        "short": "MP+2"
+      }
+    ],
+    "recipe": {
+      "gold": 80,
+      "materials": [
+        {
+          "itemId": "mat_scrap_iron",
+          "qty": 2
+        },
+        {
+          "itemId": "mat_aether_coil",
+          "qty": 1
+        }
+      ]
+    },
+    "craftable": true,
+    "rarity": "common"
+  },
+  {
+    "id": "eq_w_pierce_pike",
+    "name": "甲殻穿ちの破城剣",
+    "slot": "weapon",
+    "weaponType": "sword",
+    "tier": 2,
+    "targetArchetype": "対ハルファス・貫通物理",
+    "sellPrice": 150,
+    "stats": {
+      "atk": 28,
+      "tec": 16,
+      "spd": 4
+    },
+    "traits": [
+      {
+        "type": "armorBreakBonus",
+        "value": 1,
+        "label": "装甲削り+1",
+        "short": "破甲+1"
+      },
+      {
+        "type": "defPen",
+        "value": 0.22,
+        "label": "防御貫通+22%",
+        "short": "貫通22%"
+      },
+      {
+        "type": "breakDmgBonus",
+        "value": 0.2,
+        "label": "ブレイク中与ダメ+20%",
+        "short": "解体+20%"
+      }
+    ],
+    "recipe": {
+      "gold": 220,
+      "materials": [
+        {
+          "itemId": "mat_hound_fang",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_dense_carapace",
+          "qty": 2
+        },
+        {
+          "itemId": "mat_sensor_lens",
+          "qty": 1
+        }
+      ]
+    },
+    "craftable": true,
+    "rarity": "rare"
+  },
+  {
+    "id": "eq_w_bulwark_shieldblade",
+    "name": "バルド特製・鉄殻盾剣",
+    "slot": "weapon",
+    "weaponType": "sword",
+    "tier": 2,
+    "targetArchetype": "重騎士・パリィ反撃",
+    "sellPrice": 160,
+    "stats": {
+      "atk": 18,
+      "def": 30,
+      "maxHp": 38
+    },
+    "traits": [
+      {
+        "type": "parryArmorBreak",
+        "value": 1,
+        "label": "パリィ時追加装甲-1＆MP+8",
+        "short": "盾破甲"
+      },
+      {
+        "type": "counterMultBonus",
+        "value": 0.2,
+        "label": "反撃倍率+20%",
+        "short": "反撃+20%"
+      }
+    ],
+    "recipe": {
+      "gold": 240,
+      "materials": [
+        {
+          "itemId": "mat_carapace_shard",
+          "qty": 4
+        },
+        {
+          "itemId": "mat_dense_carapace",
+          "qty": 1
+        },
+        {
+          "itemId": "mat_blast_core",
+          "qty": 1
+        }
+      ]
+    },
+    "craftable": true,
+    "rarity": "rare"
+  },
+  {
+    "id": "eq_w_halphas_breaker",
+    "name": "工兵長の解体大剣",
+    "slot": "weapon",
+    "weaponType": "greatsword",
+    "tier": 3,
+    "targetArchetype": "第1章踏破記念",
+    "sellPrice": 380,
+    "stats": {
+      "atk": 44,
+      "def": 16,
+      "tec": 20
+    },
+    "traits": [
+      {
+        "type": "armorBreakBonus",
+        "value": 2,
+        "label": "装甲削り+2",
+        "short": "破甲+2"
+      },
+      {
+        "type": "breakDmgBonus",
+        "value": 0.3,
+        "label": "ブレイク中与ダメ+30%",
+        "short": "解体+30%"
+      }
+    ],
+    "recipe": {
+      "gold": 520,
+      "materials": [
+        {
+          "itemId": "mat_halphas_gear",
+          "qty": 1
+        },
+        {
+          "itemId": "mat_blast_core",
+          "qty": 2
+        },
+        {
+          "itemId": "mat_dense_carapace",
+          "qty": 2
+        }
+      ]
+    },
+    "craftable": true,
+    "rarity": "epic"
+  },
+  {
+    "id": "eq_h_scrap_helm",
+    "name": "荒野の革兜",
+    "slot": "head",
+    "tier": 1,
+    "targetArchetype": "序盤汎用",
+    "sellPrice": 35,
+    "stats": {
+      "maxHp": 20,
+      "def": 10
+    },
+    "traits": [
+      {
+        "type": "heavyMitFlat",
+        "value": 0.12,
+        "label": "強撃・砲撃被ダメ-12%",
+        "short": "耐爆12%"
+      }
+    ],
+    "recipe": {
+      "gold": 50,
+      "materials": [
+        {
+          "itemId": "mat_scrap_iron",
+          "qty": 2
+        },
+        {
+          "itemId": "mat_carapace_shard",
+          "qty": 1
+        }
+      ]
+    },
+    "craftable": true,
+    "rarity": "common"
+  },
+  {
+    "id": "eq_h_optic_visor",
+    "name": "偵察機の解析ゴーグル",
+    "slot": "head",
+    "tier": 2,
+    "targetArchetype": "剣聖・アサシン・賢者",
+    "sellPrice": 120,
+    "stats": {
+      "tec": 18,
+      "mag": 10,
+      "luk": 8
+    },
+    "traits": [
+      {
+        "type": "accBonus",
+        "value": 0.15,
+        "label": "命中+15%",
+        "short": "命中+15%"
+      },
+      {
+        "type": "breakDmgBonus",
+        "value": 0.18,
+        "label": "ブレイク中与ダメ+18%",
+        "short": "解体+18%"
+      }
+    ],
+    "recipe": {
+      "gold": 170,
+      "materials": [
+        {
+          "itemId": "mat_sensor_lens",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_aether_coil",
+          "qty": 1
+        }
+      ]
+    },
+    "craftable": true,
+    "rarity": "rare"
+  },
+  {
+    "id": "eq_b_carapace_coat",
+    "name": "甲殻芯入りの外套",
+    "slot": "body",
+    "tier": 1,
+    "targetArchetype": "序盤汎用",
+    "sellPrice": 50,
+    "stats": {
+      "maxHp": 32,
+      "def": 16,
+      "spd": 3
+    },
+    "traits": [
+      {
+        "type": "physMitFlat",
+        "value": 0.06,
+        "label": "物理被ダメ-6%",
+        "short": "物軽6%"
+      }
+    ],
+    "recipe": {
+      "gold": 75,
+      "materials": [
+        {
+          "itemId": "mat_carapace_shard",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_scrap_iron",
+          "qty": 2
+        }
+      ]
+    },
+    "craftable": true,
+    "rarity": "common"
+  },
+  {
+    "id": "eq_b_blast_cuirass",
+    "name": "耐爆・極厚甲殻胸甲",
+    "slot": "body",
+    "tier": 2,
+    "targetArchetype": "対ハルファス必携",
+    "sellPrice": 180,
+    "stats": {
+      "maxHp": 78,
+      "def": 34,
+      "spd": -2
+    },
+    "traits": [
+      {
+        "type": "heavyMitFlat",
+        "value": 0.35,
+        "label": "強撃・砲撃被ダメ-35%",
+        "short": "耐爆35%"
+      },
+      {
+        "type": "physMitFlat",
+        "value": 0.08,
+        "label": "物理被ダメ-8%",
+        "short": "物軽8%"
+      }
+    ],
+    "recipe": {
+      "gold": 260,
+      "materials": [
+        {
+          "itemId": "mat_dense_carapace",
+          "qty": 2
+        },
+        {
+          "itemId": "mat_blast_core",
+          "qty": 1
+        },
+        {
+          "itemId": "mat_carapace_shard",
+          "qty": 3
+        }
+      ]
+    },
+    "craftable": true,
+    "rarity": "rare"
+  },
+  {
+    "id": "eq_b_aether_mantle",
+    "name": "魔導絶縁マント",
+    "slot": "body",
+    "tier": 2,
+    "targetArchetype": "賢者・賭博王",
+    "sellPrice": 150,
+    "stats": {
+      "maxHp": 41,
+      "maxMp": 40,
+      "mag": 18,
+      "def": 14
+    },
+    "traits": [
+      {
+        "type": "mpCostReduce",
+        "value": 0.14,
+        "label": "消費MP-14%",
+        "short": "省MP14%"
+      },
+      {
+        "type": "heavyMitFlat",
+        "value": 0.18,
+        "label": "強撃・砲撃被ダメ-18%",
+        "short": "耐爆18%"
+      }
+    ],
+    "recipe": {
+      "gold": 210,
+      "materials": [
+        {
+          "itemId": "mat_aether_coil",
+          "qty": 2
+        },
+        {
+          "itemId": "mat_carapace_shard",
+          "qty": 2
+        }
+      ]
+    },
+    "craftable": true,
+    "rarity": "rare"
+  },
+  {
+    "id": "eq_l_iron_greaves",
+    "name": "踏ん張りの鉄脛当て",
+    "slot": "legs",
+    "tier": 1,
+    "targetArchetype": "重騎士・パリィ型",
+    "sellPrice": 55,
+    "stats": {
+      "maxHp": 23,
+      "def": 14
+    },
+    "traits": [
+      {
+        "type": "parryArmorBreak",
+        "value": 1,
+        "label": "パリィ時追加装甲-1＆MP+8",
+        "short": "脚破甲"
+      },
+      {
+        "type": "heavyMitFlat",
+        "value": 0.12,
+        "label": "強撃・砲撃被ダメ-12%",
+        "short": "耐爆12%"
+      }
+    ],
+    "recipe": {
+      "gold": 85,
+      "materials": [
+        {
+          "itemId": "mat_scrap_iron",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_carapace_shard",
+          "qty": 2
+        }
+      ]
+    },
+    "craftable": true,
+    "rarity": "common"
+  },
+  {
+    "id": "eq_l_dash_boots",
+    "name": "荒野踏破の軽装脚絆",
+    "slot": "legs",
+    "tier": 2,
+    "targetArchetype": "アサシン・剣聖・CTB加速",
+    "sellPrice": 130,
+    "stats": {
+      "spd": 20,
+      "tec": 10,
+      "luk": 6
+    },
+    "traits": [
+      {
+        "type": "ctbSpdBonus",
+        "value": 12,
+        "label": "CTB速度計算+12",
+        "short": "加速+12"
+      },
+      {
+        "type": "evadeFlat",
+        "value": 0.06,
+        "label": "回避率+6%",
+        "short": "回避+6%"
+      }
+    ],
+    "recipe": {
+      "gold": 190,
+      "materials": [
+        {
+          "itemId": "mat_hound_fang",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_sensor_lens",
+          "qty": 2
+        }
+      ]
+    },
+    "craftable": true,
+    "rarity": "rare"
+  },
+  {
+    "id": "eq_acc_butcher_charm",
+    "name": "解体屋の剥ぎ取り刃",
+    "slot": "accessory",
+    "tier": 1,
+    "targetArchetype": "周回・素材＆装備掘り",
+    "sellPrice": 70,
+    "stats": {
+      "luk": 16,
+      "tec": 8
+    },
+    "traits": [
+      {
+        "type": "dropRateMult",
+        "value": 0.22,
+        "label": "素材ドロップ+22%",
+        "short": "泥+22%"
+      },
+      {
+        "type": "breakDmgBonus",
+        "value": 0.15,
+        "label": "ブレイク中与ダメ+15%",
+        "short": "解体+15%"
+      }
+    ],
+    "recipe": {
+      "gold": 110,
+      "materials": [
+        {
+          "itemId": "mat_hound_fang",
+          "qty": 2
+        },
+        {
+          "itemId": "mat_scrap_iron",
+          "qty": 2
+        }
+      ]
+    },
+    "craftable": true,
+    "rarity": "common"
+  },
+  {
+    "id": "eq_acc_halphas_seal",
+    "name": "要塞炉心の耐圧護符",
+    "slot": "accessory",
+    "tier": 2,
+    "targetArchetype": "対強撃・MP補強",
+    "sellPrice": 175,
+    "stats": {
+      "maxHp": 35,
+      "maxMp": 30,
+      "def": 12,
+      "luk": 12
+    },
+    "traits": [
+      {
+        "type": "heavyMitFlat",
+        "value": 0.2,
+        "label": "強撃・砲撃被ダメ-20%",
+        "short": "耐爆20%"
+      },
+      {
+        "type": "magicDelay",
+        "value": 12,
+        "label": "魔法ヒット時敵AV+12遅延",
+        "short": "魔遅延"
+      }
+    ],
+    "recipe": {
+      "gold": 250,
+      "materials": [
+        {
+          "itemId": "mat_blast_core",
+          "qty": 1
+        },
+        {
+          "itemId": "mat_aether_coil",
+          "qty": 1
+        }
+      ]
+    },
+    "craftable": true,
+    "rarity": "rare"
+  },
+  {
+    "id": "eq_w_salt_breaker",
+    "name": "霧雨の解体剣",
+    "slot": "weapon",
+    "weaponType": "sword",
+    "tier": 3,
+    "rarity": "rare",
+    "craftable": true,
+    "targetArchetype": "破甲・物理",
+    "sellPrice": 308,
+    "stats": {
+      "atk": 54,
+      "tec": 26,
+      "spd": 4
+    },
+    "traits": [
+      {
+        "type": "armorBreakBonus",
+        "value": 1,
+        "label": "装甲削り+1",
+        "short": "破甲+1"
+      },
+      {
+        "type": "defPen",
+        "value": 0.15,
+        "label": "防御貫通+15%",
+        "short": "貫通+15%"
+      },
+      {
+        "type": "breakDmgBonus",
+        "value": 0.15,
+        "label": "解体中与ダメ+15%",
+        "short": "解体+15%"
+      }
+    ],
+    "recipe": {
+      "gold": 560,
+      "materials": [
+        {
+          "itemId": "mat_salt_shell",
+          "qty": 4
+        },
+        {
+          "itemId": "mat_brass_valve",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_tide_tentacle",
+          "qty": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_w_foghorn_rod",
+    "name": "予見の魔導杖",
+    "slot": "weapon",
+    "weaponType": "staff",
+    "tier": 3,
+    "rarity": "rare",
+    "craftable": true,
+    "targetArchetype": "魔法・遅延",
+    "sellPrice": 297,
+    "stats": {
+      "mag": 56,
+      "maxMp": 40,
+      "tec": 14
+    },
+    "traits": [
+      {
+        "type": "magicDelay",
+        "value": 16,
+        "label": "魔法ヒット時敵AV+16遅延",
+        "short": "魔遅延"
+      },
+      {
+        "type": "mpRegenBonus",
+        "value": 3,
+        "label": "行動MP回復+3",
+        "short": "MP+3"
+      }
+    ],
+    "recipe": {
+      "gold": 540,
+      "materials": [
+        {
+          "itemId": "mat_foghorn_core",
+          "qty": 2
+        },
+        {
+          "itemId": "mat_brass_valve",
+          "qty": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_h_foresight_glasses",
+    "name": "予見の眼鏡（模造）",
+    "slot": "head",
+    "tier": 3,
+    "rarity": "rare",
+    "craftable": true,
+    "targetArchetype": "命中・霧対策",
+    "sellPrice": 253,
+    "stats": {
+      "tec": 32,
+      "luk": 16,
+      "mag": 12
+    },
+    "traits": [
+      {
+        "type": "accBonus",
+        "value": 0.08,
+        "label": "命中率+8%",
+        "short": "命中+8%"
+      },
+      {
+        "type": "breakDmgBonus",
+        "value": 0.15,
+        "label": "解体中与ダメ+15%",
+        "short": "解体+15%"
+      }
+    ],
+    "recipe": {
+      "gold": 460,
+      "materials": [
+        {
+          "itemId": "mat_foghorn_core",
+          "qty": 2
+        },
+        {
+          "itemId": "mat_salt_shell",
+          "qty": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_b_breakwater_armor",
+    "name": "塹壕の重鎧",
+    "slot": "body",
+    "tier": 3,
+    "rarity": "rare",
+    "craftable": true,
+    "targetArchetype": "耐圧・重装",
+    "sellPrice": 341,
+    "stats": {
+      "maxHp": 98,
+      "def": 50,
+      "spd": -4
+    },
+    "traits": [
+      {
+        "type": "heavyMitFlat",
+        "value": 0.22,
+        "label": "強撃・砲撃被ダメ-22%",
+        "short": "耐圧22%"
+      },
+      {
+        "type": "physMitFlat",
+        "value": 0.08,
+        "label": "物理被ダメ-8%",
+        "short": "物軽8%"
+      }
+    ],
+    "recipe": {
+      "gold": 620,
+      "materials": [
+        {
+          "itemId": "mat_salt_shell",
+          "qty": 5
+        },
+        {
+          "itemId": "mat_brass_valve",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_tide_tentacle",
+          "qty": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_l_diver_boots",
+    "name": "塹壕渡りの長靴",
+    "slot": "legs",
+    "tier": 3,
+    "rarity": "rare",
+    "craftable": true,
+    "targetArchetype": "回避・加速",
+    "sellPrice": 264,
+    "stats": {
+      "spd": 28,
+      "tec": 18,
+      "maxHp": 30
+    },
+    "traits": [
+      {
+        "type": "evadeFlat",
+        "value": 0.07,
+        "label": "回避率+7%",
+        "short": "回避+7%"
+      },
+      {
+        "type": "ctbSpdBonus",
+        "value": 14,
+        "label": "CTB速度計算+14",
+        "short": "加速+14"
+      }
+    ],
+    "recipe": {
+      "gold": 480,
+      "materials": [
+        {
+          "itemId": "mat_tide_tentacle",
+          "qty": 2
+        },
+        {
+          "itemId": "mat_salt_shell",
+          "qty": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_acc_fog_pressure",
+    "name": "予見の護符",
+    "slot": "accessory",
+    "tier": 3,
+    "rarity": "rare",
+    "craftable": true,
+    "targetArchetype": "対強撃・MP補強",
+    "sellPrice": 319,
+    "stats": {
+      "maxHp": 48,
+      "maxMp": 42,
+      "def": 18,
+      "luk": 14
+    },
+    "traits": [
+      {
+        "type": "heavyMitFlat",
+        "value": 0.2,
+        "label": "強撃・水圧被ダメ-20%",
+        "short": "耐圧20%"
+      },
+      {
+        "type": "magicDelay",
+        "value": 14,
+        "label": "魔法ヒット時敵AV+14遅延",
+        "short": "魔遅延"
+      }
+    ],
+    "recipe": {
+      "gold": 580,
+      "materials": [
+        {
+          "itemId": "mat_foghorn_core",
+          "qty": 1
+        },
+        {
+          "itemId": "mat_tide_tentacle",
+          "qty": 2
+        },
+        {
+          "itemId": "mat_brass_valve",
+          "qty": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_w_spore_blade",
+    "name": "腐食薬の解体剣",
+    "slot": "weapon",
+    "weaponType": "sword",
+    "tier": 4,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "破甲・状態異常",
+    "sellPrice": 429,
+    "stats": {
+      "atk": 72,
+      "tec": 34,
+      "spd": 6
+    },
+    "traits": [
+      {
+        "type": "armorBreakBonus",
+        "value": 1,
+        "label": "装甲削り+1",
+        "short": "破甲+1"
+      },
+      {
+        "type": "statusRateBonus",
+        "value": 0.15,
+        "label": "状態異常付与率+15%",
+        "short": "付与+15%"
+      },
+      {
+        "type": "breakDmgBonus",
+        "value": 0.15,
+        "label": "解体中与ダメ+15%",
+        "short": "解体+15%"
+      }
+    ],
+    "recipe": {
+      "gold": 780,
+      "materials": [
+        {
+          "itemId": "mat_poison_cap",
+          "qty": 4
+        },
+        {
+          "itemId": "mat_mycelium_fiber",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_parasite_shell",
+          "qty": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_w_sap_rod",
+    "name": "薬液核の魔導杖",
+    "slot": "weapon",
+    "weaponType": "staff",
+    "tier": 4,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "魔法・回復",
+    "sellPrice": 418,
+    "stats": {
+      "mag": 76,
+      "maxMp": 52,
+      "tec": 18
+    },
+    "traits": [
+      {
+        "type": "magicDelay",
+        "value": 18,
+        "label": "魔法ヒット時敵AV+18遅延",
+        "short": "魔遅延"
+      },
+      {
+        "type": "healMultBonus",
+        "value": 0.25,
+        "label": "回復量+25%",
+        "short": "回復+25%"
+      }
+    ],
+    "recipe": {
+      "gold": 760,
+      "materials": [
+        {
+          "itemId": "mat_sap_core",
+          "qty": 2
+        },
+        {
+          "itemId": "mat_mycelium_fiber",
+          "qty": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_h_spore_mask",
+    "name": "検疫の面",
+    "slot": "head",
+    "tier": 4,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "毒対策",
+    "sellPrice": 352,
+    "stats": {
+      "tec": 40,
+      "luk": 20,
+      "mag": 16
+    },
+    "traits": [
+      {
+        "type": "poisonResist",
+        "value": 0.4,
+        "label": "毒付与率-40%",
+        "short": "毒耐性40%"
+      },
+      {
+        "type": "accBonus",
+        "value": 0.06,
+        "label": "命中率+6%",
+        "short": "命中+6%"
+      }
+    ],
+    "recipe": {
+      "gold": 640,
+      "materials": [
+        {
+          "itemId": "mat_poison_cap",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_mycelium_fiber",
+          "qty": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_b_parasite_armor",
+    "name": "検疫殻の重鎧",
+    "slot": "body",
+    "tier": 4,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "毒耐性・重装",
+    "sellPrice": 473,
+    "stats": {
+      "maxHp": 132,
+      "def": 68,
+      "spd": -4
+    },
+    "traits": [
+      {
+        "type": "poisonResist",
+        "value": 0.35,
+        "label": "毒付与率-35%",
+        "short": "毒耐性35%"
+      },
+      {
+        "type": "physMitFlat",
+        "value": 0.08,
+        "label": "物理被ダメ-8%",
+        "short": "物軽8%"
+      },
+      {
+        "type": "heavyMitFlat",
+        "value": 0.15,
+        "label": "強撃被ダメ-15%",
+        "short": "耐圧15%"
+      }
+    ],
+    "recipe": {
+      "gold": 860,
+      "materials": [
+        {
+          "itemId": "mat_parasite_shell",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_mycelium_fiber",
+          "qty": 4
+        },
+        {
+          "itemId": "mat_poison_cap",
+          "qty": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_l_mycelium_boots",
+    "name": "検疫の長靴",
+    "slot": "legs",
+    "tier": 4,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "回避・回復",
+    "sellPrice": 363,
+    "stats": {
+      "spd": 36,
+      "tec": 24,
+      "maxHp": 42
+    },
+    "traits": [
+      {
+        "type": "evadeFlat",
+        "value": 0.07,
+        "label": "回避率+7%",
+        "short": "回避+7%"
+      },
+      {
+        "type": "healMultBonus",
+        "value": 0.15,
+        "label": "回復量+15%",
+        "short": "回復+15%"
+      }
+    ],
+    "recipe": {
+      "gold": 660,
+      "materials": [
+        {
+          "itemId": "mat_mycelium_fiber",
+          "qty": 4
+        },
+        {
+          "itemId": "mat_sap_core",
+          "qty": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_acc_sap_amulet",
+    "name": "薬液核の護符",
+    "slot": "accessory",
+    "tier": 4,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "毒耐性・回復",
+    "sellPrice": 440,
+    "stats": {
+      "maxHp": 64,
+      "maxMp": 54,
+      "def": 24,
+      "luk": 18
+    },
+    "traits": [
+      {
+        "type": "poisonResist",
+        "value": 0.3,
+        "label": "毒付与率-30%",
+        "short": "毒耐性30%"
+      },
+      {
+        "type": "healMultBonus",
+        "value": 0.2,
+        "label": "回復量+20%",
+        "short": "回復+20%"
+      }
+    ],
+    "recipe": {
+      "gold": 800,
+      "materials": [
+        {
+          "itemId": "mat_sap_core",
+          "qty": 2
+        },
+        {
+          "itemId": "mat_poison_cap",
+          "qty": 2
+        },
+        {
+          "itemId": "mat_mycelium_fiber",
+          "qty": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_w_mirage_blade",
+    "name": "狂宴の曲刀",
+    "slot": "weapon",
+    "weaponType": "sword",
+    "tier": 5,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "会心・破甲",
+    "sellPrice": 578,
+    "stats": {
+      "atk": 92,
+      "tec": 44,
+      "luk": 18
+    },
+    "traits": [
+      {
+        "type": "critBonus",
+        "value": 0.1,
+        "label": "会心率+10%",
+        "short": "会心+10%"
+      },
+      {
+        "type": "armorBreakBonus",
+        "value": 1,
+        "label": "装甲削り+1",
+        "short": "破甲+1"
+      },
+      {
+        "type": "breakDmgBonus",
+        "value": 0.15,
+        "label": "解体中与ダメ+15%",
+        "short": "解体+15%"
+      }
+    ],
+    "recipe": {
+      "gold": 1050,
+      "materials": [
+        {
+          "itemId": "mat_mirage_sand",
+          "qty": 2
+        },
+        {
+          "itemId": "mat_heat_glass",
+          "qty": 4
+        },
+        {
+          "itemId": "mat_caravan_bell",
+          "qty": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_w_solar_rod",
+    "name": "紅蓮の杖",
+    "slot": "weapon",
+    "weaponType": "staff",
+    "tier": 5,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "魔法・MP効率",
+    "sellPrice": 561,
+    "stats": {
+      "mag": 96,
+      "maxMp": 66,
+      "tec": 22
+    },
+    "traits": [
+      {
+        "type": "mpCostReduce",
+        "value": 0.18,
+        "label": "消費MP-18%",
+        "short": "省MP18%"
+      },
+      {
+        "type": "mpRegenBonus",
+        "value": 4,
+        "label": "行動MP回復+4",
+        "short": "MP+4"
+      },
+      {
+        "type": "magicDelay",
+        "value": 20,
+        "label": "魔法ヒット時敵AV+20遅延",
+        "short": "魔遅延"
+      }
+    ],
+    "recipe": {
+      "gold": 1020,
+      "materials": [
+        {
+          "itemId": "mat_solar_shard",
+          "qty": 2
+        },
+        {
+          "itemId": "mat_heat_glass",
+          "qty": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_h_heat_veil",
+    "name": "血錆避けの面纱",
+    "slot": "head",
+    "tier": 5,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "火対策",
+    "sellPrice": 473,
+    "stats": {
+      "tec": 48,
+      "luk": 24,
+      "mag": 20
+    },
+    "traits": [
+      {
+        "type": "heatResist",
+        "value": 0.4,
+        "label": "灼熱付与率-40%",
+        "short": "火耐性40%"
+      },
+      {
+        "type": "accBonus",
+        "value": 0.06,
+        "label": "命中率+6%",
+        "short": "命中+6%"
+      }
+    ],
+    "recipe": {
+      "gold": 860,
+      "materials": [
+        {
+          "itemId": "mat_heat_glass",
+          "qty": 4
+        },
+        {
+          "itemId": "mat_caravan_bell",
+          "qty": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_b_solar_armor",
+    "name": "紅蓮片の重鎧",
+    "slot": "body",
+    "tier": 5,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "火耐性・重装",
+    "sellPrice": 632,
+    "stats": {
+      "maxHp": 168,
+      "def": 86,
+      "spd": -4
+    },
+    "traits": [
+      {
+        "type": "heatResist",
+        "value": 0.35,
+        "label": "灼熱付与率-35%",
+        "short": "火耐性35%"
+      },
+      {
+        "type": "physMitFlat",
+        "value": 0.08,
+        "label": "物理被ダメ-8%",
+        "short": "物軽8%"
+      },
+      {
+        "type": "heavyMitFlat",
+        "value": 0.15,
+        "label": "強撃被ダメ-15%",
+        "short": "耐圧15%"
+      }
+    ],
+    "recipe": {
+      "gold": 1150,
+      "materials": [
+        {
+          "itemId": "mat_solar_shard",
+          "qty": 2
+        },
+        {
+          "itemId": "mat_heat_glass",
+          "qty": 5
+        },
+        {
+          "itemId": "mat_caravan_bell",
+          "qty": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_l_dune_boots",
+    "name": "闘技場の長靴",
+    "slot": "legs",
+    "tier": 5,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "回避・会心",
+    "sellPrice": 484,
+    "stats": {
+      "spd": 44,
+      "tec": 30,
+      "maxHp": 54
+    },
+    "traits": [
+      {
+        "type": "evadeFlat",
+        "value": 0.07,
+        "label": "回避率+7%",
+        "short": "回避+7%"
+      },
+      {
+        "type": "critBonus",
+        "value": 0.05,
+        "label": "会心率+5%",
+        "short": "会心+5%"
+      }
+    ],
+    "recipe": {
+      "gold": 880,
+      "materials": [
+        {
+          "itemId": "mat_caravan_bell",
+          "qty": 4
+        },
+        {
+          "itemId": "mat_mirage_sand",
+          "qty": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_acc_caravan_bell",
+    "name": "闘技場の鈴の護符",
+    "slot": "accessory",
+    "tier": 5,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "火耐性・MP効率",
+    "sellPrice": 588,
+    "stats": {
+      "maxHp": 80,
+      "maxMp": 68,
+      "def": 30,
+      "luk": 22
+    },
+    "traits": [
+      {
+        "type": "heatResist",
+        "value": 0.3,
+        "label": "灼熱付与率-30%",
+        "short": "火耐性30%"
+      },
+      {
+        "type": "mpCostReduce",
+        "value": 0.12,
+        "label": "消費MP-12%",
+        "short": "省MP12%"
+      }
+    ],
+    "recipe": {
+      "gold": 1070,
+      "materials": [
+        {
+          "itemId": "mat_caravan_bell",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_solar_shard",
+          "qty": 1
+        },
+        {
+          "itemId": "mat_heat_glass",
+          "qty": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_w_frost_spear",
+    "name": "白銀の長槍",
+    "slot": "weapon",
+    "weaponType": "spear",
+    "tier": 6,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "破甲・解体",
+    "sellPrice": 743,
+    "stats": {
+      "atk": 124,
+      "tec": 44,
+      "luk": 16
+    },
+    "traits": [
+      {
+        "type": "armorBreakBonus",
+        "value": 1,
+        "label": "装甲削り+1",
+        "short": "破甲+1"
+      },
+      {
+        "type": "breakDmgBonus",
+        "value": 0.15,
+        "label": "解体中与ダメ+15%",
+        "short": "解体+15%"
+      },
+      {
+        "type": "critBonus",
+        "value": 0.05,
+        "label": "会心率+5%",
+        "short": "会心+5%"
+      }
+    ],
+    "recipe": {
+      "gold": 1350,
+      "materials": [
+        {
+          "itemId": "mat_ice_core",
+          "qty": 2
+        },
+        {
+          "itemId": "mat_frost_pillar",
+          "qty": 4
+        },
+        {
+          "itemId": "mat_frozen_ink",
+          "qty": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_w_frozen_ink_rod",
+    "name": "溶鉄インクの杖",
+    "slot": "weapon",
+    "weaponType": "staff",
+    "tier": 6,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "魔法・焼き直し防止",
+    "sellPrice": 726,
+    "stats": {
+      "mag": 112,
+      "maxMp": 74,
+      "tec": 26
+    },
+    "traits": [
+      {
+        "type": "magicDelay",
+        "value": 22,
+        "label": "魔法ヒット時敵AV+22遅延",
+        "short": "魔遅延"
+      },
+      {
+        "type": "mpCostReduce",
+        "value": 0.15,
+        "label": "消費MP-15%",
+        "short": "省MP15%"
+      },
+      {
+        "type": "buffGuard",
+        "value": 0.3,
+        "label": "バフ消去を30%で無効化",
+        "short": "改竄防止30%"
+      }
+    ],
+    "recipe": {
+      "gold": 1320,
+      "materials": [
+        {
+          "itemId": "mat_frozen_ink",
+          "qty": 4
+        },
+        {
+          "itemId": "mat_memory_plate",
+          "qty": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_h_record_glasses",
+    "name": "鋳造官の眼鏡",
+    "slot": "head",
+    "tier": 6,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "命中・封印対策",
+    "sellPrice": 605,
+    "stats": {
+      "tec": 56,
+      "mag": 26,
+      "luk": 20
+    },
+    "traits": [
+      {
+        "type": "accBonus",
+        "value": 0.07,
+        "label": "命中率+7%",
+        "short": "命中+7%"
+      },
+      {
+        "type": "sealResist",
+        "value": 0.35,
+        "label": "封印付与率-35%",
+        "short": "封印耐性35%"
+      }
+    ],
+    "recipe": {
+      "gold": 1100,
+      "materials": [
+        {
+          "itemId": "mat_memory_plate",
+          "qty": 2
+        },
+        {
+          "itemId": "mat_frozen_ink",
+          "qty": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_b_frost_cloak",
+    "name": "炉熱に耐える外套",
+    "slot": "body",
+    "tier": 6,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "火耐性・重装",
+    "sellPrice": 814,
+    "stats": {
+      "maxHp": 230,
+      "def": 110,
+      "spd": -4
+    },
+    "traits": [
+      {
+        "type": "heatResist",
+        "value": 0.4,
+        "label": "灼熱付与率-40%",
+        "short": "火耐性40%"
+      },
+      {
+        "type": "heavyMitFlat",
+        "value": 0.15,
+        "label": "強撃被ダメ-15%",
+        "short": "耐圧15%"
+      },
+      {
+        "type": "physMitFlat",
+        "value": 0.07,
+        "label": "物理被ダメ-7%",
+        "short": "物軽7%"
+      }
+    ],
+    "recipe": {
+      "gold": 1480,
+      "materials": [
+        {
+          "itemId": "mat_frost_pillar",
+          "qty": 5
+        },
+        {
+          "itemId": "mat_ice_core",
+          "qty": 2
+        },
+        {
+          "itemId": "mat_palace_crest",
+          "qty": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_l_frost_boots",
+    "name": "鋳柱の長靴",
+    "slot": "legs",
+    "tier": 6,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "回避・火耐性",
+    "sellPrice": 616,
+    "stats": {
+      "spd": 48,
+      "tec": 34,
+      "maxHp": 62
+    },
+    "traits": [
+      {
+        "type": "evadeFlat",
+        "value": 0.07,
+        "label": "回避率+7%",
+        "short": "回避+7%"
+      },
+      {
+        "type": "heatResist",
+        "value": 0.2,
+        "label": "灼熱付与率-20%",
+        "short": "火耐性20%"
+      }
+    ],
+    "recipe": {
+      "gold": 1120,
+      "materials": [
+        {
+          "itemId": "mat_frost_pillar",
+          "qty": 4
+        },
+        {
+          "itemId": "mat_memory_plate",
+          "qty": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_acc_seal_bracelet",
+    "name": "封印無効の腕輪",
+    "slot": "accessory",
+    "tier": 6,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "封印・灼熱対策",
+    "sellPrice": 759,
+    "stats": {
+      "maxHp": 116,
+      "maxMp": 78,
+      "def": 42,
+      "luk": 22
+    },
+    "traits": [
+      {
+        "type": "sealResist",
+        "value": 0.45,
+        "label": "封印付与率-45%",
+        "short": "封印耐性45%"
+      },
+      {
+        "type": "heatResist",
+        "value": 0.2,
+        "label": "灼熱付与率-20%",
+        "short": "火耐性20%"
+      },
+      {
+        "type": "buffGuard",
+        "value": 0.6,
+        "label": "バフ消去を60%で無効化",
+        "short": "改竄防止60%"
+      }
+    ],
+    "recipe": {
+      "gold": 1380,
+      "materials": [
+        {
+          "itemId": "mat_palace_crest",
+          "qty": 2
+        },
+        {
+          "itemId": "mat_frozen_ink",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_ice_core",
+          "qty": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_w_wind_blade",
+    "name": "氷切りの剣",
+    "slot": "weapon",
+    "weaponType": "sword",
+    "tier": 7,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "速度・会心",
+    "sellPrice": 880,
+    "stats": {
+      "atk": 138,
+      "spd": 52,
+      "tec": 38
+    },
+    "traits": [
+      {
+        "type": "critBonus",
+        "value": 0.06,
+        "label": "会心率+6%",
+        "short": "会心+6%"
+      },
+      {
+        "type": "ctbSpdBonus",
+        "value": 0.08,
+        "label": "行動速度+8%",
+        "short": "速度+8%"
+      },
+      {
+        "type": "armorBreakBonus",
+        "value": 1,
+        "label": "装甲削り+1",
+        "short": "破甲+1"
+      }
+    ],
+    "recipe": {
+      "gold": 1600,
+      "materials": [
+        {
+          "itemId": "mat_wind_feather",
+          "qty": 4
+        },
+        {
+          "itemId": "mat_float_stone",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_fortress_bolt",
+          "qty": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_w_pressure_gun",
+    "name": "重圧の銃",
+    "slot": "weapon",
+    "weaponType": "crossbow",
+    "tier": 7,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "遅延・破甲",
+    "sellPrice": 869,
+    "stats": {
+      "atk": 126,
+      "tec": 58,
+      "luk": 18
+    },
+    "traits": [
+      {
+        "type": "magicDelay",
+        "value": 24,
+        "label": "魔法ヒット時敵AV+24遅延",
+        "short": "魔遅延"
+      },
+      {
+        "type": "armorBreakBonus",
+        "value": 1,
+        "label": "装甲削り+1",
+        "short": "破甲+1"
+      },
+      {
+        "type": "accBonus",
+        "value": 0.06,
+        "label": "命中率+6%",
+        "short": "命中+6%"
+      }
+    ],
+    "recipe": {
+      "gold": 1580,
+      "materials": [
+        {
+          "itemId": "mat_pressure_valve",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_pure_oil",
+          "qty": 2
+        },
+        {
+          "itemId": "mat_float_stone",
+          "qty": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_h_float_crown",
+    "name": "氷晶の冠",
+    "slot": "head",
+    "tier": 7,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "命中・凍傷対策",
+    "sellPrice": 726,
+    "stats": {
+      "tec": 62,
+      "spd": 34,
+      "luk": 22
+    },
+    "traits": [
+      {
+        "type": "accBonus",
+        "value": 0.08,
+        "label": "命中率+8%",
+        "short": "命中+8%"
+      },
+      {
+        "type": "iceResist",
+        "value": 0.35,
+        "label": "凍傷付与率-35%",
+        "short": "氷耐性35%"
+      }
+    ],
+    "recipe": {
+      "gold": 1320,
+      "materials": [
+        {
+          "itemId": "mat_float_stone",
+          "qty": 4
+        },
+        {
+          "itemId": "mat_wind_feather",
+          "qty": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_b_gale_cloak",
+    "name": "氷嵐の外套",
+    "slot": "body",
+    "tier": 7,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "氷耐性・回避",
+    "sellPrice": 968,
+    "stats": {
+      "maxHp": 252,
+      "def": 118,
+      "spd": 30
+    },
+    "traits": [
+      {
+        "type": "iceResist",
+        "value": 0.4,
+        "label": "凍傷付与率-40%",
+        "short": "氷耐性40%"
+      },
+      {
+        "type": "evadeFlat",
+        "value": 0.06,
+        "label": "回避率+6%",
+        "short": "回避+6%"
+      },
+      {
+        "type": "physMitFlat",
+        "value": 0.07,
+        "label": "物理被ダメ-7%",
+        "short": "物軽7%"
+      }
+    ],
+    "recipe": {
+      "gold": 1760,
+      "materials": [
+        {
+          "itemId": "mat_wind_feather",
+          "qty": 5
+        },
+        {
+          "itemId": "mat_pressure_valve",
+          "qty": 2
+        },
+        {
+          "itemId": "mat_float_stone",
+          "qty": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_l_wyvern_boots",
+    "name": "氷竜のブーツ",
+    "slot": "legs",
+    "tier": 7,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "速度・回避",
+    "sellPrice": 737,
+    "stats": {
+      "spd": 64,
+      "tec": 36,
+      "maxHp": 70
+    },
+    "traits": [
+      {
+        "type": "evadeFlat",
+        "value": 0.08,
+        "label": "回避率+8%",
+        "short": "回避+8%"
+      },
+      {
+        "type": "iceResist",
+        "value": 0.2,
+        "label": "凍傷付与率-20%",
+        "short": "氷耐性20%"
+      },
+      {
+        "type": "ctbSpdBonus",
+        "value": 0.05,
+        "label": "行動速度+5%",
+        "short": "速度+5%"
+      }
+    ],
+    "recipe": {
+      "gold": 1340,
+      "materials": [
+        {
+          "itemId": "mat_wind_feather",
+          "qty": 4
+        },
+        {
+          "itemId": "mat_pure_oil",
+          "qty": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_acc_command_necklace",
+    "name": "記録制御の首飾り",
+    "slot": "accessory",
+    "tier": 7,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "凍傷・回避対策",
+    "sellPrice": 902,
+    "stats": {
+      "maxHp": 128,
+      "maxMp": 86,
+      "spd": 28,
+      "luk": 24
+    },
+    "traits": [
+      {
+        "type": "iceResist",
+        "value": 0.45,
+        "label": "凍傷付与率-45%",
+        "short": "氷耐性45%"
+      },
+      {
+        "type": "evadeFlat",
+        "value": 0.05,
+        "label": "回避率+5%",
+        "short": "回避+5%"
+      },
+      {
+        "type": "mpRegenBonus",
+        "value": 0.02,
+        "label": "MP回復+2%",
+        "short": "MP回復"
+      }
+    ],
+    "recipe": {
+      "gold": 1640,
+      "materials": [
+        {
+          "itemId": "mat_fortress_bolt",
+          "qty": 2
+        },
+        {
+          "itemId": "mat_float_stone",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_pressure_valve",
+          "qty": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_w_core_greatsword",
+    "name": "英霊の重剣",
+    "slot": "weapon",
+    "weaponType": "greatsword",
+    "tier": 8,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "高火力・背水",
+    "sellPrice": 1045,
+    "stats": {
+      "atk": 158,
+      "def": 24,
+      "luk": 20,
+      "spd": 36
+    },
+    "traits": [
+      {
+        "type": "lowHpDoubleDmg",
+        "value": true,
+        "label": "背水：HP1/3以下で与ダメージ2倍",
+        "short": "背水"
+      },
+      {
+        "type": "critBonus",
+        "value": 0.06,
+        "label": "会心率+6%",
+        "short": "会心+6%"
+      },
+      {
+        "type": "armorBreakBonus",
+        "value": 1,
+        "label": "装甲削り+1",
+        "short": "破甲+1"
+      }
+    ],
+    "recipe": {
+      "gold": 1900,
+      "materials": [
+        {
+          "itemId": "mat_deep_ore",
+          "qty": 4
+        },
+        {
+          "itemId": "mat_core_coal",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_abyss_iron",
+          "qty": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_w_dark_dagger",
+    "name": "墓砕の短剣",
+    "slot": "weapon",
+    "weaponType": "dagger",
+    "tier": 8,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "会心・破甲",
+    "sellPrice": 1023,
+    "stats": {
+      "atk": 146,
+      "spd": 44,
+      "tec": 46
+    },
+    "traits": [
+      {
+        "type": "critBonus",
+        "value": 0.08,
+        "label": "会心率+8%",
+        "short": "会心+8%"
+      },
+      {
+        "type": "armorBreakBonus",
+        "value": 1,
+        "label": "装甲削り+1",
+        "short": "破甲+1"
+      },
+      {
+        "type": "accBonus",
+        "value": 0.06,
+        "label": "命中率+6%",
+        "short": "命中+6%"
+      }
+    ],
+    "recipe": {
+      "gold": 1860,
+      "materials": [
+        {
+          "itemId": "mat_miner_lamp",
+          "qty": 2
+        },
+        {
+          "itemId": "mat_deep_ore",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_abyss_iron",
+          "qty": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_h_deep_mask",
+    "name": "英霊の面頬",
+    "slot": "head",
+    "tier": 8,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "重圧・炎対策",
+    "sellPrice": 858,
+    "stats": {
+      "tec": 68,
+      "luk": 26,
+      "def": 30,
+      "spd": 28
+    },
+    "traits": [
+      {
+        "type": "pressureResist",
+        "value": 0.35,
+        "label": "重圧付与率-35%",
+        "short": "重圧耐性35%"
+      },
+      {
+        "type": "heatResist",
+        "value": 0.25,
+        "label": "灼熱付与率-25%",
+        "short": "火耐性25%"
+      }
+    ],
+    "recipe": {
+      "gold": 1560,
+      "materials": [
+        {
+          "itemId": "mat_miner_lamp",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_deep_ore",
+          "qty": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_b_geothermal_plate",
+    "name": "黒鉄のプレート",
+    "slot": "body",
+    "tier": 8,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "重圧・炎耐性",
+    "sellPrice": 1144,
+    "stats": {
+      "maxHp": 288,
+      "def": 134,
+      "spd": 10
+    },
+    "traits": [
+      {
+        "type": "pressureResist",
+        "value": 0.4,
+        "label": "重圧付与率-40%",
+        "short": "重圧耐性40%"
+      },
+      {
+        "type": "heatResist",
+        "value": 0.3,
+        "label": "灼熱付与率-30%",
+        "short": "火耐性30%"
+      },
+      {
+        "type": "physMitFlat",
+        "value": 0.07,
+        "label": "物理被ダメ-7%",
+        "short": "物軽7%"
+      }
+    ],
+    "recipe": {
+      "gold": 2080,
+      "materials": [
+        {
+          "itemId": "mat_geothermal_crystal",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_core_coal",
+          "qty": 4
+        },
+        {
+          "itemId": "mat_deep_ore",
+          "qty": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_l_miner_boots",
+    "name": "英霊の重靴",
+    "slot": "legs",
+    "tier": 8,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "重圧・強撃対策",
+    "sellPrice": 869,
+    "stats": {
+      "spd": 72,
+      "maxHp": 86,
+      "def": 36
+    },
+    "traits": [
+      {
+        "type": "pressureResist",
+        "value": 0.2,
+        "label": "重圧付与率-20%",
+        "short": "重圧耐性20%"
+      },
+      {
+        "type": "evadeFlat",
+        "value": 0.06,
+        "label": "回避率+6%",
+        "short": "回避+6%"
+      },
+      {
+        "type": "heavyMitFlat",
+        "value": 0.12,
+        "label": "強撃被ダメ-12%",
+        "short": "強撃軽12%"
+      }
+    ],
+    "recipe": {
+      "gold": 1580,
+      "materials": [
+        {
+          "itemId": "mat_deep_ore",
+          "qty": 4
+        },
+        {
+          "itemId": "mat_core_coal",
+          "qty": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_acc_molten_amulet",
+    "name": "英霊の護符",
+    "slot": "accessory",
+    "tier": 8,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "重圧・炎対策",
+    "sellPrice": 1067,
+    "stats": {
+      "maxHp": 142,
+      "maxMp": 92,
+      "luk": 26,
+      "spd": 30
+    },
+    "traits": [
+      {
+        "type": "pressureResist",
+        "value": 0.45,
+        "label": "重圧付与率-45%",
+        "short": "重圧耐性45%"
+      },
+      {
+        "type": "heatResist",
+        "value": 0.2,
+        "label": "灼熱付与率-20%",
+        "short": "火耐性20%"
+      },
+      {
+        "type": "mpRegenBonus",
+        "value": 0.02,
+        "label": "MP回復+2%",
+        "short": "MP回復"
+      }
+    ],
+    "recipe": {
+      "gold": 1940,
+      "materials": [
+        {
+          "itemId": "mat_abyss_iron",
+          "qty": 2
+        },
+        {
+          "itemId": "mat_geothermal_crystal",
+          "qty": 2
+        },
+        {
+          "itemId": "mat_miner_lamp",
+          "qty": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_w_void_blade",
+    "name": "天秤の長剣",
+    "slot": "weapon",
+    "weaponType": "sword",
+    "tier": 9,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "高火力・改竄防止",
+    "sellPrice": 1210,
+    "stats": {
+      "atk": 174,
+      "tec": 44,
+      "luk": 24,
+      "spd": 40
+    },
+    "traits": [
+      {
+        "type": "critBonus",
+        "value": 0.07,
+        "label": "会心率+7%",
+        "short": "会心+7%"
+      },
+      {
+        "type": "armorBreakBonus",
+        "value": 1,
+        "label": "装甲削り+1",
+        "short": "破甲+1"
+      },
+      {
+        "type": "buffGuard",
+        "value": 0.3,
+        "label": "バフ消去を30%無効化",
+        "short": "改竄防止30%"
+      }
+    ],
+    "recipe": {
+      "gold": 2200,
+      "materials": [
+        {
+          "itemId": "mat_illusion_residue",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_mirror_shard",
+          "qty": 4
+        },
+        {
+          "itemId": "mat_dream_horn",
+          "qty": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_w_reversal_dagger",
+    "name": "均等の短剣",
+    "slot": "weapon",
+    "weaponType": "dagger",
+    "tier": 9,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "回避・会心",
+    "sellPrice": 1188,
+    "stats": {
+      "atk": 160,
+      "spd": 60,
+      "tec": 50
+    },
+    "traits": [
+      {
+        "type": "evadeFlat",
+        "value": 0.07,
+        "label": "回避率+7%",
+        "short": "回避+7%"
+      },
+      {
+        "type": "critBonus",
+        "value": 0.08,
+        "label": "会心率+8%",
+        "short": "会心+8%"
+      },
+      {
+        "type": "accBonus",
+        "value": 0.06,
+        "label": "命中率+6%",
+        "short": "命中+6%"
+      }
+    ],
+    "recipe": {
+      "gold": 2160,
+      "materials": [
+        {
+          "itemId": "mat_mirror_shard",
+          "qty": 4
+        },
+        {
+          "itemId": "mat_sleep_thread",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_illusion_residue",
+          "qty": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_h_dream_hood",
+    "name": "調停のフード",
+    "slot": "head",
+    "tier": 9,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "混乱・封印対策",
+    "sellPrice": 1001,
+    "stats": {
+      "tec": 74,
+      "mag": 36,
+      "luk": 28,
+      "spd": 32
+    },
+    "traits": [
+      {
+        "type": "confusionResist",
+        "value": 0.35,
+        "label": "混乱付与率-35%",
+        "short": "混乱耐性35%"
+      },
+      {
+        "type": "sealResist",
+        "value": 0.25,
+        "label": "封印付与率-25%",
+        "short": "封印耐性25%"
+      }
+    ],
+    "recipe": {
+      "gold": 1820,
+      "materials": [
+        {
+          "itemId": "mat_sleep_thread",
+          "qty": 4
+        },
+        {
+          "itemId": "mat_dream_glass",
+          "qty": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_b_mirror_armor",
+    "name": "秤宮の鎧",
+    "slot": "body",
+    "tier": 9,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "反射・混乱耐性",
+    "sellPrice": 1331,
+    "stats": {
+      "maxHp": 322,
+      "def": 148,
+      "spd": 8
+    },
+    "traits": [
+      {
+        "type": "confusionResist",
+        "value": 0.4,
+        "label": "混乱付与率-40%",
+        "short": "混乱耐性40%"
+      },
+      {
+        "type": "physMitFlat",
+        "value": 0.08,
+        "label": "物理被ダメ-8%",
+        "short": "物軽8%"
+      },
+      {
+        "type": "heavyMitFlat",
+        "value": 0.15,
+        "label": "強撃被ダメ-15%",
+        "short": "強撃軽15%"
+      }
+    ],
+    "recipe": {
+      "gold": 2420,
+      "materials": [
+        {
+          "itemId": "mat_mirror_shard",
+          "qty": 5
+        },
+        {
+          "itemId": "mat_dream_glass",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_illusion_residue",
+          "qty": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_l_mirror_boots",
+    "name": "白亜のブーツ",
+    "slot": "legs",
+    "tier": 9,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "回避・混乱対策",
+    "sellPrice": 1012,
+    "stats": {
+      "spd": 84,
+      "maxHp": 94,
+      "tec": 40
+    },
+    "traits": [
+      {
+        "type": "evadeFlat",
+        "value": 0.08,
+        "label": "回避率+8%",
+        "short": "回避+8%"
+      },
+      {
+        "type": "confusionResist",
+        "value": 0.2,
+        "label": "混乱付与率-20%",
+        "short": "混乱耐性20%"
+      },
+      {
+        "type": "ctbSpdBonus",
+        "value": 0.05,
+        "label": "行動速度+5%",
+        "short": "速度+5%"
+      }
+    ],
+    "recipe": {
+      "gold": 1840,
+      "materials": [
+        {
+          "itemId": "mat_dream_glass",
+          "qty": 4
+        },
+        {
+          "itemId": "mat_sleep_thread",
+          "qty": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_acc_sleep_ring",
+    "name": "均等の指輪",
+    "slot": "accessory",
+    "tier": 9,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "混乱・封印対策",
+    "sellPrice": 1243,
+    "stats": {
+      "maxHp": 156,
+      "maxMp": 100,
+      "luk": 30,
+      "spd": 32
+    },
+    "traits": [
+      {
+        "type": "confusionResist",
+        "value": 0.45,
+        "label": "混乱付与率-45%",
+        "short": "混乱耐性45%"
+      },
+      {
+        "type": "sealResist",
+        "value": 0.3,
+        "label": "封印付与率-30%",
+        "short": "封印耐性30%"
+      },
+      {
+        "type": "buffGuard",
+        "value": 0.3,
+        "label": "バフ消去を30%無効化",
+        "short": "改竄防止30%"
+      }
+    ],
+    "recipe": {
+      "gold": 2260,
+      "materials": [
+        {
+          "itemId": "mat_dream_horn",
+          "qty": 2
+        },
+        {
+          "itemId": "mat_sleep_thread",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_illusion_residue",
+          "qty": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_w_law_greatsword",
+    "name": "法典執行の大剣",
+    "slot": "weapon",
+    "weaponType": "greatsword",
+    "tier": 10,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "破甲・剥離対策",
+    "sellPrice": 1430,
+    "stats": {
+      "atk": 196,
+      "tec": 48,
+      "luk": 26,
+      "spd": 44
+    },
+    "traits": [
+      {
+        "type": "armorBreakBonus",
+        "value": 1,
+        "label": "装甲削り+1",
+        "short": "破甲+1"
+      },
+      {
+        "type": "peelResist",
+        "value": 0.25,
+        "label": "剥離付与率-25%",
+        "short": "剥離耐性25%"
+      },
+      {
+        "type": "buffGuard",
+        "value": 0.3,
+        "label": "バフ消去を30%無効化",
+        "short": "改竄防止30%"
+      }
+    ],
+    "recipe": {
+      "gold": 2600,
+      "materials": [
+        {
+          "itemId": "mat_peel_blade",
+          "qty": 4
+        },
+        {
+          "itemId": "mat_office_seal",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_judgment_ink",
+          "qty": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_w_registry_staff",
+    "name": "律法編纂の杖",
+    "slot": "weapon",
+    "weaponType": "staff",
+    "tier": 10,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "魔法・剥離対策",
+    "sellPrice": 1408,
+    "stats": {
+      "mag": 198,
+      "tec": 62,
+      "maxMp": 80,
+      "spd": 40
+    },
+    "traits": [
+      {
+        "type": "peelResist",
+        "value": 0.3,
+        "label": "剥離付与率-30%",
+        "short": "剥離耐性30%"
+      },
+      {
+        "type": "sealResist",
+        "value": 0.25,
+        "label": "封印付与率-25%",
+        "short": "封印耐性25%"
+      },
+      {
+        "type": "mpCostReduce",
+        "value": 0.12,
+        "label": "MP消費-12%",
+        "short": "MP効率12%"
+      }
+    ],
+    "recipe": {
+      "gold": 2560,
+      "materials": [
+        {
+          "itemId": "mat_registry_page",
+          "qty": 4
+        },
+        {
+          "itemId": "mat_judgment_ink",
+          "qty": 2
+        },
+        {
+          "itemId": "mat_office_seal",
+          "qty": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_h_peel_helm",
+    "name": "律法防衛の重兜",
+    "slot": "head",
+    "tier": 10,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "剥離・封印対策",
+    "sellPrice": 1177,
+    "stats": {
+      "maxHp": 180,
+      "def": 84,
+      "tec": 40,
+      "spd": 28
+    },
+    "traits": [
+      {
+        "type": "peelResist",
+        "value": 0.45,
+        "label": "剥離付与率-45%",
+        "short": "剥離耐性45%"
+      },
+      {
+        "type": "sealResist",
+        "value": 0.25,
+        "label": "封印付与率-25%",
+        "short": "封印耐性25%"
+      }
+    ],
+    "recipe": {
+      "gold": 2140,
+      "materials": [
+        {
+          "itemId": "mat_office_seal",
+          "qty": 4
+        },
+        {
+          "itemId": "mat_registry_page",
+          "qty": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_b_clerk_coat",
+    "name": "書記官の白衣",
+    "slot": "body",
+    "tier": 10,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "剥離耐性・改竄防止",
+    "sellPrice": 1562,
+    "stats": {
+      "maxHp": 356,
+      "def": 158,
+      "mag": 36,
+      "spd": 16
+    },
+    "traits": [
+      {
+        "type": "peelResist",
+        "value": 0.4,
+        "label": "剥離付与率-40%",
+        "short": "剥離耐性40%"
+      },
+      {
+        "type": "physMitFlat",
+        "value": 0.08,
+        "label": "物理被ダメ-8%",
+        "short": "物軽8%"
+      },
+      {
+        "type": "buffGuard",
+        "value": 0.35,
+        "label": "バフ消去を35%無効化",
+        "short": "改竄防止35%"
+      }
+    ],
+    "recipe": {
+      "gold": 2840,
+      "materials": [
+        {
+          "itemId": "mat_registry_page",
+          "qty": 5
+        },
+        {
+          "itemId": "mat_office_seal",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_judgment_ink",
+          "qty": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_l_inquisitor_boots",
+    "name": "審問官の鉄靴",
+    "slot": "legs",
+    "tier": 10,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "回避・剥離対策",
+    "sellPrice": 1188,
+    "stats": {
+      "spd": 92,
+      "maxHp": 104,
+      "tec": 44
+    },
+    "traits": [
+      {
+        "type": "evadeFlat",
+        "value": 0.07,
+        "label": "回避率+7%",
+        "short": "回避+7%"
+      },
+      {
+        "type": "peelResist",
+        "value": 0.25,
+        "label": "剥離付与率-25%",
+        "short": "剥離耐性25%"
+      },
+      {
+        "type": "ctbSpdBonus",
+        "value": 0.05,
+        "label": "行動速度+5%",
+        "short": "速度+5%"
+      }
+    ],
+    "recipe": {
+      "gold": 2160,
+      "materials": [
+        {
+          "itemId": "mat_peel_blade",
+          "qty": 4
+        },
+        {
+          "itemId": "mat_office_seal",
+          "qty": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_acc_bael_gauntlet",
+    "name": "ベリアルの律法手甲",
+    "slot": "accessory",
+    "tier": 10,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "剥離対策・会心",
+    "sellPrice": 1474,
+    "stats": {
+      "maxHp": 172,
+      "atk": 36,
+      "luk": 32,
+      "spd": 34
+    },
+    "traits": [
+      {
+        "type": "peelResist",
+        "value": 0.5,
+        "label": "剥離付与率-50%",
+        "short": "剥離耐性50%"
+      },
+      {
+        "type": "critBonus",
+        "value": 0.07,
+        "label": "会心率+7%",
+        "short": "会心+7%"
+      },
+      {
+        "type": "buffGuard",
+        "value": 0.3,
+        "label": "バフ消去を30%無効化",
+        "short": "改竄防止30%"
+      }
+    ],
+    "recipe": {
+      "gold": 2680,
+      "materials": [
+        {
+          "itemId": "mat_bael_sigil",
+          "qty": 1
+        },
+        {
+          "itemId": "mat_peel_blade",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_judgment_ink",
+          "qty": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_w_truename_greatsword",
+    "name": "真名断ちの大剣",
+    "slot": "weapon",
+    "weaponType": "greatsword",
+    "tier": 11,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "最終・破甲会心",
+    "sellPrice": 1760,
+    "stats": {
+      "atk": 222,
+      "tec": 54,
+      "luk": 30,
+      "spd": 50
+    },
+    "traits": [
+      {
+        "type": "armorBreakBonus",
+        "value": 1,
+        "label": "装甲削り+1",
+        "short": "破甲+1"
+      },
+      {
+        "type": "critBonus",
+        "value": 0.08,
+        "label": "会心率+8%",
+        "short": "会心+8%"
+      },
+      {
+        "type": "oblivionResist",
+        "value": 0.3,
+        "label": "忘却付与率-30%",
+        "short": "忘却耐性30%"
+      }
+    ],
+    "recipe": {
+      "gold": 3200,
+      "materials": [
+        {
+          "itemId": "mat_throne_shard",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_bael_sigil",
+          "qty": 1
+        },
+        {
+          "itemId": "mat_accumulation_crystal",
+          "qty": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_w_void_staff",
+    "name": "虚無を穿つ杖",
+    "slot": "weapon",
+    "weaponType": "staff",
+    "tier": 11,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "最終・魔法",
+    "sellPrice": 1738,
+    "stats": {
+      "mag": 224,
+      "tec": 70,
+      "maxMp": 90,
+      "spd": 46
+    },
+    "traits": [
+      {
+        "type": "oblivionResist",
+        "value": 0.35,
+        "label": "忘却付与率-35%",
+        "short": "忘却耐性35%"
+      },
+      {
+        "type": "mpCostReduce",
+        "value": 0.15,
+        "label": "MP消費-15%",
+        "short": "MP効率15%"
+      },
+      {
+        "type": "buffGuard",
+        "value": 0.3,
+        "label": "バフ消去を30%無効化",
+        "short": "改竄防止30%"
+      }
+    ],
+    "recipe": {
+      "gold": 3160,
+      "materials": [
+        {
+          "itemId": "mat_return_page",
+          "qty": 4
+        },
+        {
+          "itemId": "mat_throne_shard",
+          "qty": 2
+        },
+        {
+          "itemId": "mat_memory_fragment",
+          "qty": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_h_nameless_crown",
+    "name": "無銘の冠",
+    "slot": "head",
+    "tier": 11,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "最終・全異常対策",
+    "sellPrice": 1441,
+    "stats": {
+      "maxHp": 204,
+      "def": 92,
+      "tec": 48,
+      "spd": 34
+    },
+    "traits": [
+      {
+        "type": "oblivionResist",
+        "value": 0.45,
+        "label": "忘却付与率-45%",
+        "short": "忘却耐性45%"
+      },
+      {
+        "type": "peelResist",
+        "value": 0.3,
+        "label": "剥離付与率-30%",
+        "short": "剥離耐性30%"
+      },
+      {
+        "type": "sealResist",
+        "value": 0.3,
+        "label": "封印付与率-30%",
+        "short": "封印耐性30%"
+      }
+    ],
+    "recipe": {
+      "gold": 2620,
+      "materials": [
+        {
+          "itemId": "mat_memory_fragment",
+          "qty": 4
+        },
+        {
+          "itemId": "mat_accumulation_crystal",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_throne_shard",
+          "qty": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_b_blank_robe",
+    "name": "白紙の衣",
+    "slot": "body",
+    "tier": 11,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "最終・忘却耐性",
+    "sellPrice": 1914,
+    "stats": {
+      "maxHp": 398,
+      "def": 174,
+      "mag": 42,
+      "spd": 20
+    },
+    "traits": [
+      {
+        "type": "oblivionResist",
+        "value": 0.4,
+        "label": "忘却付与率-40%",
+        "short": "忘却耐性40%"
+      },
+      {
+        "type": "physMitFlat",
+        "value": 0.09,
+        "label": "物理被ダメ-9%",
+        "short": "物軽9%"
+      },
+      {
+        "type": "heavyMitFlat",
+        "value": 0.16,
+        "label": "強撃被ダメ-16%",
+        "short": "強撃軽16%"
+      }
+    ],
+    "recipe": {
+      "gold": 3480,
+      "materials": [
+        {
+          "itemId": "mat_return_page",
+          "qty": 5
+        },
+        {
+          "itemId": "mat_accumulation_crystal",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_throne_shard",
+          "qty": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_l_origin_boots",
+    "name": "原初の歩み",
+    "slot": "legs",
+    "tier": 11,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "最終・回避速度",
+    "sellPrice": 1463,
+    "stats": {
+      "spd": 104,
+      "maxHp": 118,
+      "tec": 50
+    },
+    "traits": [
+      {
+        "type": "evadeFlat",
+        "value": 0.09,
+        "label": "回避率+9%",
+        "short": "回避+9%"
+      },
+      {
+        "type": "oblivionResist",
+        "value": 0.25,
+        "label": "忘却付与率-25%",
+        "short": "忘却耐性25%"
+      },
+      {
+        "type": "ctbSpdBonus",
+        "value": 0.06,
+        "label": "行動速度+6%",
+        "short": "速度+6%"
+      }
+    ],
+    "recipe": {
+      "gold": 2660,
+      "materials": [
+        {
+          "itemId": "mat_memory_fragment",
+          "qty": 4
+        },
+        {
+          "itemId": "mat_return_page",
+          "qty": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_acc_blank_ring",
+    "name": "白紙の指輪",
+    "slot": "accessory",
+    "tier": 11,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "最終・忘却対策",
+    "sellPrice": 1815,
+    "stats": {
+      "maxHp": 196,
+      "maxMp": 110,
+      "luk": 36,
+      "spd": 38
+    },
+    "traits": [
+      {
+        "type": "oblivionResist",
+        "value": 0.5,
+        "label": "忘却付与率-50%",
+        "short": "忘却耐性50%"
+      },
+      {
+        "type": "peelResist",
+        "value": 0.35,
+        "label": "剥離付与率-35%",
+        "short": "剥離耐性35%"
+      },
+      {
+        "type": "buffGuard",
+        "value": 0.35,
+        "label": "バフ消去を35%無効化",
+        "short": "改竄防止35%"
+      }
+    ],
+    "recipe": {
+      "gold": 3300,
+      "materials": [
+        {
+          "itemId": "mat_throne_shard",
+          "qty": 2
+        },
+        {
+          "itemId": "mat_return_page",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_bael_sigil",
+          "qty": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_w_iron_guillotine",
+    "name": "鉄の断頭剣",
+    "slot": "weapon",
+    "weaponType": "greatsword",
+    "tier": 2,
+    "rarity": "rare",
+    "craftable": true,
+    "targetArchetype": "大剣・重剣士/ブレイク特化",
+    "sellPrice": 150,
+    "stats": {
+      "atk": 36,
+      "maxHp": 18,
+      "spd": -4
+    },
+    "traits": [
+      {
+        "type": "breakDmgBonus",
+        "value": 0.08,
+        "label": "ブレイク中与ダメ+8%",
+        "short": "解体+8%"
+      },
+      {
+        "type": "armorBreakBonus",
+        "value": 1,
+        "label": "装甲削り+1",
+        "short": "破甲+1"
+      }
+    ],
+    "recipe": {
+      "gold": 220,
+      "materials": [
+        {
+          "itemId": "mat_scrap_iron",
+          "qty": 4
+        },
+        {
+          "itemId": "mat_hound_fang",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_dense_carapace",
+          "qty": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_w_steel_crossbow",
+    "name": "鋼のクロスボウ",
+    "slot": "weapon",
+    "weaponType": "crossbow",
+    "tier": 2,
+    "rarity": "rare",
+    "craftable": true,
+    "targetArchetype": "重弩・スナイパー/貫通命中",
+    "sellPrice": 150,
+    "stats": {
+      "atk": 24,
+      "tec": 20
+    },
+    "traits": [
+      {
+        "type": "defPen",
+        "value": 0.08,
+        "label": "防御貫通+8%",
+        "short": "貫通+8%"
+      },
+      {
+        "type": "physAccBonus",
+        "value": 0.05,
+        "label": "物理命中+5%",
+        "short": "命中+5%"
+      }
+    ],
+    "recipe": {
+      "gold": 220,
+      "materials": [
+        {
+          "itemId": "mat_sensor_lens",
+          "qty": 2
+        },
+        {
+          "itemId": "mat_scrap_iron",
+          "qty": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_w_iron_knuckle",
+    "name": "鉄鋲のナックル",
+    "slot": "weapon",
+    "weaponType": "fist",
+    "tier": 2,
+    "rarity": "rare",
+    "craftable": true,
+    "targetArchetype": "拳甲・武闘家/MP自給",
+    "sellPrice": 140,
+    "stats": {
+      "atk": 22,
+      "spd": 12,
+      "tec": 8
+    },
+    "traits": [
+      {
+        "type": "normalAttackMpBonus",
+        "value": 2,
+        "label": "通常攻撃MP回復+2",
+        "short": "通常MP+2"
+      },
+      {
+        "type": "critBonus",
+        "value": 0.05,
+        "label": "会心率+5%",
+        "short": "会心+5%"
+      }
+    ],
+    "recipe": {
+      "gold": 200,
+      "materials": [
+        {
+          "itemId": "mat_carapace_shard",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_hound_fang",
+          "qty": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_w_blacksteel_greatsword",
+    "name": "黒鋼の巨剣",
+    "slot": "weapon",
+    "weaponType": "greatsword",
+    "tier": 6,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "大剣・重剣士/ブレイク特化",
+    "sellPrice": 743,
+    "stats": {
+      "atk": 140,
+      "maxHp": 46,
+      "spd": -6,
+      "tec": 24
+    },
+    "traits": [
+      {
+        "type": "breakDmgBonus",
+        "value": 0.12,
+        "label": "ブレイク中与ダメ+12%",
+        "short": "解体+12%"
+      },
+      {
+        "type": "armorBreakBonus",
+        "value": 1,
+        "label": "装甲削り+1",
+        "short": "破甲+1"
+      }
+    ],
+    "recipe": {
+      "gold": 1350,
+      "materials": [
+        {
+          "itemId": "mat_frost_pillar",
+          "qty": 4
+        },
+        {
+          "itemId": "mat_ice_core",
+          "qty": 2
+        },
+        {
+          "itemId": "mat_memory_plate",
+          "qty": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_w_piercing_arbalest",
+    "name": "貫通の魔導弩",
+    "slot": "weapon",
+    "weaponType": "crossbow",
+    "tier": 6,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "重弩・スナイパー/貫通会心",
+    "sellPrice": 735,
+    "stats": {
+      "atk": 108,
+      "tec": 58
+    },
+    "traits": [
+      {
+        "type": "defPen",
+        "value": 0.12,
+        "label": "防御貫通+12%",
+        "short": "貫通+12%"
+      },
+      {
+        "type": "critDmgBonus",
+        "value": 0.1,
+        "label": "会心ダメージ+10%",
+        "short": "会心ダメ+10%"
+      }
+    ],
+    "recipe": {
+      "gold": 1330,
+      "materials": [
+        {
+          "itemId": "mat_frozen_ink",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_ice_core",
+          "qty": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_w_qi_knuckle",
+    "name": "練気の拳甲",
+    "slot": "weapon",
+    "weaponType": "fist",
+    "tier": 6,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "拳甲・武闘家/MP自給",
+    "sellPrice": 720,
+    "stats": {
+      "atk": 104,
+      "spd": 46,
+      "tec": 30
+    },
+    "traits": [
+      {
+        "type": "normalAttackMpBonus",
+        "value": 3,
+        "label": "通常攻撃MP回復+3",
+        "short": "通常MP+3"
+      },
+      {
+        "type": "critBonus",
+        "value": 0.08,
+        "label": "会心率+8%",
+        "short": "会心+8%"
+      }
+    ],
+    "recipe": {
+      "gold": 1310,
+      "materials": [
+        {
+          "itemId": "mat_frost_pillar",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_frozen_ink",
+          "qty": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_w_blank_cleaver",
+    "name": "白紙斬りの大剣",
+    "slot": "weapon",
+    "weaponType": "greatsword",
+    "tier": 10,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "大剣・重剣士/終盤ブレイク特化",
+    "sellPrice": 1430,
+    "stats": {
+      "atk": 208,
+      "maxHp": 64,
+      "spd": -6,
+      "tec": 30
+    },
+    "traits": [
+      {
+        "type": "breakDmgBonus",
+        "value": 0.18,
+        "label": "ブレイク中与ダメ+18%",
+        "short": "解体+18%"
+      },
+      {
+        "type": "armorBreakBonus",
+        "value": 1,
+        "label": "装甲削り+1",
+        "short": "破甲+1"
+      }
+    ],
+    "recipe": {
+      "gold": 2600,
+      "materials": [
+        {
+          "itemId": "mat_peel_blade",
+          "qty": 4
+        },
+        {
+          "itemId": "mat_office_seal",
+          "qty": 2
+        },
+        {
+          "itemId": "mat_bael_sigil",
+          "qty": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_w_zero_range_arbalest",
+    "name": "零距離の終焉弩",
+    "slot": "weapon",
+    "weaponType": "crossbow",
+    "tier": 10,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "重弩・スナイパー/終盤貫通会心",
+    "sellPrice": 1415,
+    "stats": {
+      "atk": 168,
+      "tec": 76,
+      "luk": 20
+    },
+    "traits": [
+      {
+        "type": "defPen",
+        "value": 0.18,
+        "label": "防御貫通+18%",
+        "short": "貫通+18%"
+      },
+      {
+        "type": "critDmgBonus",
+        "value": 0.18,
+        "label": "会心ダメージ+18%",
+        "short": "会心ダメ+18%"
+      }
+    ],
+    "recipe": {
+      "gold": 2570,
+      "materials": [
+        {
+          "itemId": "mat_registry_page",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_peel_blade",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_judgment_ink",
+          "qty": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_w_wargod_gauntlet",
+    "name": "闘神の刻印籠手",
+    "slot": "weapon",
+    "weaponType": "fist",
+    "tier": 10,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "拳甲・武闘家/終盤MP自給",
+    "sellPrice": 1400,
+    "stats": {
+      "atk": 162,
+      "spd": 72,
+      "tec": 40,
+      "maxHp": 36
+    },
+    "traits": [
+      {
+        "type": "normalAttackMpBonus",
+        "value": 4,
+        "label": "通常攻撃MP回復+4",
+        "short": "通常MP+4"
+      },
+      {
+        "type": "critBonus",
+        "value": 0.12,
+        "label": "会心率+12%",
+        "short": "会心+12%"
+      }
+    ],
+    "recipe": {
+      "gold": 2550,
+      "materials": [
+        {
+          "itemId": "mat_peel_blade",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_judgment_ink",
+          "qty": 2
+        },
+        {
+          "itemId": "mat_office_seal",
+          "qty": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "wpn_crossbow_t3",
+    "name": "狩猟の鋼弩",
+    "slot": "weapon",
+    "weaponType": "crossbow",
+    "tier": 4,
+    "rarity": "rare",
+    "craftable": true,
+    "targetArchetype": "重弩・スナイパー/中盤貫通命中",
+    "sellPrice": 440,
+    "stats": {
+      "atk": 73,
+      "tec": 43
+    },
+    "traits": [
+      {
+        "type": "defPen",
+        "value": 0.1,
+        "label": "防御貫通+10%",
+        "short": "貫通+10%"
+      },
+      {
+        "type": "physAccBonus",
+        "value": 0.06,
+        "label": "物理命中+6%",
+        "short": "命中+6%"
+      }
+    ],
+    "recipe": {
+      "gold": 760,
+      "materials": [
+        {
+          "itemId": "mat_poison_cap",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_mycelium_fiber",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_parasite_shell",
+          "qty": 1
+        }
+      ]
+    }
+  }
+]

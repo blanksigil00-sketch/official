@@ -1,0 +1,310 @@
+import { calcFreeAp, calcFreeSp, calcNeedExp, computePlayerBuild } from "../growth.js";
+import { getQuestProgress } from "../state.js";
+import { esc, formatDialogText, renderMuteButton } from "./common.js";
+import { renderBaseView } from "./baseView.js";
+import { renderHuntView } from "./battleView.js";
+import { renderEquipView } from "./equipView.js";
+import { renderGrowthView } from "./skillsView.js";
+import { renderCreateScreen, renderHomeScreen, renderSelectScreen } from "./titleView.js";
+import { normalizeTownSub, renderTownView } from "./townView.js";
+import { renderSettingsView } from "./settingsView.js";
+
+function resolveScene(app) {
+  if (app.screen === "home" || app.screen === "select" || app.screen === "create") return "title";
+  if (app.tab === "town") return normalizeTownSub(app.townSubTab);
+  if (app.tab === "hunt") return "hunt";
+  if (app.tab === "equip" || app.tab === "build") return "equip";
+  if (app.tab === "growth" || app.tab === "skills") return "growth";
+  if (app.tab === "settings") return "settings";
+  return "base";
+}
+
+
+// --- スクロール位置の保存・復元 ---
+// root.innerHTML の全置換でスクロールが先頭へ戻るのを防ぐ。
+// 同一画面内の再描画では window と内部スクロールコンテナ
+// （[data-scroll-key] 要素・.forge-recipe-list・キャラメイクの
+// .title-shell・.main-workspace 等）の位置を即時復元し、
+// 画面遷移（ホーム→選択→キャラメイク→プレイ、タブ切替）の
+// ときだけ先頭へ戻す。.battle-log は常に最下部表示のため除外。
+const SCROLL_CONTAINER_SELECTOR =
+  "[data-scroll-key], .title-shell, .main-workspace, .forge-recipe-list, .growth-pane, .exp-main-panel, .battle-modal, .help-modal, .skill-deck-grid";
+
+let lastViewKey = null;
+
+export function viewKeyForApp(app) {
+  if (app.screen !== "play") return app.screen;
+  const sub = app.tab === "town" ? normalizeTownSub(app.townSubTab)
+    : app.tab === "equip" ? (app.equipSubTab === "pouch" ? "pouch" : "gear") : "";
+  return `play:${app.tab}:${sub}`;
+}
+
+function scrollElementKeys(root) {
+  const counters = new Map();
+  const entries = [];
+  for (const el of root.querySelectorAll("*")) {
+    const base = el.dataset?.scrollKey
+      ? `key:${el.dataset.scrollKey}`
+      : el.id
+        ? `id:${el.id}`
+        : `cls:${typeof el.className === "string" ? el.className : ""}`;
+    const nth = counters.get(base) || 0;
+    counters.set(base, nth + 1);
+    entries.push({ el, key: `${base}#${nth}` });
+  }
+  return entries;
+}
+
+export function captureScrollState(root) {
+  const containers = new Map();
+  const known = new Set(root.querySelectorAll(SCROLL_CONTAINER_SELECTOR));
+  for (const { el, key } of scrollElementKeys(root)) {
+    if (el.classList?.contains("battle-log")) continue;
+    if (known.has(el) || el.scrollTop > 0 || el.scrollLeft > 0) {
+      containers.set(key, { top: el.scrollTop || 0, left: el.scrollLeft || 0 });
+    }
+  }
+  const active = typeof document !== "undefined" ? document.activeElement : null;
+  const focus =
+    active && active.id && root.contains?.(active)
+      ? {
+          id: active.id,
+          value: typeof active.value === "string" ? active.value : null,
+          selectionStart: active.selectionStart ?? null,
+          selectionEnd: active.selectionEnd ?? null,
+        }
+      : null;
+  return {
+    windowX: typeof window !== "undefined" ? window.scrollX || 0 : 0,
+    windowY:
+      typeof window !== "undefined"
+        ? window.scrollY || document.documentElement?.scrollTop || 0
+        : 0,
+    containers,
+    focus,
+  };
+}
+
+export function restoreScrollState(root, state) {
+  if (!state) return;
+  for (const { el, key } of scrollElementKeys(root)) {
+    const saved = state.containers.get(key);
+    if (saved) {
+      el.scrollTop = saved.top;
+      el.scrollLeft = saved.left;
+    }
+  }
+  if (typeof window !== "undefined" && (state.windowX || state.windowY)) {
+    window.scrollTo(state.windowX, state.windowY);
+  }
+  if (state.focus) {
+    const el = root.querySelector?.(`#${state.focus.id}`) || document.getElementById(state.focus.id);
+    if (el) {
+      // 入力済みテキストは再描画側の値（createForm.name 等）を正とし、
+      // ここではフォーカスとカーソル位置だけを戻す
+      el.focus?.({ preventScroll: true });
+      if (state.focus.selectionStart !== null && el.setSelectionRange) {
+        try {
+          el.setSelectionRange(state.focus.selectionStart, state.focus.selectionEnd);
+        } catch {
+          /* 選択範囲を持てない入力欄では無視する */
+        }
+      }
+    }
+  }
+}
+
+function scrollAllToTop(root) {
+  for (const el of root.querySelectorAll(SCROLL_CONTAINER_SELECTOR)) {
+    el.scrollTop = 0;
+    el.scrollLeft = 0;
+  }
+  if (typeof window !== "undefined") window.scrollTo(0, 0);
+  if (typeof document !== "undefined" && document.documentElement) {
+    document.documentElement.scrollTop = 0;
+  }
+}
+
+export function renderApp(root, app) {
+  document.body.dataset.scene = resolveScene(app);
+
+  // 同一画面内の再描画ではスクロール位置を保持し、
+  // 画面遷移・タブ切替のときだけ先頭へ戻す
+  const viewKey = viewKeyForApp(app);
+  const sameView = viewKey === lastViewKey;
+  lastViewKey = viewKey;
+  const savedScroll = sameView ? captureScrollState(root) : null;
+  const commit = (html) => {
+    root.innerHTML = html;
+    if (savedScroll) restoreScrollState(root, savedScroll);
+    else scrollAllToTop(root);
+  };
+
+  if (app.screen === "home") {
+    commit(renderHomeScreen(app));
+    return;
+  }
+  if (app.screen === "select") {
+    commit(renderSelectScreen(app));
+    return;
+  }
+  if (app.screen === "create") {
+    commit(renderCreateScreen(app));
+    return;
+  }
+
+  const p = app.player;
+  const data = app.data;
+  const build = computePlayerBuild(p, data);
+  const job = data.byId.skillLines[p.mainJobId];
+  const freeAp = calcFreeAp(p);
+  const freeSp = calcFreeSp(p);
+  const readyQuests = data.quests.filter((q) => getQuestProgress(p, q).ready).length;
+  const inExpedition = Boolean(app.expedition);
+
+  const inBattle = Boolean(app.expedition && app.battle && app.expedition.mode === "battle");
+  const twoColTabs = new Set(["hunt", "equip", "town"]);
+  const useTwoCol = twoColTabs.has(app.tab) && !inBattle && !app.expedition;
+
+  let workspaceHtml = "";
+  if (app.tab === "hunt") workspaceHtml = renderHuntView(app);
+  else if (app.tab === "town") workspaceHtml = renderTownView(app);
+  else if (app.tab === "equip") workspaceHtml = renderEquipView(app);
+  else if (app.tab === "growth") workspaceHtml = renderGrowthView(app);
+  else if (app.tab === "base") workspaceHtml = renderBaseView(app);
+  else if (app.tab === "settings") workspaceHtml = renderSettingsView(app);
+
+  const growthBadge = freeAp > 0 || freeSp > 0 ? `AP${freeAp}/SP${freeSp}` : "";
+  const navItems = [
+    { id: "hunt", label: "探索", key: "1", badge: inExpedition ? "進行" : "" },
+    { id: "town", label: "街", key: "2", badge: readyQuests > 0 ? `報${readyQuests}` : "" },
+    { id: "equip", label: "装備", key: "3", badge: "" },
+    { id: "growth", label: "育成", key: "4", badge: growthBadge },
+    { id: "base", label: "拠点", key: "5", badge: "" },
+    { id: "settings", label: "設定", key: "6", badge: "" },
+  ];
+
+  commit(`
+    <div class="app-shell">
+      <header class="top-header">
+        <div class="header-left">
+          <span class="header-brand">白紙の刻印</span>
+          <button class="header-name-btn" data-action="open-rename" title="名前を変更する">${esc(p.name)}</button>
+          <span class="tag is-strong">${esc(job?.name || "")}</span>
+          <span class="num">Lv.${p.lv}</span>
+          <span class="num muted">経験値 ${p.exp}/${calcNeedExp(p.lv)}</span>
+        </div>
+        <div class="header-right">
+          <span class="num c-warn" style="font-weight:700;">${p.gold}G</span>
+          <span class="num muted header-hpmp">HP ${build.stats.maxHp} / MP ${build.stats.maxMp}</span>
+          <button class="btn is-sm" data-action="open-help" title="解体手引きを開く">手引き</button>
+          ${renderMuteButton(app)}
+        </div>
+      </header>
+
+      <nav class="nav-bar">
+        ${navItems
+          .map(
+            (n) => `
+          <button class="nav-btn nav-${n.id} ${app.tab === n.id ? "is-active" : ""}"
+                  data-action="switch-tab" data-tab="${n.id}"
+                  ${inExpedition && n.id !== "hunt" && n.id !== "settings" ? "disabled" : ""}>
+            <span>${n.label}${n.badge ? `<span class="nav-badge num">${n.badge}</span>` : ""}</span>
+            <span class="nav-key num">[${n.key}]</span>
+          </button>`
+          )
+          .join("")}
+      </nav>
+
+      <main data-scroll-key="main-workspace" class="main-workspace ${useTwoCol ? "is-two-col" : ""} ${inBattle ? "is-battle" : ""} ${app.expedition ? "is-expedition" : ""} ${app.tab === "growth" ? "is-growth" : ""}">
+        ${workspaceHtml}
+      </main>
+    </div>
+    ${app.activeScenario ? renderScenarioOverlay(app) : ""}
+    ${app.renameOpen ? renderRenameOverlay(app) : ""}
+    ${app.helpOpen ? renderHelpOverlay(app) : ""}
+    ${app.tutorial ? renderTutorialBox(app) : ""}
+  `);
+
+  const logEl = root.querySelector(".battle-log");
+  if (logEl) logEl.scrollTop = logEl.scrollHeight;
+}
+
+function renderScenarioOverlay(app) {
+  const sc = app.activeScenario;
+  const idx = app.scenarioLineIdx || 0;
+  const line = sc.lines[idx] || { speaker: "", text: "" };
+  return `
+    <div class="scenario-overlay" data-action="scenario-next">
+      <div class="scenario-box">
+        <div class="panel-head">
+          <span>${esc(sc.title)}</span>
+          <span class="num muted">${idx + 1} / ${sc.lines.length}</span>
+        </div>
+        <div class="scenario-speaker">${esc(formatDialogText(line.speaker, app.player))}</div>
+        <p class="scenario-text">${esc(formatDialogText(line.text, app.player))}</p>
+        <div class="btn-row" style="justify-content:space-between;">
+          <button class="btn is-sm" data-action="scenario-skip">スキップ</button>
+          <button class="btn is-primary" data-action="scenario-next">${idx + 1 < sc.lines.length ? "次へ [Enter]" : "閉じる [Enter]"}</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderRenameOverlay(app) {
+  return `
+    <div class="battle-modal-overlay" data-action="cancel-rename">
+      <div class="battle-modal rename-modal">
+        <div class="panel-head"><span>呼称の変更</span></div>
+        <p class="muted" style="font-size:12px; margin-top:0;">新しい名前を刻む。空欄のままなら「白紙」になる。</p>
+        <input class="input" id="rename-input" type="text" maxlength="16" value="${esc(app.player.name)}" placeholder="白紙" />
+        <div class="btn-row" style="margin-top:10px; justify-content:flex-end;">
+          <button class="btn" data-action="cancel-rename">やめる</button>
+          <button class="btn is-primary" data-action="confirm-rename">この名前にする</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+
+function renderTutorialBox(app) {
+  const t = app.tutorial;
+  return `
+    <div class="tutorial-overlay">
+      <div class="tutorial-box">
+        <div class="panel-head">
+          <span>バルドの手ほどき — ${esc(t.title)}</span>
+        </div>
+        <p class="tutorial-text">${esc(formatDialogText(t.text, app.player))}</p>
+        <div class="btn-row" style="justify-content:flex-end;">
+          <button class="btn is-primary" data-action="tutorial-close">わかった</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderHelpOverlay(app) {
+  const items = [
+    ["連戦探索と未確定戦利品", "ダンジョンは3/5/10戦の連戦。HP・MP・ポーチは引き継がれる。戦利品は帰還するまで未確定で、全滅すると半分を失う。分岐では採取・野営・撤退を選べる。"],
+    ["鉄鋼装甲とブレイク（解体）", "装甲持ちの敵は物理ダメージがカットされる。破甲スキル・パリィ・閃光玉・重破甲爆弾・魔法で装甲を削り切り、解体中（被ダメ1.5倍）に叩き込むのが基本。"],
+    ["CTBタイムライン・予兆・パリィ", "上部のタイムラインが行動順。敵の次手予兆を見て、タメ強撃にはパリィ待機・防御・閃光玉で備える。戦闘速度は1x/2x/3x切替（[S]キー）。速度1xでは敵の着弾±65ms（ボス必中大技±55ms）に画面タップでジャストパリィ（75%軽減＋反撃）。早押しは2.0倍のカウンター被弾になるので、自信がない技は見送る判断も大事だ。"],
+    ["素材（鍛冶）と納品品（ギルド・換金）の違い", "鍛冶素材は鍛造・強化専用で売却できない。納品品はクラフトに使えず、ギルドの納品依頼や換金でゴールドに替える。消耗品の購入と納品品の換金は街の道具屋、ポーチ編成・一括補充と所持品の確認は装備タブの[ポーチ・ボックス]、依頼の受注・報告は街の掲示板に集約されている。ゴールドは強化・食事・ポーチ拡張・設計図・切り札消耗品に使う。"],
+    ["食事処「灰の竈」と食事の注文", "食事（1探索バフ）は街の食事処「灰の竈」で注文する。代金は注文時に支払い、次の探索に出発した時点で自動で付いて消費される。出発画面では注文できない。出発前なら食事処で取消（全額返金）・変更ができる。"],
+  ];
+  return `
+    <div class="battle-modal-overlay" data-action="close-help">
+      <div class="battle-modal help-modal">
+        <div class="panel-head">
+          <span>解体手引き</span>
+          <button class="btn is-sm" data-action="close-help">閉じる [Esc]</button>
+        </div>
+        ${items.map(([title, body], i) => `
+          <div class="help-item">
+            <div class="help-item-title">${["①", "②", "③", "④", "⑤"][i] || ""} ${esc(title)}</div>
+            <p class="help-item-body">${esc(body)}</p>
+          </div>`).join("")}
+      </div>
+    </div>`;
+}

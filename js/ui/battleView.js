@@ -1,0 +1,905 @@
+import { calcDropRate, normalizeBattleSpeed } from "../calc.js";
+import { JUST_PARRY_CONFIG, TRAINING_PARRY_PATTERNS, canUseSkill, getLiveUnits, getTimelinePreview } from "../battle.js";
+import { COURSE_DEFS, STORY_MAP_ORDER, getOrderedMeal, getPendingLootCount, isMapCleared, isMapUnlocked, normalizeCourse } from "../expedition.js";
+import { MAX_ACTIVE_QUESTS, getPouchCapacity, getQuestProgress } from "../state.js";
+import { esc, getSkillRoleClass, rarityLabel } from "./common.js";
+import { renderBattleBackground, renderVisualSlot } from "./svgAssets.js";
+import { renderEnemyVisual } from "./enemySvg.js";
+
+export function renderHuntView(app) {
+  if (!app.expedition) {
+    return `<div class="exp-select-screen">${renderExpeditionSelect(app)}</div>`;
+  }
+  const exp = app.expedition;
+  if (exp.mode === "battle" && app.battle) {
+    return renderCombatView(app);
+  }
+  const headerBar = renderExpeditionTopBar(exp, app.data);
+  if (exp.mode === "branch") {
+    return `<div class="exp-screen">${headerBar}${renderBranchNodeView(app)}</div>`;
+  }
+  if (exp.mode === "treasure") {
+    return `<div class="exp-screen">${headerBar}${renderTreasureView(app)}</div>`;
+  }
+  if (exp.mode === "summary_clear" || exp.mode === "summary_retreat" || exp.mode === "summary_defeat") {
+    return `<div class="exp-screen">${headerBar}${renderExpeditionSummary(app)}</div>`;
+  }
+  return `<div class="exp-screen">${headerBar}${renderCombatView(app)}</div>`;
+}
+
+// CTBタイムラインのセルだけを生成する（ホバー時はこれで .timeline-strip の
+// innerHTML のみを差し替え、画面全体を再描画しない）。
+export function renderTimelineCells(app) {
+  const b = app.battle;
+  if (!b) return "";
+  const timeline = getTimelinePreview(b, app.player, app.data, app.hoverAvWeight || 1.0);
+  return timeline
+    .map(
+      (t, idx) => `
+      <div class="tl-cell ${t.isPlayer ? "is-player" : "is-enemy"} ${idx === 0 ? "is-first" : ""}" title="${t.turnNum}手目${t.bonus ? `・恩恵：${esc(t.bonus.label)}` : ""}">
+        ${t.isPlayer ? "自" : "敵"}${t.bonus ? `<span class="tl-bonus">${esc(t.bonus.short)}</span>` : ""}
+      </div>`
+    )
+    .join("");
+}
+
+// 進行表示：10戦でも崩れないプログレスドット形式。
+// 戦闘は丸、分岐は菱形、最終戦は魔将／中ボスの印を付ける。
+export function renderProgressHtml(exp) {
+  const battleTotal = exp.course || exp.steps.filter((st) => st.type === "battle").length;
+  let battleSeen = 0;
+  let currentBattle = 0;
+  const dots = exp.steps
+    .map((st, idx) => {
+      const done = idx < exp.stepIdx || exp.mode === "summary_clear";
+      const cur = idx === exp.stepIdx && (exp.mode === "battle" || exp.mode === "branch" || exp.mode === "treasure");
+      if (st.type === "battle") {
+        battleSeen += 1;
+        if (cur || (done && battleSeen <= battleTotal)) currentBattle = battleSeen;
+      }
+      const cls = cur ? "is-current" : done ? "is-done" : "";
+      if (st.type === "branch") {
+        return `<span class="progress-dot is-branch ${cls}" title="分岐：${esc(st.label)}"></span>`;
+      }
+      if (st.type === "treasure") {
+        return `<span class="progress-dot is-treasure ${cls}" title="宝箱：${esc(st.label)}">宝</span>`;
+      }
+      const mark = st.isBossNode ? "魔" : st.isFinal ? "将" : st.isMidBoss ? "強" : "";
+      return `<span class="progress-dot ${st.isFinal ? "is-final" : ""} ${cls}" title="${esc(st.label)}">${mark}</span>`;
+    })
+    .join("");
+  const shownBattle = exp.mode === "summary_clear" ? battleTotal : Math.max(1, currentBattle || 1);
+  return `<span class="progress-label num">第${shownBattle}戦／全${battleTotal}戦</span><span class="progress-dots">${dots}</span>`;
+}
+
+function renderStepsHtml(exp) {
+  return renderProgressHtml(exp);
+}
+
+// 戦闘速度トグル（1x→2x→3x→1x）。[S]キーでも切替できる。
+export function renderSpeedButton(app, extraClass = "") {
+  const speed = normalizeBattleSpeed(app.battleSpeed);
+  return `<button class="btn speed-btn ${extraClass}" data-action="cycle-battle-speed" title="戦闘速度を切り替える [S]"><span class="speed-label">速度: ${speed}x</span><span class="cmd-sub">[S] 1x / 2x / 3x</span></button>`;
+}
+
+function renderLootBadge(exp, data) {
+  const lootCnt = getPendingLootCount(exp);
+  const matDetail = [
+    ...Object.entries(exp.pendingLoot.materials).map(([id, qty]) => `${data.byId.materials[id]?.name || id}x${qty}`),
+    ...Object.entries(exp.pendingLoot.consumables || {}).map(([id, qty]) => `${data.byId.consumables[id]?.name || id}x${qty}`),
+  ].join("、");
+  return `
+    <div class="pending-loot-pill num" title="未確定戦利品 ${esc(matDetail)}">
+      未確定 <span class="c-warn">${lootCnt.gold}G</span>・戦利品${lootCnt.matTotal + lootCnt.consumableTotal}
+    </div>`;
+}
+
+function renderExpeditionTopBar(exp, data) {
+  const hpPct = Math.max(0, Math.min(100, Math.round((exp.hp / exp.maxHp) * 100)));
+  const mpPct = Math.max(0, Math.min(100, Math.round((exp.mp / exp.maxMp) * 100)));
+  return `
+    <div class="panel exp-topbar">
+      <div class="exp-steps-row">
+        <strong class="exp-map-name">${esc(exp.mapName)}・${exp.course || 3}戦${esc(exp.courseLabel || "")}</strong>
+        <div class="step-track">${renderStepsHtml(exp)}</div>
+      </div>
+      <div class="exp-status-row">
+        <div class="num" style="font-size:12px;">
+          引継ぎHP <span class="c-hp">${exp.hp}/${exp.maxHp}</span>（${hpPct}%）・MP <span class="c-mp">${exp.mp}/${exp.maxMp}</span>（${mpPct}%）・ポーチ残 <span class="c-warn">${exp.pouch.length}</span>
+        </div>
+        ${renderLootBadge(exp, data)}
+      </div>
+    </div>
+  `;
+}
+
+// 章メタ（章タイトルと主な状態異常）。章タブ・章タイトル行の表示用。
+export const CHAPTER_META = {
+  1: { name: "鉄と砲火の要塞", ailment: "耐爆・破甲" },
+  2: { name: "霧雨の古戦場", ailment: "毒（弱）" },
+  3: { name: "腐食の廃都", ailment: "毒" },
+  4: { name: "紅蓮の狂宴場", ailment: "灼熱" },
+  5: { name: "白銀の刻印炉", ailment: "灼熱＋封印" },
+  6: { name: "凍てつく記録廊", ailment: "凍傷" },
+  7: { name: "黒鉄の英霊墓", ailment: "重圧" },
+  8: { name: "黄金の秤宮", ailment: "混乱" },
+  9: { name: "幾何学の門", ailment: "剥離" },
+  10: { name: "白紙の玉座", ailment: "忘却" },
+};
+
+// 章が解放済みか（章内いずれかのステージが解放されていれば解放扱い）。
+export function isChapterUnlocked(chapter, player, data) {
+  return data.maps.some((m) => (m.act || 1) === chapter && isMapUnlocked(m, player));
+}
+
+// 探索タブの初期選択章：前回選択（解放済みの場合のみ）→ 解放済みの最新章。
+export function resolveExploreChapter(app) {
+  const chapters = [...new Set(app.data.maps.map((m) => m.act || 1))].sort((a, b) => a - b);
+  const unlocked = chapters.filter((c) => isChapterUnlocked(c, app.player, app.data));
+  const prev = Number(app.exploreChapter);
+  if (unlocked.includes(prev)) return prev;
+  return unlocked.length ? unlocked[unlocked.length - 1] : chapters[0] || 1;
+}
+
+// 探索タブ（出撃選択）：訓練場は街の[訓練場]施設へ移設済み。
+// PCは左カラム（食事ショートカット＋受注中依頼の小型表示）／右カラム（章タブ＋ダンジョン一覧）、
+// スマホは縦順（食事バー → 章タブ＆ダンジョン → 小型依頼）。grid-area で並びを切り替える。
+function renderExpeditionSelect(app) {
+  const p = app.player;
+  const data = app.data;
+  const activeQuests = Object.keys(p.quests.active || {}).map((id) => data.byId.quests[id]).filter(Boolean);
+  const selectedCourse = normalizeCourse(app.selectedCourse || p.settings?.expeditionCourse || 3);
+  const chapters = [...new Set(data.maps.map((m) => m.act || 1))].sort((a, b) => a - b);
+  const selectedChapter = resolveExploreChapter(app);
+
+  // 連戦数（コース）はダンジョンをタップした展開枠の中で選ぶ2段階UI。
+  // 初期表示ではコースボタンを並べず、戦闘速度だけをコンパクトに置く。
+  const courseBar = `
+    <div class="speed-select">
+      <span class="course-select-label">戦闘速度</span>
+      ${[1, 2, 3]
+        .map(
+          (n) =>
+            `<button class="btn is-sm ${normalizeBattleSpeed(app.battleSpeed) === n ? "is-primary" : ""}" data-action="set-battle-speed" data-speed="${n}">${n}x</button>`
+        )
+        .join("")}
+      <span class="muted" style="font-size:11px;">戦闘中は [S] キーでも切替。1xでは着弾に合わせるジャストパリィが有効、2x/3xは周回モード</span>
+    </div>`;
+
+  // ダンジョン一覧は1〜2行のコンパクト行。タップでその場に展開し、
+  // 連戦数（現行3/5/10戦コース）を選んで出撃する2段階フロー。
+  // 既存ステージID（1-1〜10-5）・クリアフラグ・依頼・次章解放は一切変更しない。
+  const orderedMealForReminder = getOrderedMeal(p);
+  const renderMapCard = (m) => {
+    const bossStep = [...m.steps].reverse().find((st) => st.type === "battle");
+    const previewEnemy = data.byId.enemies[bossStep?.encounters?.[0]?.enemyId];
+    const isBossMap = Boolean(bossStep?.isBossNode);
+    const finalLabel = isBossMap ? "最深部で魔将と対峙する" : "最後は区画の主と対峙する";
+    const unlocked = isMapUnlocked(m, p);
+    const cleared = isMapCleared(m, p);
+    const idx = STORY_MAP_ORDER.findIndex((x) => x.mapId === m.id);
+    const prevMap = idx > 0 ? data.byId.maps[STORY_MAP_ORDER[idx - 1].mapId] : null;
+    const expanded = unlocked && app.exploreSelectedMapId === m.id;
+    const ailment = CHAPTER_META[m.act || selectedChapter]?.ailment || "";
+    const rowInner = `
+        <span class="map-row-main">
+          <span class="tag is-strong num">${esc(m.storyNo || "")}</span>
+          <strong class="map-row-name">${esc(m.name)}</strong>
+          ${cleared ? `<span class="tag is-clear">CLEAR</span>` : ""}
+          ${isBossMap ? `<span class="tag is-danger">ボス</span>` : ""}
+        </span>
+        <span class="map-row-meta num">推奨 Lv.${m.recommendedLv}${ailment ? `・${esc(ailment)}` : ""}</span>
+        <span class="map-row-chevron" aria-hidden="true">${unlocked ? (expanded ? "▲" : "▼") : "施錠"}</span>`;
+    const row = unlocked
+      ? `<button type="button" class="map-row ${expanded ? "is-expanded" : ""}" data-action="select-explore-map" data-map="${m.id}" aria-expanded="${expanded}">${rowInner}</button>`
+      : `<div class="map-row is-locked" aria-disabled="true">${rowInner}
+           <span class="map-row-lock-note">解放条件：${esc(prevMap?.storyNo || "")} ${esc(prevMap?.name || "前のダンジョン")}を踏破</span>
+         </div>`;
+    if (!expanded) return `<div class="map-entry">${row}</div>`;
+    const courseButtons = Object.values(COURSE_DEFS).map((c) => `
+          <button class="btn course-btn ${selectedCourse === c.battles ? "is-primary" : ""}" data-action="set-course" data-course="${c.battles}" aria-pressed="${selectedCourse === c.battles}">
+            <span>${c.battles}戦・${c.label}</span>
+            <span class="cmd-sub num">戦利品×${c.rewardMult.toFixed(2).replace(/0$/, "")}${c.battles === 10 ? "・5戦目に中間強敵" : ""}</span>
+          </button>`).join("");
+    return `
+    <div class="map-entry is-expanded">
+      ${row}
+      <div class="map-expand">
+        ${m.focusLabel ? `<div class="map-expand-focus">${esc(m.focusLabel)}</div>` : ""}
+        <p class="muted map-expand-desc">${esc(m.description)}</p>
+        <div class="map-expand-final">${finalLabel}（${esc(previewEnemy?.name || "")}）</div>
+        <div class="course-select map-course-select">
+          <span class="course-select-label">連戦数</span>
+          ${courseButtons}
+        </div>
+        ${orderedMealForReminder ? "" : `<div class="map-meal-reminder" role="note">※食事バフ未設定</div>`}
+        <div class="btn-row">
+          <button class="btn is-primary map-start-btn" data-action="start-expedition" data-map="${m.id}">${isBossMap ? `ボス挑戦（最終戦は魔将固定・${selectedCourse}戦コースで出撃）` : `${selectedCourse}戦コースで出撃する`}</button>
+        </div>
+      </div>
+    </div>`;
+  };
+
+  // 章タブバー（1〜10章）。未解放章はロック表示で disabled、全クリア章は ✓。
+  const chapterTabs = `
+    <div class="chapter-tab-bar" role="tablist" aria-label="章選択">
+      ${chapters.map((chapter) => {
+        const maps = data.maps.filter((m) => (m.act || 1) === chapter);
+        const unlocked = isChapterUnlocked(chapter, p, data);
+        const allCleared = maps.length > 0 && maps.every((m) => isMapCleared(m, p));
+        return `<button class="chapter-tab ${chapter === selectedChapter ? "is-active" : ""} ${allCleared ? "is-cleared" : ""} ${unlocked ? "" : "is-locked"}"
+          data-action="set-explore-chapter" data-chapter="${chapter}" ${unlocked ? "" : "disabled"}
+          title="${unlocked ? `第${chapter}章：${esc(CHAPTER_META[chapter]?.name || "")}` : "未解放（前の章を踏破すると解放）"}">${chapter}章${allCleared ? " ✓" : unlocked ? "" : `<span class="chapter-tab-lock">未解放</span>`}</button>`;
+      }).join("")}
+    </div>`;
+
+  const chapterMaps = data.maps.filter((m) => (m.act || 1) === selectedChapter);
+  const lvMin = Math.min(...chapterMaps.map((m) => m.recommendedLv));
+  const lvMax = Math.max(...chapterMaps.map((m) => m.recommendedLv));
+  const clearedCount = chapterMaps.filter((m) => isMapCleared(m, p)).length;
+  const chapterHead = `
+    <div class="chapter-title-row">
+      <strong>第${selectedChapter}章：${esc(CHAPTER_META[selectedChapter]?.name || "")}</strong>
+      <span class="muted num">推奨Lv.${lvMin}〜${lvMax}・主な備え ${esc(CHAPTER_META[selectedChapter]?.ailment || "")}・踏破 ${clearedCount}/${chapterMaps.length}</span>
+    </div>`;
+  const mapsHtml = `<div class="map-list">${chapterMaps.map(renderMapCard).join("")}</div>`;
+
+  // 食事ショートカット：注文は街の食事処「灰の竈」（注文時に支払い済み）。
+  // 未食事は警告枠＋[食事処へ]、食事済みはバフ要約＋[変更]。どちらも街→食事処へ直行する。
+  const orderedMeal = getOrderedMeal(p);
+  const mealPanel = orderedMeal
+    ? `
+    <div class="panel meal-shortcut is-ordered">
+      <div class="panel-head"><span>食事（1探索バフ）</span><button class="btn is-sm" data-action="meal-edit">変更</button></div>
+      <div class="meal-shortcut-body">注文済み：<strong>${esc(orderedMeal.name)}</strong>（${esc(orderedMeal.desc)}）</div>
+      <p class="muted meal-shortcut-note">支払い済み。出発した時点で自動で付き、探索が終わるまで有効。</p>
+    </div>`
+    : `
+    <div class="panel meal-shortcut is-warning">
+      <div class="panel-head"><span>食事（1探索バフ）</span><span class="tag is-danger">未食事</span></div>
+      <div class="meal-shortcut-body">食事が未設定です（出撃前に食事処でバフを付けられます）</div>
+      <div class="btn-row"><button class="btn is-sm is-primary" data-action="meal-edit">食事処へ</button></div>
+    </div>`;
+
+  const pouchCounts = {};
+  for (const id of p.pouch) pouchCounts[id] = (pouchCounts[id] || 0) + 1;
+  const pouchChips = Object.entries(pouchCounts)
+    .map(([id, qty]) => {
+      const c = data.byId.consumables[id];
+      return `<span class="pouch-chip" title="${esc(c?.name || id)}">${renderVisualSlot(id, "vs-xs")}<span>${esc(c?.shortName || id)}×${qty}</span></span>`;
+    })
+    .join("");
+  const pouchBar = `
+    <div class="pouch-slim-bar">
+      <span class="pouch-slim-label num">携行ポーチ [${p.pouch.length}/${getPouchCapacity(p)}]</span>
+      <span class="pouch-slim-chips">${pouchChips || `<span class="muted">空</span>`}</span>
+      <button class="btn is-sm" data-action="pouch-edit">編成へ</button>
+    </div>`;
+
+  // 受注中のギルド依頼（小型）：1件1〜2行、最大高さ＋枠内スクロール。
+  const readyCount = activeQuests.filter((q) => getQuestProgress(p, q).ready).length;
+  const questPanel = `
+    <div class="panel quest-mini-panel">
+      <div class="panel-head">
+        <span>受注中の依頼 (${activeQuests.length}/${MAX_ACTIVE_QUESTS})</span>
+        ${readyCount > 0 ? `<button class="btn is-sm is-primary" data-action="goto-board">掲示板へ</button>` : ""}
+      </div>
+      ${
+        activeQuests.length === 0
+          ? `<p class="muted" style="font-size:12px; margin:0;">受注中の依頼なし。街の掲示板で受注できます。</p>`
+          : `<div class="quest-mini-list" data-scroll-key="explore-quests">${activeQuests
+              .map((q) => {
+                const st = getQuestProgress(p, q);
+                return `
+                <div class="quest-mini-row ${st.ready ? "is-ready" : ""}">
+                  <span class="quest-mini-title">${esc(q.title)}</span>
+                  <span class="num ${st.ready ? "c-hp" : ""}">${st.current}/${st.required}${st.ready ? ` <span class="tag is-clear">報告可</span>` : ""}</span>
+                </div>`;
+              })
+              .join("")}</div>`
+      }
+    </div>`;
+
+  return `
+    <div class="explore-layout">
+      <div class="explore-meal">${mealPanel}</div>
+      <div class="panel explore-main">
+        <div class="panel-head"><span>連戦探索への出撃（HP・MP・ポーチ引継ぎ）</span></div>
+        ${courseBar}
+        ${pouchBar}
+        ${chapterTabs}
+        ${chapterHead}
+        ${mapsHtml}
+      </div>
+      <div class="explore-quests">${questPanel}</div>
+    </div>
+  `;
+}
+
+// 宝箱のカラーSVG（鉄／黄金、開封後は蓋が開いて中身が光る）
+export function renderTreasureChestSvg(golden = false, opened = false) {
+  const body = golden ? "#b8860b" : "#5a4632";
+  const bodyDark = golden ? "#8a6508" : "#3e2f21";
+  const trim = golden ? "#f0d47a" : "#8a8f98";
+  const glow = opened
+    ? `<ellipse cx="60" cy="46" rx="34" ry="10" fill="${golden ? "#ffe9a8" : "#d8e6f0"}" opacity="0.85"/>
+       <circle cx="42" cy="40" r="4" fill="#fff3c4"/><circle cx="60" cy="34" r="5" fill="#ffe9a8"/><circle cx="78" cy="40" r="4" fill="#fff3c4"/>`
+    : "";
+  const lid = opened
+    ? `<path d="M22 44 L14 20 Q60 2 106 20 L98 44 Z" fill="${body}" stroke="${trim}" stroke-width="3"/>`
+    : `<path d="M20 52 Q20 24 60 24 Q100 24 100 52 Z" fill="${body}" stroke="${trim}" stroke-width="3"/>
+       <rect x="55" y="24" width="10" height="28" fill="${trim}"/>`;
+  return `
+  <svg class="treasure-chest-svg" viewBox="0 0 120 96" role="img" aria-label="${golden ? "黄金の宝箱" : "鉄の宝箱"}">
+    ${glow}
+    ${lid}
+    <rect x="20" y="50" width="80" height="36" rx="4" fill="${bodyDark}" stroke="${trim}" stroke-width="3"/>
+    <rect x="20" y="50" width="80" height="8" fill="${body}"/>
+    <rect x="55" y="50" width="10" height="36" fill="${trim}" opacity="0.8"/>
+    <rect x="52" y="56" width="16" height="18" rx="3" fill="${golden ? "#f0d47a" : "#aab0ba"}" stroke="#2b2118" stroke-width="2"/>
+    <circle cx="60" cy="63" r="3.5" fill="#2b2118"/>
+    <rect x="58.5" y="63" width="3" height="7" fill="#2b2118"/>
+  </svg>`;
+}
+
+function renderTreasureView(app) {
+  const exp = app.expedition;
+  const data = app.data;
+  const step = exp.steps[exp.stepIdx];
+  const reward = step.reward;
+  const rewardHtml = reward
+    ? `
+      <div class="treasure-reward">
+        <div class="num c-warn" style="font-weight:700;">ゴールド +${reward.gold}G</div>
+        <div style="margin-top:6px;">素材・納品品: ${
+          reward.materials.length
+            ? reward.materials.map((id) => `<span class="tag is-hp">${esc(data.byId.materials[id]?.name || id)}</span>`).join("")
+            : "<span class='muted'>なし</span>"
+        }</div>
+        <div style="margin-top:6px;">消耗品: ${
+          reward.consumables.length
+            ? reward.consumables.map((id) => `<span class="tag is-mp">${esc(data.byId.consumables[id]?.name || id)}</span>`).join("")
+            : "<span class='muted'>なし</span>"
+        }</div>
+        <p class="muted" style="font-size:12px;">すべて未確定戦利品に入った。拠点へ帰還・踏破で確定する。</p>
+      </div>
+      <div class="btn-row" style="justify-content:center; margin-top:10px;">
+        <button class="btn is-primary" data-action="exp-next-step">次の区画へ進む</button>
+        <button class="btn" data-action="exp-retreat-safe">ここで拠点へ帰還（戦利品確定）</button>
+      </div>`
+    : `
+      <p class="muted" style="margin-top:0;">${esc(step.desc || "宝箱を見つけた。")}</p>
+      <div class="btn-row" style="justify-content:center; margin-top:10px;">
+        <button class="btn is-primary" data-action="open-treasure">宝箱を開ける</button>
+        <button class="btn" data-action="exp-next-step">開けずに進む</button>
+      </div>`;
+  return `
+    <div class="panel exp-main-panel treasure-panel">
+      <div class="panel-head"><span>宝箱を発見した — ${esc(step.label)}</span></div>
+      <div class="treasure-visual">${renderTreasureChestSvg(step.golden, step.opened)}</div>
+      ${rewardHtml}
+    </div>`;
+}
+
+function renderBranchNodeView(app) {
+  const exp = app.expedition;
+  const data = app.data;
+  const step = exp.steps[exp.stepIdx];
+  const res = exp.branchResult;
+
+  if (res) {
+    return `
+      <div class="panel exp-main-panel">
+        <div class="panel-head"><span>分岐結果：${esc(step.label)}</span></div>
+        <p style="font-size:14px;">${esc(res.text)}</p>
+        ${
+          res.gainedMats?.length
+            ? `<div style="margin-bottom:8px;">獲得戦利品（未確定）: ${res.gainedMats
+                .map((id) => `<span class="tag is-hp">${esc(data.byId.materials[id]?.name || id)}</span>`)
+                .join("")}</div>`
+            : ""
+        }
+        ${
+          res.gainedEquip
+            ? `<div class="card is-drop rarity-${esc(res.gainedEquip.rarity || "rare")}">
+                 <span class="drop-badge">戦利品</span>
+                 <strong class="equip-name-drop">${esc(res.gainedEquip.name)}</strong>
+               </div>`
+            : ""
+        }
+        <div class="btn-row" style="margin-top:10px;">
+          <button class="btn is-primary" data-action="exp-next-step">次の区画へ進む</button>
+          <button class="btn" data-action="exp-retreat-safe">ここで拠点へ帰還（戦利品確定）</button>
+        </div>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="panel exp-main-panel">
+      <div class="panel-head"><span>分かれ道：${esc(step.label)} — 行動を選択</span></div>
+      <p class="muted" style="margin-top:0;">${esc(step.desc || "進む前に行動を選択できます。")}</p>
+      <div class="grid-3">
+        <div class="card branch-card branch-scavenge">
+          <div style="font-weight:700; margin-bottom:4px; color:var(--c-warn);">1. 廃材を漁る（採取）</div>
+          <p class="muted" style="font-size:12px;">鍛冶素材・納品品を2〜3個回収する（回復なし）。装備は素材で鍛造して作る。</p>
+          <button class="btn is-primary" data-action="branch-scavenge">採取する</button>
+        </div>
+        <div class="card branch-card branch-camp">
+          <div style="font-weight:700; margin-bottom:4px; color:var(--c-hp);">2. 野営で息を整える（焚き火）</div>
+          <p class="muted" style="font-size:12px;">HP・MPを40%回復し、状態異常を全解除する。奥の強敵に備える安定択。</p>
+          <button class="btn" data-action="branch-camp">野営する</button>
+        </div>
+        <div class="card branch-card branch-retreat">
+          <div style="font-weight:700; margin-bottom:4px; color:var(--c-shield);">3. 拠点へ帰還する（撤退）</div>
+          <p class="muted" style="font-size:12px;">現在の未確定戦利品をすべて安全に持ち帰り、HP/MPを全回復して探索を終了する。</p>
+          <button class="btn" data-action="exp-retreat-safe">帰還して確定</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderExpeditionSummary(app) {
+  const exp = app.expedition;
+  const data = app.data;
+  const sum = exp.summary;
+  const titleMap = {
+    summary_clear: "探索踏破 — 全戦利品を持ち帰還！",
+    summary_retreat: "拠点帰還 — 未確定戦利品を確定",
+    summary_defeat: "探索壊滅 — 拠点へ強制送還（戦利品の一部を喪失）",
+  };
+  const cls = exp.mode === "summary_defeat" ? "c-danger" : "c-hp";
+
+  const confirmedMats = Object.entries(sum.confirmedMaterials || {})
+    .map(([id, qty]) => `<span class="tag is-hp">${esc(data.byId.materials[id]?.name || id)} x${qty}</span>`)
+    .join("");
+  const lostMats = Object.entries(sum.lostMaterials || {})
+    .map(([id, qty]) => `<span class="tag is-danger">${esc(data.byId.materials[id]?.name || id)} x${qty}</span>`)
+    .join("");
+  const confirmedCons = Object.entries(sum.confirmedConsumables || {})
+    .map(([id, qty]) => `<span class="tag is-mp">${esc(data.byId.consumables[id]?.name || id)} x${qty}</span>`)
+    .join("");
+  const lostCons = Object.entries(sum.lostConsumables || {})
+    .map(([id, qty]) => `<span class="tag is-danger">${esc(data.byId.consumables[id]?.name || id)} x${qty}</span>`)
+    .join("");
+
+  return `
+    <div class="panel exp-main-panel">
+      <div class="panel-head"><span class="${cls}">${titleMap[exp.mode]}</span></div>
+
+      <div class="grid-2">
+        <div class="card is-ready">
+          <div style="font-weight:700; margin-bottom:6px;">持ち帰り確定</div>
+          <div class="num c-warn">ゴールド: +${sum.confirmedGold}G</div>
+          <div style="margin-top:6px;">素材・納品品: ${confirmedMats || "<span class='muted'>なし</span>"}</div>
+          ${confirmedCons ? `<div style="margin-top:6px;">消耗品: ${confirmedCons}</div>` : ""}
+          <div style="margin-top:6px;">装備: ${
+            sum.confirmedEquips.length
+              ? sum.confirmedEquips
+                  .map((eq) => `<div><span class="drop-badge">戦利品</span> <strong class="equip-name-drop">${esc(eq.name)}</strong></div>`)
+                  .join("")
+              : "<span class='muted'>なし</span>"
+          }</div>
+        </div>
+
+        ${
+          exp.mode === "summary_defeat"
+            ? `
+          <div class="card" style="border-color:var(--c-danger);">
+            <div style="font-weight:700; margin-bottom:6px;" class="c-danger">喪失した戦利品</div>
+            <div class="num c-danger">ゴールド: -${sum.lostGold}G</div>
+            <div style="margin-top:6px;">素材・納品品: ${lostMats || "<span class='muted'>なし</span>"}</div>
+            ${lostCons ? `<div style="margin-top:6px;">消耗品: ${lostCons}</div>` : ""}
+            <div style="margin-top:6px;">装備: ${
+              sum.lostEquips.length
+                ? sum.lostEquips.map((eq) => `<div class="c-danger">× ${esc(eq.name)}</div>`).join("")
+                : "<span class='muted'>なし</span>"
+            }</div>
+          </div>`
+            : `<div class="card"><div class="muted" style="font-size:12px;">拠点帰還によりHP・MPは全回復しました。鍛冶屋で装備を鍛造・強化したり、道具屋で納品品を換金しましょう。</div></div>`
+        }
+      </div>
+
+      <div class="btn-row" style="margin-top:10px;">
+        <button class="btn is-primary" data-action="exp-redeploy">同条件で再出撃（${exp.course || 3}戦）</button>
+        <button class="btn" data-action="exp-close">狩場一覧へ戻る</button>
+        <button class="btn btn-forge-primary" data-action="exp-close-to-forge">鍛冶屋へ直行</button>
+      </div>
+    </div>
+  `;
+}
+
+// ============================================================================
+// 戦闘画面：完全1画面・3段構成（上段バー / バトルステージ / コマンドデッキ）
+// ============================================================================
+
+function renderCombatView(app) {
+  const exp = app.expedition;
+  const b = app.battle;
+  const p = app.player;
+  const data = app.data;
+  const { pUnit, eUnit, build } = getLiveUnits(b, p, data);
+  const intent = b.enemy.nextIntent;
+  const isHeavyIntent = Boolean(b.enemy.chargeBonus > 0 || intent?.isHeavy || intent?.kind === "charge");
+  const isAlert = Boolean(b.enemy.chargeBonus > 0 || b.enemy.phase2Active);
+  const curBonus = b.phase === "waiting_player" ? b.bonusQueue[b.turnCount] : null;
+  const locked = b.phase !== "waiting_player"; // animating / victory / defeat
+
+  const pHpPct = Math.max(0, Math.min(100, Math.round((b.player.hp / b.player.maxHp) * 100)));
+  const pMpPct = Math.max(0, Math.min(100, Math.round((b.player.mp / b.player.maxMp) * 100)));
+  const eHpPct = b.isTraining ? 100 : Math.max(0, Math.min(100, Math.round((b.enemy.hp / b.enemy.maxHp) * 100)));
+
+  const lowHpActive = Boolean(build.effects.lowHpDoubleDmg && b.player.hp <= b.player.maxHp / 3);
+  const defConverted = build.effects._defConvertedAtk || 0;
+
+  const pTags = [];
+  if (b.player.hitShield > 0) pTags.push(`<span class="tag is-shield">${esc(b.player.hitShieldLabel || "障壁")} x${b.player.hitShield}</span>`);
+  if (b.player.absorbShield > 0) pTags.push(`<span class="tag is-mp">${esc(b.player.absorbShieldLabel || "吸収バリア")} ${b.player.absorbShield}</span>`);
+  if (b.player.parryStance) pTags.push(`<span class="tag is-warn">パリィ待機:${esc(b.player.parryStance.label)}</span>`);
+  if (lowHpActive) pTags.push(`<span class="tag is-danger">火事場 x2.0</span>`);
+  if (defConverted > 0) pTags.push(`<span class="tag is-danger">DEF1→ATK+${defConverted}</span>`);
+  for (const bf of b.player.buffs) {
+    if (bf.permanent) pTags.push(`<span class="tag is-danger" title="${esc(bf.description || "戦闘終了まで継続")}">${esc(bf.label)}(継続)</span>`);
+    else if (bf.consumeOnAttack) pTags.push(`<span class="tag is-warn">${esc(bf.label)}(次撃)</span>`);
+    else pTags.push(`<span class="tag is-hp">${esc(bf.label)}:${bf.durationTurns}</span>`);
+  }
+  // 重剣士の陽/陰カウント（奥義未習得でも蓄積中は表示）と武闘家の累積
+  if ((b.player.sunCount || 0) > 0 || (b.player.moonCount || 0) > 0) {
+    const dualReady = b.player.sunCount >= 6 && b.player.moonCount >= 6;
+    pTags.push(`<span class="tag ${dualReady ? "is-danger" : "is-warn"}">陽${b.player.sunCount}/6 陰${b.player.moonCount}/6${dualReady ? " 双刻完成" : ""}</span>`);
+  }
+  if ((b.player.attackStacks || 0) > 0) {
+    pTags.push(`<span class="tag is-warn">闘神の呼吸 x${b.player.attackStacks} (+${b.player.attackStacks * 8}%)</span>`);
+  }
+  if (b.player.statuses.poison) pTags.push(`<span class="tag is-danger">毒:${b.player.statuses.poison.turns}</span>`);
+  if (b.player.statuses.burn) pTags.push(`<span class="tag is-danger">灼熱:${b.player.statuses.burn.turns}</span>`);
+  if (b.player.statuses.frost) pTags.push(`<span class="tag is-danger">凍傷:${b.player.statuses.frost.turns}</span>`);
+  if (b.player.statuses.seal) pTags.push(`<span class="tag is-danger">封印:${b.player.statuses.seal.turns}</span>`);
+  if (b.player.statuses.gale) pTags.push(`<span class="tag is-danger">風圧:${b.player.statuses.gale.turns}</span>`);
+  if (b.player.statuses.pressure) pTags.push(`<span class="tag is-danger">重圧:${b.player.statuses.pressure.turns}</span>`);
+  if (b.player.statuses.confusion) pTags.push(`<span class="tag is-danger">混乱:${b.player.statuses.confusion.turns}</span>`);
+  if (b.player.statuses.peel) pTags.push(`<span class="tag is-danger">剥離:${b.player.statuses.peel.turns}</span>`);
+  if (b.player.statuses.oblivion) pTags.push(`<span class="tag is-danger">忘却:${b.player.statuses.oblivion.turns}</span>`);
+
+  let armorHtml = "";
+  if (b.enemy.maxArmor > 0) {
+    if (b.enemy.breakTurns > 0) {
+      armorHtml = `<div class="armor-bar is-broken num">装甲解体中 — 被ダメージ1.5倍・残り${b.enemy.breakTurns}行動</div>`;
+    } else {
+      const blocks = Array.from({ length: b.enemy.maxArmor }, (_, i) =>
+        `<span class="armor-pip ${i < b.enemy.armor ? "is-on" : "is-off"}"></span>`
+      ).join("");
+      armorHtml = `
+        <div class="armor-bar">
+          <span class="num">鉄鋼装甲 ${b.enemy.armor}/${b.enemy.maxArmor} (物理-${Math.round(b.enemy.armorPhysMit * 100)}%)</span>
+          <span class="armor-pips">${blocks}</span>
+        </div>`;
+    }
+  }
+
+  const eTags = [];
+  if (b.enemy.magicResist > 0) eTags.push(`<span class="tag is-warn">魔法耐性${b.enemy.magicResistArmorOnly ? "(装甲時)" : ""}：魔法-${Math.round(b.enemy.magicResist * 100)}%</span>`);
+  if (b.enemy.phase2Active) eTags.push(`<span class="tag is-danger">第二形態：${esc(b.enemy.phase2?.label || "解放")}</span>`);
+  if (b.enemy.guarding) eTags.push(`<span class="tag">防御中</span>`);
+  if (b.enemy.chargeBonus > 0) eTags.push(`<span class="tag is-danger">タメ強化+${Math.round(b.enemy.chargeBonus * 100)}%</span>`);
+  for (const bf of b.enemy.buffs) eTags.push(`<span class="tag is-warn">${esc(bf.label)}:${bf.durationTurns}</span>`);
+  if (b.enemy.statuses.poison) eTags.push(`<span class="tag is-hp">毒:${b.enemy.statuses.poison.turns}</span>`);
+  if (b.enemy.statuses.stun) eTags.push(`<span class="tag is-warn">スタン:${b.enemy.statuses.stun.turns}</span>`);
+
+  const narration = b.narration || b.logs[b.logs.length - 1]?.text || "戦闘開始！";
+  const stageCls = `battle-stage${b.enemy.isBoss ? " is-boss-stage" : ""}${isAlert ? " is-alert" : ""}`;
+
+  // --- 下段：コマンドデッキ ---
+  let deckBody = "";
+  if (b.phase === "victory") {
+    const res = b.result;
+    const isLastStep = exp.stepIdx >= exp.steps.length - 1;
+    deckBody = `
+      <div class="battle-result is-victory">
+        <div class="battle-result-main">
+          <div class="battle-result-title c-hp">戦闘勝利 <span class="num c-warn">EXP +${res.exp} / +${res.gold}G</span></div>
+          <div class="battle-result-detail">
+            ${res.leveledUp.length ? `<span class="c-warn"><strong>レベルアップ！ Lv.${p.lv}（HP・MPを3割回復）</strong></span> ` : ""}
+            <span>戦利品: ${res.droppedMats.length ? res.droppedMats.map((id) => esc(data.byId.materials[id]?.name || id)).join("、") : "なし"}${res.extraTriggered ? " <span class='c-hp'>[追加抽選!]</span>" : ""}</span>
+            ${res.droppedEquip ? `<span><span class="drop-badge">戦利品</span> <strong class="equip-name-drop">${esc(res.droppedEquip.name)}</strong></span>` : ""}
+            ${res.questUpdates.map((qu) => `<span class="c-hp">[依頼進行] ${esc(qu.quest.title)} (${qu.progress}/${qu.quest.required})</span>`).join("")}
+          </div>
+        </div>
+        <div class="battle-result-actions">
+          <button class="btn is-primary" data-action="exp-next-step">
+            ${isLastStep ? "探索完了・戦利品確定 [Space]" : "次のステップへ進む [Space]"}
+          </button>
+          <button class="btn" data-action="exp-retreat-safe">ここで帰還して確定</button>
+        </div>
+      </div>`;
+  } else if (b.phase === "defeat") {
+    deckBody = `
+      <div class="battle-result is-defeat">
+        <div class="battle-result-main">
+          <div class="battle-result-title c-danger">敗北 — 探索失敗</div>
+          <div class="battle-result-detail muted">未確定の戦利品の一部を失い、拠点へ強制送還されます。</div>
+        </div>
+        <div class="battle-result-actions">
+          <button class="btn is-danger" data-action="exp-confirm-defeat">送還結果を確認する</button>
+        </div>
+      </div>`;
+  } else {
+    const activeSkills = build.activeSkillIds.map((id) => data.byId.skills[id]).filter(Boolean);
+
+    const rightBlock = app.showItemMenu
+      ? `
+        <div class="skill-deck-head">
+          <span>携行ポーチ（残 ${exp.pouch.length} 個）</span>
+          <button class="btn is-sm" data-action="toggle-item-menu" ${locked ? "disabled" : ""}>スキルへ戻る</button>
+        </div>
+        ${
+          exp.pouch.length === 0
+            ? `<p class="muted deck-empty">ポーチに残っているアイテムがありません。</p>`
+            : `<div class="skill-deck-grid pouch-deck-grid">
+                ${[...new Map(exp.pouch.map((itemId, idx) => [itemId, idx])).entries()]
+                  .map(([itemId, idx]) => {
+                    const c = data.byId.consumables[itemId];
+                    if (!c) return "";
+                    // 容量最大50枠でも1画面に収まるよう種類ごとに集約（押すと1個消費）
+                    const qty = exp.pouch.filter((id) => id === itemId).length;
+                    return `
+                    <button class="btn cmd-btn role-heal" data-action="battle-pouch-item" data-index="${idx}" data-hover-av="${c.avWeight}" title="${esc(c.description)}" ${locked ? "disabled" : ""}>
+                      <span class="cmd-name">${renderVisualSlot(c.id, "vs-xs")}<span>${esc(c.name)} ×${qty}</span></span>
+                      <span class="cmd-sub num">行動の重さ ${Number(c.avWeight || 0.65).toFixed(2)}</span>
+                    </button>`;
+                  })
+                  .join("")}
+              </div>`
+        }`
+      : `
+        <div class="skill-deck-head">
+          <span>アクティブスキル</span>
+          ${curBonus ? `<span class="bonus-chip" title="${esc(curBonus.desc)}">恩恵：${esc(curBonus.label)}</span>` : `<span class="muted num">${b.turnCount}手目</span>`}
+        </div>
+        ${
+          activeSkills.length === 0
+            ? `<p class="muted deck-empty">習得済みアクティブスキルがありません。</p>`
+            : `<div class="skill-deck-grid">
+                ${activeSkills
+                  .map((sk) => {
+                    const chk = canUseSkill(sk, b, p, data);
+                    const costStr = chk.ok ? `MP ${chk.mpCost}` : chk.reason;
+                    const hpCondReady = sk.requireHpRateAtMost != null && b.player.hp / Math.max(1, b.player.maxHp) <= sk.requireHpRateAtMost;
+                    // 終極の一閃: 進捗 [陽x/6 陰y/6]・解禁点灯・使用済表示
+                    const dualUsed = sk.maxUsesPerBattle && (b.player.usedBattleSkills?.[sk.id] || 0) >= sk.maxUsesPerBattle;
+                    const dualReady = sk.requireSunMoon != null && !dualUsed &&
+                      (b.player.sunCount || 0) >= sk.requireSunMoon && (b.player.moonCount || 0) >= sk.requireSunMoon;
+                    const dualSuffix = sk.requireSunMoon != null
+                      ? ` <span class="num">${dualUsed ? "[使用済]" : `[陽${b.player.sunCount || 0}/6 陰${b.player.moonCount || 0}/6]`}</span>`
+                      : "";
+                    const roleCls = getSkillRoleClass(sk) + ((hpCondReady || dualReady) && chk.ok ? " is-berserk-ready" : "");
+                    return `
+                    <button class="btn cmd-btn ${roleCls}" data-action="battle-skill" data-id="${sk.id}" data-hover-av="${sk.avWeight ?? 1.0}"
+                            title="${esc(sk.description)}" ${locked || !chk.ok ? "disabled" : ""}>
+                      <span class="cmd-name">${esc(sk.name)}${dualSuffix}${sk.armorBreak ? ` <span class="c-shield num">[破甲${sk.armorBreak}]</span>` : ""}</span>
+                      <span class="cmd-desc">${esc(sk.description)}</span>
+                      <span class="cmd-sub num">${esc(costStr)} / AV ${(sk.avWeight ?? 1.0).toFixed(2)}</span>
+                    </button>`;
+                  })
+                  .join("")}
+              </div>`
+        }`;
+
+    deckBody = `
+      <div class="command-deck">
+        <div class="basic-commands">
+          <button class="btn cmd-basic role-phys" data-action="battle-basic" data-hover-av="1.0" ${locked ? "disabled" : ""}>
+            <span>[1] 通常攻撃</span><span class="cmd-sub">MP回復${build.effects.armorBreakBonus ? `・破甲+${build.effects.armorBreakBonus}` : ""}</span>
+          </button>
+          <button class="btn cmd-basic role-guard" data-action="battle-guard" data-hover-av="0.85" ${locked ? "disabled" : ""}>
+            <span>[2] 防御・待機</span><span class="cmd-sub">被ダメ-30%・MP回復</span>
+          </button>
+          <button class="btn cmd-basic role-heal ${app.showItemMenu ? "is-primary" : ""}" data-action="toggle-item-menu" ${locked ? "disabled" : ""}>
+            <span>[3] ポーチ道具 (残${exp.pouch.length})</span><span class="cmd-sub">右デッキで選択</span>
+          </button>
+          ${renderSpeedButton(app, "cmd-basic")}
+          ${exp.isTraining
+            ? `<button class="btn cmd-basic is-danger" data-action="training-end">
+                 <span>訓練終了</span><span class="cmd-sub">街へ戻る（状態復元）</span>
+               </button>`
+            : `<button class="btn cmd-basic is-danger" data-action="exp-retreat-safe" ${locked ? "disabled" : ""}>
+                 <span>撤退</span><span class="cmd-sub">戦利品を持ち帰る</span>
+               </button>`}
+        </div>
+        <div class="skill-deck">${rightBlock}</div>
+        ${renderJustParryGuide(app, b)}
+      </div>`;
+  }
+
+  return `
+  <div class="battle-screen">
+    <div class="battle-topbar">
+      <div class="battle-top-steps">
+        <strong class="exp-map-name">${esc(exp.mapName)}${exp.isTraining ? "" : `・${exp.course || 3}戦${esc(exp.courseLabel || "")}`}</strong>
+        <div class="step-track">${exp.isTraining ? `<span class="tag is-strong">ノーリスク訓練中</span>` : renderStepsHtml(exp)}</div>
+      </div>
+      ${exp.isTraining ? "" : renderLootBadge(exp, data)}
+      <div class="timeline-strip" title="行動順（指を置くと次手の予告が変わる）">${renderTimelineCells(app)}</div>
+    </div>
+    ${exp.isTraining ? renderTrainingHud(app) : ""}
+
+    <div class="battle-main-wrap">
+    <section class="vfx-host ${stageCls}" id="battle-enemy-panel">
+      ${renderBattleBackground(exp.mapId, b.enemy)}
+      <div class="enemy-info-band">
+        <div class="enemy-hud">
+          <div class="enemy-hud-name">
+            <strong>${esc(b.enemy.name)}</strong>
+            <span class="tag is-strong">${esc(b.enemy.tag)}</span>
+            <span class="num muted">Lv.${b.enemy.lv}</span>
+            <span class="enemy-hud-hp num">HP ${b.isTraining ? "∞" : `${b.enemy.hp}/${b.enemy.maxHp}`}</span>
+          </div>
+          <div class="bar-track is-lg"><div class="bar-fill is-enemy" style="width:${eHpPct}%"></div></div>
+          ${armorHtml}
+        </div>
+        <div class="stage-tools">
+          ${renderSpeedButton(app, "is-sm stage-tool-btn")}
+          <button class="btn is-sm stage-tool-btn" data-action="open-battle-modal" data-modal="log">詳細ログ</button>
+          <button class="btn is-sm stage-tool-btn" data-action="open-battle-modal" data-modal="analysis">敵解析・泥</button>
+        </div>
+      </div>
+      <div class="enemy-status-band">
+        <span class="intent-badge ${isHeavyIntent ? "is-heavy" : ""}">
+          <span><strong>次手予兆:</strong> ${esc(intent?.name || "不明")}</span>
+          <span class="tag ${isHeavyIntent ? "is-danger" : "is-warn"}">${esc(intent?.intent || "攻撃")}${intent?.sureHit ? "・必中" : ""}</span>${intent?.doubleHit || intent?.hitSpecs ? `<span class="tag is-danger">[2連撃]</span>` : ""}
+        </span>
+        <span class="enemy-hud-tags">${eTags.join("")}</span>
+      </div>
+
+      <div class="stage-center-visual">
+        <div class="enemy-visual-wrap${b.enemy.hp <= 0 ? " anim-enemy-defeat" : ""}">
+          ${renderEnemyVisual(b.enemy, "vs-enemy-stage")}
+          <div class="enemy-ground-shadow" aria-hidden="true"></div>
+        </div>
+        ${renderJustParryRing(app)}
+      </div>
+
+
+      <div class="narration-bar" aria-live="polite"><span class="narration-text">${esc(narration)}</span></div>
+    </section>
+
+    <section class="battle-deck">
+      <div class="player-status-strip vfx-host" id="battle-player-panel">
+        <span class="player-status-name">${esc(p.name)}</span>
+        <div class="player-gauge">
+          <span class="num player-gauge-label">HP <span class="c-hp">${b.player.hp}/${b.player.maxHp}</span></span>
+          <div class="bar-track"><div class="bar-fill" style="width:${pHpPct}%"></div></div>
+        </div>
+        <div class="player-gauge">
+          <span class="num player-gauge-label">MP <span class="c-mp">${b.player.mp}/${b.player.maxMp}</span></span>
+          <div class="bar-track"><div class="bar-fill is-mp" style="width:${pMpPct}%"></div></div>
+        </div>
+        <span class="player-status-tags">${pTags.join("")}</span>
+        <span class="num muted player-status-stats">攻撃 ${pUnit.atk}・魔力 ${pUnit.mag}・防御 ${pUnit.def}・素早さ ${pUnit.spd}</span>
+      </div>
+      ${deckBody}
+    </section>
+    ${app.parryTapOverlay ? `<div id="parry-tap-overlay" aria-hidden="true"></div>` : ""}
+    </div>
+
+    ${app.battleModal ? renderBattleModal(app, eUnit, pUnit, build) : ""}
+  </div>`;
+}
+
+
+function renderTrainingHud(app) {
+  const b = app.battle;
+  const t = b.training;
+  if (!t) return "";
+  const avg = t.playerActions > 0 ? Math.round(t.totalDamage / t.playerActions) : 0;
+  const dps = t.elapsedAv > 0 ? Math.round(t.totalDamage / (t.elapsedAv / 100)) : 0;
+  const judgeLabel = t.lastParryJudge === "just"
+    ? `JUST (${t.lastParryDiffMs > 0 ? "+" : ""}${t.lastParryDiffMs}ms)`
+    : t.lastParryJudge === "miss"
+      ? `MISS (${t.lastParryDiffMs}ms 早押し ×${JUST_PARRY_CONFIG.counterHitMult.toFixed(1)})`
+      : t.lastParryJudge === "pass" ? "見送り" : "—";
+  const rate = t.parryTotal > 0 ? Math.round((t.parryJustCount / t.parryTotal) * 100) : 0;
+  const patternChips = b.trainingMode === "parry"
+    ? `<span class="training-pattern-chips">${Object.entries(TRAINING_PARRY_PATTERNS).map(([key, label]) =>
+        `<button class="btn is-sm ${app.expedition.trainingPattern === key ? "is-primary" : ""}" data-action="set-training-pattern" data-pattern="${key}">${esc(label)}</button>`).join("")}</span>`
+    : "";
+  const metrics = b.trainingMode === "parry"
+    ? `<span>直前誤差 <strong class="num">${esc(judgeLabel)}</strong></span>
+       <span>連続JUST <strong class="num">${t.parryStreak}</strong>（MAX ${t.parryMaxStreak}）</span>
+       <span>成功率 <strong class="num">${t.parryJustCount}/${t.parryTotal} (${rate}%)</strong></span>
+       <span>早押しMISS <strong class="num">${t.parryMissCount}</strong></span>`
+    : `<span>最大単発 <strong class="num c-warn">${t.maxHit}</strong></span>
+       <span>累計ダメ <strong class="num">${t.totalDamage}</strong></span>
+       <span>行動数/平均 <strong class="num">${t.playerActions} / ${avg}</strong></span>
+       <span>DPS(対AV) <strong class="num c-hp">${dps}</strong></span>`;
+  return `
+    <div class="training-hud">
+      <span class="tag is-strong">訓練計測</span>
+      ${metrics}
+      ${patternChips}
+      <span class="training-hud-actions">
+        <button class="btn is-sm" data-action="training-reset">計測リセット</button>
+        <button class="btn is-sm is-danger" data-action="training-end">訓練終了</button>
+      </span>
+    </div>`;
+}
+
+// ジャストパリィ（PS防御）：収束リングはモンスターSVG専用ステージ内のみに重ね、
+// 入力は予兆中の全画面タップ（#parry-tap-overlay、main.jsが生成・解除）と
+// Space・Pキーで受ける。旧PARRYボタンは細い状態ガイドバーへ縮小した。
+// リングの収束アニメーションは main.js が requestAnimationFrame で
+// #just-parry-ring-outer の transform を直接更新する。
+function renderJustParryRing(app) {
+  const jp = app.justParry || null;
+  if (!jp) return "";
+  return `<div class="just-parry-ring-wrap" aria-hidden="true">
+         <div class="just-parry-ring-target ${jp.tier === "heavy" ? "is-heavy" : ""}"></div>
+         <div class="just-parry-ring-outer ${jp.tier === "heavy" ? "is-heavy" : ""}" id="just-parry-ring-outer"></div>
+       </div>`;
+}
+
+function renderJustParryGuide(app, b) {
+  if (b.phase === "victory" || b.phase === "defeat") return "";
+  const speed = normalizeBattleSpeed(app.battleSpeed);
+  const enabled = app.justParryEnabled !== false;
+  const jp = app.justParry || null;
+  let cls = "is-idle";
+  let main = "PARRY";
+  let sub = "着弾に合わせてタップ";
+  if (speed !== 1) {
+    cls = "is-disabled"; main = "PARRY (1x専用)"; sub = "倍速中は周回モード";
+  } else if (!enabled) {
+    cls = "is-disabled"; main = "PARRY (設定OFF)"; sub = "設定タブで有効化できる";
+  } else if (jp?.input === "miss") {
+    cls = "is-locked"; main = "LOCKED"; sub = `早押し！ カウンター被弾 ×${JUST_PARRY_CONFIG.counterHitMult.toFixed(1)} 警戒`;
+  } else if (jp) {
+    cls = `is-active${jp.tier === "heavy" ? " is-heavy" : ""}`;
+    main = "PARRY！";
+    sub = jp.tier === "heavy" ? "大技の着弾に合わせろ！" : "リングが重なる瞬間にタップ！";
+  }
+  return `<button type="button" class="just-parry-guide ${cls}" id="just-parry-btn" data-action="battle-just-parry" ${cls === "is-disabled" ? "disabled" : ""}>
+             <span class="just-parry-btn-main">${main}</span>
+             <span class="just-parry-btn-sub">${sub}</span>
+           </button>`;
+}
+
+function renderBattleModal(app, eUnit, pUnit, build) {
+  const b = app.battle;
+  const data = app.data;
+  const isLog = app.battleModal === "log";
+  const body = isLog
+    ? `<div class="battle-log battle-log-modal">
+         ${b.logs.map((l) => `<div class="log-line tone-${l.tone}">${esc(l.text)}</div>`).join("")}
+       </div>`
+    : `
+      <div class="num" style="font-size:13px; margin-bottom:8px;">
+        ${esc(b.enemy.name)}（Lv.${b.enemy.lv} / ${esc(b.enemy.tag)}）<br>
+        HP ${b.isTraining ? "∞" : `${b.enemy.hp}/${b.enemy.maxHp}`}${b.enemy.maxArmor ? `・鉄鋼装甲 ${b.enemy.armor}/${b.enemy.maxArmor}` : ""}${b.enemy.magicResist > 0 ? `・魔法耐性 魔法-${Math.round(b.enemy.magicResist * 100)}%` : ""}<br>
+        攻撃 ${eUnit.atk}・魔力 ${eUnit.mag}・防御 ${eUnit.def}・素早さ ${eUnit.spd}・技 ${eUnit.tec}・運 ${eUnit.luk}
+      </div>
+      <div class="panel-head"><span>ドロップ表</span></div>
+      <div style="font-size:13px;">
+        ${b.enemy.drops
+          .map((d) => {
+            const mat = data.byId.materials[d.itemId];
+            const rate = Math.round(
+              calcDropRate(d.baseRate * (app.expedition?.materialDropMult || 1), pUnit.luk, (build.effects.dropRateMult || 0) + (b.dropBonusTriggered ? 0.5 : 0) + (app.expedition?.courseDropBonus || 0)) * 100
+            );
+            return `<div>${esc(mat?.name || d.itemId)} <span class="tag rarity-tag-${esc(mat?.rarity || "common")}">${rarityLabel(mat?.rarity)}</span> <span class="num c-hp">${rate}%</span></div>`;
+          })
+          .join("")}
+        <div style="margin-top:4px;" class="muted">装備ドロップなし（装備は素材で鍛造＋強化）</div>
+      </div>`;
+
+  return `
+    <div class="battle-modal-overlay" data-action="close-battle-modal">
+      <div class="battle-modal">
+        <div class="panel-head">
+          <span>${isLog ? "詳細ログ" : "敵解析・ドロップ表"}</span>
+          <button class="btn is-sm" data-action="close-battle-modal">閉じる [Esc]</button>
+        </div>
+        ${body}
+      </div>
+    </div>`;
+}

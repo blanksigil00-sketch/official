@@ -232,9 +232,13 @@ export function renderForgeView(app, townSegHtml) {
 function renderEnhanceView(app) {
   const p = app.player;
   const data = app.data;
-  const items = p.inventory
+  const cat = app.forgeEnhanceCat || "all";
+  let items = p.inventory
     .map((inst) => ({ inst, res: resolveEquipmentInstance(inst, data) }))
-    .filter(({ res }) => res);
+    .filter(({ res }) => res)
+    .filter(({ res }) => cat==="all" || res.slot===cat || res.weaponType===cat);
+  const sort = app.forgeSort || "tier";
+  items.sort((a,b)=> sort==="name" ? a.res.name.localeCompare(b.res.name,"ja") : sort==="enhance" ? b.res.enhanceLv-a.res.enhanceLv : (b.res.tier||0)-(a.res.tier||0));
   const selectedUid = app.forgeEnhanceUid && items.some(({ inst }) => inst.uid === app.forgeEnhanceUid)
     ? app.forgeEnhanceUid
     : items[0]?.inst.uid;
@@ -293,6 +297,8 @@ function renderEnhanceView(app) {
   return `
     <div class="panel">
       <div class="panel-head"><span>所持装備一覧</span><span class="num muted">${items.length}点</span></div>
+      <div style="display:flex;flex-wrap:wrap;gap:4px;margin:6px 0">${[["all","すべて"],["weapon","武器"],["sword","剣"],["greatsword","大剣"],["dagger","短剣"],["staff","杖"],["crossbow","重弩"],["fist","拳具"],["head","頭"],["body","胴"],["legs","脚"],["accessory","装飾"]].map(([v,l])=>`<button class="btn is-sm ${cat===v?"is-primary":""}" data-action="set-forge-enhance-cat" data-cat="${v}">${l}</button>`).join("")}
+      ${[["tier","Tier順"],["name","名前順"],["enhance","強化値順"]].map(([v,l])=>`<button class="btn is-sm ${sort===v?"is-primary":""}" data-action="set-forge-sort" data-sort="${v}">${l}</button>`).join("")}</div>
       <div class="forge-recipe-list" data-scroll-key="forge-recipe-list">${listHtml || `<p class="muted">所持装備がありません。</p>`}</div>
     </div>
     <div>

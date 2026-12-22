@@ -320,7 +320,7 @@ function renderExpeditionSelect(app) {
       <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between">
         <strong>ポーチ準備 <span class="num">${p.pouch.length} / ${getPouchCapacity(p)}</span></strong>
         <span><button type="button" class="btn is-sm is-primary" data-action="pouch-restock">一括補充</button>
-        ${data.consumables.some(c=>{const t=(p.pouchPreset||{})[c.id]||0; const cur=p.pouch.filter(id=>id===c.id).length; const box=(p.consumables[c.id]||0)-cur; return t>cur && box < t-cur;}) ? '<button type="button" class="btn is-sm" style="border-color:#f59e0b" data-action="goto-shop">道具屋へ</button>' : ''}
+        ${data.consumables.some(c=>{const t=(p.pouchPreset||{})[c.id]||0; const cur=p.pouch.filter(id=>id===c.id).length; const box=(p.consumables[c.id]||0)-cur; return t>cur && box < t-cur;}) ? '<button type="button" class="btn is-sm" style="border-color:#b91c1c" data-action="goto-shop">道具屋へ</button>' : ''}
         <button type="button" class="btn is-sm" data-action="goto-equip">装備・武具</button></span>
       </div>
       <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px">

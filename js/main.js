@@ -1048,6 +1048,8 @@ function handleAction(el) {
     render(false);
     return;
   }
+  if (act === "set-forge-enhance-cat") { app.forgeEnhanceCat = el.dataset.cat; render(false); return; }
+  if (act === "set-forge-sort") { app.forgeSort = el.dataset.sort; render(false); return; }
   if (act === "goto-equip") { app.tab = "equip"; render(); return; }
   if (act === "goto-board") {
     if (app.expedition) return;
@@ -2073,7 +2075,7 @@ window.addEventListener("keydown", (e) => {
     return;
   }
   if (app.activeScenario) {
-    if (e.key === "Enter" || e.key === " ") {
+    if (e.key === "Enter" || e.key === " " || key === "z") {
       e.preventDefault();
       handleAction({ dataset: { action: "scenario-next" } });
     }

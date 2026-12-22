@@ -232,6 +232,8 @@ export function computePlayerBuild(player, data, options = {}) {
       (unlocks.lineStats[k] || 0);
   }
 
+  const APTITUDE={job_sword_saint:["sword"],job_heavy_knight:["sword","spear"],job_sage:["staff"],job_assassin:["dagger"],job_gambler:["dagger","sword"],main_greatsword:["greatsword"],main_sniper:["crossbow"],main_monk:["fist"]};
+  let equippedWeaponType=null;
   const invByUid = Object.fromEntries((player.inventory || []).map((it) => [it.uid, it]));
   for (const slot of EQUIP_SLOTS) {
     let resolved = null;
@@ -242,6 +244,7 @@ export function computePlayerBuild(player, data, options = {}) {
       if (uid) resolved = resolveEquipmentInstance(invByUid[uid], data);
     }
     if (!resolved) continue;
+    if (slot==="weapon") equippedWeaponType=resolved.weaponType;
     for (const [k, v] of Object.entries(resolved.stats || {})) {
       if (k in stats) stats[k] += v;
     }
@@ -317,6 +320,10 @@ export function computePlayerBuild(player, data, options = {}) {
   }
   if (spdMultBuff !== 1.0) stats.spd = Math.max(1, Math.round(stats.spd * spdMultBuff));
 
+  const apt=APTITUDE[player.mainJobId]||[];
+  const aptitudePenalty=Boolean(equippedWeaponType && apt.length && !apt.includes(equippedWeaponType));
+  if (aptitudePenalty) stats.atk=Math.max(1,Math.floor(stats.atk*0.75));
+  effects.aptitudePenalty=aptitudePenalty;
   for (const k of STAT_KEYS) {
     stats[k] = Math.max(1, Math.round(stats[k]));
   }

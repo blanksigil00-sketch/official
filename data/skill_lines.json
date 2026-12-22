@@ -632,7 +632,7 @@
       {
         "reqSp": 20,
         "kind": "passive",
-        "label": "体術の極意 (通常攻撃2連化・各段0.60・MP回復+3)",
+        "label": "体術の心得 (通常攻撃2連化・各段0.60・MP回復+3)",
         "effects": {
           "normalAttackHits": 2,
           "normalAttackMult": 0.6,
@@ -746,7 +746,8 @@
         "kind": "trigger",
         "skillId": "sk_desp_death_counter"
       }
-    ]
+    ],
+    "shortDesc": "自傷1回障壁・HP1/3以下2倍・背水暴竜化"
   },
   {
     "id": "sub_brawn",
@@ -805,7 +806,8 @@
         "kind": "active",
         "skillId": "sk_sub_full_swing"
       }
-    ]
+    ],
+    "shortDesc": "純物理火力・防御貫通・高倍率重撃"
   },
   {
     "id": "sub_iron",
@@ -865,7 +867,8 @@
         "kind": "active",
         "skillId": "sk_sub_rampart_blow"
       }
-    ]
+    ],
+    "shortDesc": "耐久補強・食いしばり・HP＆DEF依存打撃"
   },
   {
     "id": "sub_arcane",
@@ -925,7 +928,8 @@
         "kind": "trigger",
         "skillId": "sk_sub_spell_echo"
       }
-    ]
+    ],
+    "shortDesc": "必中魔法・吸収バリア・魔法追撃"
   },
   {
     "id": "sub_gale",
@@ -980,7 +984,8 @@
         "kind": "active",
         "skillId": "sk_sub_flash_combo"
       }
-    ]
+    ],
+    "shortDesc": "最速CTBスロット奪取・回避・SPD火力"
   },
   {
     "id": "sub_assassination",
@@ -1040,7 +1045,8 @@
         "kind": "active",
         "skillId": "sk_sub_venom_burst"
       }
-    ]
+    ],
+    "shortDesc": "猛毒・防御低下デバフ・貫通＆毒起爆"
   },
   {
     "id": "sub_gamble",
@@ -1099,7 +1105,8 @@
         "kind": "active",
         "skillId": "sk_sub_risk_bet"
       }
-    ]
+    ],
+    "shortDesc": "運特化・コイントス・金策＆リスク砲"
   },
   {
     "id": "sub_recovery",
@@ -1155,7 +1162,8 @@
         "kind": "active",
         "skillId": "sk_sub_sanctuary"
       }
-    ]
+    ],
+    "shortDesc": "HP回復・異常解除・自動応急処置"
   },
   {
     "id": "sub_hunter",
@@ -1217,7 +1225,8 @@
         "kind": "active",
         "skillId": "sk_sub_finisher"
       }
-    ]
+    ],
+    "shortDesc": "精密射撃・予兆キャンセル罠・ドロップ増加"
   },
   {
     "id": "sub_dismantle",
@@ -1278,7 +1287,8 @@
         "kind": "active",
         "skillId": "sk_sub_collapse_blow"
       }
-    ]
+    ],
+    "shortDesc": "装甲解体・解体中火力・貫通連打"
   },
   {
     "id": "sub_counter",
@@ -1340,7 +1350,8 @@
         "kind": "active",
         "skillId": "sk_sub_absolute_counter"
       }
-    ]
+    ],
+    "shortDesc": "パリィ・反撃強化・受け流し"
   },
   {
     "id": "sub_chronobind",
@@ -1402,7 +1413,8 @@
         "kind": "active",
         "skillId": "sk_sub_stasis_field"
       }
-    ]
+    ],
+    "shortDesc": "CTB遅延・予兆妨害・スタン"
   },
   {
     "id": "sub_hybrid",
@@ -1465,7 +1477,8 @@
         "kind": "active",
         "skillId": "sk_sub_dual_blade"
       }
-    ]
+    ],
+    "shortDesc": "物理×魔法の複合・MP循環"
   },
   {
     "id": "sub_critical",
@@ -1526,7 +1539,8 @@
         "kind": "active",
         "skillId": "sk_sub_execution_cut"
       }
-    ]
+    ],
+    "shortDesc": "会心率・会心倍率・確定会心"
   },
   {
     "id": "sub_vampiric",
@@ -1588,7 +1602,8 @@
         "kind": "active",
         "skillId": "sk_sub_soul_devour"
       }
-    ]
+    ],
+    "shortDesc": "攻撃しながら回復・連戦耐久"
   },
   {
     "id": "sub_barrier",
@@ -1650,7 +1665,8 @@
         "kind": "trigger",
         "skillId": "sk_sub_barrier_counter"
       }
-    ]
+    ],
+    "shortDesc": "障壁・吸収バリア・障壁反撃"
   },
   {
     "id": "sub_aura",
@@ -1712,7 +1728,8 @@
         "kind": "active",
         "skillId": "sk_sub_limit_release"
       }
-    ]
+    ],
+    "shortDesc": "構え・自己強化・防御貫通"
   },
   {
     "id": "sub_combo",
@@ -1773,7 +1790,8 @@
         "kind": "active",
         "skillId": "sk_sub_thousand_strikes"
       }
-    ]
+    ],
+    "shortDesc": "多段攻撃・追撃・命中"
   },
   {
     "id": "sub_mastery_hp",
@@ -1830,7 +1848,8 @@
           "maxHp": 24
         }
       }
-    ]
+    ],
+    "shortDesc": "最大HPのみ上昇"
   },
   {
     "id": "sub_mastery_mp",
@@ -1887,7 +1906,8 @@
           "maxMp": 12
         }
       }
-    ]
+    ],
+    "shortDesc": "最大MPのみ上昇"
   },
   {
     "id": "sub_mastery_atk",
@@ -1944,7 +1964,8 @@
           "atk": 7
         }
       }
-    ]
+    ],
+    "shortDesc": "ATKのみ上昇"
   },
   {
     "id": "sub_mastery_def",
@@ -2001,7 +2022,8 @@
           "def": 7
         }
       }
-    ]
+    ],
+    "shortDesc": "DEFのみ上昇"
   },
   {
     "id": "sub_mastery_mag",
@@ -2058,7 +2080,8 @@
           "mag": 7
         }
       }
-    ]
+    ],
+    "shortDesc": "MAGのみ上昇"
   },
   {
     "id": "sub_mastery_tec",
@@ -2115,7 +2138,8 @@
           "tec": 8
         }
       }
-    ]
+    ],
+    "shortDesc": "TECのみ上昇"
   },
   {
     "id": "sub_mastery_spd",
@@ -2172,7 +2196,8 @@
           "spd": 5
         }
       }
-    ]
+    ],
+    "shortDesc": "SPDのみ上昇"
   },
   {
     "id": "sub_mastery_luk",
@@ -2229,6 +2254,7 @@
           "luk": 7
         }
       }
-    ]
+    ],
+    "shortDesc": "LUKのみ上昇"
   }
 ]

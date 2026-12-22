@@ -6,6 +6,7 @@ import { esc, getSkillRoleClass, rarityLabel } from "./common.js";
 import { renderBattleBackground, renderVisualSlot } from "./svgAssets.js";
 import { renderEnemyVisual } from "./enemySvg.js";
 import { renderGrowthView } from "./skillsView.js";
+import { calcFreeAp, calcFreeSp } from "../growth.js";
 
 export function renderHuntView(app) {
   if (!app.expedition) {
@@ -609,7 +610,7 @@ function renderCombatView(app) {
           </div>
         </div>
         <div class="battle-result-actions">
-          ${res.leveledUp.length && !exp.isTraining ? `<button class="btn is-primary" data-action="battle-growth-open">今すぐ割り振る（LvUP）</button>` : ""}
+          ${res.leveledUp.length && !exp.isTraining && (calcFreeAp(p) > 0 || calcFreeSp(p) > 0) ? `<button class="btn is-primary" data-action="battle-growth-open">今すぐ割り振る（LvUP）</button>` : ""}
           <button class="btn is-primary" data-action="exp-next-step">
             ${isLastStep ? "探索完了・戦利品確定 [Space]" : "次のステップへ進む [Space]"}
           </button>
@@ -693,10 +694,10 @@ function renderCombatView(app) {
       <div class="command-deck">
         <div class="basic-commands">
           <button class="btn cmd-basic role-phys" data-action="battle-basic" data-hover-av="1.0" ${locked ? "disabled" : ""}>
-            <span>[1] 通常攻撃</span><span class="cmd-sub">MP回復${build.effects.armorBreakBonus ? `・破甲+${build.effects.armorBreakBonus}` : ""}</span>
+            <span>[1] 通常攻撃</span><span class="cmd-sub">${build.effects.armorBreakBonus ? `破甲+${build.effects.armorBreakBonus}` : "MP消費なし"}</span>
           </button>
           <button class="btn cmd-basic role-guard" data-action="battle-guard" data-hover-av="0.85" ${locked ? "disabled" : ""}>
-            <span>[2] 防御・待機</span><span class="cmd-sub">被ダメ-30%・MP回復</span>
+            <span>[2] 防御・待機</span><span class="cmd-sub">被ダメ-30%</span>
           </button>
           <button class="btn cmd-basic role-heal ${app.showItemMenu ? "is-primary" : ""}" data-action="toggle-item-menu" ${locked ? "disabled" : ""}>
             <span>[3] ポーチ道具 (残${exp.pouch.length})</span><span class="cmd-sub">右デッキで選択</span>
@@ -789,7 +790,7 @@ function renderCombatView(app) {
     ${app.battleGrowthOpen ? `<div class="battle-growth-overlay"><div class="battle-growth-modal">
       <div class="panel-head"><span>レベルアップ割り振り（AP/SP）</span><span class="muted" style="font-size:11px;">※変更・振り直しは街/拠点のみ</span></div>
       <div class="battle-growth-body">${renderGrowthView(app)}</div>
-      <div class="btn-row"><button class="btn is-primary" data-action="battle-growth-close">確定して戦闘へ戻る</button></div>
+      <div class="btn-row"><button class="btn" data-action="battle-growth-reset">やり直す</button><button class="btn is-primary" data-action="battle-growth-close">確定して戦闘へ戻る</button></div>
     </div></div>` : ""}
   </div>`;
 }

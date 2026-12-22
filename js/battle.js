@@ -1081,7 +1081,7 @@ export function executePlayerAction(battle, action, player, expedition, data, op
       p.attackStacks = Math.min(4, (p.attackStacks || 0) + 1);
     }
     p.actedDefensiveWindow = false; // 自ターン攻撃実行後に迎撃フラグをクリア
-    const regen = calcMpRegen(pUnit, 0.08) + (build.effects.mpRegenBonus || 0) + (build.effects.normalAttackMpBonus || 0);
+    const regen = (build.effects.mpRegenBonus || 0) + (build.effects.normalAttackMpBonus || 0); // 基礎MP回復は撤去
     p.mp = Math.min(p.maxMp, p.mp + regen);
   } else if (action.type === "guard") {
     avWeight = 0.85;
@@ -1091,7 +1091,7 @@ export function executePlayerAction(battle, action, player, expedition, data, op
       pushLog(battle, "[闘神の呼吸] 防御で累積がリセットされた。", "muted");
     }
     applyBuff(p, { id: "buff_basic_guard", label: "防御", durationTurns: 1, allMitFlat: 0.30 });
-    const regen = calcMpRegen(pUnit, 0.15) + (build.effects.mpRegenBonus || 0);
+    const regen = (build.effects.mpRegenBonus || 0); // 基礎MP回復は撤去
     p.mp = Math.min(p.maxMp, p.mp + regen);
     pushLog(battle, `防御態勢（次手番まで被ダメ-30%・MP+${regen}）。`, "good");
     emitVfx(battle, { type: "hit", target: "player", flash: "cyan" });

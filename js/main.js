@@ -1145,13 +1145,15 @@ function handleAction(el) {
     render(false);
     return;
   }
-  if (act === "open-help") {
+  if (act === "open-help" || act === "open-help-growth") {
     app.helpOpen = true;
+    app.helpSection = act === "open-help-growth" ? "growth" : null;
     render(false);
     return;
   }
   if (act === "close-help") {
     app.helpOpen = false;
+    app.helpSection = null;
     render(false);
     return;
   }
@@ -1359,6 +1361,12 @@ function handleAction(el) {
   if (act === "switch-tab") {
     // 探索中は探索／設定のみ（設定からタイトルへ戻る確認へ到達できるように）
     if (app.expedition && el.dataset.tab !== "hunt" && el.dataset.tab !== "settings") return;
+    if (app.tab === "growth" && el.dataset.tab !== "growth" && app.growthSnapshot &&
+        Object.keys(app.player.allocAp).some((k) => (app.player.allocAp[k] || 0) !== (app.growthSnapshot.allocAp[k] || 0))) {
+      if (!confirm("未確定の割り振りがあります。仮振りを破棄して移動しますか？")) return;
+      app.player.allocAp = { ...app.growthSnapshot.allocAp };
+      persist();
+    }
     if (el.dataset.tab !== "hunt") cancelJustParry(); // 予兆中に画面を離れたら見送り
     const tabAlias = { build: "equip", skills: "growth" };
     app.tab = tabAlias[el.dataset.tab] || el.dataset.tab;
@@ -1807,6 +1815,7 @@ function handleAction(el) {
   }
   if (act === "ap-reset") {
     if (app.battleGrowthOpen) return;
+    if (!confirm("APの割り振りをすべてリセットしますか？（確定済み分も含みます）")) return;
     app.player.allocAp = Object.fromEntries(STAT_KEYS.map((k) => [k, 0])); app.growthSnapshot = null;
     persist();
     render(false);
@@ -1901,6 +1910,7 @@ function handleAction(el) {
   }
   if (act === "sp-reset") {
     if (app.battleGrowthOpen) return;
+    if (!confirm("SPの割り振りをすべてリセットしますか？（確定済み分も含みます）")) return;
     for (const k of Object.keys(app.player.lineSp)) app.player.lineSp[k] = 0;
     persist();
     render(false);

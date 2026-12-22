@@ -287,7 +287,7 @@ function renderTutorialBox(app) {
 
 function renderHelpOverlay(app) {
   const items = [
-    ["能力と育成", "攻撃は物理火力、防御は被物理軽減、魔力は魔法火力と魔法軽減、技は命中・会心・弩系火力、速は行動回転と回避、運は会心・状態異常・ドロップ・賭博系に反映される。APはステータス、SPは主職1＋サブ2のスキルラインに振る。六角形チャートは6能力の輪郭。"],
+    ["能力と育成", "攻撃は物理火力、防御は被物理軽減、魔力は魔法火力と魔法軽減、技は命中・会心・弩系火力、速は行動回転と回避、運は会心・状態異常・ドロップ・賭博系に反映される。APはステータス、SPは主職1＋サブ2のサブスキルラインに振る。六角形チャートは6能力の輪郭。育成画面の割り振りは仮振り→[確定する]でロックされ、確定済み分は下げられない。振り直しは[リセット]（確認付き）のみ。"],
 
     ["連戦探索と未確定戦利品", "ダンジョンは3/5/10戦の連戦。HP・MP・ポーチは引き継がれる。戦利品は帰還するまで未確定で、全滅すると半分を失う。分岐では採取・野営・撤退を選べる。"],
     ["鉄鋼装甲とブレイク（解体）", "装甲持ちの敵は物理ダメージがカットされる。破甲スキル・パリィ・閃光玉・重破甲爆弾・魔法で装甲を削り切り、解体中（被ダメ1.5倍）に叩き込むのが基本。"],
@@ -297,14 +297,15 @@ function renderHelpOverlay(app) {
     ["各章ボス攻略目安", "1章Lv.9、2章Lv.15、3章Lv.22、4章Lv.29、5章Lv.36、6章Lv.43、7章Lv.50、8章Lv.57、9章Lv.64、10章Lv.74（対策装備+2前提）。"],
     ["食事処「灰の竈」と食事の注文", "食事（1探索バフ）は街の食事処「灰の竈」で注文する。代金は注文時に支払い、次の探索に出発した時点で自動で付いて消費される。出発画面では注文できない。出発前なら食事処で取消（全額返金）・変更ができる。"],
   ];
+  const shownItems = app.helpSection === "growth" ? items.slice(0, 1) : items;
   return `
     <div class="battle-modal-overlay" data-action="close-help">
       <div class="battle-modal help-modal">
         <div class="panel-head">
-          <span>取扱説明書</span>
+          <span>${app.helpSection === "growth" ? "育成の説明" : "取扱説明書"}</span>
           <button class="btn is-sm" data-action="close-help">閉じる [Esc]</button>
         </div>
-        ${items.map(([title, body], i) => `
+        ${shownItems.map(([title, body], i) => `
           <div class="help-item">
             <div class="help-item-title">${["①", "②", "③", "④", "⑤"][i] || ""} ${esc(title)}</div>
             <p class="help-item-body">${esc(body)}</p>

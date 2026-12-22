@@ -41,16 +41,19 @@ export function renderGrowthView(app) {
   const crit = Math.round(calcCritChance(build.stats.luk, dummyEnemy.luk, build.effects.critBonus || 0) * 100);
   const baseAv = Math.round(calcActionValue(build.stats.spd, 1.0, build.effects.ctbSpdBonus || 0));
 
+  const committedAp = app.growthSnapshot?.allocAp || p.allocAp;
+  const hasUnconfirmed = STAT_KEYS.some((k) => (p.allocAp[k] || 0) !== (committedAp[k] || 0));
   const statRows = STAT_KEYS.map((k) => {
     const alloc = p.allocAp[k] || 0;
+    const floor = committedAp[k] || 0;
     return `
       <div class="growth-stat-row">
         <span class="growth-stat-name">${STAT_LABELS[k]}</span>
         <span class="num growth-stat-alloc">${alloc}pt</span>
         <span class="num growth-stat-value">${build.stats[k]}</span>
         <span class="growth-stat-btns">
-          <button class="btn is-sm" data-action="ap-direct" data-stat="${k}" data-amt="-5" ${alloc <= 0 ? "disabled" : ""}>-5</button>
-          <button class="btn is-sm" data-action="ap-direct" data-stat="${k}" data-amt="-1" ${alloc <= 0 ? "disabled" : ""}>-1</button>
+          <button class="btn is-sm" data-action="ap-direct" data-stat="${k}" data-amt="-5" ${alloc <= floor ? "disabled" : ""}>-5</button>
+          <button class="btn is-sm" data-action="ap-direct" data-stat="${k}" data-amt="-1" ${alloc <= floor ? "disabled" : ""}>-1</button>
           <button class="btn is-sm" data-action="ap-direct" data-stat="${k}" data-amt="1" ${freeAp <= 0 ? "disabled" : ""}>+1</button>
           <button class="btn is-sm" data-action="ap-direct" data-stat="${k}" data-amt="5" ${freeAp <= 0 ? "disabled" : ""}>+5</button>
         </span>
@@ -114,7 +117,7 @@ export function renderGrowthView(app) {
       <section class="panel growth-pane growth-stats-pane" data-scroll-key="growth-stats-pane">
         <div class="panel-head">
           <span class="num">能力振り分け　残りAP <strong class="c-warn">${freeAp}</strong>（振り済み${usedAp}／総量${totalAp}）</span>
-          <button class="btn is-sm" data-action="open-help">育成の説明</button><button class="btn is-sm is-primary" data-action="growth-confirm">確定する</button><button class="btn is-sm is-danger" data-action="ap-reset">リセット</button>
+          ${hasUnconfirmed ? '<span class="tag is-warn">未確定の変更あり</span>' : ""}<button class="btn is-sm" data-action="open-help-growth">育成の説明</button><button class="btn is-sm ${hasUnconfirmed ? "is-primary" : ""}" data-action="growth-confirm">確定する</button><button class="btn is-sm is-danger" data-action="ap-reset">リセット</button>
         </div>
         <div class="growth-stat-list">${statRows}<div style="text-align:center;">${radarSvg(build.stats, 210)}</div></div>
         <div class="growth-metrics num">

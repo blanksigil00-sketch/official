@@ -47,7 +47,7 @@ export function renderSettingsView(app) {
           <button class="btn is-sm ${app.justParryEnabled !== false ? "is-primary" : ""}" data-action="toggle-just-parry" data-enabled="1">ON</button>
           <button class="btn is-sm ${app.justParryEnabled === false ? "is-primary" : ""}" data-action="toggle-just-parry" data-enabled="0">OFF</button>
         </div>
-        <p class="muted settings-note">1xで敵の攻撃が来ると予兆リングと告知音が出る。リングが重なる瞬間に画面をタップ（システムボタン以外どこでも可）するか Space／P キーを押すと、被ダメージ75%軽減＋軽反撃＋装甲削り＋MP回復。判定は着弾±65ms（ボス必中大技は±55ms）で、アプローチは速攻380ms／標準500ms／重撃740ms。早押しすると受付がロックされ、着弾時に2.0倍のカウンター被弾を受ける。押さなければ通常被弾（見送りは1.0倍）。2x／3xでは自動で無効になる。</p>
+        <p class="muted settings-note">1xで敵の攻撃が来ると予兆リングと告知音が出る。リングが重なる瞬間に画面をタップ（システムボタン以外どこでも可）するか Space／P キーを押すと、被ダメージ75%軽減＋軽反撃＋装甲削り＋MP回復。判定は着弾±65ms（ボス必中大技は±55ms）で、アプローチ速度は攻撃ごとにランダム（速攻360〜520ms／標準380〜760ms／重撃540〜860ms）。早押しすると受付がロックされ、着弾時に2.0倍のカウンター被弾を受ける。押さなければ通常被弾（見送りは1.0倍）。2x／3xでは自動で無効になる。</p>
       </section>
 
       <section class="panel">

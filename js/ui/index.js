@@ -141,15 +141,15 @@ export function renderApp(root, app) {
   };
 
   if (app.screen === "home") {
-    commit(renderHomeScreen(app));
+    commit(renderHomeScreen(app) + (app.helpOpen ? renderHelpOverlay(app) : ""));
     return;
   }
   if (app.screen === "select") {
-    commit(renderSelectScreen(app));
+    commit(renderSelectScreen(app) + (app.helpOpen ? renderHelpOverlay(app) : ""));
     return;
   }
   if (app.screen === "create") {
-    commit(renderCreateScreen(app));
+    commit(renderCreateScreen(app) + (app.helpOpen ? renderHelpOverlay(app) : ""));
     return;
   }
 

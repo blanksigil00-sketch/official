@@ -313,6 +313,7 @@ function renderExpeditionSelect(app) {
         ${chapterTabs}
         ${chapterHead}
         ${mapsHtml}
+        <canvas id="diorama" data-chapter="${selectedChapter}" data-job="${esc(p.mainJobId||"")}" data-boss="${chapterMaps.some(m=>m.id===app.exploreSelectedMapId && [...m.steps].reverse().find(st=>st.type==="battle")?.isBossNode)?1:0}" style="width:100%;height:110px;display:block;image-rendering:pixelated;border:1px solid #334155;margin-top:8px"></canvas>
       </div>
       <div class="explore-quests">${questPanel}</div>
     </div>

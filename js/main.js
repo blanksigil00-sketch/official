@@ -697,9 +697,49 @@ async function runBattleSequence(token, initialWaitMs, opts = {}) {
   }
 }
 
+
+let dioramaRaf=0;
+function startDiorama(){
+  cancelAnimationFrame(dioramaRaf);
+  const cv=document.getElementById('diorama'); if(!cv||document.visibilityState!=='visible') return;
+  const ctx=cv.getContext('2d'); ctx.imageSmoothingEnabled=false;
+  const ch=+cv.dataset.chapter||1, boss=cv.dataset.boss==='1';
+  const skies=[['#1a2338','#2c3e5e'],['#132326','#1e3a38'],['#2a241d','#463a2c'],['#141926','#253047'],['#141c33','#263966'],['#182636','#334e68'],['#261822','#452630'],['#12172a','#232c4d'],['#1f1218','#3d1d22'],['#1a1f2b','#3b4459']];
+  const jobColors={job_swordsaint:'#60a5fa',job_knight:'#cbd5e1',job_sage:'#c084fc',job_assassin:'#334155',job_gambler:'#f5c542',job_greatsword:'#f87171',job_sniper:'#57c785',job_monk:'#fb923c'};
+  const tierColors=['#cbd5e1','#60a5fa','#c084fc','#f5c542','#f87171'];
+  let weaponTier=1; try{const eq=app.player.equipment?.weapon||app.player.equipped?.weapon; const inst=typeof eq==='string'?app.player.inventory?.find(i=>i.instanceId===eq):eq; weaponTier=app.data.byId.equipments[inst?.baseId||eq]?.tier||1;}catch(e){}
+  const wc=tierColors[Math.min(4,Math.floor((weaponTier-1)/2))];
+  let t0=performance.now();
+  const draw=(now)=>{
+    if(!document.contains(cv)||document.visibilityState!=='visible') return;
+    const W=cv.width=cv.clientWidth||320,H=cv.height=110; const t=(now-t0)/1000;
+    const sky=skies[ch-1]; ctx.fillStyle=sky[0];ctx.fillRect(0,0,W,H*0.6);ctx.fillStyle=sky[1];ctx.fillRect(0,H*0.6,W,H*0.4);
+    if(boss){ctx.fillStyle='rgba(120,18,28,0.4)';ctx.fillRect(0,0,W,H);}
+    ctx.fillStyle='rgba(0,0,0,0.45)';
+    for(let i=0;i<8;i++){const x=((i*90-t*14)%(W+90)+(W+90))%(W+90)-45;ctx.fillRect(x,H*0.35,34,H*0.35);}
+    ctx.fillStyle='#111827';ctx.fillRect(0,H-18,W,18);
+    ctx.fillStyle='rgba(255,255,255,0.25)';
+    for(let i=0;i<20;i++){const x=((i*37-t*70)%W+W)%W;ctx.fillRect(x,H-12,10,2);}
+    // boss silhouette
+    if(boss){ctx.fillStyle='rgba(22,7,10,0.65)';ctx.beginPath();ctx.arc(W*0.8,H*0.45,34,0,7);ctx.fill();ctx.fillRect(W*0.8-8,H*0.45,16,42);}
+    // walker
+    const x=W*0.25,y=H-42+Math.abs(Math.sin(t*6))*2, leg=Math.sin(t*10)>0?3:-3;
+    ctx.fillStyle='rgba(0,0,0,0.38)';ctx.fillRect(x-8,H-16,22,3);
+    ctx.fillStyle='#f2c9a0';ctx.fillRect(x,y,8,8);
+    ctx.fillStyle=jobColors[cv.dataset.job]||'#60a5fa';ctx.fillRect(x-2,y+8,12,14);
+    ctx.fillStyle='#111827';ctx.fillRect(x+leg,y+22,4,8);ctx.fillRect(x+6-leg,y+22,4,8);
+    ctx.strokeStyle=wc;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x+10,y+12);ctx.lineTo(x+24,y+4);ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,0.7)';
+    for(let i=0;i<10;i++){ctx.fillRect((i*53+t*20)%W,(i*29+t*12)%H,2,2);}
+    dioramaRaf=requestAnimationFrame(draw);
+  };
+  dioramaRaf=requestAnimationFrame(draw);
+}
+
 function render(flushVfx = true) {
   document.body.setAttribute("data-theme", app.theme);
   renderApp(root, app);
+  startDiorama();
   syncBgm();
   if (flushVfx && app.battle) {
     flushBattleVfx(app.battle);

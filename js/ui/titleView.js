@@ -75,7 +75,7 @@ export function renderSelectScreen(app) {
                 </div>
                 <div style="margin-bottom:8px; font-size:12px;">
                   <div>職能: <strong>${esc(job?.name || s.mainJobId)}</strong></div>
-                  <div class="muted">継ぎ接ぎ: ${esc(subs)}</div>
+                  <div class="muted">サブスキル: ${esc(subs)}</div>
                   <div class="num c-warn">所持金: ${s.gold}G ${act1Done ? `<span class="tag is-hp">第1幕踏破</span>` : ""}</div>
                 </div>
                 <div class="btn-row">

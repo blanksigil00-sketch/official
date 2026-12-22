@@ -69,7 +69,7 @@ export function renderGrowthView(app) {
       return `
         <div class="card growth-line-card">
           <div class="panel-head">
-            <span>${esc(line.name)} <span class="tag">${line.category === "main" ? "主職" : "継ぎ接ぎ"}</span></span>
+            <span>${esc(line.name)} <span class="tag">${line.category === "main" ? "主職" : "サブスキル"}</span></span>
             <span class="num">${spent} / ${line.maxSp}</span>
           </div>
           <div class="bar-track"><div class="bar-fill is-sp" style="width:${pct}%"></div></div>
@@ -114,7 +114,7 @@ export function renderGrowthView(app) {
       <section class="panel growth-pane growth-stats-pane" data-scroll-key="growth-stats-pane">
         <div class="panel-head">
           <span class="num">能力振り分け　残りAP <strong class="c-warn">${freeAp}</strong>（振り済み${usedAp}／総量${totalAp}）</span>
-          <button class="btn is-sm is-danger" data-action="ap-reset">無料全リセット</button>
+          <button class="btn is-sm" data-action="open-help">育成の説明</button><button class="btn is-sm is-primary" data-action="growth-confirm">確定する</button><button class="btn is-sm is-danger" data-action="ap-reset">リセット</button>
         </div>
         <div class="growth-stat-list">${statRows}<div style="text-align:center;">${radarSvg(build.stats, 210)}</div></div>
         <div class="growth-metrics num">

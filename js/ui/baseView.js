@@ -9,7 +9,7 @@ export function renderBaseView(app) {
   const readSet = new Set(p.readScenarios || []);
   const CHAPTER_OBJECTIVES = [
     { bossId: "mob_boss_halphas", asset: "boss_halphas", chapter: 1, chapterName: "鉄と砲火の要塞", bossName: "工兵長・魔将『ハルファス』", desc: "ストーリーダンジョンを順に踏破し、素材でバルドの工房の耐爆・破甲装備を鍛造・強化して最深部へ挑め。" },
-    { bossId: "mob_boss_forneus", asset: "boss_forneus", chapter: 2, chapterName: "霧雨の古戦場", bossName: "予見の軍師・魔将『エリゴス』", desc: "定石で戦う者は刃を合わせる前に詰まされる。継ぎ接ぎのビルドで軍師の予見を狂わせ、観戦台へ挑め。" },
+    { bossId: "mob_boss_forneus", asset: "boss_forneus", chapter: 2, chapterName: "霧雨の古戦場", bossName: "予見の軍師・魔将『エリゴス』", desc: "定石で戦う者は刃を合わせる前に詰まされる。サブスキル構成で軍師の予見を狂わせ、観戦台へ挑め。" },
     { bossId: "mob_boss_buer", asset: "boss_buer", chapter: 3, chapterName: "腐食の廃都", bossName: "剪定官・魔将『バティン』", desc: "剪定区の奥、隔離塔の最上層へ。毒と腐食への備えを整え、剪定官の浄化を拒め。" },
     { bossId: "mob_boss_gaap", asset: "boss_gaap", chapter: 4, chapterName: "紅蓮の狂宴場", bossName: "狂乱の魔将『アンドラス』", desc: "理性を焼く瘴気の闘技場へ。灼熱への備えと正気を保ち、紅蓮の玉座へ挑め。" },
     { bossId: "mob_boss_gremory", asset: "boss_gremory", chapter: 5, chapterName: "白銀の刻印炉", bossName: "鋳造官・魔将『マルファス』", desc: "バルドの右腕を奪った第一刻印炉へ。灼熱と封印への備えを整え、慈悲の鋳型を否定せよ。" },

@@ -60,7 +60,7 @@ export function classifyJustParryAttack(intent, enemy = {}) {
   return {
     tier,
     bossSureHit,
-    approachMs: JUST_PARRY_CONFIG.approachMs[tier],
+    approachMs: Math.round(({fast:[360,520],standard:[380,760],heavy:[540,860]})[tier][0] + Math.random()*(({fast:[360,520],standard:[380,760],heavy:[540,860]})[tier][1]-({fast:[360,520],standard:[380,760],heavy:[540,860]})[tier][0])),
     windowMs: bossSureHit ? JUST_PARRY_CONFIG.bossSureHitWindowMs : JUST_PARRY_CONFIG.justWindowMs,
   };
 }

@@ -709,10 +709,11 @@ function startDiorama(){
   const tierColors=['#cbd5e1','#60a5fa','#c084fc','#f5c542','#f87171'];
   let weaponTier=1; try{const eq=app.player.equipment?.weapon||app.player.equipped?.weapon; const inst=typeof eq==='string'?app.player.inventory?.find(i=>i.instanceId===eq):eq; weaponTier=app.data.byId.equipments[inst?.baseId||eq]?.tier||1;}catch(e){}
   const wc=tierColors[Math.min(4,Math.floor((weaponTier-1)/2))];
+  const imgs=(cv.dataset.enemies||'').split(',').filter(Boolean).map(id=>{const im=new Image();im.src=`assets/enemies/${id}.webp`;return im;});
   let t0=performance.now();
   const draw=(now)=>{
     if(!document.contains(cv)||document.visibilityState!=='visible') return;
-    const W=cv.width=cv.clientWidth||320,H=cv.height=110; const t=(now-t0)/1000;
+    const W=cv.width=(cv.clientWidth||320)*2,H=cv.height=340; ctx.scale(1,1); const t=(now-t0)/1000;
     const sky=skies[ch-1]; ctx.fillStyle=sky[0];ctx.fillRect(0,0,W,H*0.6);ctx.fillStyle=sky[1];ctx.fillRect(0,H*0.6,W,H*0.4);
     if(boss){ctx.fillStyle='rgba(120,18,28,0.4)';ctx.fillRect(0,0,W,H);}
     ctx.fillStyle='rgba(0,0,0,0.45)';
@@ -722,13 +723,14 @@ function startDiorama(){
     for(let i=0;i<20;i++){const x=((i*37-t*70)%W+W)%W;ctx.fillRect(x,H-12,10,2);}
     // boss silhouette
     if(boss){ctx.fillStyle='rgba(22,7,10,0.65)';ctx.beginPath();ctx.arc(W*0.8,H*0.45,34,0,7);ctx.fill();ctx.fillRect(W*0.8-8,H*0.45,16,42);}
+    imgs.forEach((im,i)=>{if(im.complete&&im.naturalWidth){const iw=110-i*18, x=((W-(t*(18+i*7)+i*W/3)%(W+160))%(W+160))-80; ctx.globalAlpha=0.9-i*0.18; ctx.drawImage(im,x,H-18-iw,iw,iw); ctx.globalAlpha=1;}});
     // walker
-    const x=W*0.25,y=H-42+Math.abs(Math.sin(t*6))*2, leg=Math.sin(t*10)>0?3:-3;
-    ctx.fillStyle='rgba(0,0,0,0.38)';ctx.fillRect(x-8,H-16,22,3);
-    ctx.fillStyle='#f2c9a0';ctx.fillRect(x,y,8,8);
-    ctx.fillStyle=jobColors[cv.dataset.job]||'#60a5fa';ctx.fillRect(x-2,y+8,12,14);
-    ctx.fillStyle='#111827';ctx.fillRect(x+leg,y+22,4,8);ctx.fillRect(x+6-leg,y+22,4,8);
-    ctx.strokeStyle=wc;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x+10,y+12);ctx.lineTo(x+24,y+4);ctx.stroke();
+    const x=W*0.25,y=H-118+Math.abs(Math.sin(t*6))*4, leg=Math.sin(t*10)>0?8:-8;
+    ctx.fillStyle='rgba(0,0,0,0.38)';ctx.fillRect(x-20,H-34,56,6);
+    ctx.fillStyle='#f2c9a0';ctx.fillRect(x,y,22,22);
+    ctx.fillStyle=jobColors[cv.dataset.job]||'#60a5fa';ctx.fillRect(x-6,y+22,34,40);
+    ctx.fillStyle='#111827';ctx.fillRect(x+leg,y+62,10,24);ctx.fillRect(x+14-leg,y+62,10,24);
+    ctx.strokeStyle=wc;ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(x+26,y+34);ctx.lineTo(x+66,y+10);ctx.stroke();
     ctx.fillStyle='rgba(255,255,255,0.7)';
     for(let i=0;i<10;i++){ctx.fillRect((i*53+t*20)%W,(i*29+t*12)%H,2,2);}
     dioramaRaf=requestAnimationFrame(draw);

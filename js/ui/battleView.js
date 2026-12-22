@@ -320,11 +320,11 @@ function renderExpeditionSelect(app) {
       <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between">
         <strong>ポーチ準備 <span class="num">${p.pouch.length} / ${getPouchCapacity(p)}</span></strong>
         <span><button type="button" class="btn is-sm is-primary" data-action="pouch-restock">一括補充</button>
-        ${data.consumables.some(c=>{const t=(p.pouchPreset||[]).filter(id=>id===c.id).length; const cur=p.pouch.filter(id=>id===c.id).length; const box=(p.consumables[c.id]||0)-cur; return t>cur && box < t-cur;}) ? '<button type="button" class="btn is-sm" style="border-color:#f59e0b" data-action="goto-shop">道具屋へ</button>' : ''}
+        ${data.consumables.some(c=>{const t=(p.pouchPreset||{})[c.id]||0; const cur=p.pouch.filter(id=>id===c.id).length; const box=(p.consumables[c.id]||0)-cur; return t>cur && box < t-cur;}) ? '<button type="button" class="btn is-sm" style="border-color:#f59e0b" data-action="goto-shop">道具屋へ</button>' : ''}
         <button type="button" class="btn is-sm" data-action="goto-equip">装備・武具</button></span>
       </div>
       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:6px;margin-top:8px">
-      ${data.consumables.map(c=>{const cur=p.pouch.filter(id=>id===c.id).length; const box=(p.consumables[c.id]||0)-cur; const target=(p.pouchPreset||[]).filter(id=>id===c.id).length; return `<div style="background:#1b2332;border-left:2px solid ${cur?'#60a5fa':target>cur&&!box?'#b91c1c':'#334155'};padding:6px"><div>${esc(c.name)}</div><div class="num" style="font-size:12px">ポーチ ${cur} ／ 箱 ${box}${target>cur?` ／ 不足 ${target-cur}`:''}</div><button type="button" class="btn is-sm" data-action="pouch-move-out" data-id="${c.id}" data-qty="1" ${cur?'':'disabled'}>-</button> <button type="button" class="btn is-sm" data-action="pouch-move-in" data-id="${c.id}" data-qty="1" ${box>0&&p.pouch.length<getPouchCapacity(p)?'':'disabled'}>+</button></div>`;}).join("")}
+      ${data.consumables.map(c=>{const cur=p.pouch.filter(id=>id===c.id).length; const box=(p.consumables[c.id]||0)-cur; const target=(p.pouchPreset||{})[c.id]||0; return `<div style="background:#1b2332;border-left:2px solid ${cur?'#60a5fa':target>cur&&!box?'#b91c1c':'#334155'};padding:6px"><div>${esc(c.name)}</div><div class="num" style="font-size:12px">ポーチ ${cur} ／ 箱 ${box}${target>cur?` ／ 不足 ${target-cur}`:''}</div><button type="button" class="btn is-sm" data-action="pouch-move-out" data-id="${c.id}" data-qty="1" ${cur?'':'disabled'}>-</button> <button type="button" class="btn is-sm" data-action="pouch-move-in" data-id="${c.id}" data-qty="1" ${box>0&&p.pouch.length<getPouchCapacity(p)?'':'disabled'}>+</button></div>`;}).join("")}
       </div>
     </div>
   `;

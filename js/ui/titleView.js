@@ -152,8 +152,11 @@ export function renderCreateScreen(app) {
             <span>2. 継ぎ接ぐ道を選ぶ（2つ・各上限60SP）</span>
             <span class="num">${c.subLineIds.length}／2 選択中</span>
           </div>
+          <div class="btn-row" style="margin-bottom:6px;">
+            ${[["all","すべて"],["tactic","戦術系"],["mastery","ステ特化（極意）"]].map(([k,label])=>`<button class="btn is-sm ${(app.subFilter||"all")===k?"is-primary":""}" data-action="set-sub-filter" data-filter="${k}">${label}</button>`).join("")}
+          </div>
           <div class="grid-3">
-            ${data.subLines
+            ${data.subLines.filter((sub)=>(app.subFilter||"all")==="all"||((app.subFilter==="mastery")===sub.id.startsWith("sub_mastery_")))
               .map((sub) => {
                 const sel = c.subLineIds.includes(sub.id);
                 return `

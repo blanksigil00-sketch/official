@@ -1774,5 +1774,461 @@
         "skillId": "sk_sub_thousand_strikes"
       }
     ]
+  },
+  {
+    "id": "sub_mastery_hp",
+    "category": "sub",
+    "name": "生命の極意",
+    "role": "最大HPのみ上昇",
+    "maxSp": 60,
+    "nodes": [
+      {
+        "reqSp": 5,
+        "kind": "stat",
+        "label": "HP+8",
+        "stats": {
+          "maxHp": 8
+        }
+      },
+      {
+        "reqSp": 12,
+        "kind": "stat",
+        "label": "HP+10",
+        "stats": {
+          "maxHp": 10
+        }
+      },
+      {
+        "reqSp": 20,
+        "kind": "stat",
+        "label": "HP+12",
+        "stats": {
+          "maxHp": 12
+        }
+      },
+      {
+        "reqSp": 28,
+        "kind": "stat",
+        "label": "HP+16",
+        "stats": {
+          "maxHp": 16
+        }
+      },
+      {
+        "reqSp": 38,
+        "kind": "stat",
+        "label": "HP+20",
+        "stats": {
+          "maxHp": 20
+        }
+      },
+      {
+        "reqSp": 60,
+        "kind": "stat",
+        "label": "HP+24",
+        "stats": {
+          "maxHp": 24
+        }
+      }
+    ]
+  },
+  {
+    "id": "sub_mastery_mp",
+    "category": "sub",
+    "name": "精神の極意",
+    "role": "最大MPのみ上昇",
+    "maxSp": 60,
+    "nodes": [
+      {
+        "reqSp": 5,
+        "kind": "stat",
+        "label": "MP+4",
+        "stats": {
+          "maxMp": 4
+        }
+      },
+      {
+        "reqSp": 12,
+        "kind": "stat",
+        "label": "MP+5",
+        "stats": {
+          "maxMp": 5
+        }
+      },
+      {
+        "reqSp": 20,
+        "kind": "stat",
+        "label": "MP+6",
+        "stats": {
+          "maxMp": 6
+        }
+      },
+      {
+        "reqSp": 28,
+        "kind": "stat",
+        "label": "MP+8",
+        "stats": {
+          "maxMp": 8
+        }
+      },
+      {
+        "reqSp": 38,
+        "kind": "stat",
+        "label": "MP+10",
+        "stats": {
+          "maxMp": 10
+        }
+      },
+      {
+        "reqSp": 60,
+        "kind": "stat",
+        "label": "MP+12",
+        "stats": {
+          "maxMp": 12
+        }
+      }
+    ]
+  },
+  {
+    "id": "sub_mastery_atk",
+    "category": "sub",
+    "name": "剛力の極意",
+    "role": "ATKのみ上昇",
+    "maxSp": 60,
+    "nodes": [
+      {
+        "reqSp": 5,
+        "kind": "stat",
+        "label": "ATK+3",
+        "stats": {
+          "atk": 3
+        }
+      },
+      {
+        "reqSp": 12,
+        "kind": "stat",
+        "label": "ATK+4",
+        "stats": {
+          "atk": 4
+        }
+      },
+      {
+        "reqSp": 20,
+        "kind": "stat",
+        "label": "ATK+5",
+        "stats": {
+          "atk": 5
+        }
+      },
+      {
+        "reqSp": 28,
+        "kind": "stat",
+        "label": "ATK+6",
+        "stats": {
+          "atk": 6
+        }
+      },
+      {
+        "reqSp": 38,
+        "kind": "stat",
+        "label": "ATK+7",
+        "stats": {
+          "atk": 7
+        }
+      },
+      {
+        "reqSp": 60,
+        "kind": "stat",
+        "label": "ATK+7",
+        "stats": {
+          "atk": 7
+        }
+      }
+    ]
+  },
+  {
+    "id": "sub_mastery_def",
+    "category": "sub",
+    "name": "堅躯の極意",
+    "role": "DEFのみ上昇",
+    "maxSp": 60,
+    "nodes": [
+      {
+        "reqSp": 5,
+        "kind": "stat",
+        "label": "DEF+3",
+        "stats": {
+          "def": 3
+        }
+      },
+      {
+        "reqSp": 12,
+        "kind": "stat",
+        "label": "DEF+3",
+        "stats": {
+          "def": 3
+        }
+      },
+      {
+        "reqSp": 20,
+        "kind": "stat",
+        "label": "DEF+4",
+        "stats": {
+          "def": 4
+        }
+      },
+      {
+        "reqSp": 28,
+        "kind": "stat",
+        "label": "DEF+5",
+        "stats": {
+          "def": 5
+        }
+      },
+      {
+        "reqSp": 38,
+        "kind": "stat",
+        "label": "DEF+6",
+        "stats": {
+          "def": 6
+        }
+      },
+      {
+        "reqSp": 60,
+        "kind": "stat",
+        "label": "DEF+7",
+        "stats": {
+          "def": 7
+        }
+      }
+    ]
+  },
+  {
+    "id": "sub_mastery_mag",
+    "category": "sub",
+    "name": "魔導の極意",
+    "role": "MAGのみ上昇",
+    "maxSp": 60,
+    "nodes": [
+      {
+        "reqSp": 5,
+        "kind": "stat",
+        "label": "MAG+3",
+        "stats": {
+          "mag": 3
+        }
+      },
+      {
+        "reqSp": 12,
+        "kind": "stat",
+        "label": "MAG+4",
+        "stats": {
+          "mag": 4
+        }
+      },
+      {
+        "reqSp": 20,
+        "kind": "stat",
+        "label": "MAG+5",
+        "stats": {
+          "mag": 5
+        }
+      },
+      {
+        "reqSp": 28,
+        "kind": "stat",
+        "label": "MAG+6",
+        "stats": {
+          "mag": 6
+        }
+      },
+      {
+        "reqSp": 38,
+        "kind": "stat",
+        "label": "MAG+7",
+        "stats": {
+          "mag": 7
+        }
+      },
+      {
+        "reqSp": 60,
+        "kind": "stat",
+        "label": "MAG+7",
+        "stats": {
+          "mag": 7
+        }
+      }
+    ]
+  },
+  {
+    "id": "sub_mastery_tec",
+    "category": "sub",
+    "name": "技量の極意",
+    "role": "TECのみ上昇",
+    "maxSp": 60,
+    "nodes": [
+      {
+        "reqSp": 5,
+        "kind": "stat",
+        "label": "TEC+3",
+        "stats": {
+          "tec": 3
+        }
+      },
+      {
+        "reqSp": 12,
+        "kind": "stat",
+        "label": "TEC+4",
+        "stats": {
+          "tec": 4
+        }
+      },
+      {
+        "reqSp": 20,
+        "kind": "stat",
+        "label": "TEC+5",
+        "stats": {
+          "tec": 5
+        }
+      },
+      {
+        "reqSp": 28,
+        "kind": "stat",
+        "label": "TEC+6",
+        "stats": {
+          "tec": 6
+        }
+      },
+      {
+        "reqSp": 38,
+        "kind": "stat",
+        "label": "TEC+8",
+        "stats": {
+          "tec": 8
+        }
+      },
+      {
+        "reqSp": 60,
+        "kind": "stat",
+        "label": "TEC+8",
+        "stats": {
+          "tec": 8
+        }
+      }
+    ]
+  },
+  {
+    "id": "sub_mastery_spd",
+    "category": "sub",
+    "name": "疾風の極意",
+    "role": "SPDのみ上昇",
+    "maxSp": 60,
+    "nodes": [
+      {
+        "reqSp": 5,
+        "kind": "stat",
+        "label": "SPD+2",
+        "stats": {
+          "spd": 2
+        }
+      },
+      {
+        "reqSp": 12,
+        "kind": "stat",
+        "label": "SPD+2",
+        "stats": {
+          "spd": 2
+        }
+      },
+      {
+        "reqSp": 20,
+        "kind": "stat",
+        "label": "SPD+3",
+        "stats": {
+          "spd": 3
+        }
+      },
+      {
+        "reqSp": 28,
+        "kind": "stat",
+        "label": "SPD+4",
+        "stats": {
+          "spd": 4
+        }
+      },
+      {
+        "reqSp": 38,
+        "kind": "stat",
+        "label": "SPD+4",
+        "stats": {
+          "spd": 4
+        }
+      },
+      {
+        "reqSp": 60,
+        "kind": "stat",
+        "label": "SPD+5",
+        "stats": {
+          "spd": 5
+        }
+      }
+    ]
+  },
+  {
+    "id": "sub_mastery_luk",
+    "category": "sub",
+    "name": "幸運の極意",
+    "role": "LUKのみ上昇",
+    "maxSp": 60,
+    "nodes": [
+      {
+        "reqSp": 5,
+        "kind": "stat",
+        "label": "LUK+3",
+        "stats": {
+          "luk": 3
+        }
+      },
+      {
+        "reqSp": 12,
+        "kind": "stat",
+        "label": "LUK+4",
+        "stats": {
+          "luk": 4
+        }
+      },
+      {
+        "reqSp": 20,
+        "kind": "stat",
+        "label": "LUK+5",
+        "stats": {
+          "luk": 5
+        }
+      },
+      {
+        "reqSp": 28,
+        "kind": "stat",
+        "label": "LUK+5",
+        "stats": {
+          "luk": 5
+        }
+      },
+      {
+        "reqSp": 38,
+        "kind": "stat",
+        "label": "LUK+6",
+        "stats": {
+          "luk": 6
+        }
+      },
+      {
+        "reqSp": 60,
+        "kind": "stat",
+        "label": "LUK+7",
+        "stats": {
+          "luk": 7
+        }
+      }
+    ]
   }
 ]

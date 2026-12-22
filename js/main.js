@@ -1287,6 +1287,7 @@ function handleAction(el) {
     render(false);
     return;
   }
+  if (act === "set-sub-filter") { app.subFilter = el.dataset.filter; render(false); return; }
   if (act === "toggle-sub-line") {
     const id = el.dataset.id;
     const list = app.createForm.subLineIds;

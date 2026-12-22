@@ -188,7 +188,7 @@ export function renderApp(root, app) {
     <div class="app-shell">
       <header class="top-header">
         <div class="header-left">
-          <span class="header-brand">白紙の刻印</span>
+          <span class="header-brand"><span style="color:#f0f4f8">白紙</span><span style="color:#cbd5e1">の</span><span style="color:#c49a52">刻印</span></span>
           <button class="header-name-btn" data-action="open-rename" title="名前を変更する">${esc(p.name)}</button>
           <span class="tag is-strong">${esc(job?.name || "")}</span>
           <span class="num">Lv.${p.lv}</span>

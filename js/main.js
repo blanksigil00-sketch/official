@@ -2101,6 +2101,9 @@ window.addEventListener("keydown", (e) => {
     }
     return;
   }
+  if ((e.key === "Enter" || e.key === " " || key === "z") && app.expedition?.mode === "treasure" && !app.helpOpen) {
+    e.preventDefault(); handleAction({ dataset: { action: document.querySelector('[data-action="open-treasure"]') ? "open-treasure" : "exp-next-step" } }); return;
+  }
   if ((e.key === "Enter" || e.key === " " || key === "z") && !app.helpOpen && !app.battleGrowthOpen && !app.battleModal && document.querySelector('[data-action="exp-next-step"]') && !(app.battle && (app.battle.phase === "victory" || app.battle.phase === "defeat"))) {
     e.preventDefault(); handleAction({ dataset: { action: "exp-next-step" } }); return;
   }

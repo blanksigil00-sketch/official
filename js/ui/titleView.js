@@ -20,7 +20,7 @@ export function renderHomeScreen(app) {
       <div class="panel title-hero home-hero">
         <div class="home-emblem">${renderVisualSlot("blank_sigil", "vs-lg")}</div>
         <div class="title-kicker home-kicker">刻印なき凡人の解体譚</div>
-        <h1 class="title-main home-title">白紙の刻印</h1>
+        <h1 class="title-main home-title"><span style="color:#f0f4f8">白紙</span><span style="color:#cbd5e1">の</span><span style="color:#c49a52">刻印</span></h1>
         <div class="home-subtitle">BLANK SIGIL</div>
         <p class="title-catch home-catch">魔神王に支配され、抑圧された世界で――刻印なき凡人が、理不尽を解体する。</p>
         <div class="home-actions">
@@ -45,7 +45,7 @@ export function renderSelectScreen(app) {
           ${renderVisualSlot("blank_sigil", "vs-lg")}
           <div style="flex:1; min-width:220px;">
             <div class="title-kicker">記録の選択</div>
-            <h1 class="title-main">白紙の刻印 — BLANK SIGIL</h1>
+            <h1 class="title-main"><span style="color:#f0f4f8">白紙</span><span style="color:#cbd5e1">の</span><span style="color:#c49a52">刻印</span> — <span style="color:#f0f4f8">BLANK</span> <span style="color:#c49a52">SIGIL</span></h1>
             <p class="title-catch">再開する記録を選ぶか、白紙を新たに登録する。</p>
           </div>
           <div class="btn-row">${renderMuteButton(app)}</div>

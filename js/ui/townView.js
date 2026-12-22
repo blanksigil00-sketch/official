@@ -177,7 +177,7 @@ function renderDinerView(app, seg) {
     return `
       <div class="card ${isOrdered ? "is-selected" : ""}">
         <div class="panel-head">
-          <span><strong>${esc(meal.name)}</strong>${isOrdered ? ` <span class="tag is-hp">注文済み</span>` : ""}</span>
+          <span><svg width="32" height="32" viewBox="0 0 8 8" shape-rendering="crispEdges" style="vertical-align:middle"><rect x="1" y="5" width="6" height="2" fill="#cbd5e1"/><rect x="2" y="3" width="4" height="2" fill="#ef4444"/><rect x="3" y="2" width="2" height="1" fill="#f5c542"/></svg> <strong>${esc(meal.name)}</strong>${isOrdered ? ` <span class="tag is-hp">注文済み</span>` : ""}</span>
           <span class="num c-warn" style="font-weight:700;">${meal.price}G</span>
         </div>
         <div style="font-size:12px; margin-bottom:6px;" class="muted">${esc(meal.desc)}（次の探索の間だけ有効）</div>

@@ -5,14 +5,14 @@
 
 const STORAGE_KEY = "blank_sigil_sound_v1";
 
-export function clampVolume(v, fallback = 100) {
+export function clampVolume(v, fallback = 150) {
   const n = Number(v);
   if (!Number.isFinite(n)) return fallback;
-  return Math.max(0, Math.min(100, Math.round(n)));
+  return Math.max(0, Math.min(200, Math.round(n)));
 }
 
 function loadSettings() {
-  const fallback = { bgm: true, se: true, bgmVolume: 100, seVolume: 100 };
+  const fallback = { bgm: true, se: true, bgmVolume: 150, seVolume: 150 };
   try {
     if (typeof localStorage === "undefined") return { ...fallback };
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -117,13 +117,25 @@ function ensureContext() {
   ctx = new AC();
 
   const comp = ctx.createDynamicsCompressor();
-  comp.threshold.value = -18;
-  comp.ratio.value = 6;
-  comp.connect(ctx.destination);
+  comp.threshold.value = -14;
+  comp.knee.value = 10;
+  comp.ratio.value = 8;
+  comp.attack.value = 0.003;
+  comp.release.value = 0.15;
+
+  const hp = ctx.createBiquadFilter();
+  hp.type = "highpass"; hp.frequency.value = 120; hp.Q.value = 0.7;
+  const presence = ctx.createBiquadFilter();
+  presence.type = "peaking"; presence.frequency.value = 2000; presence.Q.value = 1.0;
+  const isCoarse = typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)").matches;
+  presence.gain.value = isCoarse ? 3.2 : 1.5;
 
   masterGain = ctx.createGain();
-  masterGain.gain.value = 0.9;
-  masterGain.connect(comp);
+  masterGain.gain.value = isCoarse ? 2.3 : 1.8;
+  masterGain.connect(hp);
+  hp.connect(presence);
+  presence.connect(comp);
+  comp.connect(ctx.destination);
 
   bgmGain = ctx.createGain();
   bgmGain.gain.value = 0.0;
@@ -331,6 +343,26 @@ const SE_DEFS = {
       bgmGain.gain.setTargetAtTime(target * 0.37, now, 0.08);
       bgmGain.gain.setTargetAtTime(target, now + 1.1, 0.3);
     }
+  },
+  defeat() {
+    // 刻印が砕け意識が落ちる：衝撃＋亀裂ノイズ＋暗い下降和音＋BGMダッキング
+    tone({ freq: 190, freqEnd: 65, type: "triangle", dur: 0.22, gain: 0.3 });
+    [0, 0.05, 0.11].forEach((at) => noise({ at, dur: 0.07, gain: 0.12, type: "bandpass", freq: 2200, q: 1.5 }));
+    [62, 61, 57, 56].forEach((m, i) => {
+      tone({ freq: midiHz(m), type: "sawtooth", at: 0.12 + i * 0.2, dur: i === 3 ? 0.9 : 0.45, gain: 0.07 });
+      tone({ freq: midiHz(m), type: "triangle", at: 0.12 + i * 0.2, dur: i === 3 ? 0.9 : 0.45, gain: 0.1 });
+    });
+    if (bgmGain && ctx) {
+      const target = bgmBaseTarget * (settings.bgmVolume / 100);
+      const now = ctx.currentTime;
+      bgmGain.gain.cancelScheduledValues(now);
+      bgmGain.gain.setTargetAtTime(target * 0.12, now, 0.3);
+      bgmGain.gain.setTargetAtTime(target, now + 1.8, 0.4);
+    }
+  },
+  enemy_down() {
+    noise({ dur: 0.35, gain: 0.1, type: "highpass", freq: 1400 });
+    tone({ freq: 260, freqEnd: 110, type: "triangle", dur: 0.4, gain: 0.16 });
   },
   levelup() {
     [57, 60, 64, 69, 72, 76].forEach((m, i) =>

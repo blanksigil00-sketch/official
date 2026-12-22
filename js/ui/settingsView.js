@@ -4,14 +4,14 @@ import { esc } from "./common.js";
 // 設定タブ：サウンド・プレイ／表示・キャラクター／セーブ管理・デバッグを集約する。
 export function renderSettingsView(app) {
   const p = app.player;
-  const snd = app.sound || { bgm: true, se: true, bgmVolume: 100, seVolume: 100 };
+  const snd = app.sound || { bgm: true, se: true, bgmVolume: 150, seVolume: 150 };
   const speed = normalizeBattleSpeed(app.battleSpeed);
 
   const volumeRow = (kind, label, enabled, volume) => `
     <div class="settings-row">
       <span class="settings-row-label">${label}</span>
       <button class="btn is-sm ${enabled ? "is-primary" : ""}" data-action="toggle-${kind}">${enabled ? "入" : "切"}</button>
-      <input class="settings-slider" type="range" min="0" max="100" step="1" value="${volume}"
+      <input class="settings-slider" type="range" min="0" max="200" step="1" value="${volume}"
              data-volume="${kind}" aria-label="${label}音量" ${enabled ? "" : "disabled"} />
       <span class="num settings-volume-num" id="volume-num-${kind}">${volume}%</span>
     </div>`;
@@ -20,8 +20,8 @@ export function renderSettingsView(app) {
     <div class="settings-screen">
       <section class="panel">
         <div class="panel-head"><span>音の設定</span></div>
-        ${volumeRow("bgm", "BGM", snd.bgm, snd.bgmVolume ?? 100)}
-        ${volumeRow("se", "効果音", snd.se, snd.seVolume ?? 100)}
+        ${volumeRow("bgm", "BGM", snd.bgm, snd.bgmVolume ?? 150)}
+        ${volumeRow("se", "効果音", snd.se, snd.seVolume ?? 150)}
         <p class="muted settings-note">音量はその場で反映され、次回起動時も保持される。</p>
       </section>
 

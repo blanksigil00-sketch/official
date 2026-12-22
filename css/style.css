@@ -2744,3 +2744,9 @@ button.map-row:hover, button.map-row:focus-visible { background: rgba(201, 162, 
 .battle-stage { background: radial-gradient(ellipse at 50% 30%, rgba(96,165,250,.28), rgba(30,41,59,.55) 55%, rgba(15,23,42,.85)), linear-gradient(180deg,#334155,#1e293b 60%,#0f172a) !important; }
 .battle-stage.is-boss-stage { background: radial-gradient(ellipse at 50% 30%, rgba(239,68,68,.32), rgba(69,10,10,.55) 55%, rgba(15,23,42,.9)), linear-gradient(180deg,#450a0a,#1e293b 65%,#0f172a) !important; }
 .enemy-visual .enemy-sprite { filter: none; background: transparent; }
+
+.enemy-visual, .enemy-visual-wrap, .stage-center-visual { background: transparent !important; border: none; box-shadow: none; }
+@media (min-width: 641px) {
+  .battle-screen .cmd-btn, .battle-screen .skill-btn { min-height: 44px; line-height: 1.3; white-space: normal; overflow: visible; }
+  .enemy-hud-name, .intent-badge { white-space: normal; overflow: visible; }
+}

@@ -365,10 +365,19 @@ const SE_DEFS = {
     tone({ freq: 260, freqEnd: 110, type: "triangle", dur: 0.4, gain: 0.16 });
   },
   levelup() {
-    [57, 60, 64, 69, 72, 76].forEach((m, i) =>
-      tone({ freq: midiHz(m), type: "triangle", at: i * 0.07, dur: 0.3, gain: 0.075 })
-    );
-    noise({ at: 0.35, dur: 0.3, gain: 0.03, type: "highpass", freq: 6000 });
+    // 刻印ファンファーレ: 2声駆け上がり→着地和音＋ベル倍音、約1.6秒
+    const notes = [[62,0],[66,.12],[69,.24],[71,.38],[74,.55]];
+    notes.forEach(([m,at]) => {
+      tone({ freq: midiHz(m), type: "triangle", at, dur: 0.5, gain: 0.09 });
+      tone({ freq: midiHz(m-12), type: "sawtooth", at, dur: 0.45, gain: 0.025 });
+    });
+    [74,78,81].forEach(m => tone({ freq: midiHz(m), type: "triangle", at: 0.55, dur: 0.9, gain: 0.07 }));
+    [2093,2637,3520].forEach((f,i) => tone({ freq: f, type: "sine", at: 0.6+i*0.05, dur: 0.8, gain: 0.035 }));
+    if (bgmGain && ctx) {
+      const target = bgmBaseTarget * (settings.bgmVolume / 100);
+      bgmGain.gain.setTargetAtTime(target * 0.35, ctx.currentTime, 0.05);
+      bgmGain.gain.setTargetAtTime(target, ctx.currentTime + 1.6, 0.3);
+    }
   },
 };
 

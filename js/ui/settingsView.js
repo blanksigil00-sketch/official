@@ -62,7 +62,6 @@ export function renderSettingsView(app) {
           <span class="settings-row-label">セーブコード</span>
           <button class="btn is-sm" data-action="export-save">出力する</button>
           <button class="btn is-sm is-primary" data-action="copy-save-code">コピーする</button>
-          <button class="btn is-sm" data-action="back-title">タイトルへ戻る</button>
         </div>
         <textarea class="textarea" id="settings-save-code" readonly
                   placeholder="「出力する」でここにセーブコードが表示される。コピーが使えない環境では、ここを選んで手でコピーできる。">${esc(app.exportedCode || "")}</textarea>

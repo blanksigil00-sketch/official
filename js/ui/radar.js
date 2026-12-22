@@ -2,8 +2,8 @@ export function radarSvg(stats, size = 200) {
   const keys = ["atk","def","mag","tec","spd","luk"];
   const labels = ["攻撃","防御","魔力","技","速","運"];
   const vals = keys.map(k => Math.max(0, stats[k] || 0));
-  const max = Math.max(25, Math.max(...vals) * 1.15);
-  const c = 110, r = 78;
+  const max = Math.max(30, Math.ceil((Math.max(...vals,1) * 1.15) / 10) * 10);
+  const c = 110, r = 66;
   const pt = (i, f) => { const a = -Math.PI/2 + i*Math.PI/3; return [c + Math.cos(a)*r*f, c + Math.sin(a)*r*f]; };
   const poly = f => keys.map((_,i)=>pt(i,f).map(n=>n.toFixed(1)).join(",")).join(" ");
   const dataPoly = keys.map((_,i)=>pt(i, Math.min(1, vals[i]/max)).map(n=>n.toFixed(1)).join(",")).join(" ");

@@ -367,7 +367,7 @@ function renderTreasureView(app) {
         <p class="muted" style="font-size:12px;">すべて未確定戦利品に入った。拠点へ帰還・踏破で確定する。</p>
       </div>
       <div class="btn-row" style="justify-content:center; margin-top:10px;">
-        <button class="btn is-primary" data-action="exp-next-step">次の区画へ進む</button>
+        <button class="btn is-primary" data-action="exp-next-step">次の区画へ進む [Enter]</button>
         <button class="btn" data-action="exp-retreat-safe">ここで拠点へ帰還（戦利品確定）</button>
       </div>`
     : `
@@ -411,7 +411,7 @@ function renderBranchNodeView(app) {
             : ""
         }
         <div class="btn-row" style="margin-top:10px;">
-          <button class="btn is-primary" data-action="exp-next-step">次の区画へ進む</button>
+          <button class="btn is-primary" data-action="exp-next-step">次の区画へ進む [Enter]</button>
           <button class="btn" data-action="exp-retreat-safe">ここで拠点へ帰還（戦利品確定）</button>
         </div>
       </div>
@@ -610,7 +610,7 @@ function renderCombatView(app) {
           </div>
         </div>
         <div class="battle-result-actions">
-          ${res.leveledUp.length && !exp.isTraining && (calcFreeAp(p) > 0 || calcFreeSp(p) > 0) ? `<button class="btn is-primary" data-action="battle-growth-open">今すぐ割り振る（LvUP）</button>` : ""}
+          ${res.leveledUp.length && !app.lvUpPromptDone && !exp.isTraining && (calcFreeAp(p) > 0 || calcFreeSp(p) > 0) ? `<button class="btn is-primary" data-action="battle-growth-open">今すぐ割り振る（LvUP）</button>` : ""}
           <button class="btn is-primary" data-action="exp-next-step">
             ${isLastStep ? "探索完了・戦利品確定 [Space]" : "次のステップへ進む [Space]"}
           </button>

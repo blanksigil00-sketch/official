@@ -940,7 +940,7 @@ function handleAction(el) {
     return;
   }
   if (act === "battle-growth-close") {
-    app.battleGrowthOpen = false;
+    app.battleGrowthOpen = false; app.lvUpPromptDone = true;
     if (app.battle && app.expedition) {
       const nb = computePlayerBuild(app.player, app.data, { meal: app.expedition.meal });
       const dHp = nb.stats.maxHp - app.battle.player.maxHp;
@@ -1447,7 +1447,7 @@ function handleAction(el) {
     playSe("heal");
     return;
   }
-  if (act === "exp-next-step") {
+  if (act === "exp-next-step") { app.lvUpPromptDone = false;
     if (!app.expedition || app.expedition.isTraining || app.battleAnimating) return;
     app.battleModal = null;
     app.expedition.stepIdx += 1;
@@ -2098,6 +2098,9 @@ window.addEventListener("keydown", (e) => {
       handleAction({ dataset: { action: acts[app.branchFocus || 0] } });
     }
     return;
+  }
+  if ((e.key === "Enter" || e.key === " " || key === "z") && !app.helpOpen && !app.battleGrowthOpen && !app.battleModal && document.querySelector('[data-action="exp-next-step"]') && !(app.battle && (app.battle.phase === "victory" || app.battle.phase === "defeat"))) {
+    e.preventDefault(); handleAction({ dataset: { action: "exp-next-step" } }); return;
   }
   if (app.battle) {
     if (app.tab !== "hunt") return;

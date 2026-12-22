@@ -422,20 +422,20 @@ function renderBranchNodeView(app) {
       <div class="panel-head"><span>分かれ道：${esc(step.label)} — 行動を選択</span></div>
       <p class="muted" style="margin-top:0;">${esc(step.desc || "進む前に行動を選択できます。")}</p>
       <div class="grid-3">
-        <div class="card branch-card branch-scavenge">
+        <div class="card branch-card branch-scavenge ${(app.branchFocus||0)===0?"is-kb-focus":""}">
           <div style="font-weight:700; margin-bottom:4px; color:var(--c-warn);">1. 廃材を漁る（採取）</div>
           <p class="muted" style="font-size:12px;">鍛冶素材・納品品を2〜3個回収する（回復なし）。装備は素材で鍛造して作る。</p>
-          <button class="btn is-primary" data-action="branch-scavenge">採取する</button>
+          <button class="btn is-primary" data-action="branch-scavenge"><span class="key-badge">[1]</span>採取する</button>
         </div>
-        <div class="card branch-card branch-camp">
+        <div class="card branch-card branch-camp ${(app.branchFocus||0)===1?"is-kb-focus":""}">
           <div style="font-weight:700; margin-bottom:4px; color:var(--c-hp);">2. 野営で息を整える（焚き火）</div>
-          <p class="muted" style="font-size:12px;">HP・MPを40%回復し、状態異常を全解除する。奥の強敵に備える安定択。</p>
-          <button class="btn" data-action="branch-camp">野営する</button>
+          <p class="muted" style="font-size:12px;">HP・MPを10%回復し、状態異常を全解除する。奥の強敵に備える安定択。</p>
+          <button class="btn" data-action="branch-camp"><span class="key-badge">[2]</span>野営する</button>
         </div>
-        <div class="card branch-card branch-retreat">
+        <div class="card branch-card branch-retreat ${(app.branchFocus||0)===2?"is-kb-focus":""}">
           <div style="font-weight:700; margin-bottom:4px; color:var(--c-shield);">3. 拠点へ帰還する（撤退）</div>
           <p class="muted" style="font-size:12px;">現在の未確定戦利品をすべて安全に持ち帰り、HP/MPを全回復して探索を終了する。</p>
-          <button class="btn" data-action="exp-retreat-safe">帰還して確定</button>
+          <button class="btn" data-action="exp-retreat-safe"><span class="key-badge">[3]</span>帰還して確定</button>
         </div>
       </div>
     </div>
@@ -701,17 +701,17 @@ function renderCombatView(app) {
           <button class="btn cmd-basic role-heal ${app.showItemMenu ? "is-primary" : ""}" data-action="toggle-item-menu" ${locked ? "disabled" : ""}>
             <span>[3] ポーチ道具 (残${exp.pouch.length})</span><span class="cmd-sub">右デッキで選択</span>
           </button>
-          ${renderSpeedButton(app, "cmd-basic")}
-          ${exp.isTraining
-            ? `<button class="btn cmd-basic is-danger" data-action="training-end">
-                 <span>訓練終了</span><span class="cmd-sub">街へ戻る（状態復元）</span>
-               </button>`
-            : `<button class="btn cmd-basic is-danger" data-action="exp-retreat-safe" ${locked ? "disabled" : ""}>
-                 <span>撤退</span><span class="cmd-sub">戦利品を持ち帰る</span>
-               </button>`}
         </div>
         <div class="skill-deck">${rightBlock}</div>
-        ${renderJustParryGuide(app, b)}
+        <div class="battle-aux-col">
+          ${renderSpeedButton(app, "aux-btn")}
+          <button class="btn aux-btn" data-action="open-battle-modal" data-modal="log">詳細ログ</button>
+          <button class="btn aux-btn" data-action="open-battle-modal" data-modal="analysis">敵解析・泥</button>
+          ${exp.isTraining
+            ? `<button class="btn aux-btn is-danger" data-action="training-end">訓練終了</button>`
+            : `<button class="btn aux-btn is-danger" data-action="exp-retreat-confirm" ${locked ? "disabled" : ""}>撤退</button>`}
+          ${app.justParry ? `<div class="parry-tap-guide">タップでパリィ！</div>` : ""}
+        </div>
       </div>`;
   }
 
@@ -740,11 +740,6 @@ function renderCombatView(app) {
           </div>
           <div class="bar-track is-lg"><div class="bar-fill is-enemy" style="width:${eHpPct}%"></div></div>
           ${armorHtml}
-        </div>
-        <div class="stage-tools">
-          ${renderSpeedButton(app, "is-sm stage-tool-btn")}
-          <button class="btn is-sm stage-tool-btn" data-action="open-battle-modal" data-modal="log">詳細ログ</button>
-          <button class="btn is-sm stage-tool-btn" data-action="open-battle-modal" data-modal="analysis">敵解析・泥</button>
         </div>
       </div>
       <div class="enemy-status-band">

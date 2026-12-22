@@ -734,6 +734,8 @@ function enterCurrentExpeditionStep() {
       "「{{name}}、ここが分かれ道だ。採取で素材を漁るか、野営でHP・MPを40%回復するか、戦利品を持って帰還するか選べ。全滅すると未確定の戦利品の半分を失う。引き際も腕のうちだぜ」"
     );
     exp.mode = "branch";
+    app.branchShownAt = performance.now();
+    app.branchFocus = 0;
     exp.branchResult = null;
     app.battle = null;
     persist();
@@ -1412,14 +1414,14 @@ function handleAction(el) {
     return;
   }
   if (act === "branch-scavenge") {
-    if (!app.expedition) return;
+    if (!app.expedition || performance.now() - (app.branchShownAt || 0) < 280) return;
     executeBranchScavenge(app.expedition, app.player, app.data);
     persist();
     render(false);
     return;
   }
   if (act === "branch-camp") {
-    if (!app.expedition) return;
+    if (!app.expedition || performance.now() - (app.branchShownAt || 0) < 280) return;
     executeBranchCamp(app.expedition, app.player, app.data);
     persist();
     render(false);
@@ -1431,6 +1433,10 @@ function handleAction(el) {
     app.battleModal = null;
     app.expedition.stepIdx += 1;
     enterCurrentExpeditionStep();
+    return;
+  }
+  if (act === "exp-retreat-confirm") {
+    if (confirm("撤退しますか？（戦利品を持ち帰る）")) handleAction({ dataset: { action: "exp-retreat-safe" } });
     return;
   }
   if (act === "exp-retreat-safe") {
@@ -2038,6 +2044,22 @@ window.addEventListener("keydown", (e) => {
   if (app.equipSlotModal && e.key === "Escape") { app.equipSlotModal = null; render(false); return; }
   if (app.helpOpen && e.key === "Escape") { app.helpOpen = false; render(false); return; }
 
+  if (app.expedition?.mode === "branch" && !app.expedition.branchResult && !app.battle) {
+    if ([" ", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) e.preventDefault();
+    if (performance.now() - (app.branchShownAt || 0) < 280) return;
+    const acts = ["branch-scavenge", "branch-camp", "exp-retreat-safe"];
+    if (["1", "2", "3"].includes(e.key)) {
+      app.branchFocus = Number(e.key) - 1;
+      handleAction({ dataset: { action: acts[app.branchFocus] } });
+    } else if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+      app.branchFocus = ((app.branchFocus || 0) + 1) % 3; render(false);
+    } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+      app.branchFocus = ((app.branchFocus || 0) + 2) % 3; render(false);
+    } else if (e.key === "Enter" || e.key === " " || key === "z") {
+      handleAction({ dataset: { action: acts[app.branchFocus || 0] } });
+    }
+    return;
+  }
   if (app.battle) {
     if (app.tab !== "hunt") return;
     if ([" ", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Tab"].includes(e.key)) e.preventDefault();

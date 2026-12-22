@@ -2684,3 +2684,21 @@ button.map-row:hover, button.map-row:focus-visible { background: rgba(201, 162, 
 .battle-growth-modal [data-action="ap-reset"], .battle-growth-modal [data-action="sp-reset"] { display: none; }
 .key-badge { display: none; font-size: 10px; color: var(--ink-muted); }
 @media (min-width: 641px) and (hover: hover) { .key-badge { display: inline; } }
+
+/* 右端補助ボタン列（旧PARRY枠） */
+.battle-aux-col { display: flex; flex-direction: column; gap: 5px; min-height: 0; position: relative; z-index: 50; }
+.battle-aux-col .aux-btn { flex: 1; min-height: 36px; font-size: 12px; padding: 4px 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; }
+.battle-aux-col .speed-btn .cmd-sub { display: none; }
+.parry-tap-guide { text-align: center; font-size: 11px; font-weight: 800; color: var(--c-shield); border: 1px solid var(--c-shield); padding: 4px 2px; }
+.branch-card.is-kb-focus { outline: 2px solid var(--c-warn); outline-offset: -2px; }
+@media (max-width: 640px) {
+  .command-deck { grid-template-columns: minmax(0, 1fr) 76px; grid-template-rows: auto minmax(0, 1fr); }
+  .basic-commands { grid-column: 1; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: 40px; }
+  .skill-deck { grid-column: 1; }
+  .battle-aux-col { grid-column: 2; grid-row: 1 / span 2; }
+  .bar-track.is-lg { height: 7px; margin: 2px 0; }
+  .player-gauge .bar-track { height: 7px; }
+  .stage-center-visual .vs-enemy-stage { max-width: min(175px, 62vw); }
+  .skill-deck-grid .cmd-btn { min-height: 48px; height: auto; }
+  .branch-card .btn { min-height: 44px; }
+}

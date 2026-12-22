@@ -465,8 +465,8 @@ export function executeBranchCamp(exp, player, data) {
   const build = computePlayerBuild(player, data, { meal: exp.meal });
   exp.maxHp = build.stats.maxHp;
   exp.maxMp = build.stats.maxMp;
-  const healHp = Math.round(exp.maxHp * 0.40 * (1 + (build.effects.healMultBonus || 0)));
-  const healMp = Math.round(exp.maxMp * 0.40);
+  const healHp = Math.max(1, Math.round(exp.maxHp * 0.10 * (1 + (build.effects.healMultBonus || 0))));
+  const healMp = Math.max(1, Math.round(exp.maxMp * 0.10));
   exp.hp = Math.min(exp.maxHp, exp.hp + healHp);
   exp.mp = Math.min(exp.maxMp, exp.mp + healMp);
   exp.statuses = {};

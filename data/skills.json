@@ -132,7 +132,7 @@
     "armorBreak": 1,
     "defFixedDamage": 1.0,
     "defensiveWindowMult": 1.4,
-    "description": "自身の現在DEF分の防御無視ダメージ＋装甲-1。直前の敵ターンに被弾または防御・パリィしていれば威力1.4倍。"
+    "description": "敵の攻撃値分の防御無視ダメージ＋装甲-1。直前の敵ターンに被弾または防御・パリィしていれば威力1.4倍。"
   },
   {
     "id": "sk_hk_jguard",

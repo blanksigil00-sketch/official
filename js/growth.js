@@ -41,7 +41,7 @@ export const GROWTH_CONFIG = {
 // 装備強化（+1〜+5）：1段ごとに基礎ステータス+12%
 export const ENHANCE_MAX = 5;
 export const ENHANCE_RATE_PER_LV = 0.12;
-export const ENHANCE_GOLD_COSTS = [120, 240, 450, 800, 1400]; // index=現在の強化段階
+export const ENHANCE_GOLD_COSTS = [200, 530, 1260, 2240, 3920]; // index=現在の強化段階
 
 export function calcNeedExp(lv) {
   const raw = 35 + 15 * lv + 8 * lv * lv + 0.15 * lv * lv * lv;

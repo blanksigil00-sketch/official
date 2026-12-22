@@ -940,7 +940,7 @@ function handleAction(el) {
     return;
   }
   if (act === "battle-growth-close") {
-    app.battleGrowthOpen = false; app.lvUpPromptDone = true;
+    app.battleGrowthOpen = false; app.lvUpPromptDone = true; app.growthSnapshot = { allocAp: { ...app.player.allocAp } }; app.battleGrowthSnapshot = null;
     if (app.battle && app.expedition) {
       const nb = computePlayerBuild(app.player, app.data, { meal: app.expedition.meal });
       const dHp = nb.stats.maxHp - app.battle.player.maxHp;

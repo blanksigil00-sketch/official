@@ -13,7 +13,7 @@
   --line: rgba(148, 163, 184, 0.28);
   --line-strong: rgba(226, 232, 240, 0.42);
   --accent: #38bdf8;
-  --accent-2: #fbbf24;
+  --accent-2: #cbd5e1;
   --accent-glow: rgba(56, 189, 248, 0.25);
 
   --inv-bg: linear-gradient(135deg, #38bdf8 0%, #2563eb 100%);
@@ -25,7 +25,7 @@
   --c-danger: #f87171;
   --c-shield: #38bdf8;
   --c-bonus: #fde047;
-  --c-forge: #fb923c;
+  --c-forge: #ef4444;
   --c-epic: #c084fc;
 
   --r-common: #e2e8f0;
@@ -96,7 +96,7 @@ body[data-scene="board"] {
   --panel-bg: rgba(15, 36, 28, 0.92);
   --card-bg: rgba(24, 48, 38, 0.92);
   --accent: #34d399;
-  --accent-2: #fbbf24;
+  --accent-2: #cbd5e1;
   --accent-glow: rgba(52, 211, 153, 0.26);
   --line-strong: rgba(245, 198, 92, 0.50);
   --inv-bg: linear-gradient(135deg, #10b981 0%, #047857 100%);
@@ -2739,3 +2739,5 @@ button.map-row:hover, button.map-row:focus-visible { background: rgba(201, 162, 
 
 .battle-growth-modal [data-action="growth-confirm"], .battle-growth-modal [data-action="open-help-growth"] { display:none; }
 .battle-growth-body .growth-skills-pane { max-height:52dvh; overflow-y:auto; min-height:0; overscroll-behavior:contain; }
+
+.battle-growth-modal{height:min(86dvh,760px);display:flex;flex-direction:column;overflow:hidden}.battle-growth-body{flex:1 1 0;min-height:0;overflow:hidden}.battle-growth-body .growth-screen{height:100%;min-height:0}.battle-growth-body .growth-skills-pane{overflow-y:auto;min-height:0;overscroll-behavior:contain;scrollbar-gutter:stable}

@@ -173,7 +173,7 @@ export function calcAttack(attacker, defender, skill, opts = {}) {
 
   const s = skill.scaling || (isMag ? { mag: 1 } : { atk: 1 });
   const power = skill.defFixedDamage != null
-    ? attacker.def * skill.defFixedDamage
+    ? defender.atk * skill.defFixedDamage
     :
     attacker.atk * (s.atk || 0) +
     attacker.mag * (s.mag || 0) +

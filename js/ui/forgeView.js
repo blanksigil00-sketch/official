@@ -17,7 +17,7 @@ export function renderForgeView(app, townSegHtml) {
   const slotFilter = EQUIP_SLOTS.includes(app.forgeSlotFilter) ? app.forgeSlotFilter : "weapon";
   // 2段目：武器種サブタブ（武器選択時のみ）。"all" はすべて。
   const weaponTypeFilter = app.forgeWeaponTypeFilter || "all";
-  const craftableEquips = data.equipments.filter((eq) => eq.craftable !== false && eq.recipe);
+  const ownedIds = new Set((p.inventory||[]).map(it=>it.baseId)); const craftableEquips = data.equipments.filter((eq) => eq.craftable !== false && eq.recipe && !ownedIds.has(eq.id));
 
   // 武器種タブの件数は「表示対象レシピ」（作成可能のみトグル適用後）で数え、
   // 1件以上ある武器種だけを動的に出す（0件カテゴリは隠す。武器を足せば自動出現）。

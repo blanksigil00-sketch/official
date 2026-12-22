@@ -98,14 +98,14 @@ function renderGuildBoardView(app, seg) {
   const activeCount = Object.keys(p.quests.active || {}).length;
   const readyCount = data.quests.filter((q) => getQuestProgress(p, q).ready).length;
 
-  const cards = data.quests
+  const cards = [...data.quests].sort((a,b)=>{const sa=getQuestProgress(p,a),sb=getQuestProgress(p,b);const rank=s=>s.ready?0:s.isActive?1:(s.isCompleted&&!a.repeatable)?3:2;return rank(sa)-rank(sb);})
     .map((q) => {
       const st = getQuestProgress(p, q);
       const pct = Math.min(100, Math.round((st.current / st.required) * 100));
       const rw = q.rewards || {};
       const rankCls = q.rank >= 3 ? "rank-3" : q.rank === 2 ? "rank-2" : "rank-1";
       return `
-      <div class="notice-card ${rankCls} ${st.ready ? "is-ready" : ""} ${st.isActive ? "is-active" : ""}">
+      <div class="notice-card ${rankCls} ${st.ready ? "is-ready" : ""} ${st.isActive ? "is-active" : ""}" ${st.isCompleted && !q.repeatable && !st.isActive ? 'style="opacity:.55"' : ""}>
         <div class="notice-top">
           <span class="rank-stamp ${rankCls} num">依頼級 ${q.rank}</span>
           ${renderVisualSlot(q.icon || "enemy_hound", "vs-sm")}

@@ -32,11 +32,11 @@ export const JUST_PARRY_CONFIG = {
   bossSureHitWindowMs: 55, // ボス必中大技: |diff| <= 55ms でJUST
   justMitigation: 0.75, // JUST時の被ダメージ軽減（既存軽減と乗算）
   justMitigationCap: 0.9, // 既存軽減と合わせた合計軽減の上限
-  justCounterMult: 0.65, // 必中軽反撃の基礎倍率
+  justCounterMult: 0.35, // 必中軽反撃の基礎倍率
   justCounterScaling: { atk: 0.5, tec: 0.4 }, // 軽反撃の参照能力
   justMpRecover: 3,
   justArmorBreak: 1,
-  justStatusRateMult: 0.5, // その攻撃の状態異常付与率の倍率
+  justStatusRateMult: 1.0, // その攻撃の状態異常付与率の倍率
   counterHitMult: 2.0, // MISS（早押し）時の最終被ダメージ倍率
   postAttackInputLockMs: 220, // 着弾・解決後の入力吸収ロック（全画面タップオーバーレイ残置時間）
   hitStopMs: 100, // JUST成功時のヒットストップ

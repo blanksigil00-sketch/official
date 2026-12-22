@@ -212,6 +212,7 @@ function renderExpeditionSelect(app) {
           <span class="course-select-label">連戦数</span>
           ${courseButtons}
         </div>
+        <div class="map-precheck num">食事：${orderedMealForReminder ? esc(orderedMealForReminder.name) : "未設定"} ／ ポーチ：${p.pouch.length}/${getPouchCapacity(p)}</div>
         ${orderedMealForReminder ? "" : `<div class="map-meal-reminder" role="note">※食事バフ未設定</div>`}
         <div class="btn-row">
           <button class="btn is-primary map-start-btn" data-action="start-expedition" data-map="${m.id}">${isBossMap ? `ボス挑戦（最終戦は魔将固定・${selectedCourse}戦コースで出撃）` : `${selectedCourse}戦コースで出撃する`}</button>
@@ -758,6 +759,10 @@ function renderCombatView(app) {
           <div class="enemy-ground-shadow" aria-hidden="true"></div>
         </div>
         ${renderJustParryRing(app)}
+        ${app.encounterBanner ? `<div class="encounter-banner" role="status">
+          <div class="encounter-banner-text">${esc(app.encounterBanner.text)}</div>
+          ${app.encounterBanner.gate ? `<button type="button" class="btn is-primary encounter-start-btn" data-action="encounter-start">戦闘開始</button>` : ""}
+        </div>` : ""}
       </div>
 
 

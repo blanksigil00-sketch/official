@@ -2663,3 +2663,16 @@ button.map-row:hover, button.map-row:focus-visible { background: rgba(201, 162, 
   .just-parry-guide .just-parry-btn-main { font-size: 15px; }
   .just-parry-guide .just-parry-btn-sub { font-size: 10px; }
 }
+
+/* エンカウント演出バナー（呼吸の間） */
+.encounter-banner {
+  position: absolute; inset: auto 8px 10px 8px; z-index: 44;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  padding: 10px; border: 1px solid var(--line-strong);
+  background: rgba(10, 8, 6, 0.88); animation: encounterFade 0.25s ease-out;
+}
+.encounter-banner-text { font-weight: 800; font-size: 15px; text-align: center; }
+.encounter-start-btn { min-width: 180px; min-height: 44px; font-size: 15px; }
+@keyframes encounterFade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.map-precheck { font-size: 11px; color: var(--ink-muted); margin-top: 4px; }
+.stage-center-visual { position: relative; }

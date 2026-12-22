@@ -323,6 +323,9 @@ function setBattleSpeed(next) {
 }
 
 function cancelBattleSequence() {
+  app.encounterBanner = null;
+  app.encounterGateResolve?.();
+  app.encounterGateResolve = null;
   app.battleSeq += 1;
   app.battleAnimating = false;
   app.battleModal = null;
@@ -582,11 +585,30 @@ async function waitWhileScenario(token) {
 
 // プレイヤー行動後（または戦闘開始時）に、間を置きながら敵ターン→次手番まで進める。
 // phase="animating" の間は操作ロックされ、撤退・画面遷移で token が変われば即中断する。
-async function runBattleSequence(token, initialWaitMs) {
+async function runBattleSequence(token, initialWaitMs, opts = {}) {
   try {
     await waitWhileScenario(token);
     if (token !== app.battleSeq || !app.battle) return;
-    await sleep(battleWaitMs(initialWaitMs));
+    if (opts.encounter) {
+      // エンカウント演出ウェイト：CTB・パリィ入力を完全ロックして敵を確認する間
+      if (opts.gate) {
+        await new Promise((resolve) => { app.encounterGateResolve = resolve; });
+        app.encounterGateResolve = null;
+      } else {
+        await sleep(opts.encounterWaitMs ?? 850);
+      }
+      if (token !== app.battleSeq || !app.battle) return;
+      app.encounterBanner = null;
+      render(false);
+      // 開幕1手目が敵先制＋1xなら追加350msの予備待機
+      if (app.battleSpeed === 1 && app.justParryEnabled &&
+          getPendingEnemyAttack(app.battle, app.player, app.data)) {
+        await sleep(350);
+        if (token !== app.battleSeq || !app.battle) return;
+      }
+    } else {
+      await sleep(battleWaitMs(initialWaitMs));
+    }
 
     let guard = 0;
     while (token === app.battleSeq && app.battle && guard++ < 24) {
@@ -750,10 +772,22 @@ function enterCurrentExpeditionStep() {
   app.battle.narration = app.battle.logs[app.battle.logs.length - 1]?.text || "戦闘開始！";
   app.battle.phase = "animating"; // 敵が先手でも間を置いてステップ実行する
   app.battleAnimating = true;
+  const battleSteps = exp.steps.filter((st) => st.type === "battle");
+  const battleNo = battleSteps.indexOf(step) + 1;
+  const isBossLike = Boolean(enemyDef?.isBoss);
+  const gate = isBossLike && app.battleSpeed === 1;
+  app.encounterBanner = {
+    text: `${enemyDef?.name || ""} 出現！`,
+    gate,
+  };
   const token = ++app.battleSeq;
   persist();
   render(true);
-  runBattleSequence(token, 360);
+  runBattleSequence(token, 360, {
+    encounter: true,
+    gate,
+    encounterWaitMs: app.battleSpeed === 1 ? 850 : isBossLike ? 450 : 350,
+  });
 }
 
 
@@ -887,6 +921,10 @@ function handleAction(el) {
   if (!act) return;
   if (act !== "start-create") captureCreateName();
 
+  if (act === "encounter-start") {
+    app.encounterGateResolve?.();
+    return;
+  }
   if (act === "toggle-mute") {
     const turnOn = !(app.sound.bgm || app.sound.se);
     app.sound = setBgmEnabled(turnOn);

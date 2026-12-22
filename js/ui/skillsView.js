@@ -117,7 +117,7 @@ export function renderGrowthView(app) {
       <section class="panel growth-pane growth-stats-pane" data-scroll-key="growth-stats-pane">
         <div class="panel-head">
           <span class="num">能力振り分け　残りAP <strong class="c-warn">${freeAp}</strong>（振り済み${usedAp}／総量${totalAp}）</span>
-          ${hasUnconfirmed ? '<span class="tag is-warn">未確定の変更あり</span>' : ""}<button class="btn is-sm" data-action="open-help-growth">育成の説明</button><button class="btn is-sm ${hasUnconfirmed ? "is-primary" : ""}" data-action="growth-confirm">確定する</button><button class="btn is-sm is-danger" data-action="ap-reset">リセット</button>
+          ${hasUnconfirmed ? '<span class="tag is-warn">未確定の変更あり</span>' : ""}<button class="btn is-sm" data-action="open-help-growth">育成の説明</button><button class="btn is-sm ${hasUnconfirmed ? "is-primary" : ""}" data-action="growth-confirm">確定する</button><button class="btn is-sm is-danger" data-action="ap-reset" ${p.gold < 5000 ? "disabled" : ""}>リセット (5,000G)</button>
         </div>
         <div class="growth-stat-list">${statRows}<div style="text-align:center;">${radarSvg(build.stats, 210)}</div></div>
         <div class="growth-metrics num">

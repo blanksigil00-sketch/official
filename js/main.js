@@ -1815,8 +1815,10 @@ function handleAction(el) {
   }
   if (act === "ap-reset") {
     if (app.battleGrowthOpen) return;
-    if (!confirm("APの割り振りをすべてリセットしますか？（確定済み分も含みます）")) return;
-    app.player.allocAp = Object.fromEntries(STAT_KEYS.map((k) => [k, 0])); app.growthSnapshot = null;
+    if (app.player.gold < 5000) { alert("所持G不足（5,000G必要）"); return; }
+    if (!confirm(`5,000G を消費して、確定済みの能力振り分け（AP）とスキル習得（SP）をリセットしますか？（所持G: ${app.player.gold} → ${app.player.gold-5000}）`)) return;
+    app.player.gold -= 5000;
+    app.player.allocAp = Object.fromEntries(STAT_KEYS.map((k) => [k, 0])); app.player.lineSp = {}; app.growthSnapshot = null;
     persist();
     render(false);
     return;

@@ -885,16 +885,16 @@
   },
   {
     "id": "sk_desp_blood_shield",
-    "name": "血の障壁",
+    "name": "ライフシールド",
     "type": "active",
     "damageType": "none",
     "mpCost": 6,
-    "hpCostMaxRate": 0.25,
+    "hpCostMaxRate": 0.15,
     "requireHpAboveCost": true,
     "avWeight": 0.75,
     "addHitShield": 1,
     "maxHitShield": 2,
-    "description": "最大HP25%を消費(残HP不足時は使用不可)し、敵攻撃を1回完全無効化する障壁+1(最大2枚)。"
+    "description": "最大HP15%を消費(残HP不足時は使用不可)し、敵攻撃を1回完全無効化する障壁+1(最大2枚)。"
   },
   {
     "id": "sk_desp_break_armor",
@@ -940,7 +940,7 @@
       "mult": 1.15,
       "sureHit": true
     },
-    "description": "血の障壁が割れた瞬間、確定で必中反撃(ATK1.15倍)＋MP10回復。"
+    "description": "ライフシールドが割れた瞬間、確定で必中反撃(ATK1.15倍)＋MP10回復。"
   },
   {
     "id": "sk_sub_wedge_strike",
@@ -1273,7 +1273,7 @@
     "cooldownTurns": 2,
     "addHitShield": 1,
     "maxHitShield": 2,
-    "description": "最大HPの6%を消費し、敵攻撃を1回完全無効化する障壁+1(最大2枚・CT2)。血の障壁と障壁を共有する。",
+    "description": "最大HPの6%を消費し、敵攻撃を1回完全無効化する障壁+1(最大2枚・CT2)。ライフシールドと障壁を共有する。",
     "hpCostMaxRate": 0.06
   },
   {

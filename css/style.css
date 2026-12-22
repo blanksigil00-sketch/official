@@ -2741,3 +2741,6 @@ button.map-row:hover, button.map-row:focus-visible { background: rgba(201, 162, 
 .battle-growth-body .growth-skills-pane { max-height:52dvh; overflow-y:auto; min-height:0; overscroll-behavior:contain; }
 
 .battle-growth-modal{height:min(86dvh,760px);display:flex;flex-direction:column;overflow:hidden}.battle-growth-body{flex:1 1 0;min-height:0;overflow:hidden}.battle-growth-body .growth-screen{height:100%;min-height:0}.battle-growth-body .growth-skills-pane{overflow-y:auto;min-height:0;overscroll-behavior:contain;scrollbar-gutter:stable}
+.battle-stage { background: radial-gradient(ellipse at 50% 30%, rgba(96,165,250,.28), rgba(30,41,59,.55) 55%, rgba(15,23,42,.85)), linear-gradient(180deg,#334155,#1e293b 60%,#0f172a) !important; }
+.battle-stage.is-boss-stage { background: radial-gradient(ellipse at 50% 30%, rgba(239,68,68,.32), rgba(69,10,10,.55) 55%, rgba(15,23,42,.9)), linear-gradient(180deg,#450a0a,#1e293b 65%,#0f172a) !important; }
+.enemy-visual .enemy-sprite { filter: none; background: transparent; }

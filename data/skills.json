@@ -1997,10 +1997,10 @@
       "atk": 0.85,
       "tec": 0.3
     },
-    "mult": 0.62,
+    "mult": 0.58,
     "hits": 2,
     "accBonus": 0.1,
-    "description": "二本の剣で斬り込む物理2段（各倍率0.62）。命中+10%。"
+    "description": "二本の剣で斬り込む物理2段（各倍率0.58）。命中+10%。"
   },
   {
     "id": "sk_db_cyclone",
@@ -2029,10 +2029,10 @@
       "atk": 0.85,
       "tec": 0.3
     },
-    "mult": 0.5,
+    "mult": 0.46,
     "hits": 3,
     "defPen": 0.15,
-    "description": "疾風の物理3段（各倍率0.50）。防御貫通15%。"
+    "description": "疾風の物理3段（各倍率0.46）。防御貫通15%。"
   },
   {
     "id": "sk_db_mikiri",
@@ -2066,11 +2066,11 @@
       "atk": 0.9,
       "tec": 0.35
     },
-    "mult": 0.55,
+    "mult": 0.5,
     "hits": 5,
     "defPen": 0.2,
     "sureHit": true,
-    "description": "二刀の奥義。必中物理5段（各倍率0.55、合計2.75）。防御貫通20%。"
+    "description": "二刀の奥義。必中物理5段（各倍率0.50、合計2.50）。防御貫通20%。"
   },
   {
     "id": "sk_dr_jump",
@@ -2130,6 +2130,7 @@
     "damageType": "none",
     "mpCost": 26,
     "avWeight": 0.6,
+    "cooldownTurns": 6,
     "jump": {
       "airAvWeight": 1.8,
       "maxAirTurns": 3,
@@ -2140,7 +2141,7 @@
       "sureHit": true,
       "landingAvRate": 0.3
     },
-    "description": "天から墜ちる奥義。最大3手番滞空（ノーダメージ）、必中落下倍率2.90・防御貫通50%・装甲-3。落下後、次行動AV+30%。敵必殺で撃ち落とされる。"
+    "description": "天から墜ちる奥義。最大3手番滞空（ノーダメージ）、必中落下倍率2.90・防御貫通50%・装甲-3。落下後、次行動AV+30%。CT6。敵必殺で撃ち落とされる。"
   },
   {
     "id": "sk_al_weapon",
@@ -2153,17 +2154,17 @@
       "atk": 0.85,
       "tec": 0.3
     },
-    "mult": 1.25,
+    "mult": 1.05,
     "defPen": 0.15,
     "alchemy": true,
     "gainFlask": 1,
     "postHitBuff": {
       "id": "buff_al_weapon",
-      "label": "武器練成 物理+20%",
+      "label": "武器練成 物理+10%",
       "durationTurns": 3,
-      "physDmgMult": 0.2
+      "physDmgMult": 0.1
     },
-    "description": "武器を練成して斬る（倍率1.25・防御貫通15%）。命中時、次3手番の物理与ダメ+20%。魔法瓶+1生成。"
+    "description": "武器を練成して斬る（倍率1.05・防御貫通15%）。命中時、次3手番の物理与ダメ+10%。魔法瓶+1生成。賢者の石で真価を発揮する。"
   },
   {
     "id": "sk_al_relic",
@@ -2175,16 +2176,16 @@
     "scaling": {
       "mag": 1.0
     },
-    "mult": 1.25,
+    "mult": 1.05,
     "alchemy": true,
     "gainFlask": 1,
     "postHitBuff": {
       "id": "buff_al_relic",
-      "label": "遺物練成 魔法+20%",
+      "label": "遺物練成 魔法+10%",
       "durationTurns": 3,
-      "magicalDmgMult": 0.2
+      "magicalDmgMult": 0.1
     },
-    "description": "遺物を練成して放つ魔法（魔力×1.25・装甲迂回）。命中時、次3手番の魔法与ダメ+20%。魔法瓶+1生成。"
+    "description": "遺物を練成して放つ魔法（魔力×1.05・装甲迂回）。命中時、次3手番の魔法与ダメ+10%。魔法瓶+1生成。賢者の石で真価を発揮する。"
   },
   {
     "id": "sk_al_flask",
@@ -2233,6 +2234,6 @@
     "requireFlasks": 3,
     "maxUsesPerBattle": 1,
     "philosopherStone": true,
-    "description": "MP50＋魔法瓶3個を消費する奥義（1戦闘1回）。発動後、毎ターンHP最大5%＋MP5を自動回復し、攻撃・魔力+20%（戦闘終了まで）。"
+    "description": "MP50＋魔法瓶3個を消費する奥義（1戦闘1回）。発動後、毎ターンHP最大5%＋MP5を自動回復し、攻撃・魔力+45%（戦闘終了まで）。"
   }
 ]

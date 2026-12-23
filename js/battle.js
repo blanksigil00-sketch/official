@@ -1474,10 +1474,10 @@ export function executePlayerAction(battle, action, player, expedition, data, op
     if (skill.philosopherStone) {
       p.flasks = Math.max(0, (p.flasks || 0) - 3);
       p.usedBattleSkills[skill.id] = (p.usedBattleSkills[skill.id] || 0) + 1;
-      applyBuff(p, { id: "buff_philosopher", label: "賢者の石", permanent: true, regenHpRate: 0.05, regenMpFlat: 5, atkRate: 0.20, magRate: 0.20,
-        description: "毎ターンHP最大5%＋MP5自動回復、攻撃・魔力+20%（戦闘終了まで）" });
-      pushLog(battle, `[錬成・賢者の石] 賢者の石が輝く——毎ターンHP・MP自動回復、攻撃・魔力+20%！`, "highlight");
-      emitVfx(battle, { type: "cutin", tone: "shield", speaker: "錬成・賢者の石", text: "毎ターンHP・MP自動回復、攻撃・魔力+20%", duration: 1400 });
+      applyBuff(p, { id: "buff_philosopher", label: "賢者の石", permanent: true, regenHpRate: 0.05, regenMpFlat: 5, atkRate: 0.45, magRate: 0.45,
+        description: "毎ターンHP最大5%＋MP5自動回復、攻撃・魔力+45%（戦闘終了まで）" });
+      pushLog(battle, `[錬成・賢者の石] 賢者の石が輝く——毎ターンHP・MP自動回復、攻撃・魔力+45%！`, "highlight");
+      emitVfx(battle, { type: "cutin", tone: "shield", speaker: "錬成・賢者の石", text: "毎ターンHP・MP自動回復、攻撃・魔力+45%", duration: 1400 });
     }
 
     if (skill.addHitShield) {

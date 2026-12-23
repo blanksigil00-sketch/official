@@ -2788,3 +2788,6 @@ button,.cmd-btn,.skill-btn{line-height:1.32}
 .battle-stage .narration-bar{height:auto;min-height:30px;white-space:normal;overflow:visible;line-height:1.35;padding-top:4px;padding-bottom:4px}
 .enemy-info-band,.enemy-status-band{flex-wrap:wrap;overflow:visible}
 .enemy-hud-name,.enemy-hud-tags{white-space:normal;overflow:visible;text-overflow:clip}
+
+.scenario-line[data-speaker="刻印の声"]{border-left:2px solid #93c5fd;color:#dbeafe;padding-left:8px}
+.scenario-line[data-speaker="老鍛冶師バルド（通信）"]{border-left:2px solid #d4a853;padding-left:8px}

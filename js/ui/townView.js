@@ -86,7 +86,7 @@ function renderTrainingView(app, seg) {
             <button class="btn is-primary training-start-btn" data-action="start-training">訓練開始</button>
           </div>
         </div>
-        <p class="muted" style="font-size:11px; margin:0;">訓練中は経験値・ゴールド・ドロップ・図鑑・進行が一切増えない。HP15%開始で捨身『死線の暴竜』の検証、模擬戦人形で判定誤差（ms）の確認ができる。</p>
+        <p class="muted" style="font-size:11px; margin:0;">訓練中は経験値・ゴールド・ドロップ・図鑑・進行が一切増えない。HP15%開始で捨身『死線の暴竜』（HP20%以下で攻撃・速2倍）の検証、模擬戦人形で判定誤差（ms）の確認ができる。</p>
       </div>
     </div>
   `;

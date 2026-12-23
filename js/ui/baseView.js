@@ -12,7 +12,7 @@ export function renderBaseView(app) {
     { bossId: "mob_boss_forneus", asset: "boss_forneus", chapter: 2, chapterName: "霧雨の古戦場", bossName: "予見の軍師・魔将『エリゴス』", desc: "定石で戦う者は刃を合わせる前に詰まされる。サブスキル構成で軍師の予見を狂わせ、観戦台へ挑め。" },
     { bossId: "mob_boss_buer", asset: "boss_buer", chapter: 3, chapterName: "腐食の廃都", bossName: "剪定官・魔将『バティン』", desc: "剪定区の奥、隔離塔の最上層へ。毒と腐食への備えを整え、剪定官の浄化を拒め。" },
     { bossId: "mob_boss_gaap", asset: "boss_gaap", chapter: 4, chapterName: "紅蓮の狂宴場", bossName: "狂乱の魔将『アンドラス』", desc: "理性を焼く瘴気の闘技場へ。灼熱への備えと正気を保ち、紅蓮の玉座へ挑め。" },
-    { bossId: "mob_boss_gremory", asset: "boss_gremory", chapter: 5, chapterName: "白銀の刻印炉", bossName: "鋳造官・魔将『マルファス』", desc: "バルドの右腕を奪った第一刻印炉へ。灼熱と封印への備えを整え、慈悲の鋳型を否定せよ。" },
+    { bossId: "mob_boss_gremory", asset: "boss_gremory", chapter: 5, chapterName: "白銀の刻印炉", bossName: "鋳造官・魔将『マルファス』", desc: "相棒レオンを奪われた第一刻印炉へ。灼熱と封印への備えを整え、慈悲の鋳型を否定せよ。" },
     { bossId: "mob_boss_andras", asset: "boss_andras", chapter: 6, chapterName: "凍てつく記録廊", bossName: "書記官・魔将『フォルネウス』", desc: "千年前の歴史が凍る記録廊へ。凍傷への備えを整え、零度の記録中枢へ挑め。" },
     { bossId: "mob_boss_asmodeus", asset: "boss_asmodeus", chapter: 7, chapterName: "黒鉄の英霊墓", bossName: "孤高の武人・魔将『キマリス』", desc: "武人たちの墓場へ。決闘の石橋で刻印兵レオンの鎖を断ち、英霊の祭壇で孤高の武人と対峙せよ。" },
     { bossId: "mob_boss_belial", asset: "boss_belial", chapter: 8, chapterName: "黄金の秤宮", bossName: "調停の宰相・魔将『パイモン』", desc: "幸福な檻、王都の秤宮へ。混乱への備えを整え、数百万人の穏やかな眠りへの問いに応えよ。" },

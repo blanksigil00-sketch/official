@@ -173,7 +173,7 @@ export function calcAttack(attacker, defender, skill, opts = {}) {
 
   const s = skill.scaling || (isMag ? { mag: 1 } : { atk: 1 });
   const power = skill.defFixedDamage != null
-    ? defender.atk * skill.defFixedDamage
+    ? (defender.baseAtk ?? defender.atk) * skill.defFixedDamage
     :
     attacker.atk * (s.atk || 0) +
     attacker.mag * (s.mag || 0) +
@@ -185,8 +185,8 @@ export function calcAttack(attacker, defender, skill, opts = {}) {
     attacker.maxMp * (s.maxMp || 0) +
     (attacker.mp || 0) * (s.curMp || 0);
 
-  // 城壁返し等のDEF固定ダメージ: 現在DEF×係数が基礎値で、敵DEF減算・
-  // TEC補正・会心・乱数幅を受けない（ブレイク/背水/与ダメバフ/装甲軽減は乗る）。
+  // 城壁返し等の固定ダメージ: 敵の元の攻撃値（攻撃低下デバフ前）×係数が基礎値で、
+  // 敵DEF減算・TEC補正・会心・乱数幅を受けない（ブレイク/与ダメバフは乗る）。
   const defFixed = skill.defFixedDamage != null;
   const tecMult = defFixed ? 1.0 : 1 + (attacker.tec / (attacker.tec + CALC_CONFIG.cTecSkill)) * 0.8;
   const totalDefPen = clamp(0, 0.9, (skill.defPen || 0) + (atkFx.defPen || 0));
@@ -223,7 +223,7 @@ export function calcAttack(attacker, defender, skill, opts = {}) {
     dmgMult *= 1.5 + (atkFx.breakDmgBonus || 0);
   }
 
-  // Low HP double damage (捨身: 火事場の馬鹿力)
+  // Low HP double damage (装備特性 lowHpDoubleDmg。捨身ラインからは削除済み)
   const lowHpActive = Boolean(atkFx.lowHpDoubleDmg && attacker.hp <= attacker.maxHp * 0.25);
   if (lowHpActive) dmgMult *= 2.0;
 

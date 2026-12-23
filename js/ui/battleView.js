@@ -599,6 +599,13 @@ function renderCombatView(app) {
   if (b.enemy.chargeBonus > 0) eTags.push(`<span class="tag is-danger">タメ強化+${Math.round(b.enemy.chargeBonus * 100)}%</span>`);
   for (const bf of b.enemy.buffs) eTags.push(`<span class="tag is-warn">${esc(bf.label)}:${bf.durationTurns}</span>`);
   if (b.enemy.statuses.poison) eTags.push(`<span class="tag is-hp">毒:${b.enemy.statuses.poison.turns}</span>`);
+  if (b.enemy.statuses.burn) eTags.push(`<span class="tag is-hp">灼熱:${b.enemy.statuses.burn.turns}</span>`);
+  if (b.enemy.statuses.frost) eTags.push(`<span class="tag is-hp">凍傷:${b.enemy.statuses.frost.turns}</span>`);
+  if (b.enemy.statuses.pressure) eTags.push(`<span class="tag is-hp">重圧:${b.enemy.statuses.pressure.turns}</span>`);
+  if (b.enemy.statuses.confusion) eTags.push(`<span class="tag is-hp">混乱:${b.enemy.statuses.confusion.turns}</span>`);
+  if (b.enemy.statuses.peel) eTags.push(`<span class="tag is-hp">剥離:${b.enemy.statuses.peel.turns}</span>`);
+  if (b.enemy.statuses.oblivion) eTags.push(`<span class="tag is-hp">忘却:${b.enemy.statuses.oblivion.turns}</span>`);
+  if (b.enemy.statuses.seal) eTags.push(`<span class="tag is-hp">封印:${b.enemy.statuses.seal.turns}</span>`);
   if (b.enemy.statuses.stun) eTags.push(`<span class="tag is-warn">スタン:${b.enemy.statuses.stun.turns}</span>`);
 
   const narration = b.narration || b.logs[b.logs.length - 1]?.text || "戦闘開始！";
@@ -757,7 +764,7 @@ function renderCombatView(app) {
       <div class="enemy-status-band">
         <span class="intent-badge ${isHeavyIntent ? "is-heavy" : ""}">
           <span><strong>次手予兆:</strong> ${esc(intent?.name || "不明")}</span>
-          <span class="tag ${isHeavyIntent ? "is-danger" : "is-warn"}">${esc(intent?.intent || "攻撃")}${intent?.sureHit ? "・必中" : ""}</span>${intent?.doubleHit || intent?.hitSpecs ? `<span class="tag is-danger">[2連撃]</span>` : ""}
+          <span class="tag ${isHeavyIntent ? "is-danger" : "is-warn"}">${esc(intent?.intent || "攻撃")}${intent?.sureHit ? "・必中" : ""}</span>${intent?.doubleHit || intent?.hitSpecs ? `<span class="tag is-danger">[2連撃]</span>` : ""}${intent?.barrierPierce ? `<span class="tag is-danger">[障壁貫通]</span>` : ""}
         </span>
         <span class="enemy-hud-tags">${eTags.join("")}</span>
       </div>

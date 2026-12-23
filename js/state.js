@@ -198,6 +198,32 @@ export function migratePlayerSave(raw) {
   if (!Array.isArray(p.readScenarios)) p.readScenarios = [];
   if (!Array.isArray(p.visitedMaps)) p.visitedMaps = [];
   if (!p.defeatedEnemies) p.defeatedEnemies = {};
+  // ストーリーB'案で追加した新規シーン3本の遅延発火防止：
+  // すでに通過済みの章に属する新規シーンは、ロード時に既読化して
+  // 再進入で突然流れないようにする（回想／シナリオ履歴からは閲覧可能）。
+  {
+    const read = new Set(p.readScenarios);
+    const defeated = p.defeatedEnemies || {};
+    const visited = new Set(p.visitedMaps || []);
+    const cleared = new Set(p.clearedMaps || []);
+    const passed = (bossId, laterSceneIds, laterMapIds) =>
+      (defeated[bossId] || 0) > 0 ||
+      laterSceneIds.some((id) => read.has(id)) ||
+      laterMapIds.some((id) => visited.has(id) || cleared.has(id));
+    // 6章ボス撃破済み（または7章以降進入済み）
+    if (passed("mob_boss_andras", ["sc_29_andras_clear", "sc_32_act7_intro"], ["exp_pit_village"])) {
+      read.add("ch6_deep_record");
+    }
+    // 9章ボス撃破済み（または10章進入済み）
+    if (passed("mob_boss_bael", ["sc_46_bael_clear", "sc_48_act10_intro"], ["exp_name_corridor"])) {
+      read.add("ch9_voice_cutoff");
+    }
+    // 10章ボス撃破済み（またはクリア済み）
+    if (passed("mob_boss_nameless_king", ["sc_52_king_clear", "sc_62_post_clear"], [])) {
+      read.add("ch10_asmodai_voice");
+    }
+    p.readScenarios = [...read];
+  }
   if (!p.settings || typeof p.settings !== "object") p.settings = {};
   if (![3, 5, 10].includes(Number(p.settings.expeditionCourse))) p.settings.expeditionCourse = 3;
   // AUTO廃止に伴い旧設定は破棄する（旧版で読み直しても既定値に戻るだけ）

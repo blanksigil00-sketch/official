@@ -98,7 +98,7 @@ export function getSkillRoleClass(sk) {
   if (sk.parryStance || sk.addHitShield || sk.grantAbsorbMagRatio || sk.selfBuff?.allMitFlat) {
     return "role-guard";
   }
-  if (sk.inflict || sk.enemyDebuff || sk.cancelCharge || sk.detonatePoisonRate) {
+  if (sk.inflict || sk.enemyDebuff || sk.cancelCharge || sk.detonatePoisonRate || sk.selfBuff?.randomInflict) {
     return "role-debuff";
   }
   if (sk.damageType === "magical") {

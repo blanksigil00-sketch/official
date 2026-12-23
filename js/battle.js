@@ -605,6 +605,8 @@ export function canUseSkill(skill, battle, player, data) {
   if (skill.requireSunMoon != null && ((p.sunCount || 0) < skill.requireSunMoon || (p.moonCount || 0) < skill.requireSunMoon)) {
     return { ok: false, reason: `陽${p.sunCount || 0}/6 陰${p.moonCount || 0}/6` };
   }
+  if (skill.requireHitShield && !(p.hitShield > 0)) return { ok: false, reason: "結界なし" };
+  if (skill.addHitShield && p.hitShield > 0) return { ok: false, reason: "結界展開中" };
   const cd = p.cooldowns[skill.id] || 0;
   if (cd > 0) return { ok: false, reason: `CT:${cd}` };
   if (p.statuses.seal && (skill.mpCost || 0) > 0) return { ok: false, reason: `封印:${p.statuses.seal.turns}` };
@@ -787,17 +789,24 @@ function tickUnitStartTurn(battle, who, player, data) {
   } else {
     const e = battle.enemy;
     e.guarding = false;
-    if (e.statuses.poison) {
-      // Poison bypasses Iron Armor
+    // 敵側の継続ダメージ状態異常（属性刻印等で付与）。毒は従来どおり装甲貫通表記。
+    let dotTicked = false;
+    for (const [statusId, label] of [["poison", "毒(装甲貫通)"], ["burn", "灼熱"], ["frost", "凍傷"], ["gale", "風圧"], ["pressure", "重圧"], ["confusion", "混乱"], ["peel", "剥離"], ["oblivion", "忘却"]]) {
+      if (!e.statuses[statusId] || e.hp <= 0) continue;
+      dotTicked = true;
       const dotBase = battle.isTraining ? TRAINING_REF_HP : e.maxHp;
-      const dmg = Math.max(1, Math.round(dotBase * (e.statuses.poison.dotHpRate || 0.06)));
+      const dmg = Math.max(1, Math.round(dotBase * (e.statuses[statusId].dotHpRate || 0.06)));
       e.hp = Math.max(0, e.hp - dmg);
-      e.statuses.poison.turns -= 1;
-      pushLog(battle, `[毒(装甲貫通)] ${e.name}に ${dmg} ダメージ。`, "good");
-      emitVfx(battle, { type: "popup", target: "enemy", text: `${dmg} 毒`, style: "good" });
-      if (e.statuses.poison.turns <= 0) delete e.statuses.poison;
-      checkEnemyPhase2(battle);
+      e.statuses[statusId].turns -= 1;
+      pushLog(battle, `[${label}] ${e.name}に ${dmg} ダメージ。`, "good");
+      emitVfx(battle, { type: "popup", target: "enemy", text: `${dmg} ${label.replace("(装甲貫通)", "")}`, style: "good" });
+      if (e.statuses[statusId].turns <= 0) delete e.statuses[statusId];
     }
+    if (e.statuses.seal) {
+      e.statuses.seal.turns -= 1;
+      if (e.statuses.seal.turns <= 0) delete e.statuses.seal;
+    }
+    if (dotTicked) checkEnemyPhase2(battle);
   }
 }
 
@@ -844,16 +853,48 @@ function grantReactiveAim(battle, build, data, reason) {
 function consumeNextAttackBuffs(battle) {
   const p = battle.player;
   const consumed = p.buffs.filter((b) => b.consumeOnAttack);
-  if (!consumed.length) return { forceCrit: false, defPenBonus: 0, dmgBonus: 0 };
+  if (!consumed.length) return { forceCrit: false, defPenBonus: 0, dmgBonus: 0, randomInflict: null };
   p.buffs = p.buffs.filter((b) => !b.consumeOnAttack);
-  const out = { forceCrit: false, defPenBonus: 0, dmgBonus: 0 };
+  const out = { forceCrit: false, defPenBonus: 0, dmgBonus: 0, randomInflict: null };
   for (const b of consumed) {
     if (b.guaranteedCrit) out.forceCrit = true;
     out.defPenBonus += b.nextAttackDefPen || 0;
     out.dmgBonus += b.nextAttackDmgBonus || 0;
+    if (b.randomInflict && !out.randomInflict) out.randomInflict = { ...b.randomInflict, label: b.label };
     pushLog(battle, `[${b.label}] 次撃に効果を乗せた！`, "highlight");
   }
   return out;
+}
+
+// 属性刻印: 次撃命中時にランダムな状態異常を付与する。
+// 種類・継続量・遅延は敵側 inflict の既存値を流用し、付与率は
+// calcStatusChance（技量差・敵の状態異常耐性・statusRateBonus）を通す。
+const RANDOM_INFLICT_POOL = [
+  { status: "poison", label: "毒", duration: 3, dotHpRate: 0.05 },
+  { status: "burn", label: "灼熱", duration: 3, dotHpRate: 0.05 },
+  { status: "frost", label: "凍傷", duration: 3, dotHpRate: 0.04, delay: 12 },
+  { status: "pressure", label: "重圧", duration: 3, dotHpRate: 0.04, delay: 14 },
+  { status: "confusion", label: "混乱", duration: 3, dotHpRate: 0.03, delay: 16 },
+  { status: "peel", label: "剥離", duration: 3, dotHpRate: 0.03, delay: 14 },
+  { status: "oblivion", label: "忘却", duration: 3, dotHpRate: 0.03, delay: 14 },
+];
+function applyRandomInflict(battle, player, data, randomInflict) {
+  const e = battle.enemy;
+  if (!randomInflict || e.hp <= 0) return;
+  const pick = RANDOM_INFLICT_POOL[Math.floor(Math.random() * RANDOM_INFLICT_POOL.length)];
+  const { pUnit, eUnit, build } = getLiveUnits(battle, player, data);
+  const resVal = e.statusRes[pick.status] || 0;
+  const chance = calcStatusChance(randomInflict.baseRate ?? 0.85, pUnit.tec, eUnit.tec, resVal, build.effects.statusRateBonus || 0);
+  if (Math.random() < chance) {
+    e.statuses[pick.status] = { turns: pick.duration, dotHpRate: pick.dotHpRate };
+    if (pick.delay) e.av += Math.round(pick.delay * (1 - (e.delayRes || 0)));
+    pushLog(battle, `[${randomInflict.label || "属性刻印"}] ${e.name}に [${pick.label}] を付与！`, "highlight");
+    emitVfx(battle, { type: "popup", target: "enemy", text: pick.label, style: "danger" });
+    emitBossVoice(battle, "onStatus", "状態異常");
+    firePlayerTriggers("onKillOrStatus", battle, player, data);
+  } else {
+    pushLog(battle, `[${randomInflict.label || "属性刻印"}] ${e.name}は [${pick.label}] に抵抗した。`, "muted");
+  }
 }
 
 // 重剣士の陽/陰カウント加算（上限6）。which: "sun" | "moon" | "lesser"
@@ -1074,6 +1115,7 @@ export function executePlayerAction(battle, action, player, expedition, data, op
       if ((build.effects.armorBreakBonus || 0) > 0 && e.hp > 0) {
         shredEnemyArmor(battle, build.effects.armorBreakBonus, "破甲武器");
       }
+      applyRandomInflict(battle, player, data, nextBuff.randomInflict);
       checkEnemyPhase2(battle);
       if (e.hp > 0) firePlayerTriggers("onHit", battle, player, data);
     }
@@ -1081,8 +1123,9 @@ export function executePlayerAction(battle, action, player, expedition, data, op
       p.attackStacks = Math.min(4, (p.attackStacks || 0) + 1);
     }
     p.actedDefensiveWindow = false; // 自ターン攻撃実行後に迎撃フラグをクリア
-    const regen = (build.effects.mpRegenBonus || 0) + (build.effects.normalAttackMpBonus || 0); // 基礎MP回復は撤去
+    const regen = (build.effects.mpRegenBonus || 0); // 基礎MP回復は撤去
     p.mp = Math.min(p.maxMp, p.mp + regen);
+    if (build.effects.normalAttackHpBonus) p.hp = Math.min(p.maxHp, p.hp + build.effects.normalAttackHpBonus);
   } else if (action.type === "guard") {
     avWeight = 0.85;
     p.actedDefensiveWindow = true;
@@ -1189,6 +1232,7 @@ export function executePlayerAction(battle, action, player, expedition, data, op
     }
 
     if (skill.cooldownTurns) p.cooldowns[skill.id] = skill.cooldownTurns + 1;
+    if (skill.addHitShield) { const shared = (skill.cooldownTurns || 2) + 1; for (const other of Object.values(data.byId.skills)) if (other.addHitShield) p.cooldowns[other.id] = Math.max(p.cooldowns[other.id] || 0, shared); }
     avWeight = skill.avWeight ?? 1.0;
     if (skill.selfAvReduceRate) avReduceRate = skill.selfAvReduceRate;
 
@@ -1199,6 +1243,13 @@ export function executePlayerAction(battle, action, player, expedition, data, op
       pushLog(battle, `[${skill.name}] 1回完全無効障壁を展開 (現在 ${p.hitShield}/${maxS} 枚)！`, "highlight");
       emitVfx(battle, { type: "hit", target: "player", flash: "cyan" });
       emitVfx(battle, { type: "cutin", tone: "shield", speaker: skill.name, text: `1回完全無効障壁を展開 (${p.hitShield}/${maxS})`, duration: 1050 });
+    }
+    if (skill.drainMagRatio) {
+      const drain = Math.max(1, Math.round(pUnit.mag * skill.drainMagRatio));
+      e.hp = Math.max(0, e.hp - drain);
+      p.hp = Math.min(p.maxHp, p.hp + drain);
+      pushLog(battle, `[${skill.name}] HPを ${drain} 吸収！`, "good");
+      emitVfx(battle, { type: "popup", target: "enemy", text: `-${drain}`, style: "damage" });
     }
     if (skill.grantAbsorbMagRatio) {
       const val = Math.round(pUnit.mag * skill.grantAbsorbMagRatio);
@@ -1224,6 +1275,8 @@ export function executePlayerAction(battle, action, player, expedition, data, op
       pushLog(battle, `[${skill.name}] HPが ${heal} 回復！`, "good");
       emitVfx(battle, { type: "popup", target: "player", text: `+${heal}`, style: "heal" });
     }
+    if (skill.consumeHitShield && p.hitShield > 0) { p.hitShield -= 1; pushLog(battle, `[${skill.name}] 結界を消費した。`, "highlight"); }
+    if (skill.mpRecover) { p.mp = Math.min(p.maxMp, p.mp + skill.mpRecover); pushLog(battle, `[${skill.name}] MPが ${skill.mpRecover} 回復。`, "good"); }
     if (skill.mpRecoverRate) {
       const rec = Math.round(p.maxMp * skill.mpRecoverRate);
       p.mp = Math.min(p.maxMp, p.mp + rec);
@@ -1379,6 +1432,7 @@ export function executePlayerAction(battle, action, player, expedition, data, op
             firePlayerTriggers("onKillOrStatus", battle, player, data);
           }
         }
+        applyRandomInflict(battle, player, data, nextBuff.randomInflict);
         if (skill.allCritBonus && allCrit && hits >= 3) {
           p.mp = Math.min(p.maxMp, p.mp + chk.mpCost);
           instantExtraTurn = true;
@@ -1620,6 +1674,8 @@ function executeEnemyTurn(battle, player, data, opts = {}) {
         const res = intent.fixedDamage != null
           ? { damage: intent.fixedDamage, isEvaded: false, isCrit: false, heavyMitApplied: false }
           : calcAttack(eUnit, pUnit, jpJust ? { ...hitIntent, sureHit: true } : hitIntent, {
+          // 敵側の混乱・剥離・忘却はプレイヤー側と同じ命中低下
+          atkEffects: { accBonus: -((e.statuses.confusion ? 0.15 : 0) + (e.statuses.peel ? 0.1 : 0) + (e.statuses.oblivion ? 0.08 : 0)) },
           defEffects: (p.statuses.gale || p.statuses.pressure || p.statuses.peel)
             ? { ...build.effects,
                 evadeFlat: (build.effects.evadeFlat || 0) - (p.statuses.gale ? 0.12 : 0) - (p.statuses.peel ? 0.08 : 0),
@@ -1635,7 +1691,11 @@ function executeEnemyTurn(battle, player, data, opts = {}) {
           continue;
         }
 
-        if (!jpJust && p.hitShield > 0) {
+        if (!jpJust && intent.barrierPierce && p.hitShield > 0 && h === 0) {
+          pushLog(battle, `[障壁貫通] ${intent.name}は完全無効障壁を貫通する！`, "danger");
+          emitVfx(battle, { type: "popup", target: "player", text: "障壁貫通!", style: "danger" });
+        }
+        if (!jpJust && !intent.barrierPierce && p.hitShield > 0) {
           p.actedDefensiveWindow = true;
           p.hitShield -= 1;
           pushLog(battle, `[${p.hitShieldLabel || "障壁"}] ${e.name}の攻撃${hits > 1 ? ` (${h + 1}/${hits})` : ""}を1回完全無効化！(残障壁 ${p.hitShield})`, "highlight");

@@ -199,10 +199,10 @@
       {
         "reqSp": 20,
         "kind": "passive",
-        "label": "深淵の魔導回路 (魔法与ダメ+15%・行動MP5%回復)",
+        "label": "深淵の魔導回路 (魔法与ダメ+12%・行動MP2%回復)",
         "effects": {
-          "magicalDmgMult": 0.15,
-          "turnEndMpRegenRate": 0.05
+          "magicalDmgMult": 0.12,
+          "turnEndMpRegenRate": 0.02
         }
       },
       {
@@ -223,10 +223,10 @@
       {
         "reqSp": 56,
         "kind": "passive",
-        "label": "魔導の叡智 (最大MP+20%・消費MP-18%)",
+        "label": "魔導の叡智 (最大MP+20%・消費MP-10%)",
         "effects": {
           "maxMpRate": 0.2,
-          "mpCostReduce": 0.18
+          "mpCostReduce": 0.1
         }
       },
       {
@@ -632,11 +632,11 @@
       {
         "reqSp": 20,
         "kind": "passive",
-        "label": "体術の心得 (通常攻撃2連化・各段0.60・MP回復+3)",
+        "label": "体術の心得 (通常攻撃2連化・各段0.60・HP+5回復)",
         "effects": {
           "normalAttackHits": 2,
           "normalAttackMult": 0.6,
-          "normalAttackMpBonus": 3
+          "normalAttackHpBonus": 5
         }
       },
       {
@@ -874,7 +874,7 @@
     "id": "sub_arcane",
     "category": "sub",
     "name": "魔導",
-    "role": "必中魔法・吸収バリア・魔法追撃",
+    "role": "必中魔法・属性刻印・魔法追撃",
     "maxSp": 60,
     "nodes": [
       {
@@ -929,7 +929,7 @@
         "skillId": "sk_sub_spell_echo"
       }
     ],
-    "shortDesc": "必中魔法・吸収バリア・魔法追撃"
+    "shortDesc": "必中魔法・属性刻印・魔法追撃"
   },
   {
     "id": "sub_gale",
@@ -1638,11 +1638,11 @@
       {
         "reqSp": 28,
         "kind": "stat",
-        "label": "魔力+8 / 防御+6 / MP+15",
+        "label": "魔力+8 / 速+6 / MP+15",
         "stats": {
           "mag": 8,
-          "def": 6,
-          "maxMp": 15
+          "maxMp": 15,
+          "spd": 6
         }
       },
       {
@@ -1653,16 +1653,16 @@
       {
         "reqSp": 48,
         "kind": "stat",
-        "label": "魔力+10 / 防御+8 / HP+20",
+        "label": "魔力+10 / 速+8 / HP+20",
         "stats": {
           "mag": 10,
-          "def": 8,
-          "maxHp": 20
+          "maxHp": 20,
+          "spd": 8
         }
       },
       {
         "reqSp": 60,
-        "kind": "trigger",
+        "kind": "active",
         "skillId": "sk_sub_barrier_counter"
       }
     ],

@@ -223,12 +223,12 @@
     "name": "属性魔導弾",
     "type": "active",
     "damageType": "magical",
-    "mpCost": 7,
+    "mpCost": 12,
     "avWeight": 0.9,
     "scaling": {
       "mag": 1.0
     },
-    "mult": 1.2,
+    "mult": 1.15,
     "accBonus": 0.15,
     "description": "高物理防御に有効な基本魔法。命中+15%。"
   },
@@ -237,13 +237,13 @@
     "name": "マナバースト",
     "type": "active",
     "damageType": "magical",
-    "mpCost": 24,
+    "mpCost": 30,
     "avWeight": 1.3,
     "scaling": {
       "mag": 0.95,
       "curMp": 0.45
     },
-    "mult": 1.45,
+    "mult": 1.35,
     "defPen": 0.15,
     "description": "魔力と残MPを参照する特大魔法。魔防15%貫通。"
   },
@@ -254,21 +254,21 @@
     "hook": "onKillOrStatus",
     "maxPerAction": 1,
     "baseRate": 1.0,
-    "mpRecoverRate": 0.2,
-    "description": "撃破または状態異常付与時に最大MPの20%を回復。"
+    "mpRecoverRate": 0.1,
+    "description": "撃破または状態異常付与時に最大MPの10%を回復。"
   },
   {
     "id": "sk_sg_astral_nova",
     "name": "アストラルノヴァ",
     "type": "active",
     "damageType": "magical",
-    "mpCost": 36,
+    "mpCost": 45,
     "avWeight": 1.4,
     "scaling": {
       "mag": 1.15,
       "curMp": 0.25
     },
-    "mult": 2.25,
+    "mult": 2.0,
     "defPen": 0.5,
     "sureHit": true,
     "description": "必中・魔防50%貫通の究極魔法。"
@@ -599,13 +599,20 @@
   },
   {
     "id": "sk_sub_mana_barrier",
-    "name": "魔力障壁",
+    "name": "属性刻印",
     "type": "active",
     "damageType": "none",
     "mpCost": 14,
     "avWeight": 0.9,
-    "grantAbsorbMagRatio": 1.4,
-    "description": "魔力×1.4相当のダメージ吸収バリアを展開する。"
+    "cooldownTurns": 3,
+    "selfBuff": {
+      "id": "buff_attr_seal",
+      "label": "属性刻印",
+      "durationTurns": 3,
+      "consumeOnAttack": true,
+      "randomInflict": { "baseRate": 0.85 }
+    },
+    "description": "次の攻撃（通常攻撃・スキル問わず、命中時）にランダムな状態異常（毒・灼熱・凍傷・重圧・混乱・剥離・忘却）を高確率で付与する刻印を刻む。3手番以内に攻撃しなければ消える。CT3。"
   },
   {
     "id": "sk_sub_spell_echo",
@@ -893,8 +900,8 @@
     "requireHpAboveCost": true,
     "avWeight": 0.75,
     "addHitShield": 1,
-    "maxHitShield": 2,
-    "description": "最大HP15%を消費(残HP不足時は使用不可)し、敵攻撃を1回完全無効化する障壁+1(最大2枚)。"
+    "maxHitShield": 1,
+    "description": "最大HP15%を消費(残HP不足時は使用不可)し、敵攻撃を1回完全無効化する障壁+1(最大1枚)。"
   },
   {
     "id": "sk_desp_break_armor",
@@ -1268,13 +1275,13 @@
     "name": "薄膜結界",
     "type": "active",
     "damageType": "none",
-    "mpCost": 16,
+    "mpCost": 20,
     "avWeight": 0.78,
     "cooldownTurns": 2,
     "addHitShield": 1,
-    "maxHitShield": 2,
-    "description": "最大HPの6%を消費し、敵攻撃を1回完全無効化する障壁+1(最大2枚・CT2)。ライフシールドと障壁を共有する。",
-    "hpCostMaxRate": 0.06
+    "maxHitShield": 1,
+    "description": "最大HPの15%を消費し、敵攻撃を1回完全無効化する障壁+1(最大1枚・CT2)。ライフシールドと障壁を共有する。",
+    "hpCostMaxRate": 0.15
   },
   {
     "id": "sk_sub_absorb_barrier",
@@ -1283,28 +1290,30 @@
     "damageType": "none",
     "mpCost": 14,
     "avWeight": 0.9,
-    "grantAbsorbMagRatio": 0.85,
-    "mpRecoverRate": 0.06,
-    "description": "魔力×0.85相当のダメージ吸収バリアを展開し、最大MPの6%を回復する。"
+    "description": "最大HPの10%を消費し、敵攻撃を1回無効化する障壁+1(最大1枚・CT3)を張り、自分の魔力の10%分のHPを相手から吸収する。結界がある間は張れない。",
+    "addHitShield": 1,
+    "maxHitShield": 1,
+    "drainMagRatio": 0.1,
+    "cooldownTurns": 3,
+    "hpCostMaxRate": 0.1
   },
   {
     "id": "sk_sub_barrier_counter",
     "name": "結界反転",
-    "type": "trigger",
-    "hook": "onShieldBreak",
-    "maxPerAction": 1,
-    "baseRate": 1.0,
-    "counter": {
-      "damageType": "hybrid",
-      "scaling": {
-        "atk": 0.6,
-        "mag": 0.6
-      },
-      "mult": 0.85,
-      "sureHit": true
+    "type": "active",
+    "mpRecover": 4,
+    "description": "結界があるときに使用可能。結界を消費して魔力の80%分の必中複合反撃＋MP4回復。",
+    "damageType": "hybrid",
+    "mpCost": 0,
+    "avWeight": 0.8,
+    "scaling": {
+      "atk": 0,
+      "mag": 0.8
     },
-    "mpRecover": 3,
-    "description": "障壁が割れた瞬間、確定で必中複合反撃(攻撃・魔力両参照0.85倍)＋MP3回復。"
+    "mult": 1.0,
+    "sureHit": true,
+    "requireHitShield": true,
+    "consumeHitShield": true
   },
   {
     "id": "sk_sub_aura_release",
@@ -1602,18 +1611,18 @@
     "name": "練気功",
     "type": "active",
     "damageType": "none",
-    "mpCost": 0,
+    "mpCost": 5,
     "avWeight": 0.8,
     "cooldownTurns": 3,
-    "healHpRate": 0.2,
-    "mpRecoverRate": 0.15,
+    "healHpRate": 0.15,
     "selfBuff": {
       "id": "buff_qi_breath",
       "label": "練気功",
-      "durationTurns": 2,
-      "atkMult": 1.15
+      "durationTurns": 99,
+      "consumeOnAttack": true,
+      "nextAttackDmgBonus": 0.15
     },
-    "description": "HP20%＆MP15%回復＋2手番ATK+15%（CT3）。"
+    "description": "HP15%回復＋次の攻撃のダメージ+15%（CT3）。"
   },
   {
     "id": "sk_mnk_crushing_fist",
@@ -1641,7 +1650,7 @@
     "type": "trigger",
     "hook": "onHit",
     "maxPerAction": 1,
-    "baseRate": 0.35,
+    "baseRate": 0.2,
     "followUp": {
       "damageType": "physical",
       "scaling": {
@@ -1650,8 +1659,7 @@
       "mult": 0.7,
       "sureHit": true
     },
-    "mpRecover": 4,
-    "description": "攻撃命中時35%で必中の追加蹴り＋MP4回復。1行動最大1回、とどめ時は発動しない。"
+    "description": "攻撃命中時20%で必中の追加蹴り。1行動最大1回、とどめ時は発動しない。"
   },
   {
     "id": "sk_mnk_hundred_palms",

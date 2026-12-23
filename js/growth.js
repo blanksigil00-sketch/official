@@ -90,6 +90,8 @@ export const RECOMMENDED_START_BONUS = {
   main_greatsword: { atk: 3, maxHp: 2 },
   main_sniper: { tec: 2, atk: 2, luk: 1 },
   main_monk: { atk: 2, spd: 2, maxHp: 1 },
+  main_dual_swords: { atk: 2, tec: 2, spd: 1 },
+  main_dragoon: { atk: 2, spd: 2, maxHp: 1 },
 };
 
 export function getRecommendedStartBonus(mainJobId) {
@@ -167,16 +169,22 @@ export function collectLineUnlocks(player, data) {
 
     for (const node of line.nodes) {
       if (spent < node.reqSp) continue;
+      // effects は kind を問わず収集する（鉄壁38pt「不落」は反応＋常在軽減の複合ノード）
+      if (node.effects) {
+        for (const [k, v] of Object.entries(node.effects)) {
+          addEffect(effects, k, v);
+        }
+      }
       if (node.kind === "stat" && node.stats) {
         for (const [k, v] of Object.entries(node.stats)) {
           if (k in lineStats) lineStats[k] += v;
         }
-      } else if (node.kind === "passive" && node.effects) {
-        for (const [k, v] of Object.entries(node.effects)) {
-          addEffect(effects, k, v);
-        }
       } else if (node.kind === "active" && node.skillId) {
         if (!activeSkillIds.includes(node.skillId)) activeSkillIds.push(node.skillId);
+        // 錬金術12ptのように1ノードで複数アクティブを習得するケース
+        for (const extraId of node.extraSkillIds || []) {
+          if (!activeSkillIds.includes(extraId)) activeSkillIds.push(extraId);
+        }
       } else if (node.kind === "trigger" && node.skillId) {
         if (!triggerSkillIds.includes(node.skillId)) triggerSkillIds.push(node.skillId);
       }
@@ -218,7 +226,7 @@ export function resolveEquipmentInstance(inst, data) {
 }
 
 export function computePlayerBuild(player, data, options = {}) {
-  const { allocOverride = null, equipsOverride = null, tempEquipPreview = null, buffs = [], meal = null } = options;
+  const { allocOverride = null, equipsOverride = null, tempEquipPreview = null, buffs = [], meal = null, hpRate = null } = options;
   const alloc = allocOverride || player.allocAp || {};
   const equipsMap = equipsOverride || player.equips || {};
   const unlocks = collectLineUnlocks(player, data);
@@ -232,8 +240,9 @@ export function computePlayerBuild(player, data, options = {}) {
       (unlocks.lineStats[k] || 0);
   }
 
-  const APTITUDE={job_sword_saint:["sword"],job_heavy_knight:["sword","spear"],job_sage:["staff"],job_assassin:["dagger"],job_gambler:["dagger","sword"],main_greatsword:["greatsword"],main_sniper:["crossbow"],main_monk:["fist"]};
+  const APTITUDE={job_sword_saint:["sword"],job_heavy_knight:["sword","spear"],job_sage:["staff"],job_assassin:["dagger"],job_gambler:["dagger","sword"],main_greatsword:["greatsword"],main_sniper:["crossbow"],main_monk:["fist"],main_dual_swords:["sword"],main_dragoon:["spear"]};
   let equippedWeaponType=null;
+  let equipDef = 0; // 不惜身命: 装備分の防御は変換対象から除外する
   const invByUid = Object.fromEntries((player.inventory || []).map((it) => [it.uid, it]));
   for (const slot of EQUIP_SLOTS) {
     let resolved = null;
@@ -247,6 +256,7 @@ export function computePlayerBuild(player, data, options = {}) {
     if (slot==="weapon") equippedWeaponType=resolved.weaponType;
     for (const [k, v] of Object.entries(resolved.stats || {})) {
       if (k in stats) stats[k] += v;
+      if (k === "def") equipDef += v;
     }
     for (const tr of resolved.traits || []) {
       addEffect(effects, tr.type, tr.value);
@@ -270,10 +280,14 @@ export function computePlayerBuild(player, data, options = {}) {
 
   let defOverride = null;
   let lostDefToAtk = 0;
+  let convertNonEquipDef = false; // 不惜身命（捨身48pt）
   let spdRateBuff = 0;
   let defRateBuff = 0;
+  let defFlatBuff = 0; // 不落の要塞（鉄壁70pt）の累積防御
   let atkMultBuff = 1.0;
   let spdMultBuff = 1.0;
+  let atkRateBuff = 0;
+  let magRateBuff = 0;
 
   for (const b of buffs) {
     if (b.overrideDefTo != null) {
@@ -282,6 +296,7 @@ export function computePlayerBuild(player, data, options = {}) {
     }
     if (b.spdRate) spdRateBuff += b.spdRate;
     if (b.defRate) defRateBuff += b.defRate;
+    if (b.defFlat) defFlatBuff += b.defFlat;
     if (b.atkMult) atkMultBuff *= b.atkMult;
     if (b.spdMult) spdMultBuff *= b.spdMult;
     if (b.allMitFlat) addEffect(effects, "allMitFlat", b.allMitFlat);
@@ -290,17 +305,32 @@ export function computePlayerBuild(player, data, options = {}) {
     if (b.evadeFlat) addEffect(effects, "evadeFlat", b.evadeFlat);
     if (b.dmgMultBonus) addEffect(effects, "dmgMultBonus", b.dmgMultBonus);
     if (b.physDmgMult) addEffect(effects, "physDmgMult", b.physDmgMult);
+    if (b.magicalDmgMult) addEffect(effects, "magicalDmgMult", b.magicalDmgMult);
+    if (b.atkRate) atkRateBuff += b.atkRate;
+    if (b.magRate) magRateBuff += b.magRate;
     if (b.defPenBonus) addEffect(effects, "defPen", b.defPenBonus);
     if (b.nextFreeMp) effects.nextFreeMp = true;
+    if (b.convertNonEquipDefToAtk) convertNonEquipDef = true;
   }
 
+  // 不落の要塞の累積防御は素防御に加算してから割合バフ・変換判定へ。
+  // 装備分ではないため、不惜身命の変換対象に入る（防御→攻撃へ変換される）。
+  if (defFlatBuff) stats.def += defFlatBuff;
   // DEF割合バフ（堅牢の守り等）は現在DEFに乗せてから変換・固定判定へ。
-  // 暴竜化のDEF=1固定はこの後で上書きするため、DEFバフでは戻らない。
   if (defRateBuff !== 0) stats.def = Math.max(1, Math.round(stats.def * (1 + defRateBuff)));
   const preConvertDef = Math.max(1, stats.def);
   const preConvertTec = Math.max(1, stats.tec);
 
-  if (defOverride !== null) {
+  if (convertNonEquipDef) {
+    // 不惜身命: 装備分（防御割合バフ込み）を残し、それ以外の防御を0にして攻撃へ加算。
+    // 鋼の変換（defToAtkRatio）とは二重取りしない（else-if で排他）。
+    const keepDef = Math.max(0, Math.round(equipDef * (1 + defRateBuff)));
+    const converted = Math.max(0, preConvertDef - keepDef);
+    stats.def = Math.max(1, preConvertDef - converted);
+    stats.atk += converted;
+    effects._defConvertedAtk = converted;
+    effects._fushikiActive = true;
+  } else if (defOverride !== null) {
     const lost = Math.max(0, preConvertDef - defOverride);
     stats.def = defOverride;
     stats.atk += Math.round(lost * lostDefToAtk);
@@ -313,7 +343,30 @@ export function computePlayerBuild(player, data, options = {}) {
     stats.atk += Math.round(preConvertTec * effects.tecToAtkRatio);
   }
 
+  // 死線の暴竜（捨身38pt常在）: HP20%以下で攻撃・速2倍。防御デバフなし。
+  // 不惜身命の防御→攻撃加算より後に乗る（変換後の攻撃が2倍になる）。
+  // 不落（鉄壁38pt）: HP50%以下で全被ダメージ軽減
+  if (effects.lowHpAllMitFlat && hpRate != null && hpRate <= 0.50) {
+    addEffect(effects, "allMitFlat", effects.lowHpAllMitFlat);
+    effects._lowHpMitActive = true;
+  }
+  if (effects.lowHpDragon && hpRate != null && hpRate <= 0.20) {
+    atkMultBuff *= 2.0;
+    spdMultBuff *= 2.0;
+    effects.dragonActive = true;
+  }
   // 暴竜化等の倍率バフは変換後の最終値へ乗算する（攻撃×2 / 速×2）。
+  if (atkRateBuff !== 0) stats.atk = Math.round(stats.atk * (1 + atkRateBuff));
+  if (magRateBuff !== 0) stats.mag = Math.round(stats.mag * (1 + magRateBuff));
+  // 竜の血脈: 槍装備時、速の15%を攻撃に加算
+  if (effects.spearSpdToAtk && equippedWeaponType === "spear") {
+    stats.atk += Math.round(stats.spd * effects.spearSpdToAtk);
+  }
+  // 双剣士36pt: HP70%以上で速+10%・回避+5%
+  if (hpRate != null && hpRate >= 0.70) {
+    if (effects.highHpSpdRate) stats.spd = Math.round(stats.spd * (1 + effects.highHpSpdRate));
+    if (effects.highHpEvade) addEffect(effects, "evadeFlat", effects.highHpEvade);
+  }
   if (atkMultBuff !== 1.0) stats.atk = Math.round(stats.atk * atkMultBuff);
   if (spdRateBuff !== 0) {
     stats.spd = Math.max(1, Math.round(stats.spd * (1 + spdRateBuff)));

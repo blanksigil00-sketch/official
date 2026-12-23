@@ -690,6 +690,204 @@
     ]
   },
   {
+    "id": "main_dual_swords",
+    "category": "main",
+    "name": "双剣士",
+    "role": "二刀流・多段・条件パッシブ",
+    "maxSp": 100,
+    "baseBonus": {
+      "atk": 5,
+      "tec": 7,
+      "spd": 5,
+      "maxHp": 6
+    },
+    "nodes": [
+      {
+        "reqSp": 5,
+        "kind": "stat",
+        "label": "攻撃+5 / 技+6。二刀の心得：通常攻撃2回（各倍率0.60）",
+        "stats": {
+          "atk": 5,
+          "tec": 6
+        },
+        "effects": {
+          "normalAttackHits": 2,
+          "normalAttackMult": 0.6
+        }
+      },
+      {
+        "reqSp": 12,
+        "kind": "active",
+        "skillId": "sk_db_twin_flash"
+      },
+      {
+        "reqSp": 20,
+        "kind": "passive",
+        "label": "連撃の呼吸（2段以上の技命中でMP+2・会心率+5%）",
+        "effects": {
+          "multiHitMpRecover": 2,
+          "critBonus": 0.05
+        }
+      },
+      {
+        "reqSp": 28,
+        "kind": "active",
+        "skillId": "sk_db_cyclone"
+      },
+      {
+        "reqSp": 36,
+        "kind": "stat",
+        "label": "攻撃+9 / 速+7 / 技+8。HP70%以上で速+10%・回避+5%",
+        "stats": {
+          "atk": 9,
+          "spd": 7,
+          "tec": 8
+        },
+        "effects": {
+          "highHpSpdRate": 0.1,
+          "highHpEvade": 0.05
+        }
+      },
+      {
+        "reqSp": 46,
+        "kind": "active",
+        "skillId": "sk_db_gale_blades"
+      },
+      {
+        "reqSp": 58,
+        "kind": "passive",
+        "label": "追い風（会心で次行動AV-15%・敵HP50%以下で物理与ダメ+10%）",
+        "effects": {
+          "critAvReduce": 0.15,
+          "lowEnemyHpPhysDmg": 0.1
+        }
+      },
+      {
+        "reqSp": 72,
+        "kind": "trigger",
+        "skillId": "sk_db_mikiri"
+      },
+      {
+        "reqSp": 86,
+        "kind": "stat",
+        "label": "HP+30 / 攻撃+12 / 技+12 / 速+8",
+        "stats": {
+          "maxHp": 30,
+          "atk": 12,
+          "tec": 12,
+          "spd": 8
+        }
+      },
+      {
+        "reqSp": 100,
+        "kind": "active",
+        "skillId": "sk_db_rensho"
+      }
+    ]
+  },
+  {
+    "id": "main_dragoon",
+    "category": "main",
+    "name": "竜騎士",
+    "role": "跳躍・滞空・落下攻撃",
+    "maxSp": 100,
+    "baseBonus": {
+      "atk": 7,
+      "spd": 5,
+      "maxHp": 12,
+      "tec": 3
+    },
+    "nodes": [
+      {
+        "reqSp": 5,
+        "kind": "stat",
+        "label": "攻撃+6 / 速+6 / HP+16。落下攻撃の命中+10%",
+        "stats": {
+          "atk": 6,
+          "spd": 6,
+          "maxHp": 16
+        },
+        "effects": {
+          "fallAccBonus": 0.1
+        }
+      },
+      {
+        "reqSp": 12,
+        "kind": "active",
+        "skillId": "sk_dr_jump"
+      },
+      {
+        "reqSp": 20,
+        "kind": "passive",
+        "label": "竜の血脈（滞空明け物理+12%・槍装備時、速の15%を攻撃に加算）",
+        "effects": {
+          "afterFallPhysDmg": 0.12,
+          "spearSpdToAtk": 0.15
+        }
+      },
+      {
+        "reqSp": 28,
+        "kind": "active",
+        "skillId": "sk_dr_ground"
+      },
+      {
+        "reqSp": 36,
+        "kind": "stat",
+        "label": "攻撃+11 / 速+9 / HP+30 / 技+5。落下技「崩落槍」解放（追加MP4・倍率-0.20・装甲-3・敵AV+25遅延）",
+        "stats": {
+          "atk": 11,
+          "spd": 9,
+          "maxHp": 30,
+          "tec": 5
+        },
+        "effects": {
+          "fallSkillCrash": 1
+        }
+      },
+      {
+        "reqSp": 46,
+        "kind": "active",
+        "skillId": "sk_dr_high_jump"
+      },
+      {
+        "reqSp": 58,
+        "kind": "passive",
+        "label": "落下の余波（落下会心で追撃＋MP+5）攻撃+14 / 速+11 / HP+36、跳躍系MP-2",
+        "stats": {
+          "atk": 14,
+          "spd": 11,
+          "maxHp": 36
+        },
+        "effects": {
+          "fallCritFollowUp": 1,
+          "jumpMpCostReduce": 2
+        }
+      },
+      {
+        "reqSp": 72,
+        "kind": "passive",
+        "label": "落下技「流星」解放（追加MP8・CT3・落下倍率+0.90・会心率+30%）",
+        "effects": {
+          "fallSkillMeteor": 1
+        }
+      },
+      {
+        "reqSp": 86,
+        "kind": "passive",
+        "label": "空の支配者（滞空明け被ダメ-20%・落下会心率+10%）",
+        "effects": {
+          "afterFallMit": 0.2,
+          "fallCritBonus": 0.1
+        }
+      },
+      {
+        "reqSp": 100,
+        "kind": "active",
+        "skillId": "sk_dr_tenkyu"
+      }
+    ]
+  },
+  {
     "id": "sub_desperation",
     "category": "sub",
     "name": "捨身",
@@ -1909,6 +2107,80 @@
       }
     ],
     "shortDesc": "多段攻撃・追撃・命中"
+  },
+  {
+    "id": "sub_alchemy",
+    "category": "sub",
+    "name": "錬金術",
+    "role": "錬金・魔法瓶・増幅・転換",
+    "shortDesc": "魔法瓶を溜めて爆撃・回復、消耗品増幅と攻撃転換",
+    "maxSp": 70,
+    "nodes": [
+      {
+        "reqSp": 5,
+        "kind": "stat",
+        "label": "技+6 / 魔力+4 / MP+12",
+        "stats": {
+          "tec": 6,
+          "mag": 4,
+          "maxMp": 12
+        }
+      },
+      {
+        "reqSp": 12,
+        "kind": "active",
+        "skillId": "sk_al_weapon",
+        "extraSkillIds": [
+          "sk_al_relic"
+        ],
+        "label": "武器練成と遺物練成"
+      },
+      {
+        "reqSp": 20,
+        "kind": "active",
+        "skillId": "sk_al_flask",
+        "effects": {
+          "alchemyAvReduce": 0.1
+        }
+      },
+      {
+        "reqSp": 28,
+        "kind": "stat",
+        "label": "魔力+8 / 技+8 / MP+16",
+        "stats": {
+          "mag": 8,
+          "tec": 8,
+          "maxMp": 16
+        }
+      },
+      {
+        "reqSp": 38,
+        "kind": "active",
+        "skillId": "sk_al_amplify"
+      },
+      {
+        "reqSp": 48,
+        "kind": "active",
+        "skillId": "sk_al_convert"
+      },
+      {
+        "reqSp": 60,
+        "kind": "stat",
+        "label": "魔力+12 / 攻撃+8 / 技+10 / MP+22 / 運+6",
+        "stats": {
+          "mag": 12,
+          "atk": 8,
+          "tec": 10,
+          "maxMp": 22,
+          "luk": 6
+        }
+      },
+      {
+        "reqSp": 70,
+        "kind": "active",
+        "skillId": "sk_al_philosopher"
+      }
+    ]
   },
   {
     "id": "sub_mastery_hp",

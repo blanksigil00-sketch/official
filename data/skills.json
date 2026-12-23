@@ -115,8 +115,16 @@
       "baseRate": 0.3,
       "duration": 1
     },
-    "description": "DEF依存打撃。敵を35遅延し、確率でスタン付与。 装甲-1。",
-    "armorBreak": 1
+    "description": "DEF依存打撃。敵を35遅延し、確率でスタン付与。相手の攻撃-20%（相手の2手番まで、重複で最大-40%）。 装甲-1。",
+    "armorBreak": 1,
+    "enemyDebuff": {
+      "id": "debuff_atk_down",
+      "label": "攻撃低下-20%",
+      "durationTurns": 1,
+      "atkRate": -0.2,
+      "stackable": true,
+      "maxStacks": 2
+    }
   },
   {
     "id": "sk_knight_rampart_return",
@@ -130,9 +138,9 @@
     },
     "mult": 1.0,
     "armorBreak": 1,
-    "defFixedDamage": 1.0,
+    "defFixedDamage": 1.1,
     "defensiveWindowMult": 1.4,
-    "description": "敵の攻撃値分のダメージ＋装甲-1。防御・装甲では減らない。直前の敵ターンに被弾または防御・パリィしていれば威力1.4倍＋MP4回復。",
+    "description": "敵の元の攻撃値の1.1倍ダメージ＋装甲-1。防御・装甲・敵の攻撃低下では減らない。直前の敵ターンに被弾または防御・パリィしていれば威力1.4倍＋MP4回復。",
     "ignoreArmorMit": true,
     "mpRecoverOnDefensive": 4
   },
@@ -202,6 +210,29 @@
     "description": "被弾時、確定でDEF依存の必中カウンターを放つ。"
   },
   {
+    "id": "sk_hk_heavy_blade",
+    "name": "重剣撃",
+    "type": "active",
+    "damageType": "physical",
+    "mpCost": 5,
+    "avWeight": 1.1,
+    "scaling": {
+      "atk": 1.0
+    },
+    "mult": 0.8,
+    "randomHits": {
+      "min": 3,
+      "max": 6
+    },
+    "inflictPerHit": {
+      "status": "stun",
+      "baseRate": 0.2,
+      "duration": 1
+    },
+    "armorBreak": 1,
+    "description": "攻撃80%の重い斬撃を3〜6回繰り出す。1回ごとに確率20%でスタン付与。装甲-1（合計）。"
+  },
+  {
     "id": "sk_hk_aegis_fort",
     "name": "絶対防衛陣",
     "type": "active",
@@ -211,12 +242,11 @@
     "selfBuff": {
       "id": "buff_aegis_fort",
       "label": "絶対防衛",
-      "durationTurns": 2,
-      "allMitFlat": 0.65,
-      "counterMultBonus": 0.8,
-      "counterDelay": 25
+      "durationTurns": 3,
+      "defRate": 2.0,
+      "allMitFlat": 0.3
     },
-    "description": "2手番、全被ダメ65%軽減＋反撃倍率+80%＆反撃時敵遅延。"
+    "description": "3手番、防御+200%＋全被ダメージ30%軽減。"
   },
   {
     "id": "sk_sg_arcane_bolt",
@@ -536,7 +566,7 @@
     "scaling": {
       "atk": 1.0
     },
-    "mult": 2.15,
+    "mult": 2.4,
     "defPen": 0.2,
     "description": "重AV(1.45)と引き換えに叩き込む高倍率物理技。 装甲-2。",
     "armorBreak": 2
@@ -559,17 +589,40 @@
   },
   {
     "id": "sk_sub_endure",
-    "name": "食いしばり",
+    "name": "不落",
     "type": "trigger",
     "hook": "onLethal",
     "maxPerBattle": 1,
     "baseRate": 1.0,
     "requirePrevHpRateAbove": 0.25,
-    "description": "HP25%以上からの致死ダメージをHP1で耐える(1戦1回)。"
+    "description": "HP25%以上からの致死ダメージをHP1で耐える(1戦1回)。HP50%以下では全被ダメージ-15%。"
+  },
+  {
+    "id": "sk_sub_crushing",
+    "name": "圧殺",
+    "type": "active",
+    "damageType": "physical",
+    "mpCost": 14,
+    "avWeight": 1.15,
+    "scaling": {
+      "hp": 0.12,
+      "def": 0.5
+    },
+    "mult": 1.15,
+    "armorBreak": 2,
+    "enemyDebuff": {
+      "id": "debuff_atk_down",
+      "label": "攻撃低下-10%",
+      "durationTurns": 1,
+      "atkRate": -0.1,
+      "stackable": true,
+      "maxStacks": 4
+    },
+    "description": "最大HP＆防御依存の圧し潰す打撃。相手の攻撃-10%（相手の2手番まで、盾撃と同枠で合計最大-40%）。装甲-2。"
   },
   {
     "id": "sk_sub_rampart_blow",
-    "name": "城壁の一打",
+    "name": "城塞の一撃",
     "type": "active",
     "damageType": "physical",
     "mpCost": 16,
@@ -610,7 +663,9 @@
       "label": "属性刻印",
       "durationTurns": 3,
       "consumeOnAttack": true,
-      "randomInflict": { "baseRate": 0.85 }
+      "randomInflict": {
+        "baseRate": 0.85
+      }
     },
     "description": "次の攻撃（通常攻撃・スキル問わず、命中時）にランダムな状態異常（毒・灼熱・凍傷・重圧・混乱・剥離・忘却）を高確率で付与する刻印を刻む。3手番以内に攻撃しなければ消える。CT3。"
   },
@@ -620,9 +675,9 @@
     "type": "trigger",
     "hook": "onCastMagic",
     "maxPerAction": 1,
-    "baseRate": 0.25,
-    "echoMult": 0.55,
-    "description": "魔法攻撃時、確率(基礎25%)でMP0・威力55%の自動追撃。"
+    "baseRate": 0.32,
+    "echoMult": 0.65,
+    "description": "魔法攻撃時、確率(基礎32%)でMP0・威力65%の自動追撃。"
   },
   {
     "id": "sk_sub_gale_slash",
@@ -674,9 +729,9 @@
     "scaling": {
       "spd": 1.15
     },
-    "mult": 1.45,
-    "delay": 25,
-    "description": "SPD依存の高速連撃＋敵25遅延。"
+    "mult": 1.6,
+    "delay": 40,
+    "description": "SPD依存の高速連撃＋敵40遅延。"
   },
   {
     "id": "sk_sub_poison_blade",
@@ -731,9 +786,9 @@
       "atk": 0.9,
       "tec": 0.45
     },
-    "mult": 1.35,
-    "detonatePoisonRate": 0.1,
-    "description": "敵の毒を即時消費し、残ターン×最大HP10%の固定追加ダメ。"
+    "mult": 1.45,
+    "detonatePoisonRate": 0.12,
+    "description": "敵の毒を即時消費し、残ターン×最大HP12%の固定追加ダメ。"
   },
   {
     "id": "sk_sub_coin_flip",
@@ -781,10 +836,10 @@
     },
     "mult": 1.0,
     "gamble": {
-      "min": 0.75,
-      "max": 2.8
+      "min": 0.85,
+      "max": 3.0
     },
-    "description": "現在HP20%消費の必中博打砲(振れ幅0.75〜2.80)。"
+    "description": "現在HP20%消費の必中博打砲(振れ幅0.85〜3.00)。"
   },
   {
     "id": "sk_sub_heal",
@@ -831,15 +886,15 @@
     "damageType": "none",
     "mpCost": 22,
     "avWeight": 1.0,
-    "healHpRate": 0.55,
+    "healHpRate": 0.6,
     "selfBuff": {
       "id": "buff_sanctuary",
       "label": "聖域",
       "durationTurns": 2,
-      "allMitFlat": 0.2,
+      "allMitFlat": 0.25,
       "nextFreeMp": true
     },
-    "description": "HP55%回復＋2手番被ダメ20%軽減＋次行動MP消費0。"
+    "description": "HP60%回復＋2手番被ダメ25%軽減＋次行動MP消費0。"
   },
   {
     "id": "sk_sub_aim_shot",
@@ -886,9 +941,9 @@
       "tec": 0.45
     },
     "mult": 1.2,
-    "executeHpRate": 0.35,
-    "executeMult": 2.0,
-    "description": "敵HP35%以下なら威力2倍＆確定会心。"
+    "executeHpRate": 0.4,
+    "executeMult": 2.2,
+    "description": "敵HP40%以下なら威力2.2倍＆確定会心。"
   },
   {
     "id": "sk_desp_blood_shield",
@@ -933,7 +988,7 @@
   },
   {
     "id": "sk_desp_death_counter",
-    "name": "死線のカウンター",
+    "name": "死線の反応",
     "type": "trigger",
     "hook": "onShieldBreak",
     "maxPerAction": 1,
@@ -944,10 +999,10 @@
       "scaling": {
         "atk": 1.0
       },
-      "mult": 1.15,
+      "mult": 1.45,
       "sureHit": true
     },
-    "description": "ライフシールドが割れた瞬間、確定で必中反撃(ATK1.15倍)＋MP10回復。"
+    "description": "ライフシールドが剥がれた瞬間、確定で必中反撃(攻撃1.45倍)＋MP10回復。"
   },
   {
     "id": "sk_sub_wedge_strike",
@@ -993,10 +1048,10 @@
       "atk": 0.9,
       "tec": 0.35
     },
-    "mult": 1.85,
-    "defPen": 0.25,
+    "mult": 2.0,
+    "defPen": 0.3,
     "armorBreak": 3,
-    "description": "防御25%貫通の重撃。装甲-3で一気に解体する。"
+    "description": "防御30%貫通の重撃。装甲-3で一気に解体する。"
   },
   {
     "id": "sk_sub_deflect",
@@ -1061,7 +1116,7 @@
       ],
       "allowSureHit": true,
       "mitigate": 1.0,
-      "enemyDelay": 40,
+      "enemyDelay": 55,
       "counter": {
         "damageType": "physical",
         "scaling": {
@@ -1069,12 +1124,12 @@
           "def": 0.35,
           "tec": 0.4
         },
-        "mult": 1.8,
+        "mult": 2.0,
         "sureHit": true
       },
       "selfAvReduceRate": 0.25
     },
-    "description": "次の全種攻撃(必中・魔法・複合可)を完全無効化し、高倍率必中反撃＋敵40遅延＋自身AV25%短縮(CT3)。非攻撃には空振り。"
+    "description": "次の全種攻撃(必中・魔法・複合可)を完全無効化し、高倍率必中反撃＋敵55遅延＋自身AV25%短縮(CT3)。非攻撃には空振り。"
   },
   {
     "id": "sk_sub_delay_bolt",
@@ -1123,15 +1178,15 @@
       "mag": 1.0,
       "tec": 0.3
     },
-    "mult": 1.45,
-    "delay": 70,
+    "mult": 1.55,
+    "delay": 85,
     "cancelCharge": true,
     "inflict": {
       "status": "stun",
-      "baseRate": 0.7,
+      "baseRate": 0.75,
       "duration": 1
     },
-    "description": "魔法攻撃＋敵70遅延＋予兆解除＋高確率(基礎70%)スタン。"
+    "description": "魔法攻撃＋敵85遅延＋予兆解除＋高確率(基礎75%)スタン。"
   },
   {
     "id": "sk_sub_spellblade",
@@ -1174,10 +1229,10 @@
       "atk": 0.6,
       "mag": 0.6
     },
-    "mult": 1.85,
-    "defPen": 0.3,
+    "mult": 2.0,
+    "defPen": 0.35,
     "armorBreak": 1,
-    "description": "攻撃と魔力を両参照する複合の大技。防御30%貫通、装甲軽減を受けない。装甲-1。"
+    "description": "攻撃と魔力を両参照する複合の大技。防御35%貫通、装甲軽減を受けない。装甲-1。"
   },
   {
     "id": "sk_sub_vital_thrust",
@@ -1222,11 +1277,11 @@
       "atk": 0.85,
       "tec": 0.5
     },
-    "mult": 1.8,
-    "defPen": 0.25,
+    "mult": 1.95,
+    "defPen": 0.3,
     "forceCrit": true,
     "armorBreak": 1,
-    "description": "防御25%貫通の確定会心。装甲-1。"
+    "description": "防御30%貫通の確定会心。装甲-1。"
   },
   {
     "id": "sk_sub_drain_slash",
@@ -1264,11 +1319,11 @@
       "atk": 0.95,
       "tec": 0.3
     },
-    "mult": 1.8,
+    "mult": 1.9,
     "defPen": 0.15,
     "armorBreak": 1,
-    "healHpRate": 0.14,
-    "description": "防御15%貫通の重撃。使用時に最大HPの14%を回復する。装甲-1。"
+    "healHpRate": 0.16,
+    "description": "防御15%貫通の重撃。使用時に最大HPの16%を回復する。装甲-1。"
   },
   {
     "id": "sk_sub_thin_barrier",
@@ -1301,14 +1356,14 @@
     "id": "sk_sub_barrier_counter",
     "name": "結界反転",
     "type": "active",
-    "mpRecover": 4,
-    "description": "結界があるときに使用可能。結界を消費して魔力の80%分の必中複合反撃＋MP4回復。",
+    "mpRecover": 6,
+    "description": "結界があるときに使用可能。結界を消費して魔力の100%分の必中複合反撃＋MP6回復。",
     "damageType": "hybrid",
     "mpCost": 0,
     "avWeight": 0.8,
     "scaling": {
       "atk": 0,
-      "mag": 0.8
+      "mag": 1.0
     },
     "mult": 1.0,
     "sureHit": true,
@@ -1357,10 +1412,10 @@
       "id": "buff_aura_stance",
       "label": "極限解放",
       "durationTurns": 3,
-      "dmgMultBonus": 0.35
+      "dmgMultBonus": 0.4
     },
     "mpRecoverRate": 0.25,
-    "description": "3手番、全与ダメ+35%。最大MPの25%を回復する。他の構えとは上書きになる。"
+    "description": "3手番、全与ダメ+40%。最大MPの25%を回復する。他の構えとは上書きになる。"
   },
   {
     "id": "sk_sub_triple_slash",
@@ -1407,11 +1462,11 @@
       "atk": 0.8,
       "tec": 0.3
     },
-    "mult": 0.46,
-    "hits": 4,
+    "mult": 0.42,
+    "hits": 5,
     "defPen": 0.15,
     "armorBreak": 1,
-    "description": "防御15%貫通の物理4連撃。各段ごとに回避・会心・装甲軽減を判定する。装甲-1。"
+    "description": "防御15%貫通の物理5連撃。各段ごとに回避・会心・装甲軽減を判定する。装甲-1。"
   },
   {
     "id": "sk_gs_sun_slash",
@@ -1678,5 +1733,506 @@
     "condMult": 1.3,
     "condMultOnBreak": true,
     "description": "防御20%貫通の物理6連撃。各段で会心判定。ブレイク中の敵には最終ダメージ×1.30。"
+  },
+  {
+    "id": "sk_desp_fushiki",
+    "name": "不惜身命",
+    "type": "active",
+    "damageType": "none",
+    "mpCost": 0,
+    "avWeight": 0.8,
+    "requireHpRateAtMost": 0.5,
+    "requireNoSelfBuff": true,
+    "selfBuff": {
+      "id": "buff_fushiki",
+      "label": "不惜身命",
+      "durationTurns": 999,
+      "convertNonEquipDefToAtk": true,
+      "mpDrainPerTurn": 2,
+      "description": "装備分を除く防御を0にして攻撃に加算。毎ターンMP-2、MPが尽きると終了"
+    },
+    "description": "残りHP50%以下で発動可。消費MP0。装備分を除いた防御を0にし、その分を攻撃力に加算する（死線の暴竜の攻撃2倍より前に加算）。維持中は毎ターンMP-2、MPが尽きると終了。重複なし。"
+  },
+  {
+    "id": "sk_sub_castle_break",
+    "name": "破城撃",
+    "type": "active",
+    "damageType": "physical",
+    "mpCost": 14,
+    "avWeight": 1.25,
+    "scaling": {
+      "atk": 1.0
+    },
+    "mult": 1.55,
+    "defPen": 0.25,
+    "armorBreak": 2,
+    "description": "防御25%貫通の重撃。装甲-2。"
+  },
+  {
+    "id": "sk_sub_mana_focus",
+    "name": "魔力収束",
+    "type": "active",
+    "damageType": "none",
+    "mpCost": 12,
+    "avWeight": 0.8,
+    "selfBuff": {
+      "id": "buff_mana_focus",
+      "label": "魔力収束",
+      "durationTurns": 2,
+      "dmgMultBonus": 0.25
+    },
+    "description": "2手番、全与ダメ+25%。"
+  },
+  {
+    "id": "sk_sub_shadow_bind",
+    "name": "縛毒刃",
+    "type": "active",
+    "damageType": "physical",
+    "mpCost": 13,
+    "avWeight": 0.9,
+    "scaling": {
+      "atk": 0.7,
+      "tec": 0.45
+    },
+    "mult": 1.05,
+    "delay": 30,
+    "armorBreak": 1,
+    "inflict": {
+      "status": "poison",
+      "baseRate": 0.6,
+      "duration": 3,
+      "dotHpRate": 0.08
+    },
+    "description": "敵30遅延＋確率で猛毒付与。装甲-1。"
+  },
+  {
+    "id": "sk_sub_jackpot",
+    "name": "大当たり",
+    "type": "active",
+    "damageType": "none",
+    "mpCost": 8,
+    "avWeight": 0.8,
+    "healHpRate": 0.18,
+    "mpRecoverRate": 0.15,
+    "description": "最大HP18%回復＋最大MP15%回復。"
+  },
+  {
+    "id": "sk_sub_trap_volley",
+    "name": "罠連射",
+    "type": "active",
+    "damageType": "physical",
+    "mpCost": 13,
+    "avWeight": 0.95,
+    "hits": 2,
+    "scaling": {
+      "tec": 0.75,
+      "atk": 0.35
+    },
+    "mult": 0.55,
+    "delay": 15,
+    "armorBreak": 1,
+    "description": "物理2連射＋敵15遅延。装甲-1。"
+  },
+  {
+    "id": "sk_sub_dismantle_hammer",
+    "name": "解体槌",
+    "type": "active",
+    "damageType": "physical",
+    "mpCost": 15,
+    "avWeight": 1.15,
+    "scaling": {
+      "atk": 0.9,
+      "tec": 0.3
+    },
+    "mult": 1.35,
+    "defPen": 0.2,
+    "armorBreak": 2,
+    "description": "防御20%貫通の打撃。装甲-2。"
+  },
+  {
+    "id": "sk_sub_counter_stitch",
+    "name": "返し縫い",
+    "type": "active",
+    "damageType": "physical",
+    "mpCost": 12,
+    "avWeight": 0.85,
+    "scaling": {
+      "tec": 0.7,
+      "atk": 0.5
+    },
+    "mult": 1.1,
+    "delay": 40,
+    "armorBreak": 1,
+    "description": "敵40遅延の縫い止め。装甲-1。"
+  },
+  {
+    "id": "sk_sub_time_chain",
+    "name": "時縛りの鎖",
+    "type": "active",
+    "damageType": "magical",
+    "mpCost": 16,
+    "avWeight": 1.0,
+    "scaling": {
+      "mag": 0.9,
+      "tec": 0.3
+    },
+    "mult": 1.15,
+    "delay": 50,
+    "inflict": {
+      "status": "stun",
+      "baseRate": 0.25,
+      "duration": 1
+    },
+    "description": "魔法攻撃＋敵50遅延＋確率でスタン付与。"
+  },
+  {
+    "id": "sk_sub_dual_twin_blade",
+    "name": "双極連刃",
+    "type": "active",
+    "damageType": "hybrid",
+    "mpCost": 16,
+    "avWeight": 1.0,
+    "hits": 2,
+    "scaling": {
+      "atk": 0.55,
+      "mag": 0.55
+    },
+    "mult": 0.75,
+    "armorBreak": 1,
+    "description": "攻撃と魔力を両参照する複合2連撃。装甲軽減を受けない。装甲-1。"
+  },
+  {
+    "id": "sk_sub_heart_pierce",
+    "name": "心臓穿ち",
+    "type": "active",
+    "damageType": "physical",
+    "mpCost": 13,
+    "avWeight": 0.95,
+    "scaling": {
+      "atk": 0.85,
+      "tec": 0.45
+    },
+    "mult": 1.25,
+    "critBonus": 0.35,
+    "armorBreak": 1,
+    "description": "会心率+35%の穿ち。装甲-1。"
+  },
+  {
+    "id": "sk_sub_blood_vortex",
+    "name": "血の渦",
+    "type": "active",
+    "damageType": "physical",
+    "mpCost": 14,
+    "avWeight": 1.0,
+    "scaling": {
+      "atk": 0.9,
+      "tec": 0.3
+    },
+    "mult": 1.3,
+    "armorBreak": 1,
+    "healHpRate": 0.1,
+    "description": "物理斬撃。使用時に最大HPの10%を回復する。装甲-1。"
+  },
+  {
+    "id": "sk_sub_barrier_press",
+    "name": "結界圧",
+    "type": "active",
+    "damageType": "magical",
+    "mpCost": 14,
+    "avWeight": 0.95,
+    "scaling": {
+      "mag": 0.95,
+      "tec": 0.25
+    },
+    "mult": 1.2,
+    "enemyDebuff": {
+      "id": "debuff_atk_down",
+      "label": "攻撃低下-10%",
+      "durationTurns": 1,
+      "atkRate": -0.1,
+      "stackable": true,
+      "maxStacks": 4
+    },
+    "description": "魔法攻撃＋相手の攻撃-10%（相手の2手番まで、合計最大-40%）。"
+  },
+  {
+    "id": "sk_sub_aura_cannon",
+    "name": "闘気砲",
+    "type": "active",
+    "damageType": "physical",
+    "mpCost": 14,
+    "avWeight": 1.0,
+    "scaling": {
+      "atk": 1.0
+    },
+    "mult": 1.45,
+    "defPen": 0.2,
+    "armorBreak": 1,
+    "description": "防御20%貫通の闘気弾。装甲-1。"
+  },
+  {
+    "id": "sk_sub_combo_rhythm",
+    "name": "疾風連環",
+    "type": "active",
+    "damageType": "none",
+    "mpCost": 10,
+    "avWeight": 0.75,
+    "selfBuff": {
+      "id": "buff_combo_rhythm",
+      "label": "疾風連環",
+      "durationTurns": 2,
+      "dmgMultBonus": 0.12,
+      "spdRate": 0.15
+    },
+    "description": "2手番、全与ダメ+12%・速+15%。"
+  },
+  {
+    "id": "sk_db_twin_flash",
+    "name": "双閃",
+    "type": "active",
+    "damageType": "physical",
+    "mpCost": 6,
+    "avWeight": 0.8,
+    "scaling": {
+      "atk": 0.85,
+      "tec": 0.3
+    },
+    "mult": 0.62,
+    "hits": 2,
+    "accBonus": 0.1,
+    "description": "二本の剣で斬り込む物理2段（各倍率0.62）。命中+10%。"
+  },
+  {
+    "id": "sk_db_cyclone",
+    "name": "旋風剣",
+    "type": "active",
+    "damageType": "physical",
+    "mpCost": 8,
+    "avWeight": 0.9,
+    "scaling": {
+      "atk": 0.85,
+      "tec": 0.3
+    },
+    "mult": 1.05,
+    "delay": 20,
+    "armorBreak": 1,
+    "description": "回転斬り（倍率1.05）。敵AV+20遅延・装甲-1。"
+  },
+  {
+    "id": "sk_db_gale_blades",
+    "name": "疾風双刃",
+    "type": "active",
+    "damageType": "physical",
+    "mpCost": 14,
+    "avWeight": 1.0,
+    "scaling": {
+      "atk": 0.85,
+      "tec": 0.3
+    },
+    "mult": 0.5,
+    "hits": 3,
+    "defPen": 0.15,
+    "description": "疾風の物理3段（各倍率0.50）。防御貫通15%。"
+  },
+  {
+    "id": "sk_db_mikiri",
+    "name": "双剣の見切り",
+    "type": "trigger",
+    "hook": "onDamaged",
+    "maxPerAction": 1,
+    "baseRate": 0.3,
+    "mitigateOnTrigger": 0.5,
+    "mpRecover": 4,
+    "counter": {
+      "damageType": "physical",
+      "scaling": {
+        "atk": 0.8,
+        "tec": 0.3
+      },
+      "mult": 0.45,
+      "hits": 2,
+      "sureHit": true
+    },
+    "description": "被弾時30%で被ダメ50%軽減＋2段反撃（各倍率0.45・必中）＋MP+4。"
+  },
+  {
+    "id": "sk_db_rensho",
+    "name": "双絶・連翔舞牙",
+    "type": "active",
+    "damageType": "physical",
+    "mpCost": 26,
+    "avWeight": 1.2,
+    "scaling": {
+      "atk": 0.9,
+      "tec": 0.35
+    },
+    "mult": 0.55,
+    "hits": 5,
+    "defPen": 0.2,
+    "sureHit": true,
+    "description": "二刀の奥義。必中物理5段（各倍率0.55、合計2.75）。防御貫通20%。"
+  },
+  {
+    "id": "sk_dr_jump",
+    "name": "跳躍・刻槍",
+    "type": "active",
+    "damageType": "none",
+    "mpCost": 8,
+    "avWeight": 0.75,
+    "cooldownTurns": 2,
+    "jump": {
+      "airAvWeight": 0.75,
+      "maxAirTurns": 1,
+      "mitigation": 0.5,
+      "fallMult": 1.55,
+      "defPen": 0.2
+    },
+    "description": "空へ跳ぶ。滞空中は被ダメ50%軽減、次の自手番に落下攻撃（倍率1.55・防御貫通20%・命中時MP+3）。敵必殺で撃ち落とされる。"
+  },
+  {
+    "id": "sk_dr_ground",
+    "name": "槍衾・地走り",
+    "type": "active",
+    "damageType": "physical",
+    "mpCost": 7,
+    "avWeight": 0.9,
+    "scaling": {
+      "atk": 0.9,
+      "tec": 0.25
+    },
+    "mult": 1.1,
+    "delay": 20,
+    "description": "地を走る槍撃（倍率1.10）。敵AV+20遅延。滞空しない通常技。"
+  },
+  {
+    "id": "sk_dr_high_jump",
+    "name": "高跳躍・天刻",
+    "type": "active",
+    "damageType": "none",
+    "mpCost": 14,
+    "avWeight": 0.75,
+    "cooldownTurns": 3,
+    "jump": {
+      "airAvWeight": 1.5,
+      "maxAirTurns": 2,
+      "mitigation": 1.0,
+      "fallMult": 2.35,
+      "defPen": 0.35,
+      "armorBreak": 2,
+      "cancelCharge": true
+    },
+    "description": "高く跳ぶ。最大2手番滞空（ノーダメージ）、落下倍率2.35・防御貫通35%・装甲-2・予兆中断可。早く落ちるほど倍率+0.30。敵必殺で撃ち落とされる。"
+  },
+  {
+    "id": "sk_dr_tenkyu",
+    "name": "竜槍・天墜",
+    "type": "active",
+    "damageType": "none",
+    "mpCost": 26,
+    "avWeight": 0.6,
+    "jump": {
+      "airAvWeight": 1.8,
+      "maxAirTurns": 3,
+      "mitigation": 1.0,
+      "fallMult": 2.9,
+      "defPen": 0.5,
+      "armorBreak": 3,
+      "sureHit": true,
+      "landingAvRate": 0.3
+    },
+    "description": "天から墜ちる奥義。最大3手番滞空（ノーダメージ）、必中落下倍率2.90・防御貫通50%・装甲-3。落下後、次行動AV+30%。敵必殺で撃ち落とされる。"
+  },
+  {
+    "id": "sk_al_weapon",
+    "name": "武器練成",
+    "type": "active",
+    "damageType": "physical",
+    "mpCost": 6,
+    "avWeight": 0.8,
+    "scaling": {
+      "atk": 0.85,
+      "tec": 0.3
+    },
+    "mult": 1.25,
+    "defPen": 0.15,
+    "alchemy": true,
+    "gainFlask": 1,
+    "postHitBuff": {
+      "id": "buff_al_weapon",
+      "label": "武器練成 物理+20%",
+      "durationTurns": 3,
+      "physDmgMult": 0.2
+    },
+    "description": "武器を練成して斬る（倍率1.25・防御貫通15%）。命中時、次3手番の物理与ダメ+20%。魔法瓶+1生成。"
+  },
+  {
+    "id": "sk_al_relic",
+    "name": "遺物練成",
+    "type": "active",
+    "damageType": "magical",
+    "mpCost": 6,
+    "avWeight": 0.8,
+    "scaling": {
+      "mag": 1.0
+    },
+    "mult": 1.25,
+    "alchemy": true,
+    "gainFlask": 1,
+    "postHitBuff": {
+      "id": "buff_al_relic",
+      "label": "遺物練成 魔法+20%",
+      "durationTurns": 3,
+      "magicalDmgMult": 0.2
+    },
+    "description": "遺物を練成して放つ魔法（魔力×1.25・装甲迂回）。命中時、次3手番の魔法与ダメ+20%。魔法瓶+1生成。"
+  },
+  {
+    "id": "sk_al_flask",
+    "name": "魔法瓶錬金術",
+    "type": "active",
+    "damageType": "none",
+    "mpCost": 0,
+    "avWeight": 0.8,
+    "alchemy": true,
+    "flaskUse": true,
+    "description": "魔法瓶を消費する。1個＝MP+5回復／2個＝爆撃（魔力×1.5・必中）／3個＝MP+10＋爆撃（魔力×3.0）の両方2倍。"
+  },
+  {
+    "id": "sk_al_amplify",
+    "name": "錬金・増幅",
+    "type": "active",
+    "damageType": "none",
+    "mpCost": 6,
+    "avWeight": 0.8,
+    "alchemy": true,
+    "gainFlask": 1,
+    "amplifyItem": true,
+    "description": "ポーチの消耗品1つを1.6倍で増幅発動（回復上限は最大HP70%、特効回復薬は対象外、同じ品の連続錬金は逓減）。魔法瓶+1生成。"
+  },
+  {
+    "id": "sk_al_convert",
+    "name": "錬金転換",
+    "type": "active",
+    "damageType": "none",
+    "mpCost": 9,
+    "avWeight": 0.85,
+    "cooldownTurns": 3,
+    "alchemy": true,
+    "gainFlask": 1,
+    "convertStance": true,
+    "description": "敵の次の攻撃1回を転換する構え（敵2手番持続）。物理はダメージを受けず50%をHP回復、魔法は50%をMP回復（上限は最大MP30%）。必殺は転換不可。魔法瓶+1生成。"
+  },
+  {
+    "id": "sk_al_philosopher",
+    "name": "錬成・賢者の石",
+    "type": "active",
+    "damageType": "none",
+    "mpCost": 50,
+    "avWeight": 1.15,
+    "alchemy": true,
+    "requireFlasks": 3,
+    "maxUsesPerBattle": 1,
+    "philosopherStone": true,
+    "description": "MP50＋魔法瓶3個を消費する奥義（1戦闘1回）。発動後、毎ターンHP最大5%＋MP5を自動回復し、攻撃・魔力+20%（戦闘終了まで）。"
   }
 ]

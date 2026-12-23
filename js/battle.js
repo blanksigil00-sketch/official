@@ -353,10 +353,15 @@ function getEffectiveEnemyStats(enemy) {
   if (enemy.phase2Active && enemy.phase2?.atkMult) {
     s.atk = Math.round(s.atk * enemy.phase2.atkMult);
   }
+  // 元の攻撃値（盾撃の攻撃低下を受ける前）。城壁返しはこちらを参照する。
+  s.baseAtk = s.atk;
+  let atkRateSum = 0;
   for (const b of enemy.buffs) {
     if (b.defRate) s.def = Math.max(1, Math.round(s.def * (1 + b.defRate)));
     if (b.magRate) s.mag = Math.max(1, Math.round(s.mag * (1 + b.magRate)));
+    if (b.atkRate) atkRateSum += b.atkRate * (b.stacks || 1);
   }
+  if (atkRateSum) s.atk = Math.max(1, Math.round(s.atk * (1 + Math.max(-0.4, atkRateSum))));
   return s;
 }
 
@@ -429,6 +434,12 @@ export function createBattle(player, expedition, enemyId, data, opts = {}) {
       attackStacks: 0, // 武闘家・闘神の呼吸: 攻撃累積（最大4重）
       usedPerBattleTriggers: {},
       lastMpSpent: 0,
+      flasks: 0, // 錬金術: 魔法瓶（上限3、戦闘終了で消滅）
+      airborne: null, // 竜騎士: 滞空状態
+      convertStance: null, // 錬金転換の構え
+      justLanded: false, // 落下直後の手番は障壁不可
+      amplifyStreak: null, // 錬金・増幅の連続逓減
+      critAvReducePending: false,
     },
     enemy: {
       id: "enemy",
@@ -523,7 +534,8 @@ export function pushLog(battle, text, tone = "normal") {
 }
 
 export function getLiveUnits(battle, player, data) {
-  const build = computePlayerBuild(player, data, { buffs: battle.player.buffs, meal: battle.meal });
+  const hpRate = battle.player.hp / Math.max(1, battle.player.maxHp);
+  const build = computePlayerBuild(player, data, { buffs: battle.player.buffs, meal: battle.meal, hpRate });
   // 重剣士・双刻共鳴: 陽6でATK+15%、陰6で会心率+18%（両方達成で両方）
   if (build.effects.sunMoonResonance) {
     if ((battle.player.sunCount || 0) >= 6) build.stats.atk = Math.round(build.stats.atk * 1.15);
@@ -584,16 +596,18 @@ export function getTimelinePreview(battle, player, data, hoverWeight = 1.0) {
 
 export function getActualMpCost(skill, battle, effects) {
   if (effects.nextFreeMp) return 0;
+  // 竜騎士58pt: 跳躍系MP消費-2
+  const jumpReduce = skill.jump ? (effects.jumpMpCostReduce || 0) : 0;
   const currentBonus = battle.bonusQueue[battle.turnCount];
   if (currentBonus && currentBonus.id === "free_mp") return 0;
   const base = skill.mpCost || 0;
   const rateExtra = skill.mpCostCurRate ? Math.floor(battle.player.mp * skill.mpCostCurRate) : 0;
   const raw = base + rateExtra;
   const reduce = clamp(0, 0.5, effects.mpCostReduce || 0);
-  return Math.max(0, Math.round(raw * (1 - reduce)));
+  return Math.max(0, Math.round(raw * (1 - reduce))) - jumpReduce > 0 ? Math.max(0, Math.round(raw * (1 - reduce)) - jumpReduce) : 0;
 }
 
-export function canUseSkill(skill, battle, player, data) {
+export function canUseSkill(skill, battle, player, data, action = {}) {
   const { build } = getLiveUnits(battle, player, data);
   const p = battle.player;
   if (skill.requireHpRateAtMost != null && p.hp / Math.max(1, p.maxHp) > skill.requireHpRateAtMost) {
@@ -606,7 +620,15 @@ export function canUseSkill(skill, battle, player, data) {
     return { ok: false, reason: `陽${p.sunCount || 0}/6 陰${p.moonCount || 0}/6` };
   }
   if (skill.requireHitShield && !(p.hitShield > 0)) return { ok: false, reason: "結界なし" };
+  if (skill.requireNoSelfBuff && skill.selfBuff && p.buffs.some((b) => b.id === skill.selfBuff.id)) {
+    return { ok: false, reason: "発動中" };
+  }
   if (skill.addHitShield && p.hitShield > 0) return { ok: false, reason: "結界展開中" };
+  if (skill.addHitShield && p.justLanded) return { ok: false, reason: "落下直後は障壁不可" };
+  if (skill.jump && p.airborne) return { ok: false, reason: "滞空中" };
+  if (skill.flaskUse && (p.flasks || 0) < (action.flaskCount || 1)) return { ok: false, reason: `魔法瓶不足(${p.flasks || 0})` };
+  if (skill.requireFlasks && (p.flasks || 0) < skill.requireFlasks) return { ok: false, reason: `魔法瓶${skill.requireFlasks}個必要(${p.flasks || 0})` };
+  if (skill.amplifyItem && action.itemId === "con_mega_potion") return { ok: false, reason: "特効回復薬は増幅対象外" };
   const cd = p.cooldowns[skill.id] || 0;
   if (cd > 0) return { ok: false, reason: `CT:${cd}` };
   if (p.statuses.seal && (skill.mpCost || 0) > 0) return { ok: false, reason: `封印:${p.statuses.seal.turns}` };
@@ -723,6 +745,7 @@ export function advanceBattleStep(battle, player, expedition, data, opts = {}) {
   }
 
   executeEnemyTurn(battle, player, data, opts);
+  updateDragonState(battle, player, data);
   trainingRefillEnemy(battle);
   trainingProtectPlayer(battle);
   if (battle.enemy.hp <= 0) {
@@ -756,6 +779,28 @@ function handlePlayerDefeat(battle, expedition) {
   syncBattleToExpedition(battle, expedition);
 }
 
+// 死線の暴竜（捨身38pt常在）の発動/解除を検知してログ・演出を出す。
+// 倍率そのものは growth.js が hpRate から計算する（ここは表示のみ）。
+function updateDragonState(battle, player, data) {
+  const p = battle.player;
+  const { build } = getLiveUnits(battle, player, data);
+  const active = Boolean(build.effects.dragonActive);
+  if (active === Boolean(p.dragonActive)) return;
+  p.dragonActive = active;
+  if (active) {
+    pushLog(battle, "[死線の暴竜] HP20%以下——攻撃・速2倍の暴竜化！", "highlight");
+    emitVfx(battle, { type: "hit", target: "player", flash: "red" });
+    emitVfx(battle, { type: "shake" });
+    emitVfx(battle, { type: "popup", target: "player", text: "暴竜化!", style: "danger" });
+    emitVfx(battle, {
+      type: "cutin", tone: "danger", speaker: "死線の暴竜",
+      text: "HP20%以下——攻撃・速2倍！", duration: 1200,
+    });
+  } else {
+    pushLog(battle, "[死線の暴竜] HPが20%を超え、暴竜化が解けた。", "muted");
+  }
+}
+
 function tickUnitStartTurn(battle, who, player, data) {
   if (who === "player") {
     const p = battle.player;
@@ -765,7 +810,26 @@ function tickUnitStartTurn(battle, who, player, data) {
       if (p.cooldowns[k] === 0) delete p.cooldowns[k];
     }
     const { build } = getLiveUnits(battle, player, data);
+    // 不惜身命: 毎ターン開始時にMP-2。MPが尽きていれば終了する
+    // （MP0で発動した場合は次の自ターン開始時に終了し、その行動には乗らない）。
+    for (const b of [...p.buffs]) {
+      if (!b.mpDrainPerTurn) continue;
+      if (p.mp <= 0) {
+        p.buffs = p.buffs.filter((x) => x !== b);
+        pushLog(battle, `[${b.label}] MPが尽き、効果が終了した。`, "warn");
+        emitVfx(battle, { type: "popup", target: "player", text: `${b.label}終了`, style: "muted" });
+      } else {
+        const drain = Math.min(b.mpDrainPerTurn, p.mp);
+        p.mp -= drain;
+        pushLog(battle, `[${b.label}] 維持のためMPを ${drain} 消費 (残MP ${p.mp})。`, "muted");
+      }
+    }
+    updateDragonState(battle, player, data);
     for (const b of p.buffs) {
+      if (b.regenMpFlat) {
+        p.mp = Math.min(p.maxMp, p.mp + b.regenMpFlat);
+        pushLog(battle, `[${b.label}] MPが ${b.regenMpFlat} 回復。`, "good");
+      }
       if (b.regenHpRate) {
         const heal = Math.round(p.maxHp * b.regenHpRate * (1 + (build.effects.healMultBonus || 0)));
         p.hp = Math.min(p.maxHp, p.hp + heal);
@@ -832,6 +896,24 @@ function tickBuffsAfterAction(unit, oldSpd, getNewSpd) {
 }
 
 function applyBuff(unit, buffDef) {
+  if (buffDef.stackable) {
+    const cur = unit.buffs.find((b) => b.id === buffDef.id);
+    if (cur) {
+      cur.durationTurns = buffDef.durationTurns;
+      cur.justApplied = true;
+      if (buffDef.atkRate) {
+        // 攻撃低下は盾撃(-20%)・結界圧(-10%)同枠で合計を積み、最大-40%まで
+        cur.atkRate = Math.max(-0.4, (cur.atkRate || 0) + buffDef.atkRate);
+        cur.stacks = 1;
+        cur.label = `攻撃低下-${Math.round(-cur.atkRate * 100)}%`;
+      } else {
+        cur.stacks = Math.min(buffDef.maxStacks || 2, (cur.stacks || 1) + 1);
+      }
+      return;
+    }
+    unit.buffs.push({ ...buffDef, stacks: 1, justApplied: true });
+    return;
+  }
   unit.buffs = unit.buffs.filter((b) => b.id !== buffDef.id);
   unit.buffs.push({ ...buffDef, justApplied: true });
 }
@@ -991,13 +1073,19 @@ function firePlayerTriggers(hook, battle, player, data, ctx = {}) {
     const attackSpec = sk.counter || sk.followUp;
     if (attackSpec && battle.enemy.hp > 0) {
       const extraMult = sk.counter ? 1 + (build.effects.counterMultBonus || 0) : 1.0;
-      const res = calcAttack(pUnit, eUnit, attackSpec, {
-        atkEffects: build.effects,
-        extraMult,
-        targetBroken: battle.enemy.breakTurns > 0,
-        targetArmorMit: battle.enemy.armor > 0 ? battle.enemy.armorPhysMit : 0,
-      });
-      battle.enemy.hp = Math.max(0, battle.enemy.hp - res.damage);
+      let totalCounterDmg = 0; let counterCrit = false;
+      for (let ch = 0; ch < (attackSpec.hits || 1); ch++) {
+        if (battle.enemy.hp <= 0) break;
+        const res = calcAttack(pUnit, eUnit, attackSpec, {
+          atkEffects: build.effects,
+          extraMult,
+          targetBroken: battle.enemy.breakTurns > 0,
+          targetArmorMit: battle.enemy.armor > 0 ? battle.enemy.armorPhysMit : 0,
+        });
+        totalCounterDmg += res.damage; counterCrit = counterCrit || res.isCrit;
+        battle.enemy.hp = Math.max(0, battle.enemy.hp - res.damage);
+      }
+      const res = { damage: totalCounterDmg, isCrit: counterCrit };
       pushLog(
         battle,
         `[反応：${sk.name}] ${res.isCrit ? "[会心] " : ""}${battle.enemy.name}に ${res.damage} ダメージ！`,
@@ -1067,7 +1155,95 @@ export function executePlayerAction(battle, action, player, expedition, data, op
   let instantExtraTurn = false;
   p.lastMpSpent = 0;
 
-  if (action.type === "basic") {
+  const wasJustLanded = Boolean(p.justLanded);
+  // 錬金・増幅はポーチ使用として処理する（MP6・魔法瓶+1・増幅率付き）
+  if (action.type === "skill" && data.byId.skills[action.skillId]?.amplifyItem) {
+    const ampSkill = data.byId.skills[action.skillId];
+    if (!expedition.pouch[action.pouchIndex]) return;
+    const chk = canUseSkill(ampSkill, battle, player, data, { itemId: expedition.pouch[action.pouchIndex] });
+    if (!chk.ok) return;
+    p.mp = Math.max(0, p.mp - chk.mpCost);
+    p.lastMpSpent = chk.mpCost;
+    action = { type: "pouch_item", pouchIndex: action.pouchIndex, amplify: true };
+  }
+  if (action.type === "airborne") {
+    const air = p.airborne;
+    if (!air) return;
+    const choice = action.choice || "fall";
+    if (choice === "continue" && air.turnsLeft > 1) {
+      air.turnsLeft -= 1;
+      avWeight = air.airAvWeight / air.maxAirTurns;
+      pushLog(battle, `[滞空] ${air.name}——空に留まる（残り${air.turnsLeft}手番）。`, "highlight");
+      emitVfx(battle, { type: "popup", target: "player", text: "滞空継続", style: "shield" });
+    } else {
+      // 落下（通常／崩落槍／流星）
+      const earlyBonus = (air.turnsLeft - 1) * 0.30;
+      let fallMult = air.fallMult + earlyBonus;
+      let armorBreakAmt = air.armorBreak || 0;
+      let delayAmt = 0;
+      let critBonus = build.effects.fallCritBonus || 0;
+      let landingRate = air.landingAvRate || 0;
+      let fallName = `${air.name}・落下`;
+      if (choice === "crash" && build.effects.fallSkillCrash) {
+        if (p.mp < 4) return;
+        p.mp -= 4; fallMult -= 0.20; armorBreakAmt += 3; delayAmt = 25; fallName = "崩落槍";
+      } else if (choice === "meteor" && build.effects.fallSkillMeteor) {
+        if (p.mp < 8 || (p.cooldowns.sk_dr_meteor || 0) > 0) return;
+        p.mp -= 8; p.cooldowns.sk_dr_meteor = 4; fallMult += 0.90; critBonus += 0.30; landingRate = 0; fallName = "流星";
+      }
+      p.airborne = null;
+      p.justLanded = true;
+      avWeight = 1.10 * (1 + landingRate);
+      const fallSkill = {
+        id: "dragoon_fall", name: fallName, damageType: "physical",
+        scaling: { atk: 0.95, spd: 0.25 }, mult: fallMult,
+        defPen: air.defPen || 0, sureHit: Boolean(air.sureHit),
+        accBonus: build.effects.fallAccBonus || 0, critBonus,
+      };
+      const nextBuff = consumeNextAttackBuffs(battle);
+      if (nextBuff.defPenBonus) fallSkill.defPen += nextBuff.defPenBonus;
+      const extraMult = (activeBonus?.id === "dmg_up" ? 1.5 : 1.0) * (1 + nextBuff.dmgBonus) * (e.guarding ? 0.65 : 1.0);
+      const res = calcAttack(pUnit, eUnit, fallSkill, {
+        atkEffects: build.effects,
+        forceCrit: activeBonus?.id === "crit" || nextBuff.forceCrit,
+        extraMult,
+        targetBroken: e.breakTurns > 0,
+        targetArmorMit: e.armor > 0 ? e.armorPhysMit : 0,
+      });
+      if (res.isEvaded) {
+        pushLog(battle, `[${fallName}] 落下攻撃（倍率${fallMult.toFixed(2)}）→ 回避された！`, "muted");
+        emitVfx(battle, { type: "popup", target: "enemy", text: "MISS", style: "miss" });
+      } else {
+        e.hp = Math.max(0, e.hp - res.damage);
+        pushLog(battle, `[${fallName}] ${res.isCrit ? "[会心] " : ""}落下攻撃（倍率${fallMult.toFixed(2)}${earlyBonus ? `・早期落下+${earlyBonus.toFixed(2)}` : ""}）→ ${res.damage} ダメージ！`, "highlight");
+        emitVfx(battle, { type: "hit", target: "enemy", flash: "white" });
+        emitVfx(battle, { type: "shake" });
+        emitVfx(battle, { type: "popup", target: "enemy", text: `${res.damage}`, label: res.isCrit ? "落下会心!" : fallName, style: "crit" });
+        p.mp = Math.min(p.maxMp, p.mp + 3);
+        if (armorBreakAmt > 0 && e.hp > 0) shredEnemyArmor(battle, armorBreakAmt, fallName);
+        if (delayAmt && e.hp > 0) { const d = Math.round(delayAmt * (1 - e.delayRes)); e.av += d; pushLog(battle, `敵の行動を AV+${d} 遅延させた。`, "good"); }
+        if (air.cancelCharge && e.hp > 0 && (e.chargeBonus > 0 || e.nextIntent?.kind === "charge" || e.nextIntent?.isHeavy)) {
+          e.chargeBonus = 0; e.nextIntent = e.skills[0];
+          pushLog(battle, `[${fallName}] 敵の予兆を中断した！`, "highlight");
+        }
+        applyRandomInflict(battle, player, data, nextBuff.randomInflict);
+        if (res.isCrit && build.effects.fallCritFollowUp && e.hp > 0) {
+          p.mp = Math.min(p.maxMp, p.mp + 5);
+          const fu = calcAttack(pUnit, eUnit, { id: "fall_follow", name: "落下の余波", damageType: "physical", scaling: { atk: 0.8 }, mult: 0.8, sureHit: true },
+            { atkEffects: build.effects, targetBroken: e.breakTurns > 0, targetArmorMit: e.armor > 0 ? e.armorPhysMit : 0 });
+          e.hp = Math.max(0, e.hp - fu.damage);
+          pushLog(battle, `[落下の余波] 追撃 ${fu.damage} ダメージ＋MP+5！`, "highlight");
+          emitVfx(battle, { type: "popup", target: "enemy", text: `${fu.damage}`, label: "余波!", style: "crit" });
+        }
+        checkEnemyPhase2(battle);
+        if (e.hp > 0) firePlayerTriggers("onHit", battle, player, data);
+      }
+      // 滞空明けバフ（竜の血脈／空の支配者）
+      if (build.effects.afterFallPhysDmg) applyBuff(p, { id: "buff_after_fall", label: "滞空明け 物理+12%", durationTurns: 1, physDmgMult: build.effects.afterFallPhysDmg });
+      if (build.effects.afterFallMit) applyBuff(p, { id: "buff_after_fall_mit", label: "滞空明け 被ダメ-20%", durationTurns: 1, allMitFlat: build.effects.afterFallMit });
+      p.actedDefensiveWindow = false;
+    }
+  } else if (action.type === "basic") {
     // 武闘家・体術の極意: 通常攻撃が2連化（各段0.60・各段会心判定）
     const basicHits = Math.max(1, Math.round(build.effects.normalAttackHits || 1));
     const basicSkill = {
@@ -1094,6 +1270,7 @@ export function executePlayerAction(battle, action, player, expedition, data, op
         continue;
       }
       anyHit = true;
+      if (res.isCrit && build.effects.critAvReduce) p.critAvReducePending = true;
       e.hp = Math.max(0, e.hp - res.damage);
       pushLog(
         battle,
@@ -1112,6 +1289,7 @@ export function executePlayerAction(battle, action, player, expedition, data, op
       });
     }
     if (anyHit) {
+      if (basicHits >= 2 && build.effects.multiHitMpRecover) p.mp = Math.min(p.maxMp, p.mp + build.effects.multiHitMpRecover);
       if ((build.effects.armorBreakBonus || 0) > 0 && e.hp > 0) {
         shredEnemyArmor(battle, build.effects.armorBreakBonus, "破甲武器");
       }
@@ -1147,37 +1325,49 @@ export function executePlayerAction(battle, action, player, expedition, data, op
     // Consume from expedition pouch AND permanent stock
     expedition.pouch.splice(slotIndex, 1);
     player.consumables[itemId] = Math.max(0, (player.consumables[itemId] || 0) - 1);
-    avWeight = item.avWeight || 0.65;
+    // 錬金・増幅: 1.6倍（同じ品の連続錬金は1.35→1.15へ逓減）、AV0.80×0.9、魔法瓶+1
+    let amp = 1.0;
+    if (action.amplify) {
+      const streak = p.amplifyStreak?.itemId === itemId ? p.amplifyStreak.count : 0;
+      amp = [1.6, 1.35, 1.15][Math.min(2, streak)];
+      p.amplifyStreak = { itemId, count: streak + 1 };
+      avWeight = 0.80 * (1 - (build.effects.alchemyAvReduce || 0));
+      p.flasks = Math.min(3, (p.flasks || 0) + 1);
+      pushLog(battle, `[錬金・増幅] ${item.name}を${amp}倍で増幅発動！（魔法瓶 ${p.flasks}/3）`, "highlight");
+    } else {
+      avWeight = item.avWeight || 0.65;
+    }
     const fx = item.effect;
 
     if (fx.type === "healHpRate") {
-      const heal = Math.round(p.maxHp * fx.value * (1 + (build.effects.healMultBonus || 0)));
+      const rate = action.amplify ? Math.min(0.70, fx.value * amp) : fx.value;
+      const heal = Math.round(p.maxHp * rate * (1 + (build.effects.healMultBonus || 0)));
       p.hp = Math.min(p.maxHp, p.hp + heal);
       if (fx.cureStatus) p.statuses = {};
       pushLog(battle, `[ポーチ:${item.name}] HPが ${heal} 回復！${fx.cureStatus ? " 状態異常も解除した。" : ""}`, "good");
       emitVfx(battle, { type: "popup", target: "player", text: `+${heal}`, style: "heal" });
     } else if (fx.type === "armorBreakDelay") {
-      const d = Math.round((fx.delay || 35) * (1 - e.delayRes));
-      if (fx.armorBreak) shredEnemyArmor(battle, fx.armorBreak, item.name);
+      const d = Math.round((fx.delay || 35) * (action.amplify ? 1.5 : 1) * (1 - e.delayRes));
+      if (fx.armorBreak) shredEnemyArmor(battle, fx.armorBreak + (action.amplify ? 1 : 0), item.name);
       e.av += d;
       pushLog(battle, `[ポーチ:${item.name}] 装甲を削り、敵の行動順を AV+${d} 遅延させた！`, "highlight");
       emitVfx(battle, { type: "hit", target: "enemy", flash: "cyan" });
       emitVfx(battle, { type: "shake" });
     } else if (fx.type === "healMpRate") {
-      const rec = Math.round(p.maxMp * fx.value);
+      const rec = Math.round(p.maxMp * (action.amplify ? Math.min(0.70, fx.value * amp) : fx.value));
       p.mp = Math.min(p.maxMp, p.mp + rec);
       pushLog(battle, `[ポーチ:${item.name}] MPが ${rec} 回復！`, "good");
       emitVfx(battle, { type: "popup", target: "player", text: `+${rec} MP`, style: "shield" });
     } else if (fx.type === "cureStatus") {
       p.statuses = {};
-      const heal = Math.round(p.maxHp * (fx.healHpRate || 0));
+      const heal = Math.round(p.maxHp * (action.amplify ? 0.30 : (fx.healHpRate || 0)));
       p.hp = Math.min(p.maxHp, p.hp + heal);
       pushLog(battle, `[ポーチ:${item.name}] 状態異常解除＆HP ${heal} 回復。`, "good");
       emitVfx(battle, { type: "popup", target: "player", text: `+${heal}`, style: "heal" });
     } else if (fx.type === "cancelIntentAndDelay") {
-      const d = Math.round((fx.delay || 40) * (1 - e.delayRes));
+      const d = Math.round((fx.delay || 40) * (action.amplify ? 1.5 : 1) * (1 - e.delayRes));
       e.av += d;
-      if (fx.armorBreak) shredEnemyArmor(battle, fx.armorBreak, item.name);
+      if (fx.armorBreak) shredEnemyArmor(battle, fx.armorBreak + (action.amplify ? 1 : 0), item.name);
       if (e.chargeBonus > 0 || e.nextIntent?.kind === "charge" || e.nextIntent?.isHeavy) {
         e.chargeBonus = 0;
         e.nextIntent = e.skills[0];
@@ -1188,19 +1378,22 @@ export function executePlayerAction(battle, action, player, expedition, data, op
       }
       emitVfx(battle, { type: "hit", target: "enemy", flash: "cyan" });
     } else if (fx.type === "shredArmorAndFragile") {
-      if (fx.armorBreak) shredEnemyArmor(battle, fx.armorBreak, item.name);
-      applyBuff(e, { id: "debuff_acid", label: "腐食-20%", durationTurns: fx.durationTurns || 3, defRate: -0.20, magRate: -0.20 });
-      pushLog(battle, `[ポーチ:${item.name}] 敵の防御・魔力を20%低下！`, "highlight");
+      if (fx.armorBreak) shredEnemyArmor(battle, fx.armorBreak + (action.amplify ? 1 : 0), item.name);
+      const acidRate = action.amplify ? -0.30 : -0.20;
+      applyBuff(e, { id: "debuff_acid", label: `腐食${Math.round(acidRate * 100)}%`, durationTurns: (fx.durationTurns || 3) + (action.amplify ? 1 : 0), defRate: acidRate, magRate: acidRate });
+      pushLog(battle, `[ポーチ:${item.name}] 敵の防御・魔力を${Math.round(-acidRate * 100)}%低下！`, "highlight");
       emitVfx(battle, { type: "hit", target: "enemy", flash: "cyan" });
       emitBossVoice(battle, "onStatus", "装甲腐食");
     } else if (fx.type === "dmgBuff") {
-      applyBuff(p, { id: "buff_power_dust", label: "狂戦+25%", durationTurns: fx.durationTurns, dmgMultBonus: fx.dmgMultBonus });
-      pushLog(battle, `[ポーチ:${item.name}] ${fx.durationTurns}手番、与ダメージ+25%！`, "good");
+      const dustBonus = fx.dmgMultBonus + (action.amplify ? 0.10 : 0);
+      const dustTurns = fx.durationTurns + (action.amplify ? 1 : 0);
+      applyBuff(p, { id: "buff_power_dust", label: `狂戦+${Math.round(dustBonus * 100)}%`, durationTurns: dustTurns, dmgMultBonus: dustBonus });
+      pushLog(battle, `[ポーチ:${item.name}] ${dustTurns}手番、与ダメージ+${Math.round(dustBonus * 100)}%！`, "good");
     }
   } else if (action.type === "skill") {
     const skill = data.byId.skills[action.skillId];
     if (!skill) return;
-    const chk = canUseSkill(skill, battle, player, data);
+    const chk = canUseSkill(skill, battle, player, data, action);
     if (!chk.ok) return;
 
     p.mp = Math.max(0, p.mp - chk.mpCost);
@@ -1214,12 +1407,14 @@ export function executePlayerAction(battle, action, player, expedition, data, op
       pushLog(battle, `[自傷] HPを ${hpCost} 消費 (残HP ${p.hp}/${p.maxHp})。`, "warn");
       emitVfx(battle, { type: "hit", target: "player", flash: "red" });
       emitVfx(battle, { type: "popup", target: "player", text: `-${hpCost}`, style: "danger" });
-      if (build.effects.lowHpDoubleDmg && p.hp <= p.maxHp * 0.25) {
+      if (build.effects.lowHpDragon && p.hp <= p.maxHp * 0.20 && !p.dragonActive) {
+        p.dragonActive = true;
+        pushLog(battle, "[死線の暴竜] HP20%以下——攻撃・速2倍の暴竜化！", "highlight");
         emitVfx(battle, {
           type: "cutin",
           tone: "danger",
-          speaker: "火事場の馬鹿力・背水起動",
-          text: "HP25%以下到達 — 全与ダメージ 2.0倍 状態へ移行！",
+          speaker: "死線の暴竜",
+          text: "HP20%以下——攻撃・速2倍！",
           duration: 1200,
         });
       }
@@ -1234,7 +1429,56 @@ export function executePlayerAction(battle, action, player, expedition, data, op
     if (skill.cooldownTurns) p.cooldowns[skill.id] = skill.cooldownTurns + 1;
     if (skill.addHitShield) { const shared = (skill.cooldownTurns || 2) + 1; for (const other of Object.values(data.byId.skills)) if (other.addHitShield) p.cooldowns[other.id] = Math.max(p.cooldowns[other.id] || 0, shared); }
     avWeight = skill.avWeight ?? 1.0;
+    if (skill.alchemy && build.effects.alchemyAvReduce) avWeight *= 1 - build.effects.alchemyAvReduce;
     if (skill.selfAvReduceRate) avReduceRate = skill.selfAvReduceRate;
+    if (skill.gainFlask) {
+      p.flasks = Math.min(3, (p.flasks || 0) + skill.gainFlask);
+      pushLog(battle, `[魔法瓶] 魔法瓶を生成（${p.flasks}/3）。`, "good");
+    }
+    if (skill.jump) {
+      const j = skill.jump;
+      p.airborne = { name: skill.name, airAvWeight: j.airAvWeight, maxAirTurns: j.maxAirTurns,
+        turnsLeft: j.maxAirTurns, mitigation: j.mitigation, fallMult: j.fallMult,
+        defPen: j.defPen || 0, armorBreak: j.armorBreak || 0, cancelCharge: Boolean(j.cancelCharge),
+        sureHit: Boolean(j.sureHit), landingAvRate: j.landingAvRate || 0 };
+      avWeight = j.airAvWeight / j.maxAirTurns;
+      pushLog(battle, `[${skill.name}] 空へ消えた！（滞空最大${j.maxAirTurns}手番・${j.mitigation >= 1 ? "ノーダメージ" : "被ダメ50%軽減"}、敵必殺で撃ち落とされる）`, "highlight");
+      emitVfx(battle, { type: "popup", target: "player", text: "滞空!", style: "shield" });
+    }
+    if (skill.flaskUse) {
+      const n = Math.max(1, Math.min(3, action.flaskCount || 1));
+      p.flasks = Math.max(0, (p.flasks || 0) - n);
+      if (n === 1 || n === 3) {
+        const rec = n === 1 ? 5 : 10;
+        p.mp = Math.min(p.maxMp, p.mp + rec);
+        pushLog(battle, `[魔法瓶錬金術] 魔法瓶${n}個——MPが ${rec} 回復（残り瓶 ${p.flasks}）。`, "good");
+        emitVfx(battle, { type: "popup", target: "player", text: `+${rec} MP`, style: "shield" });
+      }
+      if ((n === 2 || n === 3) && e.hp > 0) {
+        const bombMult = n === 2 ? 1.5 : 3.0;
+        const res = calcAttack(pUnit, eUnit, { id: "flask_bomb", name: "魔法瓶・爆撃", damageType: "magical", scaling: { mag: 1.0 }, mult: bombMult, sureHit: true },
+          { atkEffects: build.effects, targetBroken: e.breakTurns > 0 });
+        e.hp = Math.max(0, e.hp - res.damage);
+        pushLog(battle, `[魔法瓶錬金術] 爆撃（魔力×${bombMult}）→ ${res.damage} ダメージ！（残り瓶 ${p.flasks}）`, "highlight");
+        emitVfx(battle, { type: "hit", target: "enemy", flash: "white" });
+        emitVfx(battle, { type: "shake" });
+        emitVfx(battle, { type: "popup", target: "enemy", text: `${res.damage}`, label: "爆撃!", style: "crit" });
+        checkEnemyPhase2(battle);
+      }
+    }
+    if (skill.convertStance) {
+      p.convertStance = { turns: 2 };
+      pushLog(battle, `[錬金転換] 転換の構え——次の敵攻撃を、物理はHP回復・魔法はMP回復へ転換する（必殺は不可）。`, "highlight");
+      emitVfx(battle, { type: "popup", target: "player", text: "錬金転換", style: "shield" });
+    }
+    if (skill.philosopherStone) {
+      p.flasks = Math.max(0, (p.flasks || 0) - 3);
+      p.usedBattleSkills[skill.id] = (p.usedBattleSkills[skill.id] || 0) + 1;
+      applyBuff(p, { id: "buff_philosopher", label: "賢者の石", permanent: true, regenHpRate: 0.05, regenMpFlat: 5, atkRate: 0.20, magRate: 0.20,
+        description: "毎ターンHP最大5%＋MP5自動回復、攻撃・魔力+20%（戦闘終了まで）" });
+      pushLog(battle, `[錬成・賢者の石] 賢者の石が輝く——毎ターンHP・MP自動回復、攻撃・魔力+20%！`, "highlight");
+      emitVfx(battle, { type: "cutin", tone: "shield", speaker: "錬成・賢者の石", text: "毎ターンHP・MP自動回復、攻撃・魔力+20%", duration: 1400 });
+    }
 
     if (skill.addHitShield) {
       const maxS = skill.maxHitShield || 2;
@@ -1285,14 +1529,19 @@ export function executePlayerAction(battle, action, player, expedition, data, op
     if (skill.selfBuff) {
       applyBuff(p, skill.selfBuff);
       if (skill.selfBuff2) applyBuff(p, skill.selfBuff2);
-      if (skill.selfBuff.overrideDefTo != null) {
-        const after = computePlayerBuild(player, data, { buffs: p.buffs, meal: battle.meal });
-        pushLog(battle, `[${skill.name}] 防御を1にし、攻撃が +${after.effects._defConvertedAtk || 0} 上昇！(2手番)`, "highlight");
+      if (skill.selfBuff.overrideDefTo != null || skill.selfBuff.convertNonEquipDefToAtk) {
+        const after = computePlayerBuild(player, data, { buffs: p.buffs, meal: battle.meal, hpRate: p.hp / Math.max(1, p.maxHp) });
+        const conv = after.effects._defConvertedAtk || 0;
+        if (skill.selfBuff.convertNonEquipDefToAtk) {
+          pushLog(battle, `[${skill.name}] 装備分を除く防御を0にし、攻撃が +${conv} 上昇！(毎ターンMP-${skill.selfBuff.mpDrainPerTurn || 0}、MPが尽きると終了)`, "highlight");
+        } else {
+          pushLog(battle, `[${skill.name}] 防御を1にし、攻撃が +${conv} 上昇！(2手番)`, "highlight");
+        }
         emitVfx(battle, {
           type: "cutin",
           tone: "danger",
           speaker: `${skill.name}・防御を攻撃へ`,
-          text: `防御 → 1 / 攻撃 +${after.effects._defConvertedAtk || 0} 変換完了！`,
+          text: `防御 → ${after.stats.def} / 攻撃 +${conv} 変換完了！`,
           duration: 1200,
         });
       } else {
@@ -1301,7 +1550,10 @@ export function executePlayerAction(battle, action, player, expedition, data, op
     }
 
     if (skill.damageType && skill.damageType !== "none") {
-      const hits = skill.hits || 1;
+      // 重剣撃: 3〜6回のランダム多段
+      const hits = skill.randomHits
+        ? skill.randomHits.min + Math.floor(Math.random() * (skill.randomHits.max - skill.randomHits.min + 1))
+        : skill.hits || 1;
       let anyHit = false;
       let allCrit = true;
 
@@ -1312,6 +1564,9 @@ export function executePlayerAction(battle, action, player, expedition, data, op
         ? { ...skill, defPen: (skill.defPen || 0) + nextBuff.defPenBonus }
         : skill;
       let extraMult = (activeBonus?.id === "dmg_up" ? 1.5 : 1.0) * (1 + nextBuff.dmgBonus);
+      if (skill.damageType === "physical" && build.effects.lowEnemyHpPhysDmg && e.hp / e.maxHp <= 0.5) {
+        extraMult *= 1 + build.effects.lowEnemyHpPhysDmg;
+      }
       // 闘神の呼吸: 攻撃累積スタック分の与ダメ上昇
       extraMult *= 1 + (liveNow.build.effects.attackStackDmg || 0) * (p.attackStacks || 0);
       // 条件強化（終焉の一射: 敵HP50%以下/ブレイク中×1.35、無想百烈掌: ブレイク中×1.30）
@@ -1349,6 +1604,7 @@ export function executePlayerAction(battle, action, player, expedition, data, op
           continue;
         }
         anyHit = true;
+        if (res.isCrit && build.effects.critAvReduce) p.critAvReducePending = true;
         if (!res.isCrit) allCrit = false;
         e.hp = Math.max(0, e.hp - res.damage);
 
@@ -1375,6 +1631,18 @@ export function executePlayerAction(battle, action, player, expedition, data, op
           style: res.isCrit || res.lowHpActive || e.breakTurns > 0 ? "crit" : "normal",
         });
 
+        // 重剣撃: 1回ごとにスタン付与判定
+        if (skill.inflictPerHit && e.hp > 0) {
+          const inf = skill.inflictPerHit;
+          const chance = calcStatusChance(inf.baseRate, liveNow.pUnit.tec, liveNow.eUnit.tec,
+            e.statusRes[inf.status] || 0, liveNow.build.effects.statusRateBonus || 0);
+          if (Math.random() < chance) {
+            e.statuses[inf.status] = { turns: inf.duration || 1, dotHpRate: inf.dotHpRate || 0.06 };
+            pushLog(battle, `${e.name}に [スタン] を付与！`, "highlight");
+            emitBossVoice(battle, "onStatus", "状態異常");
+            firePlayerTriggers("onKillOrStatus", battle, player, data);
+          }
+        }
         if (res.coinResult === "lose" && skill.coinFlip?.loseHealRate) {
           const heal = Math.round(p.maxHp * skill.coinFlip.loseHealRate);
           p.hp = Math.min(p.maxHp, p.hp + heal);
@@ -1383,6 +1651,11 @@ export function executePlayerAction(battle, action, player, expedition, data, op
       }
 
       if (anyHit) {
+        if (skill.postHitBuff) applyBuff(p, skill.postHitBuff);
+        if (hits >= 2 && build.effects.multiHitMpRecover) {
+          p.mp = Math.min(p.maxMp, p.mp + build.effects.multiHitMpRecover);
+          pushLog(battle, `[連撃の呼吸] MPが ${build.effects.multiHitMpRecover} 回復。`, "good");
+        }
         // Armor shredding from skill.armorBreak, defPen skill, or armorBreakBonus trait
         const isPhysOrHybrid = skill.damageType === "physical" || skill.damageType === "hybrid";
         const baseShred = skill.armorBreak || (skill.defPen > 0 && isPhysOrHybrid ? 1 : 0);
@@ -1419,7 +1692,8 @@ export function executePlayerAction(battle, action, player, expedition, data, op
         }
         if (skill.enemyDebuff && e.hp > 0) {
           applyBuff(e, skill.enemyDebuff);
-          pushLog(battle, `${e.name}に ${skill.enemyDebuff.label} を付与。`, "good");
+          const applied = e.buffs.find((b) => b.id === skill.enemyDebuff.id);
+          pushLog(battle, `${e.name}に ${applied?.label || skill.enemyDebuff.label} を付与。`, "good");
         }
         if (skill.inflict && e.hp > 0) {
           const inf = skill.inflict;
@@ -1475,20 +1749,37 @@ export function executePlayerAction(battle, action, player, expedition, data, op
       if (already) {
         pushLog(battle, `[${sk.name}] 暴竜化は継続中（倍率は重ならない）。`, "warn");
       } else {
-        pushLog(battle, `[${sk.name}] 鎧を砕き暴竜化！ 攻撃・SPD2倍／防御=1（戦闘終了まで継続）`, "highlight");
+        pushLog(battle, `[${sk.name}] 暴竜化！ 攻撃・速2倍（戦闘終了まで継続）`, "highlight");
         emitVfx(battle, { type: "hit", target: "player", flash: "red" });
         emitVfx(battle, { type: "shake" });
         emitVfx(battle, { type: "popup", target: "player", text: "暴竜化!", style: "danger" });
         emitVfx(battle, {
           type: "cutin", tone: "danger", speaker: `${sk.name}・暴竜化`,
-          text: "鎧を砕き暴竜化！ 攻撃・SPD2倍／防御=1（戦闘終了まで継続）", duration: 1400,
+          text: "攻撃・速2倍（戦闘終了まで継続）", duration: 1400,
         });
       }
     }
     if (sk?.damageType && sk.damageType !== "none") p.actedDefensiveWindow = false;
+    // 不落の要塞（鉄壁70pt常在）: アクティブスキルを撃つたび防御+10（上限+100、戦闘中のみ）
+    const perActive = build.effects.fortressDefPerActive || 0;
+    if (perActive && p.hp > 0) {
+      const cur = p.buffs.find((b) => b.id === "buff_fortress");
+      const total = Math.min(100, (cur?.defFlat || 0) + perActive);
+      if (cur) {
+        cur.defFlat = total;
+        cur.label = `不落の要塞+${total}`;
+      } else {
+        p.buffs.push({
+          id: "buff_fortress", label: `不落の要塞+${total}`, defFlat: total,
+          permanent: true, justApplied: true,
+          description: "アクティブスキルを撃つたび防御+10（上限+100、戦闘終了まで）",
+        });
+      }
+      pushLog(battle, `[不落の要塞] 防御+${perActive}（累積+${total}）。`, "good");
+    }
   }
 
-  const postBuild = computePlayerBuild(player, data, { buffs: p.buffs, meal: battle.meal });
+  const postBuild = computePlayerBuild(player, data, { buffs: p.buffs, meal: battle.meal, hpRate: p.hp / Math.max(1, p.maxHp) });
   if (postBuild.effects.turnEndMpRegenRate) {
     const rec = Math.max(1, Math.round(p.maxMp * postBuild.effects.turnEndMpRegenRate));
     p.mp = Math.min(p.maxMp, p.mp + rec);
@@ -1497,12 +1788,19 @@ export function executePlayerAction(battle, action, player, expedition, data, op
     p.mp = Math.min(p.maxMp, p.mp + postBuild.effects.mpRegenBonus);
   }
 
-  tickBuffsAfterAction(p, oldSpd, () => computePlayerBuild(player, data, { buffs: p.buffs, meal: battle.meal }).stats.spd);
+  tickBuffsAfterAction(p, oldSpd, () => computePlayerBuild(player, data, { buffs: p.buffs, meal: battle.meal, hpRate: p.hp / Math.max(1, p.maxHp) }).stats.spd);
 
-  const finalBuild = computePlayerBuild(player, data, { buffs: p.buffs, meal: battle.meal });
+  const finalBuild = computePlayerBuild(player, data, { buffs: p.buffs, meal: battle.meal, hpRate: p.hp / Math.max(1, p.maxHp) });
+  if (wasJustLanded && action.type !== "airborne") p.justLanded = false;
+  if (!(action.type === "pouch_item" && action.amplify)) p.amplifyStreak = null;
   let nextAv = instantExtraTurn
     ? 0
     : calcActionValue(finalBuild.stats.spd, avWeight, finalBuild.effects.ctbSpdBonus || 0);
+  if (p.critAvReducePending && finalBuild.effects.critAvReduce) {
+    nextAv *= 1 - finalBuild.effects.critAvReduce;
+    pushLog(battle, `[追い風] 会心の勢いで次行動AV-${Math.round(finalBuild.effects.critAvReduce * 100)}%。`, "good");
+  }
+  p.critAvReducePending = false;
   if (avShortenFromHpCost) {
     nextAv *= 1 - (finalBuild.effects.hpCostAvReduce || 0.2);
   }
@@ -1706,6 +2004,42 @@ function executeEnemyTurn(battle, player, data, opts = {}) {
           continue;
         }
 
+        // 竜騎士・滞空: 必殺以外は軽減/ノーダメージ。必殺命中で撃ち落とし。
+        if (p.airborne && !jpJust) {
+          if (intent.isUltimate) {
+            const airName = p.airborne.name;
+            p.airborne = null;
+            p.justLanded = true;
+            p.av += calcActionValue(pUnit.spd, 0.30, build.effects.ctbSpdBonus || 0);
+            pushLog(battle, `[撃ち落とし] ${intent.name}が滞空中の${airName}を撃ち落とした！ 落下攻撃キャンセル＋着地硬直（次行動AV+30%）。`, "danger");
+            emitVfx(battle, { type: "popup", target: "player", text: "撃ち落とし!", style: "danger" });
+            emitVfx(battle, { type: "shake" });
+          } else if (p.airborne.mitigation >= 1) {
+            pushLog(battle, `[滞空] ${e.name}の [${intent.name}] は空を切った（ノーダメージ）。`, "good");
+            emitVfx(battle, { type: "popup", target: "player", text: "滞空回避", style: "shield" });
+            continue;
+          } else {
+            res.damage = Math.max(1, Math.round(res.damage * (1 - p.airborne.mitigation)));
+            pushLog(battle, `[滞空] 被ダメージ50%軽減。`, "good");
+          }
+        }
+        // 錬金転換: 次の敵攻撃1回を回復へ転換（必殺は不可）
+        if (p.convertStance && !intent.isUltimate && !jpJust) {
+          p.convertStance = null;
+          p.actedDefensiveWindow = true;
+          if (hitIntent.damageType === "magical") {
+            const rec = Math.min(Math.round(p.maxMp * 0.30), Math.round(res.damage * 0.5));
+            p.mp = Math.min(p.maxMp, p.mp + rec);
+            pushLog(battle, `[錬金転換] ${intent.name}をMPへ転換——MPが ${rec} 回復！`, "highlight");
+            emitVfx(battle, { type: "popup", target: "player", text: `+${rec} MP`, style: "shield" });
+          } else {
+            const heal = Math.round(res.damage * 0.5);
+            p.hp = Math.min(p.maxHp, p.hp + heal);
+            pushLog(battle, `[錬金転換] ${intent.name}をHPへ転換——HPが ${heal} 回復！`, "highlight");
+            emitVfx(battle, { type: "popup", target: "player", text: `+${heal}`, style: "heal" });
+          }
+          continue;
+        }
         const dmgRef = { value: res.damage };
         const prevHp = p.hp;
         if (jpJust) {
@@ -1839,6 +2173,10 @@ function executeEnemyTurn(battle, player, data, opts = {}) {
     battle.training.totalDamage += Math.max(0, trainingHpBefore - e.hp);
     trainingRefillEnemy(battle);
     trainingProtectPlayer(battle);
+  }
+  if (p.convertStance) {
+    p.convertStance.turns -= 1;
+    if (p.convertStance.turns <= 0) { p.convertStance = null; pushLog(battle, "[錬金転換] 構えが解けた。", "muted"); }
   }
   tickBuffsAfterAction(e);
   e.nextIntent = chooseNextEnemyIntent(e, forcedNextId, battle);

@@ -1516,7 +1516,12 @@ function handleAction(el) {
 
   if (act === "battle-basic") return runBattleAction({ type: "basic" });
   if (act === "battle-guard") return runBattleAction({ type: "guard" });
-  if (act === "battle-skill") return runBattleAction({ type: "skill", skillId: el.dataset.id });
+  if (act === "battle-skill") return runBattleAction({ type: "skill", skillId: el.dataset.id, flaskCount: el.dataset.flask ? Number(el.dataset.flask) : undefined });
+  if (act === "battle-airborne") return runBattleAction({ type: "airborne", choice: el.dataset.choice });
+  if (act === "battle-amplify-item") {
+    app.showItemMenu = false;
+    return runBattleAction({ type: "skill", skillId: "sk_al_amplify", pouchIndex: Number(el.dataset.index) });
+  }
   if (act === "battle-pouch-item") {
     app.showItemMenu = false;
     return runBattleAction({ type: "pouch_item", pouchIndex: Number(el.dataset.index) });

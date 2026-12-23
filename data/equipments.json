@@ -3735,5 +3735,278 @@
         }
       ]
     }
+  },
+  {
+    "id": "eq_w_scrap_spear",
+    "name": "廃鉄の長槍",
+    "slot": "weapon",
+    "weaponType": "spear",
+    "tier": 1,
+    "rarity": "common",
+    "craftable": true,
+    "targetArchetype": "竜騎士・速度",
+    "sellPrice": 48,
+    "stats": {
+      "atk": 15,
+      "spd": 6,
+      "tec": 6
+    },
+    "traits": [
+      {
+        "type": "armorBreakBonus",
+        "value": 1,
+        "label": "装甲削り+1",
+        "short": "破甲+1"
+      }
+    ],
+    "recipe": {
+      "gold": 65,
+      "materials": [
+        {
+          "itemId": "mat_scrap_iron",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_hound_fang",
+          "qty": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_w_carapace_spear",
+    "name": "甲殻穿ちの槍",
+    "slot": "weapon",
+    "weaponType": "spear",
+    "tier": 2,
+    "rarity": "rare",
+    "craftable": true,
+    "targetArchetype": "竜騎士・貫通",
+    "sellPrice": 155,
+    "stats": {
+      "atk": 30,
+      "spd": 10,
+      "tec": 12
+    },
+    "traits": [
+      {
+        "type": "armorBreakBonus",
+        "value": 1,
+        "label": "装甲削り+1",
+        "short": "破甲+1"
+      },
+      {
+        "type": "defPen",
+        "value": 0.18,
+        "label": "防御貫通+18%",
+        "short": "貫通18%"
+      }
+    ],
+    "recipe": {
+      "gold": 230,
+      "materials": [
+        {
+          "itemId": "mat_hound_fang",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_dense_carapace",
+          "qty": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_w_spore_spear",
+    "name": "腐食の槍",
+    "slot": "weapon",
+    "weaponType": "spear",
+    "tier": 4,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "竜騎士・破甲",
+    "sellPrice": 435,
+    "stats": {
+      "atk": 74,
+      "spd": 18,
+      "tec": 26
+    },
+    "traits": [
+      {
+        "type": "armorBreakBonus",
+        "value": 1,
+        "label": "装甲削り+1",
+        "short": "破甲+1"
+      },
+      {
+        "type": "statusRateBonus",
+        "value": 0.15,
+        "label": "状態異常付与率+15%",
+        "short": "付与+15%"
+      },
+      {
+        "type": "breakDmgBonus",
+        "value": 0.15,
+        "label": "ブレイク中与ダメ+15%",
+        "short": "解体+15%"
+      }
+    ],
+    "recipe": {
+      "gold": 790,
+      "materials": [
+        {
+          "itemId": "mat_poison_cap",
+          "qty": 4
+        },
+        {
+          "itemId": "mat_mycelium_fiber",
+          "qty": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_w_hero_spear",
+    "name": "英霊の槍",
+    "slot": "weapon",
+    "weaponType": "spear",
+    "tier": 8,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "竜騎士・会心",
+    "sellPrice": 1020,
+    "stats": {
+      "atk": 156,
+      "spd": 44,
+      "tec": 36,
+      "luk": 18
+    },
+    "traits": [
+      {
+        "type": "critBonus",
+        "value": 0.07,
+        "label": "会心率+7%",
+        "short": "会心+7%"
+      },
+      {
+        "type": "armorBreakBonus",
+        "value": 1,
+        "label": "装甲削り+1",
+        "short": "破甲+1"
+      }
+    ],
+    "recipe": {
+      "gold": 1880,
+      "materials": [
+        {
+          "itemId": "mat_deep_ore",
+          "qty": 4
+        },
+        {
+          "itemId": "mat_abyss_iron",
+          "qty": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_w_law_spear",
+    "name": "法典執行の槍",
+    "slot": "weapon",
+    "weaponType": "spear",
+    "tier": 10,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "竜騎士・高火力",
+    "sellPrice": 1420,
+    "stats": {
+      "atk": 194,
+      "spd": 50,
+      "tec": 42,
+      "luk": 22
+    },
+    "traits": [
+      {
+        "type": "armorBreakBonus",
+        "value": 1,
+        "label": "装甲削り+1",
+        "short": "破甲+1"
+      },
+      {
+        "type": "peelResist",
+        "value": 0.3,
+        "label": "剥離耐性+30%",
+        "short": "剥離耐性"
+      },
+      {
+        "type": "buffGuard",
+        "value": 0.3,
+        "label": "バフ消去を30%無効化",
+        "short": "改竄防止30%"
+      }
+    ],
+    "recipe": {
+      "gold": 2580,
+      "materials": [
+        {
+          "itemId": "mat_peel_blade",
+          "qty": 4
+        },
+        {
+          "itemId": "mat_office_seal",
+          "qty": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_w_truename_spear",
+    "name": "真名断ちの槍",
+    "slot": "weapon",
+    "weaponType": "spear",
+    "tier": 11,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "竜騎士・最終",
+    "sellPrice": 1760,
+    "stats": {
+      "atk": 220,
+      "spd": 56,
+      "tec": 48,
+      "luk": 28
+    },
+    "traits": [
+      {
+        "type": "armorBreakBonus",
+        "value": 1,
+        "label": "装甲削り+1",
+        "short": "破甲+1"
+      },
+      {
+        "type": "critBonus",
+        "value": 0.08,
+        "label": "会心率+8%",
+        "short": "会心+8%"
+      },
+      {
+        "type": "oblivionResist",
+        "value": 0.3,
+        "label": "忘却耐性+30%",
+        "short": "忘却耐性"
+      }
+    ],
+    "recipe": {
+      "gold": 3180,
+      "materials": [
+        {
+          "itemId": "mat_throne_shard",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_accumulation_crystal",
+          "qty": 3
+        }
+      ]
+    }
   }
 ]

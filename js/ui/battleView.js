@@ -545,6 +545,7 @@ function renderCombatView(app) {
   const eHpPct = b.isTraining ? 100 : Math.max(0, Math.min(100, Math.round((b.enemy.hp / b.enemy.maxHp) * 100)));
 
   const lowHpActive = Boolean(build.effects.lowHpDoubleDmg && b.player.hp <= b.player.maxHp * 0.25);
+  const dragonActive = Boolean(build.effects.dragonActive);
   const defConverted = build.effects._defConvertedAtk || 0;
 
   const pTags = [];
@@ -552,10 +553,13 @@ function renderCombatView(app) {
   if (b.player.absorbShield > 0) pTags.push(`<span class="tag is-mp">${esc(b.player.absorbShieldLabel || "吸収バリア")} ${b.player.absorbShield}</span>`);
   if (b.player.parryStance) pTags.push(`<span class="tag is-warn">パリィ待機:${esc(b.player.parryStance.label)}</span>`);
   if (lowHpActive) pTags.push(`<span class="tag is-danger">火事場 x2.0</span>`);
-  if (defConverted > 0) pTags.push(`<span class="tag is-danger">DEF1→攻撃+${defConverted}</span>`);
+  if (dragonActive) pTags.push(`<span class="tag is-danger">死線の暴竜 攻撃・速x2</span>`);
+  if (build.effects._lowHpMitActive) pTags.push(`<span class="tag is-hp">不落 被ダメ-15%</span>`);
+  if (defConverted > 0) pTags.push(`<span class="tag is-danger">防御→攻撃+${defConverted}</span>`);
   for (const bf of b.player.buffs) {
     if (bf.permanent) pTags.push(`<span class="tag is-danger" title="${esc(bf.description || "戦闘終了まで継続")}">${esc(bf.label)}(継続)</span>`);
     else if (bf.consumeOnAttack) pTags.push(`<span class="tag is-warn">${esc(bf.label)}(次撃)</span>`);
+    else if (bf.mpDrainPerTurn) pTags.push(`<span class="tag is-danger" title="${esc(bf.description || "")}">${esc(bf.label)}(MP-${bf.mpDrainPerTurn}/手番)</span>`);
     else pTags.push(`<span class="tag is-hp">${esc(bf.label)}:${bf.durationTurns}</span>`);
   }
   // 重剣士の陽/陰カウント（奥義未習得でも蓄積中は表示）と武闘家の累積
@@ -563,6 +567,9 @@ function renderCombatView(app) {
     const dualReady = b.player.sunCount >= 6 && b.player.moonCount >= 6;
     pTags.push(`<span class="tag ${dualReady ? "is-danger" : "is-warn"}">陽${b.player.sunCount}/6 陰${b.player.moonCount}/6${dualReady ? " 双刻完成" : ""}</span>`);
   }
+  if (b.player.airborne) pTags.push(`<span class="tag is-shield">滞空:${esc(b.player.airborne.name)} 残り${b.player.airborne.turnsLeft}手番</span>`);
+  if ((b.player.flasks || 0) > 0) pTags.push(`<span class="tag is-mp">魔法瓶 x${b.player.flasks}</span>`);
+  if (b.player.convertStance) pTags.push(`<span class="tag is-shield">錬金転換の構え</span>`);
   if ((b.player.attackStacks || 0) > 0) {
     pTags.push(`<span class="tag is-warn">闘神の呼吸 x${b.player.attackStacks} (+${b.player.attackStacks * 8}%)</span>`);
   }
@@ -597,7 +604,7 @@ function renderCombatView(app) {
   if (b.enemy.phase2Active) eTags.push(`<span class="tag is-danger">第二形態：${esc(b.enemy.phase2?.label || "解放")}</span>`);
   if (b.enemy.guarding) eTags.push(`<span class="tag">防御中</span>`);
   if (b.enemy.chargeBonus > 0) eTags.push(`<span class="tag is-danger">タメ強化+${Math.round(b.enemy.chargeBonus * 100)}%</span>`);
-  for (const bf of b.enemy.buffs) eTags.push(`<span class="tag is-warn">${esc(bf.label)}:${bf.durationTurns}</span>`);
+  for (const bf of b.enemy.buffs) eTags.push(`<span class="tag is-warn">${esc(bf.label)}${bf.atkRate ? "(相手2手番)" : `:${bf.durationTurns}`}</span>`);
   if (b.enemy.statuses.poison) eTags.push(`<span class="tag is-hp">毒:${b.enemy.statuses.poison.turns}</span>`);
   if (b.enemy.statuses.burn) eTags.push(`<span class="tag is-hp">灼熱:${b.enemy.statuses.burn.turns}</span>`);
   if (b.enemy.statuses.frost) eTags.push(`<span class="tag is-hp">凍傷:${b.enemy.statuses.frost.turns}</span>`);
@@ -647,9 +654,28 @@ function renderCombatView(app) {
         </div>
       </div>`;
   } else {
-    const activeSkills = build.activeSkillIds.map((id) => data.byId.skills[id]).filter(Boolean);
+    const activeSkills = build.activeSkillIds.map((id) => data.byId.skills[id]).filter(Boolean)
+      .filter((sk) => !sk.amplifyItem);
 
-    const rightBlock = app.showItemMenu
+    const air = b.player.airborne;
+    const rightBlock = air
+      ? `
+        <div class="skill-deck-head"><span>滞空中：${esc(air.name)}（残り${air.turnsLeft}手番・落下倍率${(air.fallMult + (air.turnsLeft - 1) * 0.3).toFixed(2)}）</span></div>
+        <div class="skill-deck-grid">
+          ${air.turnsLeft > 1 ? `<button class="btn cmd-btn role-guard" data-action="battle-airborne" data-choice="continue" ${locked ? "disabled" : ""}>
+            <span class="cmd-name">滞空継続</span><span class="cmd-desc">空に留まる。落下倍率は下がるが無敵が続く</span>
+            <span class="cmd-sub num">MP 0</span></button>` : ""}
+          <button class="btn cmd-btn role-phys" data-action="battle-airborne" data-choice="fall" ${locked ? "disabled" : ""}>
+            <span class="cmd-name">通常落下</span><span class="cmd-desc">落下攻撃（倍率${(air.fallMult + (air.turnsLeft - 1) * 0.3).toFixed(2)}・命中時MP+3）</span>
+            <span class="cmd-sub num">MP 0 / AV 1.10</span></button>
+          ${build.effects.fallSkillCrash ? `<button class="btn cmd-btn role-phys" data-action="battle-airborne" data-choice="crash" ${locked || b.player.mp < 4 ? "disabled" : ""}>
+            <span class="cmd-name">崩落槍</span><span class="cmd-desc">落下倍率-0.20、装甲-3＋敵AV+25遅延</span>
+            <span class="cmd-sub num">追加MP 4</span></button>` : ""}
+          ${build.effects.fallSkillMeteor ? `<button class="btn cmd-btn role-phys" data-action="battle-airborne" data-choice="meteor" ${locked || b.player.mp < 8 || (b.player.cooldowns.sk_dr_meteor || 0) > 0 ? "disabled" : ""}>
+            <span class="cmd-name">流星</span><span class="cmd-desc">落下倍率+0.90・会心率+30%・着地硬直なし</span>
+            <span class="cmd-sub num">追加MP 8${(b.player.cooldowns.sk_dr_meteor || 0) > 0 ? ` / CT:${b.player.cooldowns.sk_dr_meteor}` : ""}</span></button>` : ""}
+        </div>`
+      : app.showItemMenu
       ? `
         <div class="skill-deck-head">
           <span>携行ポーチ（残 ${exp.pouch.length} 個）</span>
@@ -665,11 +691,18 @@ function renderCombatView(app) {
                     if (!c) return "";
                     // 容量最大50枠でも1画面に収まるよう種類ごとに集約（押すと1個消費）
                     const qty = exp.pouch.filter((id) => id === itemId).length;
+                    const canAmplify = build.activeSkillIds.includes("sk_al_amplify") && c.id !== "con_mega_potion" &&
+                      canUseSkill(data.byId.skills.sk_al_amplify, b, p, data, { itemId: c.id }).ok;
                     return `
                     <button class="btn cmd-btn role-heal" data-action="battle-pouch-item" data-index="${idx}" data-hover-av="${c.avWeight}" title="${esc(c.description)}" ${locked ? "disabled" : ""}>
                       <span class="cmd-name">${renderVisualSlot(c.id, "vs-xs")}<span>${esc(c.name)} ×${qty}</span></span>
                       <span class="cmd-sub num">行動の重さ ${Number(c.avWeight || 0.65).toFixed(2)}</span>
-                    </button>`;
+                    </button>
+                    ${build.activeSkillIds.includes("sk_al_amplify") ? `
+                    <button class="btn cmd-btn role-magic" data-action="battle-amplify-item" data-index="${idx}" data-hover-av="0.72" title="錬金・増幅：${esc(c.name)}を1.6倍で発動（MP6・魔法瓶+1）${c.id === "con_mega_potion" ? "。特効回復薬は対象外" : ""}" ${locked || !canAmplify ? "disabled" : ""}>
+                      <span class="cmd-name"><span>錬金・増幅 ${esc(c.name)}</span></span>
+                      <span class="cmd-sub num">MP 6 / AV 0.72${c.id === "con_mega_potion" ? " / 対象外" : ""}</span>
+                    </button>` : ""}`;
                   })
                   .join("")}
               </div>`
@@ -684,8 +717,11 @@ function renderCombatView(app) {
             ? `<p class="muted deck-empty">習得済みアクティブスキルがありません。</p>`
             : `<div class="skill-deck-grid">
                 ${activeSkills
+                  .flatMap((sk) => sk.flaskUse ? [1, 2, 3].map((n) => ({ ...sk, _flaskCount: n,
+                    name: `魔法瓶錬金術 x${n}`,
+                    description: n === 1 ? "魔法瓶1個：MP+5回復" : n === 2 ? "魔法瓶2個：爆撃（魔力×1.5・必中）" : "魔法瓶3個：MP+10＋爆撃（魔力×3.0）両方2倍" })) : [sk])
                   .map((sk) => {
-                    const chk = canUseSkill(sk, b, p, data);
+                    const chk = canUseSkill(sk, b, p, data, { flaskCount: sk._flaskCount || 1 });
                     const costStr = chk.ok ? `MP ${chk.mpCost}` : chk.reason;
                     const hpCondReady = sk.requireHpRateAtMost != null && b.player.hp / Math.max(1, b.player.maxHp) <= sk.requireHpRateAtMost;
                     // 終極の一閃: 進捗 [陽x/6 陰y/6]・解禁点灯・使用済表示
@@ -697,7 +733,7 @@ function renderCombatView(app) {
                       : "";
                     const roleCls = getSkillRoleClass(sk) + ((hpCondReady || dualReady) && chk.ok ? " is-berserk-ready" : "");
                     return `
-                    <button class="btn cmd-btn ${roleCls}" data-action="battle-skill" data-id="${sk.id}" data-hover-av="${sk.avWeight ?? 1.0}"
+                    <button class="btn cmd-btn ${roleCls}" data-action="battle-skill" data-id="${sk.id}" data-flask="${sk._flaskCount || ""}" data-hover-av="${sk.avWeight ?? 1.0}"
                             title="${esc(sk.description)}" ${locked || !chk.ok ? "disabled" : ""}>
                       <span class="cmd-name"><span class="key-badge">[${"QWERTY"[activeSkills.indexOf(sk)] || ""}]</span>${esc(sk.name)}${dualSuffix}${sk.armorBreak ? ` <span class="c-shield num">[破甲${sk.armorBreak}]</span>` : ""}</span>
                       <span class="cmd-desc">${esc(sk.description)}</span>

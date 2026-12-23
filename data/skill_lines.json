@@ -150,8 +150,8 @@
       },
       {
         "reqSp": 72,
-        "kind": "trigger",
-        "skillId": "sk_hk_retaliate"
+        "kind": "active",
+        "skillId": "sk_hk_heavy_blade"
       },
       {
         "reqSp": 86,
@@ -693,16 +693,17 @@
     "id": "sub_desperation",
     "category": "sub",
     "name": "捨身",
-    "role": "自傷1回障壁・HP25%以下2倍・背水暴竜化",
-    "maxSp": 60,
+    "role": "自傷1回障壁・HP20%以下で暴竜化・防御変換・攻撃/速/技",
+    "maxSp": 70,
     "nodes": [
       {
         "reqSp": 5,
         "kind": "stat",
-        "label": "HP+23 / 攻撃+6",
+        "label": "攻撃+6 / 速+5 / 技+5",
         "stats": {
-          "maxHp": 23,
-          "atk": 6
+          "atk": 6,
+          "spd": 5,
+          "tec": 5
         }
       },
       {
@@ -721,40 +722,50 @@
       {
         "reqSp": 28,
         "kind": "stat",
-        "label": "HP+29 / 攻撃+8 / 防御+8",
+        "label": "攻撃+9 / 速+7 / 技+7",
         "stats": {
-          "maxHp": 29,
-          "atk": 8,
-          "def": 8
+          "atk": 9,
+          "spd": 7,
+          "tec": 7
         }
       },
       {
         "reqSp": 38,
         "kind": "passive",
-        "label": "火事場の馬鹿力 (現在HP25%以下で最終与ダメ2.0倍)",
+        "label": "死線の暴竜 (HP20%以下で攻撃・速2倍。回復で20%を超えると解除)",
         "effects": {
-          "lowHpDoubleDmg": true
+          "lowHpDragon": true
         }
       },
       {
         "reqSp": 48,
         "kind": "active",
-        "skillId": "sk_desp_break_armor"
+        "skillId": "sk_desp_fushiki"
       },
       {
         "reqSp": 60,
+        "kind": "stat",
+        "label": "攻撃+12 / 速+10 / 技+10",
+        "stats": {
+          "atk": 12,
+          "spd": 10,
+          "tec": 10
+        }
+      },
+      {
+        "reqSp": 70,
         "kind": "trigger",
         "skillId": "sk_desp_death_counter"
       }
     ],
-    "shortDesc": "自傷1回障壁・HP25%以下2倍・背水暴竜化"
+    "shortDesc": "自傷1回障壁・HP20%以下で暴竜化・防御変換"
   },
   {
     "id": "sub_brawn",
     "category": "sub",
     "name": "剛腕",
     "role": "純物理火力・防御貫通・高倍率重撃",
-    "maxSp": 60,
+    "maxSp": 70,
     "nodes": [
       {
         "reqSp": 5,
@@ -794,15 +805,21 @@
       },
       {
         "reqSp": 48,
-        "kind": "stat",
-        "label": "攻撃+14 / 防御+6",
-        "stats": {
-          "atk": 14,
-          "def": 6
-        }
+        "kind": "active",
+        "skillId": "sk_sub_castle_break"
       },
       {
         "reqSp": 60,
+        "kind": "stat",
+        "label": "攻撃+14 / 防御+6 / HP+23",
+        "stats": {
+          "atk": 14,
+          "def": 6,
+          "maxHp": 23
+        }
+      },
+      {
+        "reqSp": 70,
         "kind": "active",
         "skillId": "sk_sub_full_swing"
       }
@@ -813,8 +830,8 @@
     "id": "sub_iron",
     "category": "sub",
     "name": "鉄壁",
-    "role": "耐久補強・食いしばり・HP＆DEF依存打撃",
-    "maxSp": 60,
+    "role": "耐久補強・不落・HP＆防御依存打撃・防御累積",
+    "maxSp": 70,
     "nodes": [
       {
         "reqSp": 5,
@@ -851,31 +868,43 @@
       {
         "reqSp": 38,
         "kind": "trigger",
-        "skillId": "sk_sub_endure"
-      },
-      {
-        "reqSp": 48,
-        "kind": "stat",
-        "label": "防御+14 / HP+35",
-        "stats": {
-          "def": 14,
-          "maxHp": 35
+        "skillId": "sk_sub_endure",
+        "effects": {
+          "lowHpAllMitFlat": 0.15
         }
       },
       {
-        "reqSp": 60,
+        "reqSp": 48,
         "kind": "active",
         "skillId": "sk_sub_rampart_blow"
+      },
+      {
+        "reqSp": 60,
+        "kind": "stat",
+        "label": "HP+40 / 防御+16 / 魔力+8",
+        "stats": {
+          "maxHp": 40,
+          "def": 16,
+          "mag": 8
+        }
+      },
+      {
+        "reqSp": 70,
+        "kind": "passive",
+        "label": "不落の要塞 (アクティブスキルを撃つたび防御+10、戦闘中累積・上限+100)",
+        "effects": {
+          "fortressDefPerActive": 10
+        }
       }
     ],
-    "shortDesc": "耐久補強・食いしばり・HP＆DEF依存打撃"
+    "shortDesc": "耐久補強・不落・HP＆防御依存打撃・防御累積"
   },
   {
     "id": "sub_arcane",
     "category": "sub",
     "name": "魔導",
     "role": "必中魔法・属性刻印・魔法追撃",
-    "maxSp": 60,
+    "maxSp": 70,
     "nodes": [
       {
         "reqSp": 5,
@@ -916,15 +945,21 @@
       },
       {
         "reqSp": 48,
-        "kind": "stat",
-        "label": "魔力+14 / 技+8",
-        "stats": {
-          "mag": 14,
-          "tec": 8
-        }
+        "kind": "active",
+        "skillId": "sk_sub_mana_focus"
       },
       {
         "reqSp": 60,
+        "kind": "stat",
+        "label": "魔力+14 / 技+8 / MP+20",
+        "stats": {
+          "mag": 14,
+          "tec": 8,
+          "maxMp": 20
+        }
+      },
+      {
+        "reqSp": 70,
         "kind": "trigger",
         "skillId": "sk_sub_spell_echo"
       }
@@ -936,7 +971,7 @@
     "category": "sub",
     "name": "疾風",
     "role": "最速CTBスロット奪取・回避・SPD火力",
-    "maxSp": 60,
+    "maxSp": 70,
     "nodes": [
       {
         "reqSp": 5,
@@ -981,6 +1016,16 @@
       },
       {
         "reqSp": 60,
+        "kind": "stat",
+        "label": "速+12 / 技+8 / 攻撃+6",
+        "stats": {
+          "spd": 12,
+          "tec": 8,
+          "atk": 6
+        }
+      },
+      {
+        "reqSp": 70,
         "kind": "active",
         "skillId": "sk_sub_flash_combo"
       }
@@ -992,7 +1037,7 @@
     "category": "sub",
     "name": "暗殺術",
     "role": "猛毒・防御低下デバフ・貫通＆毒起爆",
-    "maxSp": 60,
+    "maxSp": 70,
     "nodes": [
       {
         "reqSp": 5,
@@ -1033,15 +1078,21 @@
       },
       {
         "reqSp": 48,
-        "kind": "stat",
-        "label": "技+14 / 攻撃+8",
-        "stats": {
-          "tec": 14,
-          "atk": 8
-        }
+        "kind": "active",
+        "skillId": "sk_sub_shadow_bind"
       },
       {
         "reqSp": 60,
+        "kind": "stat",
+        "label": "技+14 / 攻撃+8 / 速+6",
+        "stats": {
+          "tec": 14,
+          "atk": 8,
+          "spd": 6
+        }
+      },
+      {
+        "reqSp": 70,
         "kind": "active",
         "skillId": "sk_sub_venom_burst"
       }
@@ -1053,7 +1104,7 @@
     "category": "sub",
     "name": "博徒",
     "role": "運特化・コイントス・金策＆リスク砲",
-    "maxSp": 60,
+    "maxSp": 70,
     "nodes": [
       {
         "reqSp": 5,
@@ -1093,15 +1144,21 @@
       },
       {
         "reqSp": 48,
-        "kind": "stat",
-        "label": "運+18 / 技+6",
-        "stats": {
-          "luk": 18,
-          "tec": 6
-        }
+        "kind": "active",
+        "skillId": "sk_sub_jackpot"
       },
       {
         "reqSp": 60,
+        "kind": "stat",
+        "label": "運+18 / 技+6 / MP+15",
+        "stats": {
+          "luk": 18,
+          "tec": 6,
+          "maxMp": 15
+        }
+      },
+      {
+        "reqSp": 70,
         "kind": "active",
         "skillId": "sk_sub_risk_bet"
       }
@@ -1113,7 +1170,7 @@
     "category": "sub",
     "name": "回復術",
     "role": "HP回復・異常解除・自動応急処置",
-    "maxSp": 60,
+    "maxSp": 70,
     "nodes": [
       {
         "reqSp": 5,
@@ -1159,6 +1216,16 @@
       },
       {
         "reqSp": 60,
+        "kind": "stat",
+        "label": "HP+35 / 魔力+10 / MP+20",
+        "stats": {
+          "maxHp": 35,
+          "mag": 10,
+          "maxMp": 20
+        }
+      },
+      {
+        "reqSp": 70,
         "kind": "active",
         "skillId": "sk_sub_sanctuary"
       }
@@ -1170,7 +1237,7 @@
     "category": "sub",
     "name": "狩人の勘",
     "role": "精密射撃・予兆キャンセル罠・ドロップ増加",
-    "maxSp": 60,
+    "maxSp": 70,
     "nodes": [
       {
         "reqSp": 5,
@@ -1212,6 +1279,11 @@
       },
       {
         "reqSp": 48,
+        "kind": "active",
+        "skillId": "sk_sub_trap_volley"
+      },
+      {
+        "reqSp": 60,
         "kind": "stat",
         "label": "攻撃+8 / 技+10 / 運+10",
         "stats": {
@@ -1221,7 +1293,7 @@
         }
       },
       {
-        "reqSp": 60,
+        "reqSp": 70,
         "kind": "active",
         "skillId": "sk_sub_finisher"
       }
@@ -1233,7 +1305,7 @@
     "category": "sub",
     "name": "解体術",
     "role": "装甲解体・解体中火力・貫通連打",
-    "maxSp": 60,
+    "maxSp": 70,
     "nodes": [
       {
         "reqSp": 5,
@@ -1274,6 +1346,11 @@
       },
       {
         "reqSp": 48,
+        "kind": "active",
+        "skillId": "sk_sub_dismantle_hammer"
+      },
+      {
+        "reqSp": 60,
         "kind": "stat",
         "label": "攻撃+10 / 技+12 / HP+23",
         "stats": {
@@ -1283,7 +1360,7 @@
         }
       },
       {
-        "reqSp": 60,
+        "reqSp": 70,
         "kind": "active",
         "skillId": "sk_sub_collapse_blow"
       }
@@ -1295,7 +1372,7 @@
     "category": "sub",
     "name": "返し技",
     "role": "パリィ・反撃強化・受け流し",
-    "maxSp": 60,
+    "maxSp": 70,
     "nodes": [
       {
         "reqSp": 5,
@@ -1337,6 +1414,11 @@
       },
       {
         "reqSp": 48,
+        "kind": "active",
+        "skillId": "sk_sub_counter_stitch"
+      },
+      {
+        "reqSp": 60,
         "kind": "stat",
         "label": "技+12 / 防御+8 / 速+6",
         "stats": {
@@ -1346,7 +1428,7 @@
         }
       },
       {
-        "reqSp": 60,
+        "reqSp": 70,
         "kind": "active",
         "skillId": "sk_sub_absolute_counter"
       }
@@ -1358,7 +1440,7 @@
     "category": "sub",
     "name": "時縛り",
     "role": "CTB遅延・予兆妨害・スタン",
-    "maxSp": 60,
+    "maxSp": 70,
     "nodes": [
       {
         "reqSp": 5,
@@ -1400,6 +1482,11 @@
       },
       {
         "reqSp": 48,
+        "kind": "active",
+        "skillId": "sk_sub_time_chain"
+      },
+      {
+        "reqSp": 60,
         "kind": "stat",
         "label": "魔力+12 / 技+10 / 速+6",
         "stats": {
@@ -1409,7 +1496,7 @@
         }
       },
       {
-        "reqSp": 60,
+        "reqSp": 70,
         "kind": "active",
         "skillId": "sk_sub_stasis_field"
       }
@@ -1421,7 +1508,7 @@
     "category": "sub",
     "name": "混成術",
     "role": "物理×魔法の複合・MP循環",
-    "maxSp": 60,
+    "maxSp": 70,
     "nodes": [
       {
         "reqSp": 5,
@@ -1464,6 +1551,11 @@
       },
       {
         "reqSp": 48,
+        "kind": "active",
+        "skillId": "sk_sub_dual_twin_blade"
+      },
+      {
+        "reqSp": 60,
         "kind": "stat",
         "label": "攻撃+10 / 魔力+10 / 技+6",
         "stats": {
@@ -1473,7 +1565,7 @@
         }
       },
       {
-        "reqSp": 60,
+        "reqSp": 70,
         "kind": "active",
         "skillId": "sk_sub_dual_blade"
       }
@@ -1485,7 +1577,7 @@
     "category": "sub",
     "name": "必殺術",
     "role": "会心率・会心倍率・確定会心",
-    "maxSp": 60,
+    "maxSp": 70,
     "nodes": [
       {
         "reqSp": 5,
@@ -1526,6 +1618,11 @@
       },
       {
         "reqSp": 48,
+        "kind": "active",
+        "skillId": "sk_sub_heart_pierce"
+      },
+      {
+        "reqSp": 60,
         "kind": "stat",
         "label": "技+12 / 運+12 / 速+5",
         "stats": {
@@ -1535,7 +1632,7 @@
         }
       },
       {
-        "reqSp": 60,
+        "reqSp": 70,
         "kind": "active",
         "skillId": "sk_sub_execution_cut"
       }
@@ -1547,7 +1644,7 @@
     "category": "sub",
     "name": "吸命術",
     "role": "攻撃しながら回復・連戦耐久",
-    "maxSp": 60,
+    "maxSp": 70,
     "nodes": [
       {
         "reqSp": 5,
@@ -1589,6 +1686,11 @@
       },
       {
         "reqSp": 48,
+        "kind": "active",
+        "skillId": "sk_sub_blood_vortex"
+      },
+      {
+        "reqSp": 60,
         "kind": "stat",
         "label": "HP+35 / 攻撃+9 / 技+6",
         "stats": {
@@ -1598,7 +1700,7 @@
         }
       },
       {
-        "reqSp": 60,
+        "reqSp": 70,
         "kind": "active",
         "skillId": "sk_sub_soul_devour"
       }
@@ -1610,7 +1712,7 @@
     "category": "sub",
     "name": "結界術",
     "role": "障壁・吸収バリア・障壁反撃",
-    "maxSp": 60,
+    "maxSp": 70,
     "nodes": [
       {
         "reqSp": 5,
@@ -1652,16 +1754,21 @@
       },
       {
         "reqSp": 48,
+        "kind": "active",
+        "skillId": "sk_sub_barrier_press"
+      },
+      {
+        "reqSp": 60,
         "kind": "stat",
         "label": "魔力+10 / 速+8 / HP+20",
         "stats": {
           "mag": 10,
-          "maxHp": 20,
-          "spd": 8
+          "spd": 8,
+          "maxHp": 20
         }
       },
       {
-        "reqSp": 60,
+        "reqSp": 70,
         "kind": "active",
         "skillId": "sk_sub_barrier_counter"
       }
@@ -1673,7 +1780,7 @@
     "category": "sub",
     "name": "闘気",
     "role": "構え・自己強化・防御貫通",
-    "maxSp": 60,
+    "maxSp": 70,
     "nodes": [
       {
         "reqSp": 5,
@@ -1715,6 +1822,11 @@
       },
       {
         "reqSp": 48,
+        "kind": "active",
+        "skillId": "sk_sub_aura_cannon"
+      },
+      {
+        "reqSp": 60,
         "kind": "stat",
         "label": "攻撃+12 / 技+8 / 速+6",
         "stats": {
@@ -1724,7 +1836,7 @@
         }
       },
       {
-        "reqSp": 60,
+        "reqSp": 70,
         "kind": "active",
         "skillId": "sk_sub_limit_release"
       }
@@ -1736,7 +1848,7 @@
     "category": "sub",
     "name": "連撃術",
     "role": "多段攻撃・追撃・命中",
-    "maxSp": 60,
+    "maxSp": 70,
     "nodes": [
       {
         "reqSp": 5,
@@ -1777,6 +1889,11 @@
       },
       {
         "reqSp": 48,
+        "kind": "active",
+        "skillId": "sk_sub_combo_rhythm"
+      },
+      {
+        "reqSp": 60,
         "kind": "stat",
         "label": "技+12 / 速+8 / 攻撃+6",
         "stats": {
@@ -1786,7 +1903,7 @@
         }
       },
       {
-        "reqSp": 60,
+        "reqSp": 70,
         "kind": "active",
         "skillId": "sk_sub_thousand_strikes"
       }

@@ -87,13 +87,20 @@ export function captureScrollState(root) {
 
 export function restoreScrollState(root, state) {
   if (!state) return;
-  for (const { el, key } of scrollElementKeys(root)) {
-    const saved = state.containers.get(key);
-    if (saved) {
-      el.scrollTop = saved.top;
-      el.scrollLeft = saved.left;
+  const apply = () => {
+    for (const { el, key } of scrollElementKeys(root)) {
+      const saved = state.containers.get(key);
+      if (saved && el.isConnected !== false) {
+        el.scrollTop = saved.top;
+        el.scrollLeft = saved.left;
+      }
     }
-  }
+  };
+  apply();
+  // v1.0.21: 立ち絵など画像の読み込み完了で内容の高さが変わると、
+  // 復元直後に scrollTop が上限へ丸められて先頭付近へ戻ることがある。
+  // レイアウト確定後の次フレームでもう一度同じ位置を適用する。
+  if (typeof requestAnimationFrame !== "undefined") requestAnimationFrame(apply);
   if (typeof window !== "undefined" && (state.windowX || state.windowY)) {
     window.scrollTo(state.windowX, state.windowY);
   }

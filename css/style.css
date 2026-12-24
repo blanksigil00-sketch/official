@@ -2801,7 +2801,6 @@ button,.cmd-btn,.skill-btn{line-height:1.32}
   position: absolute; inset: 0; width: 100%; height: 100%;
   object-fit: cover; object-position: center bottom;
   image-rendering: pixelated;
-  animation: battleBgFade 0.35s ease-out;
 }
 @keyframes battleBgFade { from { opacity: 0; } to { opacity: 1; } }
 .battle-bg-grade { position: absolute; inset: 0; pointer-events: none; }
@@ -2827,7 +2826,6 @@ button,.cmd-btn,.skill-btn{line-height:1.32}
   position: fixed; inset: 0; width: 100%; height: 100%;
   object-fit: cover; object-position: center bottom;
   image-rendering: pixelated; z-index: 0; pointer-events: none;
-  animation: battleBgFade 0.4s ease-out;
 }
 .home-hero {
   position: relative; z-index: 1;
@@ -2938,3 +2936,7 @@ body[data-theme="light"] .main-menu-shade { display: none; }
   .job-detail-portrait { flex-basis: 108px; }
   .job-detail-portrait img { max-height: 160px; }
 }
+
+/* v1.0.21 戦闘背景のちらつき・戦闘中割り振りのスクロール戻り修正 */
+.battle-bg-img.is-shown { transition: none; animation: none; }
+.growth-job-portrait img, .job-detail-portrait img { aspect-ratio: 1 / 1; height: auto; }

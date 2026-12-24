@@ -1271,10 +1271,14 @@ export function renderBattleBackground(mapId, enemy = null, opts = {}) {
     : "";
   // v1.0.12 ちらつき対策：不透明な暗幕の上で、decode完了後にのみ
   // フェードイン。リクエストIDで古い切替の完了通知を無効化する。
+  // v1.0.21: 全再描画のたびに img が作り直され、同じ背景でも
+  // opacity:0 からフェードし直してちらついていた。表示済みの
+  // 背景と同じ src なら最初から不透明で即時描画する。
   const reqId = ++_bgRequestId;
   if (typeof window !== "undefined") window.__bsBgReq = reqId;
+  const alreadyShown = Boolean(src && typeof window !== "undefined" && window.__bsBgShownSrc === src);
   const img = src
-    ? `<img class="battle-bg-img" src="${src}" alt="" decoding="async" data-req="${reqId}" style="opacity:0;filter:brightness(${brightness}) saturate(${saturate})"${fallbackSrc ? ` data-fb="${fallbackSrc}"` : ""} onload="const show=()=>{if(+this.dataset.req===window.__bsBgReq)this.style.opacity=1};(this.decode?this.decode().catch(()=>{}):Promise.resolve()).finally(show)" onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.removeAttribute('data-fb')}else{this.remove()}">`
+    ? `<img class="battle-bg-img${alreadyShown ? " is-shown" : ""}" src="${src}" alt="" decoding="${alreadyShown ? "sync" : "async"}" data-req="${reqId}" data-src-key="${src}" style="opacity:${alreadyShown ? 1 : 0};filter:brightness(${brightness}) saturate(${saturate})"${fallbackSrc ? ` data-fb="${fallbackSrc}"` : ""} onload="const show=()=>{if(+this.dataset.req===window.__bsBgReq){window.__bsBgShownSrc=this.dataset.srcKey;this.style.opacity=1}};(this.decode?this.decode().catch(()=>{}):Promise.resolve()).finally(show)" onerror="if(this.dataset.fb){this.dataset.srcKey=this.dataset.fb;this.src=this.dataset.fb;this.removeAttribute('data-fb')}else{this.remove()}">`
     : "";
   return `<div class="battle-bg" data-asset="${id}" aria-hidden="true">`
     + `<div class="battle-bg-svg">${BATTLE_BACKGROUNDS[id]}</div>`

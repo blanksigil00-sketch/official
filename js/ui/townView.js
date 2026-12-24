@@ -1,5 +1,6 @@
 import { EQUIP_SLOTS, SLOT_LABELS, resolveEquipmentInstance } from "../growth.js";
-import { MEAL_DEFS, getOrderedMeal } from "../expedition.js";
+import { MEAL_DEFS, getOrderedMeal, isMealUnlocked, mealPrice, orderedMealPaidPrice } from "../expedition.js";
+import { consumableBuyPrice, deliverySellPrice, questRewardGold, reachedChapter } from "../economy.js";
 import {
   EQUIP_SELL_CONFIRM_TIER,
   MAX_ACTIVE_QUESTS,
@@ -15,7 +16,7 @@ import {
 import { TRAINING_DEF_CHOICES, TRAINING_HP_PRESETS, TRAINING_MODES } from "../battle.js";
 import { esc, fmtStatsInline, formatDialogText, rarityLabel } from "./common.js";
 import { renderForgeView } from "./forgeView.js";
-import { renderVisualSlot } from "./svgAssets.js";
+import { renderItemSprite, renderVisualSlot } from "./svgAssets.js";
 
 // 街は5施設に再編する（すべて3文字表記）：
 //   鍛冶屋（旧工房）／道具屋（売買専用）／掲示板（旧ギルド）／食事処／訓練場（探索タブから移設）。
@@ -31,11 +32,11 @@ export function renderTownView(app) {
   const sub = normalizeTownSub(app.townSubTab);
   const seg = `
     <div class="seg-bar seg-bar-town">
-      <button class="seg-btn seg-forge ${sub === "forge" ? "is-active" : ""}" data-action="set-town-sub" data-sub="forge">鍛冶屋</button>
-      <button class="seg-btn seg-shop ${sub === "shop" ? "is-active" : ""}" data-action="set-town-sub" data-sub="shop">道具屋</button>
-      <button class="seg-btn seg-board ${sub === "board" ? "is-active" : ""}" data-action="set-town-sub" data-sub="board">掲示板</button>
-      <button class="seg-btn seg-diner ${sub === "diner" ? "is-active" : ""}" data-action="set-town-sub" data-sub="diner">食事処</button>
-      <button class="seg-btn seg-training ${sub === "training" ? "is-active" : ""}" data-action="set-town-sub" data-sub="training">訓練場</button>
+      <button class="seg-btn seg-forge ${sub === "forge" ? "is-active" : ""}" data-action="set-town-sub" data-sub="forge">${renderItemSprite("assets/items/icon_01_forge_anvil.webp", "blank_sigil", "vs-facility", "鍛冶屋")}鍛冶屋</button>
+      <button class="seg-btn seg-shop ${sub === "shop" ? "is-active" : ""}" data-action="set-town-sub" data-sub="shop">${renderItemSprite("assets/items/icon_02_item_shop_pouch.webp", "blank_sigil", "vs-facility", "道具屋")}道具屋</button>
+      <button class="seg-btn seg-board ${sub === "board" ? "is-active" : ""}" data-action="set-town-sub" data-sub="board">${renderItemSprite("assets/items/icon_03_quest_board.webp", "blank_sigil", "vs-facility", "掲示板")}掲示板</button>
+      <button class="seg-btn seg-diner ${sub === "diner" ? "is-active" : ""}" data-action="set-town-sub" data-sub="diner">${renderItemSprite("assets/items/icon_04_eatery_bowl.webp", "blank_sigil", "vs-facility", "食事処")}食事処</button>
+      <button class="seg-btn seg-training ${sub === "training" ? "is-active" : ""}" data-action="set-town-sub" data-sub="training">${renderItemSprite("assets/items/icon_05_training_dummy.webp", "blank_sigil", "vs-facility", "訓練場")}訓練場</button>
     </div>
   `;
 
@@ -121,7 +122,7 @@ function renderGuildBoardView(app, seg) {
         <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
 
         <div style="margin:6px 0 8px;">
-          ${rw.gold ? `<span class="tag is-warn num">${rw.gold}G</span>` : ""}
+          ${rw.gold ? `<span class="tag is-warn num">${questRewardGold(q, data)}G</span>` : ""}
           ${Object.entries(rw.consumables || {}).map(([cid, qty]) => `<span class="tag is-hp">${esc(data.byId.consumables[cid]?.name || cid)} x${qty}</span>`).join("")}
           ${rw.flag === "blueprint_tier2" ? `<span class="tag is-mp">設計図解禁</span>` : ""}
           ${q.repeatable ? `<span class="tag">反復</span>` : ""}
@@ -171,18 +172,20 @@ function renderDinerView(app, seg) {
 
   const menuHtml = MEAL_DEFS.map((meal) => {
     const isOrdered = ordered?.id === meal.id;
+    const unlocked = isMealUnlocked(meal, p);
+    const price = mealPrice(meal, p);
     // 変更時は旧注文の返金込みで支払えるかを見る（orderMeal と同じ判定）
-    const afford = p.gold + (ordered && !isOrdered ? ordered.price : 0) >= meal.price;
-    const label = isOrdered ? "注文済み" : ordered ? "この献立に変更する" : "注文する";
+    const afford = p.gold + (ordered && !isOrdered ? orderedMealPaidPrice(p) : 0) >= price;
+    const label = isOrdered ? "注文済み" : !unlocked ? "6章クリアで解禁" : ordered ? "この献立に変更する" : "注文する";
     return `
-      <div class="card ${isOrdered ? "is-selected" : ""}">
+      <div class="card ${isOrdered ? "is-selected" : ""}" ${unlocked ? "" : 'style="opacity:.55"'}>
         <div class="panel-head">
-          <span><svg width="32" height="32" viewBox="0 0 8 8" shape-rendering="crispEdges" style="vertical-align:middle"><rect x="1" y="5" width="6" height="2" fill="#cbd5e1"/><rect x="2" y="3" width="4" height="2" fill="#ef4444"/><rect x="3" y="2" width="2" height="1" fill="#f5c542"/></svg> <strong>${esc(meal.name)}</strong>${isOrdered ? ` <span class="tag is-hp">注文済み</span>` : ""}</span>
-          <span class="num c-warn" style="font-weight:700;">${meal.price}G</span>
+          <span class="meal-card-head">${renderItemSprite(unlocked ? meal.icon : null, "blank_sigil", "vs-meal", unlocked ? meal.name : "")}<strong>${unlocked ? esc(meal.name) : "？？？"}</strong>${isOrdered ? ` <span class="tag is-hp">注文済み</span>` : ""}</span>
+          <span class="num c-warn" style="font-weight:700;">${unlocked ? `${price}G` : "—"}</span>
         </div>
-        <div style="font-size:12px; margin-bottom:6px;" class="muted">${esc(meal.desc)}（次の探索の間だけ有効）</div>
+        <div style="font-size:12px; margin-bottom:6px;" class="muted">${unlocked ? `${esc(meal.desc)}（次の探索の間だけ有効）` : "竈の奥で何か煮込んでいる。6章を越えたら出せるという"}${unlocked && meal.flavor ? `<div class="meal-flavor">「${esc(meal.flavor)}」</div>` : ""}</div>
         <div class="btn-row">
-          <button class="btn is-sm ${isOrdered ? "" : "is-primary"}" data-action="meal-order" data-meal="${meal.id}" ${isOrdered || !afford ? "disabled" : ""}>${label}</button>
+          <button class="btn is-sm ${isOrdered ? "" : "is-primary"}" data-action="meal-order" data-meal="${meal.id}" ${isOrdered || !afford || !unlocked ? "disabled" : ""}>${label}</button>
         </div>
       </div>`;
   }).join("");
@@ -191,11 +194,11 @@ function renderDinerView(app, seg) {
     ? `
       <div class="card is-selected">
         <div style="font-size:13px;">
-          注文済み：<strong>${esc(ordered.name)}</strong> <span class="num c-warn">${ordered.price}G（支払い済み）</span>
+          注文済み：<strong>${esc(ordered.name)}</strong> <span class="num c-warn">${orderedMealPaidPrice(p)}G（支払い済み）</span>
         </div>
         <p class="muted" style="font-size:12px; margin:4px 0 8px;">${esc(ordered.desc)}。次の探索に出発した時点で自動で付き、探索が終わるまで有効。出発前なら取り消して全額返金できる。</p>
         <div class="btn-row">
-          <button class="btn is-sm is-danger" data-action="meal-cancel">注文を取り消す（${ordered.price}G返金）</button>
+          <button class="btn is-sm is-danger" data-action="meal-cancel">注文を取り消す（${orderedMealPaidPrice(p)}G返金）</button>
         </div>
       </div>`
     : `<p class="muted" style="font-size:12px; margin:0 0 8px;">まだ注文はない。献立を注文しておくと、次の探索に出発した時点で自動で付く。</p>`;
@@ -234,7 +237,7 @@ export function renderPouchBoxView(app) {
         const n = countInPouch(p, id);
         return `
         <div class="pb-row">
-          ${renderVisualSlot(id, "vs-xs")}
+          ${renderItemSprite(item?.icon, id, "vs-icon", item?.name || id)}
           <span class="pb-name">${esc(item?.name || id)}</span>
           <span class="num pb-count">${n}/${stackMax}</span>
           <span class="pb-btns">
@@ -282,7 +285,7 @@ export function renderPouchBoxView(app) {
       const canAdd = freeSlots > 0 && box > 0;
       return `
       <div class="pb-row" title="${esc(c.description)}">
-        ${renderVisualSlot(c.id, "vs-xs")}
+        ${renderItemSprite(c.icon, c.id, "vs-icon", c.name)}
         <span class="pb-name">${esc(c.name)}<span class="muted pb-sub">ポーチ ${inPouch} / 計 ${p.consumables[c.id] || 0}</span></span>
         <span class="num pb-count">ボックス ${box}</span>
         <span class="pb-btns">
@@ -360,15 +363,16 @@ export function renderShopView(app) {
     const rows = expandRow + data.consumables.map((c) => {
       const total = p.consumables[c.id] || 0;
       const box = boxCount(p, c.id);
-      const maxBuy = Math.min(99, Math.floor(p.gold / c.price));
+      const unitPrice = consumableBuyPrice(c, p);
+      const maxBuy = Math.min(99, Math.floor(p.gold / unitPrice));
       return `
       <div class="pb-row shop-row">
-        ${renderVisualSlot(c.id, "vs-xs")}
+        ${renderItemSprite(c.icon, c.id, "vs-icon", c.name)}
         <span class="pb-name">${esc(c.name)}<span class="muted pb-sub">${esc(c.description)}</span></span>
-        <span class="num pb-count">${c.price}G<span class="muted pb-sub">計 ${total} / ボックス ${box}</span></span>
+        <span class="num pb-count">${unitPrice}G<span class="muted pb-sub">計 ${total} / ボックス ${box}</span></span>
         <span class="pb-btns">
           <button class="btn is-sm" data-action="buy-item" data-id="${c.id}" data-qty="1" ${maxBuy >= 1 ? "" : "disabled"}>1個</button>
-          <button class="btn is-sm" data-action="buy-item" data-id="${c.id}" data-qty="5" ${p.gold >= c.price * 5 ? "" : "disabled"}>5個</button>
+          <button class="btn is-sm" data-action="buy-item" data-id="${c.id}" data-qty="5" ${p.gold >= unitPrice * 5 ? "" : "disabled"}>5個</button>
           <button class="btn is-sm is-primary" data-action="buy-item" data-id="${c.id}" data-qty="${maxBuy}" ${maxBuy >= 1 ? "" : "disabled"}>MAX</button>
         </span>
       </div>`;
@@ -396,10 +400,10 @@ export function renderShopView(app) {
       .filter((c) => boxCount(p, c.id) > 0)
       .map((c) => {
         const box = boxCount(p, c.id);
-        const unit = consumableSellPrice(c);
+        const unit = consumableSellPrice(c, p);
         return `
       <div class="pb-row shop-row">
-        ${renderVisualSlot(c.id, "vs-xs")}
+        ${renderItemSprite(c.icon, c.id, "vs-icon", c.name)}
         <span class="pb-name">${esc(c.name)}<span class="muted pb-sub">ボックス在庫のみ売却可（ポーチ ${countInPouch(p, c.id)}個は対象外）</span></span>
         <span class="num pb-count">${unit}G<span class="muted pb-sub">ボックス ${box}</span></span>
         <span class="pb-btns">
@@ -425,7 +429,7 @@ export function renderShopView(app) {
         return `
       <div class="pb-row shop-row">
         <span class="pb-name">${esc(m.name)} <span class="tag rarity-tag-${m.rarity}">${rarityLabel(m.rarity)}</span><span class="muted pb-sub">納品品</span></span>
-        <span class="num pb-count">${m.sellPrice}G</span>
+        <span class="num pb-count">${deliverySellPrice(m, reachedChapter(p))}G</span>
         <span class="num pb-count">${n}</span>
         <span class="pb-btns">
           <button class="btn is-sm" data-action="sell-delivery" data-id="${m.id}" data-qty="1">1個</button>
@@ -447,6 +451,7 @@ export function renderShopView(app) {
         const needConfirm = enhanceLv >= 1 || (base?.tier ?? 0) >= EQUIP_SELL_CONFIRM_TIER;
         return `
       <div class="pb-row shop-row">
+        ${renderItemSprite(base?.icon, `slot_${res?.slot || inst.slot}`, "vs-icon", name)}
         <span class="pb-name">${esc(name)}${inst.locked ? ` <span class="tag">ロック中</span>` : ""}<span class="muted pb-sub">${esc(SLOT_LABELS[res?.slot || inst.slot] || "")}${needConfirm ? "・売却時に確認あり" : ""}</span></span>
         <span class="num pb-count">${price}G</span>
         <span class="pb-btns">

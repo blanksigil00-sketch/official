@@ -14,6 +14,7 @@ import {
 import { computePlayerBuild, gainExp } from "./growth.js";
 import { checkPendingScenarios, recordQuestKill } from "./state.js";
 import { addPendingLoot } from "./expedition.js";
+import { chapterGoldScale } from "./economy.js";
 
 // ============================================================================
 // リアルタイム「ジャストパリィ（PS防御）」
@@ -88,12 +89,14 @@ export function getPendingEnemyAttack(battle, player, data) {
     const dot = Math.max(1, Math.round(dotBase * (poison.dotHpRate || 0.06)));
     if (battle.enemy.hp - dot <= 0) return null;
   }
-  const { pUnit, eUnit } = getLiveUnits(battle, player, data);
+  const { pUnit, eUnit, build } = getLiveUnits(battle, player, data);
   const actorIsPlayer = pUnit.av < eUnit.av || (pUnit.av === eUnit.av && pUnit.spd >= eUnit.spd);
   if (actorIsPlayer) return null;
   const intent = battle.enemy.nextIntent || battle.enemy.skills[0];
   const cls = classifyJustParryAttack(intent, battle.enemy);
   if (!cls) return null;
+  // 返し技48pt『縫い止めの眼』: ジャストパリィ受付時間を広げる
+  cls.windowMs += build.effects.justParryWindowBonusMs || 0;
   return { ...cls, intent };
 }
 
@@ -573,6 +576,7 @@ export function getLiveUnits(battle, player, data) {
     ctbSpdBonus: 0,
     isPlayer: false,
     armor: battle.enemy.armor,
+    magicalTakenRate: (battle.enemy.buffs || []).reduce((sum, b) => sum + (b.magicalTakenRate || 0), 0),
     magicResist: battle.enemy.magicResist || 0,
     magicResistArmorOnly: Boolean(battle.enemy.magicResistArmorOnly),
   };
@@ -596,6 +600,10 @@ export function getTimelinePreview(battle, player, data, hoverWeight = 1.0) {
 
 export function getActualMpCost(skill, battle, effects) {
   if (effects.nextFreeMp) return 0;
+  if (skill.mpCostMaxRate) {
+    const rawMax = Math.ceil((battle.player.maxMp || 0) * skill.mpCostMaxRate);
+    return effects.nextMpHalf ? Math.ceil(rawMax / 2) : rawMax;
+  }
   // 竜騎士58pt: 跳躍系MP消費-2
   const jumpReduce = skill.jump ? (effects.jumpMpCostReduce || 0) : 0;
   const currentBonus = battle.bonusQueue[battle.turnCount];
@@ -604,7 +612,9 @@ export function getActualMpCost(skill, battle, effects) {
   const rateExtra = skill.mpCostCurRate ? Math.floor(battle.player.mp * skill.mpCostCurRate) : 0;
   const raw = base + rateExtra;
   const reduce = clamp(0, 0.5, effects.mpCostReduce || 0);
-  return Math.max(0, Math.round(raw * (1 - reduce))) - jumpReduce > 0 ? Math.max(0, Math.round(raw * (1 - reduce)) - jumpReduce) : 0;
+  let cost = Math.max(0, Math.round(raw * (1 - reduce))) - jumpReduce > 0 ? Math.max(0, Math.round(raw * (1 - reduce)) - jumpReduce) : 0;
+  if (effects.nextMpHalf) cost = Math.ceil(cost / 2); // 聖域の光: 次のスキルMP半分
+  return cost;
 }
 
 export function canUseSkill(skill, battle, player, data, action = {}) {
@@ -631,7 +641,7 @@ export function canUseSkill(skill, battle, player, data, action = {}) {
   if (skill.amplifyItem && action.itemId === "con_mega_potion") return { ok: false, reason: "特効回復薬は増幅対象外" };
   const cd = p.cooldowns[skill.id] || 0;
   if (cd > 0) return { ok: false, reason: `CT:${cd}` };
-  if (p.statuses.seal && (skill.mpCost || 0) > 0) return { ok: false, reason: `封印:${p.statuses.seal.turns}` };
+  if (p.statuses.seal && ((skill.mpCost || 0) > 0 || skill.mpCostMaxRate)) return { ok: false, reason: `封印:${p.statuses.seal.turns}` };
 
   const mpCost = getActualMpCost(skill, battle, build.effects);
   if (p.mp < mpCost) return { ok: false, reason: `MP不足(${mpCost})` };
@@ -734,6 +744,16 @@ export function advanceBattleStep(battle, player, expedition, data, opts = {}) {
   if (actorIsPlayer) {
     battle.player.parryStance = null;
     tickUnitStartTurn(battle, "player", player, data);
+    if ((battle.player.stunTurns || 0) > 0) {
+      battle.player.stunTurns -= 1;
+      pushLog(battle, `${battle.player.name}は硬直して動けない！（残り${battle.player.stunTurns}ターン）`, "danger");
+      emitVfx(battle, { type: "popup", target: "player", text: "硬直!", style: "danger" });
+      const { build: stunBuild } = getLiveUnits(battle, player, data);
+      battle.player.av = calcActionValue(stunBuild.stats.spd, 1.0, stunBuild.effects.ctbSpdBonus || 0);
+      battle.phase = "running";
+      syncBattleToExpedition(battle, expedition);
+      return { actor: "player", phase: battle.phase };
+    }
     trainingProtectPlayer(battle);
     if (battle.player.hp <= 0) {
       handlePlayerDefeat(battle, expedition);
@@ -853,7 +873,7 @@ function tickUnitStartTurn(battle, who, player, data) {
   } else {
     const e = battle.enemy;
     e.guarding = false;
-    // 敵側の継続ダメージ状態異常（属性刻印等で付与）。毒は従来どおり装甲貫通表記。
+    // 敵側の継続ダメージ状態異常（魔力浸食等で付与）。毒は従来どおり装甲貫通表記。
     let dotTicked = false;
     for (const [statusId, label] of [["poison", "毒(装甲貫通)"], ["burn", "灼熱"], ["frost", "凍傷"], ["gale", "風圧"], ["pressure", "重圧"], ["confusion", "混乱"], ["peel", "剥離"], ["oblivion", "忘却"]]) {
       if (!e.statuses[statusId] || e.hp <= 0) continue;
@@ -902,7 +922,7 @@ function applyBuff(unit, buffDef) {
       cur.durationTurns = buffDef.durationTurns;
       cur.justApplied = true;
       if (buffDef.atkRate) {
-        // 攻撃低下は盾撃(-20%)・結界圧(-10%)同枠で合計を積み、最大-40%まで
+        // 攻撃低下は盾撃(-20%)・旧結界圧(-10%)同枠で合計を積み、最大-40%まで
         cur.atkRate = Math.max(-0.4, (cur.atkRate || 0) + buffDef.atkRate);
         cur.stacks = 1;
         cur.label = `攻撃低下-${Math.round(-cur.atkRate * 100)}%`;
@@ -948,7 +968,7 @@ function consumeNextAttackBuffs(battle) {
   return out;
 }
 
-// 属性刻印: 次撃命中時にランダムな状態異常を付与する。
+// 魔力浸食: 次撃命中時にランダムな状態異常を付与する。
 // 種類・継続量・遅延は敵側 inflict の既存値を流用し、付与率は
 // calcStatusChance（技量差・敵の状態異常耐性・statusRateBonus）を通す。
 const RANDOM_INFLICT_POOL = [
@@ -970,12 +990,12 @@ function applyRandomInflict(battle, player, data, randomInflict) {
   if (Math.random() < chance) {
     e.statuses[pick.status] = { turns: pick.duration, dotHpRate: pick.dotHpRate };
     if (pick.delay) e.av += Math.round(pick.delay * (1 - (e.delayRes || 0)));
-    pushLog(battle, `[${randomInflict.label || "属性刻印"}] ${e.name}に [${pick.label}] を付与！`, "highlight");
+    pushLog(battle, `[${randomInflict.label || "魔力浸食"}] ${e.name}に [${pick.label}] を付与！`, "highlight");
     emitVfx(battle, { type: "popup", target: "enemy", text: pick.label, style: "danger" });
     emitBossVoice(battle, "onStatus", "状態異常");
     firePlayerTriggers("onKillOrStatus", battle, player, data);
   } else {
-    pushLog(battle, `[${randomInflict.label || "属性刻印"}] ${e.name}は [${pick.label}] に抵抗した。`, "muted");
+    pushLog(battle, `[${randomInflict.label || "魔力浸食"}] ${e.name}は [${pick.label}] に抵抗した。`, "muted");
   }
 }
 
@@ -1005,20 +1025,32 @@ function firePlayerTriggers(hook, battle, player, data, ctx = {}) {
   if (!battle._actionTriggerIds) battle._actionTriggerIds = new Set();
   const triggeredIds = battle._actionTriggerIds;
 
-  for (const sid of build.triggerSkillIds) {
+  const followStance = battle.player.buffs.find((b) => b.followUpExtraRolls);
+  const triggerIds = [...build.triggerSkillIds];
+  if (followStance && hook === "onHit" && triggerIds.includes("sk_sub_follow_up")) {
+    triggerIds.push("sk_sub_follow_up"); // 追撃の構え: 抽選2回（最大2回発動）
+  }
+  let followUpFired = 0;
+  for (const sid of triggerIds) {
     const sk = data.byId.skills[sid];
     if (!sk || sk.hook !== hook) continue;
-    if (sk.maxPerAction && triggeredIds.has(sid)) continue;
+    if (sk.id === "sk_sub_follow_up" && followStance) {
+      if (followUpFired >= 2) continue;
+    } else if (sk.maxPerAction && triggeredIds.has(sid)) continue;
     if (sk.maxPerBattle && (battle.player.usedPerBattleTriggers[sid] || 0) >= sk.maxPerBattle) continue;
 
     if (sk.requireHpRateBelow && battle.player.hp / battle.player.maxHp > sk.requireHpRateBelow) continue;
     if (sk.requirePostHpRateBelow && battle.player.hp / battle.player.maxHp > sk.requirePostHpRateBelow) continue;
     if (sk.requirePrevHpRateAbove && (ctx.prevHp || 0) / battle.player.maxHp < sk.requirePrevHpRateAbove) continue;
 
-    const rate = calcTriggerChance(sk.baseRate ?? 1.0, pUnit.luk, build.effects.triggerBonus || 0);
+    let rate = calcTriggerChance(sk.baseRate ?? 1.0, pUnit.luk, build.effects.triggerBonus || 0);
+    if (sk.id === "sk_sub_follow_up" && followStance) {
+      rate = Math.min(0.95, rate + (followStance.followUpRateBonus || 0));
+    }
     if (Math.random() >= rate) continue;
 
     triggeredIds.add(sid);
+    if (sk.id === "sk_sub_follow_up") followUpFired += 1;
     if (sk.maxPerBattle) {
       battle.player.usedPerBattleTriggers[sid] = (battle.player.usedPerBattleTriggers[sid] || 0) + 1;
     }
@@ -1398,7 +1430,7 @@ export function executePlayerAction(battle, action, player, expedition, data, op
 
     p.mp = Math.max(0, p.mp - chk.mpCost);
     p.lastMpSpent = chk.mpCost;
-    p.buffs = p.buffs.filter((b) => !b.nextFreeMp);
+    p.buffs = p.buffs.filter((b) => !b.nextFreeMp && !b.nextMpHalf);
 
     if (skill.hpCostMaxRate) {
       const hpCost = Math.round(p.maxHp * skill.hpCostMaxRate);
@@ -1427,6 +1459,28 @@ export function executePlayerAction(battle, action, player, expedition, data, op
     }
 
     if (skill.cooldownTurns) p.cooldowns[skill.id] = skill.cooldownTurns + 1;
+    if (skill.assassinUltimate) {
+      p.usedBattleSkills[skill.id] = (p.usedBattleSkills[skill.id] || 0) + 1;
+      if (e.isBoss || battle.isTraining) {
+        const cut = Math.ceil(e.hp / 2);
+        e.hp = Math.max(1, e.hp - cut);
+        e.statuses.stun = { turns: 2, dotHpRate: 0 };
+        pushLog(battle, `[暗技・三日月] ${e.name}の現在HPの半分（${cut}）を削り、2手番スタンさせた！`, "highlight");
+        emitVfx(battle, { type: "popup", target: "enemy", text: `${cut}`, label: "三日月!", style: "crit" });
+        checkEnemyPhase2(battle);
+      } else {
+        e.hp = 0;
+        pushLog(battle, `[暗技・三日月] ${e.name}を即死させた！`, "highlight");
+        emitVfx(battle, { type: "popup", target: "enemy", text: "即死!", label: "三日月!", style: "crit" });
+      }
+      emitVfx(battle, { type: "shake" });
+    }
+    if (skill.enemyDebuff && (!skill.damageType || skill.damageType === "none") && e.hp > 0) {
+      applyBuff(e, skill.enemyDebuff);
+      const applied = e.buffs.find((b) => b.id === skill.enemyDebuff.id);
+      pushLog(battle, `[${skill.name}] ${e.name}に ${applied?.label || skill.enemyDebuff.label} を付与。`, "good");
+      emitVfx(battle, { type: "popup", target: "enemy", text: applied?.label || skill.enemyDebuff.label, style: "danger" });
+    }
     if (skill.addHitShield) { const shared = (skill.cooldownTurns || 2) + 1; for (const other of Object.values(data.byId.skills)) if (other.addHitShield) p.cooldowns[other.id] = Math.max(p.cooldowns[other.id] || 0, shared); }
     avWeight = skill.avWeight ?? 1.0;
     if (skill.alchemy && build.effects.alchemyAvReduce) avWeight *= 1 - build.effects.alchemyAvReduce;
@@ -1455,7 +1509,7 @@ export function executePlayerAction(battle, action, player, expedition, data, op
         emitVfx(battle, { type: "popup", target: "player", text: `+${rec} MP`, style: "shield" });
       }
       if ((n === 2 || n === 3) && e.hp > 0) {
-        const bombMult = n === 2 ? 1.5 : 3.0;
+        const bombMult = n === 2 ? 1.5 : 2.0;
         const res = calcAttack(pUnit, eUnit, { id: "flask_bomb", name: "魔法瓶・爆撃", damageType: "magical", scaling: { mag: 1.0 }, mult: bombMult, sureHit: true },
           { atkEffects: build.effects, targetBroken: e.breakTurns > 0 });
         e.hp = Math.max(0, e.hp - res.damage);
@@ -1474,10 +1528,10 @@ export function executePlayerAction(battle, action, player, expedition, data, op
     if (skill.philosopherStone) {
       p.flasks = Math.max(0, (p.flasks || 0) - 3);
       p.usedBattleSkills[skill.id] = (p.usedBattleSkills[skill.id] || 0) + 1;
-      applyBuff(p, { id: "buff_philosopher", label: "賢者の石", permanent: true, regenHpRate: 0.05, regenMpFlat: 5, atkRate: 0.45, magRate: 0.45,
-        description: "毎ターンHP最大5%＋MP5自動回復、攻撃・魔力+45%（戦闘終了まで）" });
-      pushLog(battle, `[錬成・賢者の石] 賢者の石が輝く——毎ターンHP・MP自動回復、攻撃・魔力+45%！`, "highlight");
-      emitVfx(battle, { type: "cutin", tone: "shield", speaker: "錬成・賢者の石", text: "毎ターンHP・MP自動回復、攻撃・魔力+45%", duration: 1400 });
+      applyBuff(p, { id: "buff_philosopher", label: "賢者の石", permanent: true, regenHpRate: 0.03, regenMpFlat: 5, atkRate: 0.15, magRate: 0.15,
+        description: "毎ターンHP最大3%＋MP5自動回復、攻撃・魔力+15%（戦闘終了まで）" });
+      pushLog(battle, `[錬成・賢者の石] 賢者の石が輝く——毎ターンHP・MP自動回復、攻撃・魔力+15%！`, "highlight");
+      emitVfx(battle, { type: "cutin", tone: "shield", speaker: "錬成・賢者の石", text: "毎ターンHP・MP自動回復、攻撃・魔力+15%", duration: 1400 });
     }
 
     if (skill.addHitShield) {
@@ -1556,6 +1610,7 @@ export function executePlayerAction(battle, action, player, expedition, data, op
         : skill.hits || 1;
       let anyHit = false;
       let allCrit = true;
+      let totalSkillDamage = 0;
 
       const liveNow = getLiveUnits(battle, player, data);
       const hasStatus = Object.keys(e.statuses).length > 0;
@@ -1604,6 +1659,7 @@ export function executePlayerAction(battle, action, player, expedition, data, op
           continue;
         }
         anyHit = true;
+        totalSkillDamage += res.damage;
         if (res.isCrit && build.effects.critAvReduce) p.critAvReducePending = true;
         if (!res.isCrit) allCrit = false;
         e.hp = Math.max(0, e.hp - res.damage);
@@ -1679,8 +1735,41 @@ export function executePlayerAction(battle, action, player, expedition, data, op
           pushLog(battle, `[${skill.name}] 固定 ${bonusDmg} ダメージ！`, "highlight");
           emitVfx(battle, { type: "popup", target: "enemy", text: `${bonusDmg}`, label: "毒起爆!", style: "crit" });
         }
+        if (skill.drainOnHit && p.hp > 0) {
+          const heal = Math.round((p.maxHp * skill.drainOnHit.hpRate + totalSkillDamage * skill.drainOnHit.dmgRate)
+            * (1 + (build.effects.healMultBonus || 0)));
+          p.hp = Math.min(p.maxHp, p.hp + heal);
+          pushLog(battle, `[${skill.name}] HPを ${heal} 吸収！`, "good");
+          emitVfx(battle, { type: "popup", target: "player", text: `+${heal}`, style: "heal" });
+        }
+        if (skill.poisonExecute && e.hp > 0) {
+          if (e.statuses.poison) {
+            if (e.isBoss || battle.isTraining) {
+              const fixed = Math.round((battle.isTraining ? TRAINING_REF_HP : e.maxHp) * 0.08);
+              e.hp = Math.max(0, e.hp - fixed);
+              pushLog(battle, `[急所・毒穿ち] ボスには即死無効——固定 ${fixed} ダメージ！`, "highlight");
+              emitVfx(battle, { type: "popup", target: "enemy", text: `${fixed}`, label: "毒穿ち!", style: "crit" });
+            } else {
+              const chance = Math.min(0.50, (1 - e.hp / Math.max(1, e.maxHp)) * 0.5);
+              if (Math.random() < chance) {
+                e.hp = 0;
+                pushLog(battle, `[急所・毒穿ち] 猛毒の急所を穿ち、${e.name}を即死させた！`, "highlight");
+                emitVfx(battle, { type: "popup", target: "enemy", text: "即死!", label: "毒穿ち!", style: "crit" });
+              } else {
+                pushLog(battle, `[急所・毒穿ち] 即死判定は外れた。`, "muted");
+              }
+            }
+          } else {
+            e.statuses.poison = { turns: 3, dotHpRate: 0.08 };
+            pushLog(battle, `[急所・毒穿ち] ${e.name}に [猛毒] を付与！`, "highlight");
+            emitBossVoice(battle, "onStatus", "状態異常");
+            firePlayerTriggers("onKillOrStatus", battle, player, data);
+          }
+          checkEnemyPhase2(battle);
+        }
         if (skill.delay && e.hp > 0) {
-          const d = Math.round(skill.delay * (1 - e.delayRes));
+          const delayBase = skill.delay * (skill.delayShieldMult && p.hitShield > 0 ? skill.delayShieldMult : 1);
+          const d = Math.round(delayBase * (skill.delayIgnoreRes ? 1 : (1 - e.delayRes)));
           e.av += d;
           pushLog(battle, `敵の行動を AV+${d} 遅延させた。`, "good");
           emitBossVoice(battle, "onStatus", "駆動遅延");
@@ -1707,10 +1796,18 @@ export function executePlayerAction(battle, action, player, expedition, data, op
           }
         }
         applyRandomInflict(battle, player, data, nextBuff.randomInflict);
+        if (skill.delay && build.effects.delayHitAvReduce) {
+          avReduceRate = Math.min(0.6, avReduceRate + build.effects.delayHitAvReduce);
+          pushLog(battle, `[時渡り] 遅延命中——自分の次の行動までの待ち時間-${Math.round(build.effects.delayHitAvReduce * 100)}%。`, "highlight");
+        }
         if (skill.allCritBonus && allCrit && hits >= 3) {
           p.mp = Math.min(p.maxMp, p.mp + chk.mpCost);
           instantExtraTurn = true;
           pushLog(battle, `[${skill.name} 全段会心！] MP全額返還＆即再行動！`, "highlight");
+        } else if (skill.failStunTurns && e.hp > 0) {
+          p.stunTurns = (p.stunTurns || 0) + skill.failStunTurns;
+          pushLog(battle, `[${skill.name}] 全段会心ならず——発動後${skill.failStunTurns}ターン硬直！`, "danger");
+          emitVfx(battle, { type: "popup", target: "player", text: "硬直!", style: "danger" });
         }
 
         checkEnemyPhase2(battle);
@@ -1923,13 +2020,15 @@ function executeEnemyTurn(battle, player, data, opts = {}) {
       if (!typeOk || !sureOk) {
         pushLog(battle, `[${ps.skillName}] ${intent.name}には対応できずパリィ失敗！`, "warn");
       } else if (ps.gambleParryBaseRate != null) {
-        const rate = calcTriggerChance(ps.gambleParryBaseRate, pUnit.luk, build.effects.triggerBonus || 0);
+        const rate = Math.min(ps.gambleParryCap ?? 0.95,
+          calcTriggerChance(ps.gambleParryBaseRate, pUnit.luk, build.effects.triggerBonus || 0));
         if (Math.random() < rate) {
           parryHandled = true;
           handleParrySuccess(battle, ps, intent, pUnit, eUnit, build, extraMult);
         } else {
           parryFailMult = ps.failDamageMult || 1.25;
-          pushLog(battle, `[${ps.skillName} 失敗！] 賭けに外れダメージ増加！`, "danger");
+          if (ps.failStunTurns) p.stunTurns = (p.stunTurns || 0) + ps.failStunTurns;
+          pushLog(battle, `[${ps.skillName} 失敗！] 賭けに外れダメージ増加${ps.failStunTurns ? `＋${ps.failStunTurns}ターン行動不能` : ""}！`, "danger");
         }
       } else {
         parryHandled = true;
@@ -2123,6 +2222,11 @@ function executeEnemyTurn(battle, player, data, opts = {}) {
         const mpRec = JUST_PARRY_CONFIG.justMpRecover;
         p.mp = Math.min(p.maxMp, p.mp + mpRec);
         pushLog(battle, `[ジャストパリィ] MPが ${mpRec} 回復。`, "good");
+        if (build.effects.justParryEnemyDelay && e.hp > 0) {
+          const d = Math.round(build.effects.justParryEnemyDelay * (1 - e.delayRes));
+          e.av += d;
+          pushLog(battle, `[縫い止めの眼] パリィ成功——${e.name}の行動を AV+${d} 遅延させた。`, "highlight");
+        }
         const shred = JUST_PARRY_CONFIG.justArmorBreak + (build.effects.parryArmorBreak || 0);
         if (e.hp > 0) shredEnemyArmor(battle, shred, "ジャストパリィ");
         if (e.hp > 0) {
@@ -2251,7 +2355,7 @@ function finalizeVictory(battle, player, expedition, data) {
   const { pUnit, build } = getLiveUnits(battle, player, data);
 
   const rewardMult = expedition.rewardMult || 1;
-  const gold = Math.round((e.gold + battle.bonusGold) * rewardMult * (expedition.goldMult || 1));
+  const gold = Math.round((e.gold + battle.bonusGold) * rewardMult * (expedition.goldMult || 1) * chapterGoldScale(expedition.act || 1));
   const expGain = Math.round(e.exp * (expedition.expMult || 1));
   const leveledUp = gainExp(player, expGain);
   const prevKills = player.defeatedEnemies[battle.enemyId] || 0;

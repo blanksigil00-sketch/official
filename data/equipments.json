@@ -506,7 +506,7 @@
     "name": "荒野踏破の軽装脚絆",
     "slot": "legs",
     "tier": 2,
-    "targetArchetype": "アサシン・剣聖・CTB加速",
+    "targetArchetype": "アサシン・剣聖・加速",
     "sellPrice": 130,
     "stats": {
       "spd": 20,
@@ -517,7 +517,7 @@
       {
         "type": "ctbSpdBonus",
         "value": 12,
-        "label": "CTB速度計算+12",
+        "label": "行動の重さ計算+12（次に早く動ける）",
         "short": "加速+12"
       },
       {
@@ -835,7 +835,7 @@
       {
         "type": "ctbSpdBonus",
         "value": 14,
-        "label": "CTB速度計算+14",
+        "label": "行動の重さ計算+14（次に早く動ける）",
         "short": "加速+14"
       }
     ],
@@ -1779,9 +1779,9 @@
       },
       {
         "type": "ctbSpdBonus",
-        "value": 0.08,
-        "label": "行動速度+8%",
-        "short": "速度+8%"
+        "value": 16,
+        "label": "行動の重さ計算+16（次に早く動ける）",
+        "short": "加速+16"
       },
       {
         "type": "armorBreakBonus",
@@ -1984,9 +1984,9 @@
       },
       {
         "type": "ctbSpdBonus",
-        "value": 0.05,
-        "label": "行動速度+5%",
-        "short": "速度+5%"
+        "value": 12,
+        "label": "行動の重さ計算+12（次に早く動ける）",
+        "short": "加速+12"
       }
     ],
     "recipe": {
@@ -2033,9 +2033,9 @@
       },
       {
         "type": "mpRegenBonus",
-        "value": 0.02,
-        "label": "MP回復+2%",
-        "short": "MP回復"
+        "value": 3,
+        "label": "行動MP回復+3",
+        "short": "MP+3"
       }
     ],
     "recipe": {
@@ -2076,7 +2076,7 @@
       {
         "type": "lowHpDoubleDmg",
         "value": true,
-        "label": "背水：HP1/3以下で与ダメージ2倍",
+        "label": "背水：HP25%以下で与ダメージ2倍",
         "short": "背水"
       },
       {
@@ -2336,9 +2336,9 @@
       },
       {
         "type": "mpRegenBonus",
-        "value": 0.02,
-        "label": "MP回復+2%",
-        "short": "MP回復"
+        "value": 3,
+        "label": "行動MP回復+3",
+        "short": "MP+3"
       }
     ],
     "recipe": {
@@ -2590,9 +2590,9 @@
       },
       {
         "type": "ctbSpdBonus",
-        "value": 0.05,
-        "label": "行動速度+5%",
-        "short": "速度+5%"
+        "value": 12,
+        "label": "行動の重さ計算+12（次に早く動ける）",
+        "short": "加速+12"
       }
     ],
     "recipe": {
@@ -2895,9 +2895,9 @@
       },
       {
         "type": "ctbSpdBonus",
-        "value": 0.05,
-        "label": "行動速度+5%",
-        "short": "速度+5%"
+        "value": 12,
+        "label": "行動の重さ計算+12（次に早く動ける）",
+        "short": "加速+12"
       }
     ],
     "recipe": {
@@ -3210,9 +3210,9 @@
       },
       {
         "type": "ctbSpdBonus",
-        "value": 0.06,
-        "label": "行動速度+6%",
-        "short": "速度+6%"
+        "value": 14,
+        "label": "行動の重さ計算+14（次に早く動ける）",
+        "short": "加速+14"
       }
     ],
     "recipe": {
@@ -4005,6 +4005,701 @@
         {
           "itemId": "mat_accumulation_crystal",
           "qty": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_w_foghorn_dagger_v2",
+    "name": "予見核の短剣",
+    "slot": "weapon",
+    "weaponType": "dagger",
+    "tier": 3,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "アサシン・状態異常",
+    "flavor": "霧の向こうで、刺す場所だけが見えている",
+    "icon": "assets/items/weapon_25_foresight_dagger.webp",
+    "sellPrice": 300,
+    "stats": {
+      "atk": 48,
+      "spd": 34,
+      "tec": 30
+    },
+    "traits": [
+      {
+        "type": "critBonus",
+        "value": 0.06,
+        "label": "会心率+6%",
+        "short": "会心+6%"
+      },
+      {
+        "type": "statusRateBonus",
+        "value": 0.1,
+        "label": "状態異常付与率+10%",
+        "short": "付与+10%"
+      }
+    ],
+    "recipe": {
+      "gold": 540,
+      "materials": [
+        {
+          "itemId": "mat_foghorn_core",
+          "qty": 1
+        },
+        {
+          "itemId": "mat_tide_tentacle",
+          "qty": 2
+        },
+        {
+          "itemId": "mat_salt_shell",
+          "qty": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_w_caravan_dagger_v2",
+    "name": "狂宴の賭け短剣",
+    "slot": "weapon",
+    "weaponType": "dagger",
+    "tier": 5,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "賭博王・会心",
+    "flavor": "当たれば歓声、外れれば沈黙。刃はその中間で笑う",
+    "icon": "assets/items/weapon_26_festival_gambling_dagger.webp",
+    "sellPrice": 560,
+    "stats": {
+      "atk": 84,
+      "spd": 52,
+      "tec": 36,
+      "luk": 24
+    },
+    "traits": [
+      {
+        "type": "critBonus",
+        "value": 0.08,
+        "label": "会心率+8%",
+        "short": "会心+8%"
+      },
+      {
+        "type": "critDmgBonus",
+        "value": 0.12,
+        "label": "会心ダメージ+12%",
+        "short": "会心ダメ+12%"
+      }
+    ],
+    "recipe": {
+      "gold": 1020,
+      "materials": [
+        {
+          "itemId": "mat_mirage_sand",
+          "qty": 2
+        },
+        {
+          "itemId": "mat_caravan_bell",
+          "qty": 2
+        },
+        {
+          "itemId": "mat_solar_shard",
+          "qty": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_w_truename_dagger_v2",
+    "name": "真名断ちの短剣",
+    "slot": "weapon",
+    "weaponType": "dagger",
+    "tier": 11,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "アサシン・賭博王・最終",
+    "flavor": "名前を断つには、大きな刃はいらない",
+    "icon": "assets/items/weapon_27_truename_dagger.webp",
+    "sellPrice": 1740,
+    "stats": {
+      "atk": 196,
+      "spd": 78,
+      "tec": 58,
+      "luk": 30
+    },
+    "traits": [
+      {
+        "type": "critBonus",
+        "value": 0.1,
+        "label": "会心率+10%",
+        "short": "会心+10%"
+      },
+      {
+        "type": "evadeFlat",
+        "value": 0.06,
+        "label": "回避率+6%",
+        "short": "回避+6%"
+      },
+      {
+        "type": "oblivionResist",
+        "value": 0.3,
+        "label": "忘却付与率-30%",
+        "short": "忘却耐性30%"
+      }
+    ],
+    "recipe": {
+      "gold": 3140,
+      "materials": [
+        {
+          "itemId": "mat_throne_shard",
+          "qty": 2
+        },
+        {
+          "itemId": "mat_accumulation_crystal",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_memory_fragment",
+          "qty": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_w_hero_twin_swords_v2",
+    "name": "英霊の双剣",
+    "slot": "weapon",
+    "weaponType": "sword",
+    "tier": 8,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "双剣士・回避",
+    "flavor": "二本で一振り。片方だけでは、ただの鉄だ",
+    "icon": "assets/items/weapon_28_hero_twin_swords.webp",
+    "sellPrice": 1050,
+    "stats": {
+      "atk": 150,
+      "spd": 62,
+      "tec": 44
+    },
+    "traits": [
+      {
+        "type": "critBonus",
+        "value": 0.07,
+        "label": "会心率+7%",
+        "short": "会心+7%"
+      },
+      {
+        "type": "evadeFlat",
+        "value": 0.05,
+        "label": "回避率+5%",
+        "short": "回避+5%"
+      }
+    ],
+    "recipe": {
+      "gold": 1900,
+      "materials": [
+        {
+          "itemId": "mat_abyss_iron",
+          "qty": 2
+        },
+        {
+          "itemId": "mat_deep_ore",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_miner_lamp",
+          "qty": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_w_truename_sword_v2",
+    "name": "真名断ちの剣",
+    "slot": "weapon",
+    "weaponType": "sword",
+    "tier": 11,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "剣聖・双剣士・最終",
+    "flavor": "最後の条文は、刃の形をしている",
+    "icon": "assets/items/weapon_29_truename_sword.webp",
+    "sellPrice": 1760,
+    "stats": {
+      "atk": 214,
+      "spd": 64,
+      "tec": 56,
+      "luk": 26
+    },
+    "traits": [
+      {
+        "type": "critBonus",
+        "value": 0.08,
+        "label": "会心率+8%",
+        "short": "会心+8%"
+      },
+      {
+        "type": "oblivionResist",
+        "value": 0.3,
+        "label": "忘却付与率-30%",
+        "short": "忘却耐性30%"
+      }
+    ],
+    "recipe": {
+      "gold": 3180,
+      "materials": [
+        {
+          "itemId": "mat_throne_shard",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_accumulation_crystal",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_return_page",
+          "qty": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_w_hero_crossbow_v2",
+    "name": "英霊の重弩",
+    "slot": "weapon",
+    "weaponType": "crossbow",
+    "tier": 8,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "スナイパー・貫通",
+    "flavor": "狙うのは心臓ではない。装甲の、継ぎ目だ",
+    "icon": "assets/items/weapon_30_hero_heavy_crossbow.webp",
+    "sellPrice": 1060,
+    "stats": {
+      "atk": 150,
+      "tec": 68,
+      "luk": 18
+    },
+    "traits": [
+      {
+        "type": "defPen",
+        "value": 0.15,
+        "label": "防御貫通+15%",
+        "short": "貫通15%"
+      },
+      {
+        "type": "accBonus",
+        "value": 0.06,
+        "label": "命中+6%",
+        "short": "命中+6%"
+      }
+    ],
+    "recipe": {
+      "gold": 1920,
+      "materials": [
+        {
+          "itemId": "mat_deep_ore",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_abyss_iron",
+          "qty": 2
+        },
+        {
+          "itemId": "mat_miner_lamp",
+          "qty": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_w_blast_core_staff_v2",
+    "name": "砲台炉心の杖",
+    "slot": "weapon",
+    "weaponType": "staff",
+    "tier": 2,
+    "rarity": "rare",
+    "craftable": true,
+    "targetArchetype": "賢者・耐久",
+    "flavor": "砲台の心臓を、杖の頭に据えた",
+    "icon": "assets/items/weapon_31_blast_core_staff.webp",
+    "sellPrice": 130,
+    "stats": {
+      "mag": 34,
+      "maxMp": 34,
+      "tec": 12
+    },
+    "traits": [
+      {
+        "type": "magicDelay",
+        "value": 14,
+        "label": "魔法ヒット時、敵の次の行動を遅らせる+14",
+        "short": "魔遅延"
+      },
+      {
+        "type": "heavyMitFlat",
+        "value": 0.12,
+        "label": "強撃・砲撃被ダメ-12%",
+        "short": "耐爆12%"
+      }
+    ],
+    "recipe": {
+      "gold": 240,
+      "materials": [
+        {
+          "itemId": "mat_blast_core",
+          "qty": 1
+        },
+        {
+          "itemId": "mat_aether_coil",
+          "qty": 1
+        },
+        {
+          "itemId": "mat_scrap_iron",
+          "qty": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_h_forneus_mask_v2",
+    "name": "予見板の面",
+    "slot": "head",
+    "tier": 3,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "スナイパー・賢者・命中",
+    "flavor": "敗北図の断片を、顔に貼り付けた",
+    "icon": "assets/items/armor_21_foresight_tablet_mask.webp",
+    "sellPrice": 330,
+    "stats": {
+      "tec": 38,
+      "luk": 20,
+      "mag": 16
+    },
+    "traits": [
+      {
+        "type": "accBonus",
+        "value": 0.1,
+        "label": "命中+10%",
+        "short": "命中+10%"
+      },
+      {
+        "type": "buffGuard",
+        "value": 0.3,
+        "label": "バフ消去を30%で無効化",
+        "short": "改竄防止30%"
+      }
+    ],
+    "recipe": {
+      "gold": 600,
+      "materials": [
+        {
+          "itemId": "mat_forneus_plate",
+          "qty": 1
+        },
+        {
+          "itemId": "mat_foghorn_core",
+          "qty": 1
+        },
+        {
+          "itemId": "mat_salt_shell",
+          "qty": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_b_buer_armor_v2",
+    "name": "バティンの菌糸鎧",
+    "slot": "body",
+    "tier": 4,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "回復・魔力",
+    "flavor": "菌糸が傷を塞ぐ。代わりに、知らない匂いがする",
+    "icon": "assets/items/armor_22_batin_mycelium_armor.webp",
+    "sellPrice": 470,
+    "stats": {
+      "maxHp": 140,
+      "def": 62,
+      "mag": 20
+    },
+    "traits": [
+      {
+        "type": "poisonResist",
+        "value": 0.45,
+        "label": "毒付与率-45%",
+        "short": "毒耐性45%"
+      },
+      {
+        "type": "healMultBonus",
+        "value": 0.2,
+        "label": "回復量+20%",
+        "short": "回復+20%"
+      }
+    ],
+    "recipe": {
+      "gold": 860,
+      "materials": [
+        {
+          "itemId": "mat_buer_core",
+          "qty": 1
+        },
+        {
+          "itemId": "mat_parasite_shell",
+          "qty": 2
+        },
+        {
+          "itemId": "mat_mycelium_fiber",
+          "qty": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_acc_gaap_charm_v2",
+    "name": "アンドラスの幻核飾り",
+    "slot": "accessory",
+    "tier": 5,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "賭博王・賢者・アサシン",
+    "flavor": "覗くと知らない顔が映る。だから、覗かない",
+    "icon": "assets/items/armor_23_andras_illusion_charm.webp",
+    "sellPrice": 620,
+    "stats": {
+      "mag": 34,
+      "luk": 28,
+      "spd": 28
+    },
+    "traits": [
+      {
+        "type": "critBonus",
+        "value": 0.08,
+        "label": "会心率+8%",
+        "short": "会心+8%"
+      },
+      {
+        "type": "evadeFlat",
+        "value": 0.06,
+        "label": "回避率+6%",
+        "short": "回避+6%"
+      },
+      {
+        "type": "heatResist",
+        "value": 0.3,
+        "label": "灼熱付与率-30%",
+        "short": "火耐性30%"
+      }
+    ],
+    "recipe": {
+      "gold": 1140,
+      "materials": [
+        {
+          "itemId": "mat_gaap_core",
+          "qty": 1
+        },
+        {
+          "itemId": "mat_mirage_sand",
+          "qty": 2
+        },
+        {
+          "itemId": "mat_solar_shard",
+          "qty": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_b_caravan_robe_v2",
+    "name": "狂宴の魔導衣",
+    "slot": "body",
+    "tier": 5,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "賢者・魔導・結界術",
+    "flavor": "狂宴の衣は軽い。踊るためでも、逃げるためでもある",
+    "icon": "assets/items/armor_24_festival_mage_robe.webp",
+    "sellPrice": 590,
+    "stats": {
+      "maxHp": 110,
+      "def": 44,
+      "mag": 38,
+      "maxMp": 60
+    },
+    "traits": [
+      {
+        "type": "mpCostReduce",
+        "value": 0.14,
+        "label": "消費MP-14%",
+        "short": "省MP14%"
+      },
+      {
+        "type": "evadeFlat",
+        "value": 0.05,
+        "label": "回避率+5%",
+        "short": "回避+5%"
+      }
+    ],
+    "recipe": {
+      "gold": 1080,
+      "materials": [
+        {
+          "itemId": "mat_solar_shard",
+          "qty": 2
+        },
+        {
+          "itemId": "mat_heat_glass",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_caravan_bell",
+          "qty": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_l_pillar_greaves_v2",
+    "name": "鋳柱の重脛当て",
+    "slot": "legs",
+    "tier": 6,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "重騎士・鉄壁・返し技",
+    "flavor": "柱のように立つ。動かないことが、武器になる",
+    "icon": "assets/items/armor_25_pillar_greaves.webp",
+    "sellPrice": 760,
+    "stats": {
+      "maxHp": 96,
+      "def": 64,
+      "spd": 18
+    },
+    "traits": [
+      {
+        "type": "heavyMitFlat",
+        "value": 0.15,
+        "label": "強撃・砲撃被ダメ-15%",
+        "short": "耐爆15%"
+      },
+      {
+        "type": "parryArmorBreak",
+        "value": 1,
+        "label": "パリィ時追加装甲-1＆MP+8",
+        "short": "盾破甲"
+      }
+    ],
+    "recipe": {
+      "gold": 1380,
+      "materials": [
+        {
+          "itemId": "mat_frost_pillar",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_ice_core",
+          "qty": 1
+        },
+        {
+          "itemId": "mat_palace_crest",
+          "qty": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_acc_float_scavenge_v2",
+    "name": "氷晶の剥ぎ取り環",
+    "slot": "accessory",
+    "tier": 7,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "周回・素材掘り",
+    "flavor": "浮かぶ石の環は、落ちたものに先に気づく",
+    "icon": "assets/items/armor_26_ice_crystal_scavenge_ring.webp",
+    "sellPrice": 920,
+    "stats": {
+      "luk": 34,
+      "tec": 30,
+      "spd": 30
+    },
+    "traits": [
+      {
+        "type": "dropRateMult",
+        "value": 0.3,
+        "label": "素材ドロップ+30%",
+        "short": "泥+30%"
+      },
+      {
+        "type": "breakDmgBonus",
+        "value": 0.15,
+        "label": "ブレイク中与ダメ+15%",
+        "short": "解体+15%"
+      }
+    ],
+    "recipe": {
+      "gold": 1680,
+      "materials": [
+        {
+          "itemId": "mat_float_stone",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_wind_feather",
+          "qty": 2
+        },
+        {
+          "itemId": "mat_pressure_valve",
+          "qty": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_acc_nameless_ring_v2",
+    "name": "名無き王の指環",
+    "slot": "accessory",
+    "tier": 11,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "物理職・最終装飾",
+    "flavor": "名前のない王の証。指には、少し大きい",
+    "icon": "assets/items/armor_27_nameless_king_ring.webp",
+    "sellPrice": 1880,
+    "stats": {
+      "maxHp": 170,
+      "atk": 40,
+      "luk": 32
+    },
+    "traits": [
+      {
+        "type": "critBonus",
+        "value": 0.08,
+        "label": "会心率+8%",
+        "short": "会心+8%"
+      },
+      {
+        "type": "oblivionResist",
+        "value": 0.35,
+        "label": "忘却付与率-35%",
+        "short": "忘却耐性35%"
+      }
+    ],
+    "recipe": {
+      "gold": 3400,
+      "materials": [
+        {
+          "itemId": "mat_nameless_crown",
+          "qty": 1
+        },
+        {
+          "itemId": "mat_throne_shard",
+          "qty": 2
+        },
+        {
+          "itemId": "mat_return_page",
+          "qty": 2
         }
       ]
     }

@@ -1,5 +1,8 @@
 import { computePlayerBuild } from "./growth.js";
 import { recordQuestDeliverGain, sanitizePouch } from "./state.js";
+import { mealPrice } from "./economy.js";
+
+export { mealPrice };
 
 // 戦場飯（街の食事処で1種だけ注文・注文時に支払い、次回探索開始で自動適用され消費される。
 // 効果はその探索の終了まで有効。出発画面では購入できない）
@@ -9,6 +12,8 @@ export const MEAL_DEFS = [
     name: "荒野の干し肉スープ",
     price: 60,
     desc: "探索中、最大HP+12%・全被ダメ-6%",
+    flavor: "干し肉を煮戻しただけの汁。腹の底が温まる",
+    icon: "assets/items/food_21_dried_meat_soup.webp",
     effects: { maxHpRate: 0.12, allMitFlat: 0.06 },
   },
   {
@@ -16,6 +21,8 @@ export const MEAL_DEFS = [
     name: "香辛料の鉄板焼き",
     price: 80,
     desc: "探索中、攻撃+10%・魔力+10%",
+    flavor: "香辛料で誤魔化した肉。誤魔化しきれていない",
+    icon: "assets/items/food_22_spiced_grill.webp",
     effects: { atkRate: 0.1, magRate: 0.1 },
   },
   {
@@ -23,12 +30,98 @@ export const MEAL_DEFS = [
     name: "解体屋の強壮茶",
     price: 100,
     desc: "探索中、ドロップ率+15%・行動MP回復+2",
+    flavor: "濃く煎じた茶。目利きが冴える気がする",
+    icon: "assets/items/food_20_concentrated_tonic_tea.webp",
     effects: { dropRateMult: 0.15, mpRegenBonus: 2 },
+  },
+  {
+    id: "meal_marrow_soup",
+    name: "解体屋の骨髄スープ",
+    price: 90,
+    desc: "探索中、防御+12%・物理被ダメ-5%",
+    flavor: "解体した獣の骨を割って髄を啜る。脂が喉を焼き、体の芯が重くなる",
+    icon: "assets/items/food_06_bone_marrow_soup.webp",
+    effects: { defRate: 0.12, physMitFlat: 0.05 },
+  },
+  {
+    id: "meal_venison_skewers",
+    name: "鹿肉の串焼き",
+    price: 90,
+    desc: "探索中、素早さ+12%・回避率+4%",
+    flavor: "霧雨の森で獲れた鹿の串。焼き加減は雑だが、足が軽くなる気がする",
+    icon: "assets/items/food_05_venison_skewers.webp",
+    effects: { spdRate: 0.12, evadeFlat: 0.04 },
+  },
+  {
+    id: "meal_ash_bird",
+    name: "灰塩の焼き鳥",
+    price: 70,
+    desc: "探索中、会心率+6%・技+8%",
+    flavor: "灰塩をまぶして焼いた小鳥。骨まで噛める。目が冴える",
+    icon: "assets/items/food_32_ash_salt_grilled_bird.webp",
+    effects: { critBonus: 0.06, tecRate: 0.08 },
+  },
+  {
+    id: "meal_mist_fish",
+    name: "霧雨の焼き魚",
+    price: 110,
+    desc: "探索中、状態異常の付与率+12%・命中率+5%",
+    flavor: "塩水の魚を竈の縁で焼いた。身は痩せているが、舌が痺れるほど塩辛い",
+    icon: "assets/items/food_04_roasted_fish.webp",
+    effects: { statusRateBonus: 0.12, accBonus: 0.05 },
+  },
+  {
+    id: "meal_smoked_meat",
+    name: "燻製肉の切り落とし",
+    price: 120,
+    desc: "探索中、追加ドロップ抽選+10%",
+    flavor: "解体屋が吊るしていた燻製の端切れ。煙の匂いが服に残り、獣が寄ってくるという",
+    icon: "assets/items/food_07_smoked_sausage.webp",
+    effects: { extraDropBonus: 0.10 },
+  },
+  {
+    id: "meal_travel_rations",
+    name: "解体屋の携帯糧食",
+    price: 50,
+    desc: "敗北時、未確定戦利品の減少が半減ではなく25%減になる",
+    flavor: "干し肉と黒パンを布で包んだ携帯糧食。逃げ帰る足を止めないための飯",
+    icon: "assets/items/food_11_travel_rations.webp",
+    effects: { defeatKeepRate: 0.75 },
+  },
+  {
+    id: "meal_ash_stew",
+    name: "灰の竈特製・肉シチュー",
+    price: 500,
+    desc: "探索中、最大HP+15%・全被ダメ-8%・行動MP回復+2",
+    flavor: "灰の竈が本気で作るシチュー。肉は解体屋の上物、煮込みは半日。値段には理由がある",
+    icon: "assets/items/food_02_meat_stew_cauldron.webp",
+    unlockBossId: "mob_boss_andras", // 6章ボス（書記官フォルネウス）撃破で解禁
+    unlockMapId: "exp_command_dome",
+    effects: { maxHpRate: 0.15, allMitFlat: 0.08, mpRegenBonus: 2 },
   },
 ];
 
 export function getMealDef(mealId) {
   return MEAL_DEFS.find((m) => m.id === mealId) || null;
+}
+
+// 章解禁の献立（肉シチューは6章クリア後）。未解禁は注文できない。
+// 旧セーブで注文済みだった場合は、支払い済みとして消費・取消は従来どおり通す。
+export function isMealUnlocked(meal, player) {
+  if (!meal?.unlockBossId) return true;
+  if (!player) return false;
+  if ((player.defeatedEnemies?.[meal.unlockBossId] || 0) > 0) return true;
+  if (meal.unlockMapId && (player.clearedMaps || []).includes(meal.unlockMapId)) return true;
+  return false;
+}
+
+// 注文済み献立の支払い済み額。価格スケール導入前の注文は定義値で返金する。
+export function orderedMealPaidPrice(player) {
+  const current = getOrderedMeal(player);
+  if (!current) return 0;
+  if (player.nextMealPaidPrice == null) return current.price;
+  const paid = Number(player.nextMealPaidPrice);
+  return Number.isFinite(paid) && paid >= 0 ? Math.round(paid) : current.price;
 }
 
 // --- 食事処の注文（player.nextMealId に保持。旧セーブは migrate で null になる） ---
@@ -41,29 +134,34 @@ export function getOrderedMeal(player) {
 export function orderMeal(player, mealId) {
   const meal = getMealDef(mealId);
   if (!player || !meal) return { ok: false, msg: "その献立は見つかりません" };
+  if (!isMealUnlocked(meal, player)) return { ok: false, msg: "その献立はまだ出せない（6章クリアで解禁）" };
   const current = getOrderedMeal(player);
   if (current && current.id === meal.id) {
     return { ok: false, msg: `「${meal.name}」は注文済みです` };
   }
-  const refund = current ? current.price : 0;
-  if ((player.gold || 0) + refund < meal.price) {
-    return { ok: false, msg: `ゴールドが足りません（必要 ${meal.price}G）` };
+  const refund = orderedMealPaidPrice(player);
+  const price = mealPrice(meal, player);
+  if ((player.gold || 0) + refund < price) {
+    return { ok: false, msg: `ゴールドが足りません（必要 ${price}G）` };
   }
-  player.gold = (player.gold || 0) + refund - meal.price;
+  player.gold = (player.gold || 0) + refund - price;
   player.nextMealId = meal.id;
-  return { ok: true, meal, refunded: refund, paid: meal.price, changed: Boolean(current) };
+  player.nextMealPaidPrice = price;
+  return { ok: true, meal, refunded: refund, paid: price, changed: Boolean(current) };
 }
 
 // 注文を取り消し、全額返金する（出発前のみ。探索開始で消費済みの注文は戻らない）。
 export function cancelMealOrder(player) {
   const current = getOrderedMeal(player);
   if (!player || !current) {
-    if (player) player.nextMealId = null; // 不明なIDの注文は注文なしとして片付ける
+    if (player) { player.nextMealId = null; player.nextMealPaidPrice = null; } // 不明なIDの注文は注文なしとして片付ける
     return { ok: false, msg: "注文中の食事はありません" };
   }
-  player.gold = (player.gold || 0) + current.price;
+  const refund = orderedMealPaidPrice(player);
+  player.gold = (player.gold || 0) + refund;
   player.nextMealId = null;
-  return { ok: true, meal: current, refunded: current.price };
+  player.nextMealPaidPrice = null;
+  return { ok: true, meal: current, refunded: refund };
 }
 
 // 探索開始時に注文を消費して食事IDを返す。課金は注文時に済んでいるため、
@@ -72,6 +170,7 @@ export function consumeOrderedMeal(player) {
   if (!player) return null;
   const meal = getOrderedMeal(player);
   player.nextMealId = null;
+  player.nextMealPaidPrice = null;
   return meal ? meal.id : null;
 }
 
@@ -165,8 +264,8 @@ function pickWeighted(list, rng = Math.random) {
 
 export const COURSE_DEFS = {
   3: { battles: 3, label: "短期偵察", rewardMult: 1.0, opBoost: 0 },
-  5: { battles: 5, label: "標準踏破", rewardMult: 1.35, opBoost: 0.06 },
-  10: { battles: 10, label: "深部強行", rewardMult: 2.0, opBoost: 0.16 },
+  5: { battles: 5, label: "標準踏破", rewardMult: 1.15, opBoost: 0.06 },
+  10: { battles: 10, label: "深部強行", rewardMult: 1.35, opBoost: 0.16 },
 };
 
 export function normalizeCourse(course) {
@@ -404,7 +503,7 @@ function chapterItemPools(exp, data) {
 
 export function rollTreasureReward(exp, data, golden = false, rng = Math.random) {
   const act = Math.min(10, Math.max(1, exp.act || data.byId.maps[exp.mapId]?.act || 1));
-  const gold = Math.round(TREASURE_GOLD_BASE[act - 1] * (0.8 + rng() * 0.6) * (golden ? 2.2 : 1));
+  const gold = Math.round(TREASURE_GOLD_BASE[act - 1] * 0.6 * (0.8 + rng() * 0.6) * (golden ? 2.2 : 1));
   const pools = chapterItemPools(exp, data);
   const rarityWeights = golden
     ? [["common", 30], ["rare", 50], ["epic", 20]]
@@ -513,17 +612,19 @@ export function finalizeExpeditionSafe(exp, player, mode = "summary_clear", data
   exp.pendingLoot = { gold: 0, materials: {}, consumables: {}, equips: [] };
 }
 
-// Wipe penalty: forced return to base, lose 50% pending gold & materials, and 50% chance per unconfirmed equip
+// Wipe penalty: forced return to base, lose 50% pending gold & materials, and 50% chance per unconfirmed equip.
+// 携帯糧食（defeatKeepRate 0.75）の探索中は減少が25%減になる。
 export function finalizeExpeditionDefeat(exp, player, data = null) {
   const loot = exp.pendingLoot;
-  const keptGold = Math.floor(loot.gold / 2);
+  const keepRate = exp.meal?.effects?.defeatKeepRate ?? 0.5;
+  const keptGold = Math.floor(loot.gold * keepRate);
   const lostGold = loot.gold - keptGold;
   player.gold += keptGold;
 
   const keptMaterials = {};
   const lostMaterials = {};
   for (const [mid, qty] of Object.entries(loot.materials)) {
-    const keep = Math.floor(qty / 2);
+    const keep = Math.floor(qty * keepRate);
     const lose = qty - keep;
     if (keep > 0) {
       keptMaterials[mid] = keep;
@@ -536,7 +637,7 @@ export function finalizeExpeditionDefeat(exp, player, data = null) {
   const keptConsumables = {};
   const lostConsumables = {};
   for (const [cid, qty] of Object.entries(loot.consumables || {})) {
-    const keep = Math.floor(qty / 2);
+    const keep = Math.floor(qty * keepRate);
     const lose = qty - keep;
     if (keep > 0) {
       keptConsumables[cid] = keep;
@@ -548,7 +649,7 @@ export function finalizeExpeditionDefeat(exp, player, data = null) {
   const keptEquips = [];
   const lostEquips = [];
   for (const eq of loot.equips) {
-    if (Math.random() < 0.5) {
+    if (Math.random() < keepRate) {
       keptEquips.push(eq);
       player.inventory.push(eq);
     } else {

@@ -216,6 +216,8 @@ export function resolveEquipmentInstance(inst, data) {
     name: `${inst.name || base.name}${enhanceLv > 0 ? ` +${enhanceLv}` : ""}`,
     slot,
     weaponType: base.weaponType || null,
+    icon: base.icon || null,
+    flavor: base.flavor || null,
     tier: base.tier,
     rarity: inst.rarity || base.rarity || (base.tier >= 3 ? "epic" : base.tier >= 2 ? "rare" : "common"),
     plus: inst.plus || 0,
@@ -273,7 +275,16 @@ export function computePlayerBuild(player, data, options = {}) {
     if (me.maxHpRate) stats.maxHp = Math.round(stats.maxHp * (1 + me.maxHpRate));
     if (me.atkRate) stats.atk = Math.round(stats.atk * (1 + me.atkRate));
     if (me.magRate) stats.mag = Math.round(stats.mag * (1 + me.magRate));
+    if (me.defRate) stats.def = Math.round(stats.def * (1 + me.defRate));
+    if (me.spdRate) stats.spd = Math.round(stats.spd * (1 + me.spdRate));
+    if (me.tecRate) stats.tec = Math.round(stats.tec * (1 + me.tecRate));
     if (me.allMitFlat) addEffect(effects, "allMitFlat", me.allMitFlat);
+    if (me.physMitFlat) addEffect(effects, "physMitFlat", me.physMitFlat);
+    if (me.evadeFlat) addEffect(effects, "evadeFlat", me.evadeFlat);
+    if (me.critBonus) addEffect(effects, "critBonus", me.critBonus);
+    if (me.statusRateBonus) addEffect(effects, "statusRateBonus", me.statusRateBonus);
+    if (me.accBonus) addEffect(effects, "accBonus", me.accBonus);
+    if (me.extraDropBonus) addEffect(effects, "extraDropBonus", me.extraDropBonus);
     if (me.dropRateMult) addEffect(effects, "dropRateMult", me.dropRateMult);
     if (me.mpRegenBonus) addEffect(effects, "mpRegenBonus", me.mpRegenBonus);
   }
@@ -310,6 +321,8 @@ export function computePlayerBuild(player, data, options = {}) {
     if (b.magRate) magRateBuff += b.magRate;
     if (b.defPenBonus) addEffect(effects, "defPen", b.defPenBonus);
     if (b.nextFreeMp) effects.nextFreeMp = true;
+    if (b.nextMpHalf) effects.nextMpHalf = true;
+    if (b.critBonus) addEffect(effects, "critBonus", b.critBonus);
     if (b.convertNonEquipDefToAtk) convertNonEquipDef = true;
   }
 

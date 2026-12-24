@@ -3,7 +3,7 @@ import { JUST_PARRY_CONFIG, TRAINING_PARRY_PATTERNS, canUseSkill, getLiveUnits, 
 import { COURSE_DEFS, STORY_MAP_ORDER, getOrderedMeal, getPendingLootCount, isMapCleared, isMapUnlocked, normalizeCourse } from "../expedition.js";
 import { MAX_ACTIVE_QUESTS, getPouchCapacity, getQuestProgress } from "../state.js";
 import { esc, getSkillRoleClass, rarityLabel } from "./common.js";
-import { renderBattleBackground, renderVisualSlot } from "./svgAssets.js";
+import { renderBattleBackground, renderItemSprite, renderVisualSlot } from "./svgAssets.js";
 import { renderEnemyVisual } from "./enemySvg.js";
 import { renderGrowthView } from "./skillsView.js";
 import { calcFreeAp, calcFreeSp } from "../growth.js";
@@ -269,7 +269,7 @@ function renderExpeditionSelect(app) {
   const pouchChips = Object.entries(pouchCounts)
     .map(([id, qty]) => {
       const c = data.byId.consumables[id];
-      return `<span class="pouch-chip" title="${esc(c?.name || id)}">${renderVisualSlot(id, "vs-xs")}<span>${esc(c?.shortName || id)}×${qty}</span></span>`;
+      return `<span class="pouch-chip" title="${esc(c?.name || id)}">${renderItemSprite(c?.icon, id, "vs-icon", c?.name || id)}<span>${esc(c?.shortName || id)}×${qty}</span></span>`;
     })
     .join("");
   const pouchBar = `
@@ -573,10 +573,10 @@ function renderCombatView(app) {
   if ((b.player.attackStacks || 0) > 0) {
     pTags.push(`<span class="tag is-warn">闘神の呼吸 x${b.player.attackStacks} (+${b.player.attackStacks * 8}%)</span>`);
   }
-  if (b.player.statuses.poison) pTags.push(`<span class="tag is-danger">毒:${b.player.statuses.poison.turns}</span>`);
-  if (b.player.statuses.burn) pTags.push(`<span class="tag is-danger">灼熱:${b.player.statuses.burn.turns}</span>`);
-  if (b.player.statuses.frost) pTags.push(`<span class="tag is-danger">凍傷:${b.player.statuses.frost.turns}</span>`);
-  if (b.player.statuses.seal) pTags.push(`<span class="tag is-danger">封印:${b.player.statuses.seal.turns}</span>`);
+  if (b.player.statuses.poison) pTags.push(`<span class="tag is-danger">${renderItemSprite("assets/items/icon_06_status_poison.webp", "blank_sigil", "vs-status", "毒")}毒:${b.player.statuses.poison.turns}</span>`);
+  if (b.player.statuses.burn) pTags.push(`<span class="tag is-danger">${renderItemSprite("assets/items/icon_07_status_burn.webp", "blank_sigil", "vs-status", "灼熱")}灼熱:${b.player.statuses.burn.turns}</span>`);
+  if (b.player.statuses.frost) pTags.push(`<span class="tag is-danger">${renderItemSprite("assets/items/icon_08_status_freeze.webp", "blank_sigil", "vs-status", "凍傷")}凍傷:${b.player.statuses.frost.turns}</span>`);
+  if (b.player.statuses.seal) pTags.push(`<span class="tag is-danger">${renderItemSprite("assets/items/icon_13_status_silence.webp", "blank_sigil", "vs-status", "封印")}封印:${b.player.statuses.seal.turns}</span>`);
   if (b.player.statuses.gale) pTags.push(`<span class="tag is-danger">風圧:${b.player.statuses.gale.turns}</span>`);
   if (b.player.statuses.pressure) pTags.push(`<span class="tag is-danger">重圧:${b.player.statuses.pressure.turns}</span>`);
   if (b.player.statuses.confusion) pTags.push(`<span class="tag is-danger">混乱:${b.player.statuses.confusion.turns}</span>`);
@@ -605,15 +605,15 @@ function renderCombatView(app) {
   if (b.enemy.guarding) eTags.push(`<span class="tag">防御中</span>`);
   if (b.enemy.chargeBonus > 0) eTags.push(`<span class="tag is-danger">タメ強化+${Math.round(b.enemy.chargeBonus * 100)}%</span>`);
   for (const bf of b.enemy.buffs) eTags.push(`<span class="tag is-warn">${esc(bf.label)}${bf.atkRate ? "(相手2手番)" : `:${bf.durationTurns}`}</span>`);
-  if (b.enemy.statuses.poison) eTags.push(`<span class="tag is-hp">毒:${b.enemy.statuses.poison.turns}</span>`);
-  if (b.enemy.statuses.burn) eTags.push(`<span class="tag is-hp">灼熱:${b.enemy.statuses.burn.turns}</span>`);
-  if (b.enemy.statuses.frost) eTags.push(`<span class="tag is-hp">凍傷:${b.enemy.statuses.frost.turns}</span>`);
+  if (b.enemy.statuses.poison) eTags.push(`<span class="tag is-hp">${renderItemSprite("assets/items/icon_06_status_poison.webp", "blank_sigil", "vs-status", "毒")}毒:${b.enemy.statuses.poison.turns}</span>`);
+  if (b.enemy.statuses.burn) eTags.push(`<span class="tag is-hp">${renderItemSprite("assets/items/icon_07_status_burn.webp", "blank_sigil", "vs-status", "灼熱")}灼熱:${b.enemy.statuses.burn.turns}</span>`);
+  if (b.enemy.statuses.frost) eTags.push(`<span class="tag is-hp">${renderItemSprite("assets/items/icon_08_status_freeze.webp", "blank_sigil", "vs-status", "凍傷")}凍傷:${b.enemy.statuses.frost.turns}</span>`);
   if (b.enemy.statuses.pressure) eTags.push(`<span class="tag is-hp">重圧:${b.enemy.statuses.pressure.turns}</span>`);
   if (b.enemy.statuses.confusion) eTags.push(`<span class="tag is-hp">混乱:${b.enemy.statuses.confusion.turns}</span>`);
   if (b.enemy.statuses.peel) eTags.push(`<span class="tag is-hp">剥離:${b.enemy.statuses.peel.turns}</span>`);
   if (b.enemy.statuses.oblivion) eTags.push(`<span class="tag is-hp">忘却:${b.enemy.statuses.oblivion.turns}</span>`);
-  if (b.enemy.statuses.seal) eTags.push(`<span class="tag is-hp">封印:${b.enemy.statuses.seal.turns}</span>`);
-  if (b.enemy.statuses.stun) eTags.push(`<span class="tag is-warn">スタン:${b.enemy.statuses.stun.turns}</span>`);
+  if (b.enemy.statuses.seal) eTags.push(`<span class="tag is-hp">${renderItemSprite("assets/items/icon_13_status_silence.webp", "blank_sigil", "vs-status", "封印")}封印:${b.enemy.statuses.seal.turns}</span>`);
+  if (b.enemy.statuses.stun) eTags.push(`<span class="tag is-warn">${renderItemSprite("assets/items/icon_09_status_stun.webp", "blank_sigil", "vs-status", "スタン")}スタン:${b.enemy.statuses.stun.turns}</span>`);
 
   const narration = b.narration || b.logs[b.logs.length - 1]?.text || "戦闘開始！";
   const mapDef = data.byId.maps[exp.mapId] || null;
@@ -696,7 +696,7 @@ function renderCombatView(app) {
                       canUseSkill(data.byId.skills.sk_al_amplify, b, p, data, { itemId: c.id }).ok;
                     return `
                     <button class="btn cmd-btn role-heal" data-action="battle-pouch-item" data-index="${idx}" data-hover-av="${c.avWeight}" title="${esc(c.description)}" ${locked ? "disabled" : ""}>
-                      <span class="cmd-name">${renderVisualSlot(c.id, "vs-xs")}<span>${esc(c.name)} ×${qty}</span></span>
+                      <span class="cmd-name">${renderItemSprite(c.icon, c.id, "vs-icon", c.name)}<span>${esc(c.name)} ×${qty}</span></span>
                       <span class="cmd-sub num">行動の重さ ${Number(c.avWeight || 0.65).toFixed(2)}</span>
                     </button>
                     ${build.activeSkillIds.includes("sk_al_amplify") ? `

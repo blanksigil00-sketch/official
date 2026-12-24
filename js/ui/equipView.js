@@ -8,7 +8,7 @@ import {
 import { EQUIP_PRESET_NAME_MAX, getPouchCapacity, normalizeEquipPresets } from "../state.js";
 import { renderPouchBoxView } from "./townView.js";
 import { WEAPON_TYPES, esc, fmtStatsInline, getEquipRarity, getEquipRarityClasses, isDropEquip, cleanTraitText, rarityLabel, weaponTypeLabel, weaponTypeOf } from "./common.js";
-import { renderVisualSlot } from "./svgAssets.js";
+import { renderItemSprite, renderVisualSlot } from "./svgAssets.js";
 
 // 装備画面：[武具・マイセット] と [ポーチ・ボックス] の2サブ切替。
 // 出撃前の身支度（武具・マイセット・ポーチ編成・一括補充）をこのタブで完結させる。
@@ -54,7 +54,7 @@ function renderPaperdollSubView(app) {
       <button type="button" class="equip-slot-row ${res ? `is-filled ${rarityCls}` : "is-empty"}"
            data-action="open-equip-slot" data-slot="${slotKey}" aria-haspopup="dialog">
         <span class="equip-slot-main">
-          ${renderVisualSlot(`slot_${slotKey}`, "vs-xs")}
+          ${renderItemSprite(res?.icon, `slot_${slotKey}`, "vs-icon", res?.name || "")}
           <span class="tag is-strong">${SLOT_LABELS[slotKey]}</span>
           <span class="equip-slot-name ${res ? (drop ? "equip-name-drop" : `rarity-text-${rarity}`) : "muted"}">${res && slotKey === "weapon" ? `<span class="tag weapon-type-tag">[${weaponTypeLabel(res)}]</span> ` : ""}${res ? esc(res.name) : "— 未装備 —"}${res?.plus ? ` <span class="num">+${res.plus}</span>` : ""}</span>
           ${res ? `<span class="num muted equip-slot-tier">${drop ? `<span class="drop-badge">戦利品</span>` : `階位${res.tier}`}</span>` : ""}
@@ -157,6 +157,7 @@ function renderEquipSlotModal(app, invByUid, curBuild) {
       <div class="card equip-candidate ${rCls} ${isEquipped ? "is-selected" : ""}">
         <div class="panel-head">
           <span style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            ${renderItemSprite(res.icon, `slot_${res.slot}`, "vs-icon", res.name)}
             ${drop ? `<span class="drop-badge">戦利品</span>` : `<span class="tag rarity-tag-${rarity}">${res.source === "starter" ? "初期" : "鍛造品"}</span>`}
             ${res.slot === "weapon" ? `<span class="tag weapon-type-tag">[${weaponTypeLabel(res)}]</span>` : ""}
             <strong class="${drop ? "equip-name-drop" : `rarity-text-${rarity}`}">${esc(res.name)}${res.plus ? ` +${res.plus}` : ""}</strong>

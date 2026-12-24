@@ -8,7 +8,7 @@ import {
 } from "../growth.js";
 import { WEAPON_TYPES, canCraftEquip, esc, formatDialogText, getEquipRarity, getEquipRarityClasses, isBlueprintUnlocked, cleanTraitText, rarityLabel, weaponTypeLabel, weaponTypeOf } from "./common.js";
 import { BLUEPRINT_PRICE, getEnhanceCost } from "../state.js";
-import { renderVisualSlot } from "./svgAssets.js";
+import { renderItemSprite, renderVisualSlot } from "./svgAssets.js";
 
 export function renderForgeView(app, townSegHtml) {
   const p = app.player;
@@ -97,7 +97,7 @@ export function renderForgeView(app, townSegHtml) {
            data-action="select-forge-recipe" data-id="${eq.id}">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
           <div style="display:flex; align-items:center; gap:6px; min-width:0;">
-            ${renderVisualSlot(`slot_${eq.slot}`, "vs-icon")}
+            ${renderItemSprite(eq.icon, `slot_${eq.slot}`, "vs-icon", eq.name)}
             <div>
               <span class="tag">階位${eq.tier}</span>
               ${eq.slot === "weapon" ? `<span class="tag weapon-type-tag">[${weaponTypeLabel(eq)}]</span>` : ""}
@@ -152,7 +152,7 @@ export function renderForgeView(app, townSegHtml) {
     previewHtml = `
       <div class="panel-head">
         <span style="display:flex; align-items:center; gap:6px;">
-          ${renderVisualSlot(`slot_${selectedEq.slot}`, "vs-icon")}
+          ${renderItemSprite(selectedEq.icon, `slot_${selectedEq.slot}`, "vs-icon", selectedEq.name)}
           <span>鍛造台 — ${SLOT_LABELS[selectedEq.slot]}${selectedEq.slot === "weapon" ? ` <span class="tag weapon-type-tag">[${weaponTypeLabel(selectedEq)}]</span>` : ""}</span>
         </span>
         <span class="tag rarity-tag-${rarity}">階位${selectedEq.tier}・${rarityLabel(rarity)}</span>
@@ -160,6 +160,7 @@ export function renderForgeView(app, townSegHtml) {
       <div class="rarity-text-${rarity}" style="font-size:17px; font-weight:800; margin-bottom:4px;">${esc(selectedEq.name)}</div>
       <div class="muted" style="font-size:12px; margin-bottom:6px;">
         用途：${esc(selectedEq.targetArchetype)}・現装備： ${currentEquipped ? esc(currentEquipped.name) : "なし"}
+        ${selectedEq.flavor ? `<div class="meal-flavor">「${esc(selectedEq.flavor)}」</div>` : ""}
       </div>
       <div style="margin-bottom:8px;">
         ${(selectedEq.traits || []).length
@@ -252,7 +253,7 @@ function renderEnhanceView(app) {
            data-action="select-enhance-item" data-uid="${inst.uid}">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
           <span style="display:flex; align-items:center; gap:6px; min-width:0;">
-            ${renderVisualSlot(`slot_${res.slot}`, "vs-icon")}
+            ${renderItemSprite(res.icon, `slot_${res.slot}`, "vs-icon", res.name)}
             <strong class="equip-title">${esc(res.name)}</strong>
           </span>
           <span class="num muted">${SLOT_LABELS[res.slot]}${equipped ? "・装備中" : ""}</span>

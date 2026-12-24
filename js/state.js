@@ -1,4 +1,5 @@
 import { ENHANCE_GOLD_COSTS, ENHANCE_MAX, EQUIP_SLOTS, STAT_KEYS, normalizeStartBonus } from "./growth.js";
+import { consumableBuyPrice, consumableSellPriceFor, deliverySellPrice, enhanceGoldCost, questRewardGold, reachedChapter } from "./economy.js";
 
 export const STORAGE_KEY = "blank_sigil_act1_slots_v2";
 export const SLOT_COUNT = 3;
@@ -187,6 +188,10 @@ export function migratePlayerSave(raw) {
   // 食事処の注文（次回探索で自動適用）：旧セーブは注文なし扱い。
   // 献立IDの妥当性は expedition.js 側で判定する（不明IDは注文なしとして片付けられる）。
   if (typeof p.nextMealId !== "string" || !p.nextMealId) p.nextMealId = null;
+  // 食事の支払い済み額（価格スケール導入前セーブは未定義→定義値で返金する）
+  if (p.nextMealPaidPrice == null || !Number.isFinite(Number(p.nextMealPaidPrice)) || Number(p.nextMealPaidPrice) < 0) p.nextMealPaidPrice = null;
+  else p.nextMealPaidPrice = Math.round(Number(p.nextMealPaidPrice));
+  if (!p.nextMealId) p.nextMealPaidPrice = null;
 
   if (!p.consumables) p.consumables = { con_potion: 3, con_flash_bomb: 1 };
   // 一括補充の目標ポーチ構成。既存セーブ（未定義）はロード時点のポーチ内容を
@@ -622,17 +627,18 @@ export function buyConsumable(player, itemId, qty, data) {
   const item = data.byId.consumables[itemId];
   if (!item) return { ok: false, msg: "商品が見つかりません" };
   const want = Math.min(Math.max(0, Math.floor(Number(qty)) || 0), SHOP_BUY_MAX);
-  const affordable = Math.floor(player.gold / item.price);
+  const unitPrice = consumableBuyPrice(item, player);
+  const affordable = Math.floor(player.gold / unitPrice);
   const bought = Math.min(want, affordable);
   if (bought <= 0) return { ok: false, msg: "ゴールドが足りません" };
-  player.gold -= item.price * bought;
+  player.gold -= unitPrice * bought;
   player.consumables[itemId] = (player.consumables[itemId] || 0) + bought;
-  return { ok: true, qty: bought, cost: item.price * bought, item };
+  return { ok: true, qty: bought, cost: unitPrice * bought, item };
 }
 
-// 消耗品の売価：定義に sellPrice がないため買値の半額（切り捨て）。
-export function consumableSellPrice(item) {
-  return Math.max(1, Math.floor((item?.price || 0) / 2));
+// 消耗品の売価：到達章スケール後の買値の半額（切り捨て）。
+export function consumableSellPrice(item, player = null) {
+  return consumableSellPriceFor(item, player);
 }
 
 // 道具屋・売る（消耗品）：売却対象はボックス在庫のみ。
@@ -643,7 +649,7 @@ export function sellConsumable(player, itemId, qty, data) {
   const sellQty = Math.min(Math.max(0, Math.floor(Number(qty)) || 0), boxCount(player, itemId));
   if (sellQty <= 0) return { ok: false, msg: "ボックスに在庫がありません（ポーチ分は売却できません）" };
   player.consumables[itemId] -= sellQty;
-  const gained = consumableSellPrice(item) * sellQty;
+  const gained = consumableSellPrice(item, player) * sellQty;
   player.gold += gained;
   return { ok: true, qty: sellQty, gold: gained, item };
 }
@@ -741,7 +747,8 @@ export function claimQuestReward(player, questId, data) {
   // 依頼報酬はゴールド＋消耗品現物＋解禁フラグのみ（EXP・SPは撤廃。
   // レベルとSPはダンジョン戦闘でのみ稼ぐ）
   const rw = quest.rewards || {};
-  if (rw.gold) player.gold += rw.gold;
+  const rewardGold = questRewardGold(quest, data);
+  if (rewardGold) player.gold += rewardGold;
   const gainedConsumables = {};
   for (const [cid, qty] of Object.entries(rw.consumables || {})) {
     player.consumables[cid] = (player.consumables[cid] || 0) + qty;
@@ -753,7 +760,7 @@ export function claimQuestReward(player, questId, data) {
     newFlags.push(rw.flag);
   }
 
-  return { ok: true, gold: rw.gold || 0, consumables: gainedConsumables, newFlags };
+  return { ok: true, gold: rewardGold, consumables: gainedConsumables, newFlags };
 }
 
 // --- Gold Economy: pouch expansion / blueprint / enhancement / delivery sale ---
@@ -786,7 +793,7 @@ export function getEnhanceCost(inst, data) {
   if (cur >= ENHANCE_MAX) return null;
   const base = data.byId.equipments[inst.baseId];
   const matId = base?.recipe?.materials?.[0]?.itemId || "mat_scrap_iron";
-  return { gold: ENHANCE_GOLD_COSTS[cur], materialId: matId, materialQty: 1 + cur, nextLv: cur + 1 };
+  return { gold: enhanceGoldCost(ENHANCE_GOLD_COSTS[cur], base?.tier || 0), materialId: matId, materialQty: 1 + cur, nextLv: cur + 1 };
 }
 
 export function enhanceEquipment(player, uid, data) {
@@ -812,7 +819,7 @@ export function sellDeliveryItem(player, itemId, qty, data) {
   const sellQty = Math.min(Math.max(0, Math.floor(qty) || 0), player.materials[itemId] || 0);
   if (sellQty <= 0) return { ok: false, msg: "所持していません" };
   player.materials[itemId] -= sellQty;
-  const gained = item.sellPrice * sellQty;
+  const gained = deliverySellPrice(item, reachedChapter(player)) * sellQty;
   player.gold += gained;
   return { ok: true, qty: sellQty, gold: gained };
 }

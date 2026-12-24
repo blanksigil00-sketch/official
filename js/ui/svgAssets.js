@@ -648,6 +648,13 @@ export function renderVisualSlot(assetKey, extraClass = "") {
   return `<div class="visual-slot ${extraClass}" data-asset="${assetKey}">${svg}</div>`;
 }
 
+// アイテム絵（WebPスプライト）。読み込めない場合は下のSVG表示がそのまま残る。
+export function renderItemSprite(iconPath, fallbackKey = "blank_sigil", extraClass = "vs-icon", alt = "") {
+  if (!iconPath) return renderVisualSlot(fallbackKey, extraClass);
+  const safeAlt = String(alt || "").replace(/"/g, "&quot;");
+  return `<span class="item-sprite ${extraClass}">${renderVisualSlot(fallbackKey, "item-sprite-fallback")}<img src="${iconPath}" alt="${safeAlt}" loading="lazy" onerror="this.remove()"></span>`;
+}
+
 // ============================================================================
 // 戦闘フィールド背景（多層SVG風景）
 // 敵が大地に立っていることが分かるよう、空・遠景・中景・地面を重ねる。

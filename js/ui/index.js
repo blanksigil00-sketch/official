@@ -184,9 +184,12 @@ export function renderApp(root, app) {
     { id: "settings", label: "設定", key: "6", badge: "" },
   ];
 
+  const shellBg = app.tab === "hunt" && !inBattle
+    ? "assets/backgrounds/bg_explore_forest.webp"
+    : "assets/backgrounds/bg_main_menu.webp";
   commit(`
-    <div class="app-shell">
-      <img class="main-menu-bg" src="assets/backgrounds/bg_main_menu.webp" alt="" aria-hidden="true" decoding="async" onerror="this.remove()">
+    <div class="app-shell ${inBattle ? "is-battle-shell" : ""} ${app.tab === "hunt" && !inBattle ? "is-explore-shell" : ""}">
+      <img class="main-menu-bg" src="${shellBg}" alt="" aria-hidden="true" decoding="async" onerror="this.remove()">
       <div class="main-menu-shade" aria-hidden="true"></div>
       <header class="top-header">
         <div class="header-left">
@@ -204,7 +207,7 @@ export function renderApp(root, app) {
         </div>
       </header>
 
-      <nav class="nav-bar">
+      ${inBattle ? "" : `<nav class="nav-bar">
         ${navItems
           .map(
             (n) => `
@@ -216,7 +219,7 @@ export function renderApp(root, app) {
           </button>`
           )
           .join("")}
-      </nav>
+      </nav>`}
 
       <main data-scroll-key="main-workspace" class="main-workspace ${useTwoCol ? "is-two-col" : ""} ${inBattle ? "is-battle" : ""} ${app.expedition ? "is-expedition" : ""} ${app.tab === "growth" ? "is-growth" : ""}">
         ${workspaceHtml}

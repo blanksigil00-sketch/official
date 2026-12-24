@@ -2879,3 +2879,14 @@ button,.cmd-btn,.skill-btn{line-height:1.32}
 .app-shell .panel, .app-shell .card { border-radius: 2px; }
 body[data-theme="light"] .main-menu-bg,
 body[data-theme="light"] .main-menu-shade { display: none; }
+
+/* v1.0.10 戦闘中は左タブ（スマホは下部タブ）を非表示にして戦闘を全幅化。
+   探索タブは森の専用背景。パネルは濃い半透明のまま可読性を保つ。 */
+.app-shell.is-battle-shell { grid-template-columns: 1fr; padding-bottom: 0; }
+.app-shell.is-battle-shell .main-workspace { max-width: 1400px; width: 100%; }
+.app-shell.is-explore-shell .main-menu-shade {
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(4,10,8,0.34) 0%, rgba(4,10,8,0.52) 62%, rgba(3,7,6,0.68) 100%),
+    linear-gradient(180deg, rgba(4,10,8,0.26), rgba(4,10,8,0.42));
+}
+.growth-stat-head { font-size: 11px; font-weight: 800; color: var(--ink-muted); padding-top: 2px; padding-bottom: 2px; background: transparent; border-color: transparent; }

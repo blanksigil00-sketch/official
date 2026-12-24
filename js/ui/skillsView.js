@@ -41,7 +41,11 @@ export function renderGrowthView(app) {
   const crit = Math.round(calcCritChance(build.stats.luk, dummyEnemy.luk, build.effects.critBonus || 0) * 100);
   const baseAv = Math.round(calcActionValue(build.stats.spd, 1.0, build.effects.ctbSpdBonus || 0));
 
-  const committedAp = app.growthSnapshot?.allocAp || p.allocAp;
+  // 戦闘中LvUP割り振りでは、開いた時点のスナップショットを下限にする。
+  // 街で確定した古い growthSnapshot を使うと、触っていないのに
+  // 「未確定の変更あり」が出たり、下げられないのに - ボタンが有効に見えたりする。
+  const inBattleGrowth = Boolean(app.battleGrowthOpen);
+  const committedAp = (inBattleGrowth ? app.battleGrowthSnapshot?.allocAp : app.growthSnapshot?.allocAp) || p.allocAp;
   const hasUnconfirmed = STAT_KEYS.some((k) => (p.allocAp[k] || 0) !== (committedAp[k] || 0));
   const statRows = STAT_KEYS.map((k) => {
     const alloc = p.allocAp[k] || 0;
@@ -49,8 +53,8 @@ export function renderGrowthView(app) {
     return `
       <div class="growth-stat-row">
         <span class="growth-stat-name">${STAT_LABELS[k]}</span>
-        <span class="num growth-stat-alloc">${alloc}pt</span>
-        <span class="num growth-stat-value">${build.stats[k]}</span>
+        <span class="num growth-stat-alloc" title="APの振り分け量">${alloc}pt</span>
+        <span class="num growth-stat-value" title="装備・スキル込みの現在値">${build.stats[k]}</span>
         <span class="growth-stat-btns">
           <button class="btn is-sm" data-action="ap-direct" data-stat="${k}" data-amt="-5" ${alloc <= floor ? "disabled" : ""}>-5</button>
           <button class="btn is-sm" data-action="ap-direct" data-stat="${k}" data-amt="-1" ${alloc <= floor ? "disabled" : ""}>-1</button>
@@ -117,22 +121,22 @@ export function renderGrowthView(app) {
       <section class="panel growth-pane growth-stats-pane" data-scroll-key="growth-stats-pane">
         <div class="panel-head">
           <span class="num">能力振り分け　残りAP <strong class="c-warn">${freeAp}</strong>（振り済み${usedAp}／総量${totalAp}）</span>
-          ${hasUnconfirmed ? '<span class="tag is-warn">未確定の変更あり</span>' : ""}<button class="btn is-sm" data-action="open-help-growth">育成の説明</button><button class="btn is-sm ${hasUnconfirmed ? "is-primary" : ""}" data-action="growth-confirm">確定する</button><button class="btn is-sm is-danger" data-action="ap-reset" ${p.gold < 5000 ? "disabled" : ""}>リセット (5,000G)</button>
+          ${hasUnconfirmed ? `<span class="tag is-warn">${inBattleGrowth ? "割り振り中（下の確定で反映）" : "未確定の変更あり"}</span>` : ""}${inBattleGrowth ? "" : `<button class="btn is-sm" data-action="open-help-growth">育成の説明</button><button class="btn is-sm ${hasUnconfirmed ? "is-primary" : ""}" data-action="growth-confirm">確定する</button><button class="btn is-sm is-danger" data-action="ap-reset" ${p.gold < 10000 ? "disabled" : ""}>リセット (10,000G)</button>`}
         </div>
-        <div class="growth-stat-list">${statRows}<div style="text-align:center;">${radarSvg(build.stats, 210)}</div></div>
+        <div class="growth-stat-list"><div class="growth-stat-row growth-stat-head" aria-hidden="true"><span>能力</span><span>振り分け</span><span>現在値</span><span style="text-align:right;">APを増減</span></div>${statRows}<div style="text-align:center;">${radarSvg(build.stats, 210)}</div></div>
         <div class="growth-metrics num">
           <span>物理軽減 <strong>${physMit}%</strong></span>
           <span>耐爆 <strong class="c-hp">${heavyMit}%</strong></span>
           <span>回避 <strong>${evade}%</strong></span>
           <span>会心 <strong>${crit}%</strong></span>
-          <span>行動基準AV <strong>${baseAv}</strong></span>
+          <span>行動の重さ <strong>${baseAv}</strong>（小さいほど次に早く動ける）</span>
         </div>
       </section>
 
       <section class="panel growth-pane growth-skills-pane" data-scroll-key="growth-skills-pane">
         <div class="panel-head">
           <span class="num">スキルライン　残りSP <strong class="c-warn">${freeSp}</strong>（投資済み${usedSp}／総量${totalSp}）</span>
-          <button class="btn is-sm is-danger" data-action="sp-reset">SP無料全リセット</button>
+          ${inBattleGrowth ? "" : `<button class="btn is-sm is-danger" data-action="sp-reset" ${p.gold < 10000 ? "disabled" : ""}>SP全リセット (10,000G)</button>`}
         </div>
         <div class="growth-line-list">${lineCards}</div>
       </section>

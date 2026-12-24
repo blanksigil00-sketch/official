@@ -843,7 +843,7 @@ function renderCombatView(app) {
 
     ${app.battleModal ? renderBattleModal(app, eUnit, pUnit, build) : ""}
     ${app.battleGrowthOpen ? `<div class="battle-growth-overlay"><div class="battle-growth-modal">
-      <div class="panel-head"><span>レベルアップ割り振り（AP/SP）</span><span class="muted" style="font-size:11px;">※変更・振り直しは街/拠点のみ</span></div>
+      <div class="panel-head"><span>レベルアップ割り振り（AP＝能力／SP＝スキル）</span><span class="muted" style="font-size:11px;">※ここで増やした分だけ戻せる。確定済みの振り直しは街/拠点のみ</span></div>
       <div class="battle-growth-body">${renderGrowthView(app)}</div>
       <div class="btn-row"><button class="btn" data-action="battle-growth-reset">やり直す</button><button class="btn is-primary" data-action="battle-growth-close">確定して戦闘へ戻る</button></div>
     </div></div>` : ""}

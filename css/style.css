@@ -2791,3 +2791,48 @@ button,.cmd-btn,.skill-btn{line-height:1.32}
 
 .scenario-line[data-speaker="刻印の声"]{border-left:2px solid #93c5fd;color:#dbeafe;padding-left:8px}
 .scenario-line[data-speaker="老鍛冶師バルド（通信）"]{border-left:2px solid #d4a853;padding-left:8px}
+
+/* --- v1.0.02 背景WebP（ステージ別50枚＋タイトル/訓練場） ---
+   レイヤー順: ①SVGフォールバック ②背景WebP ③トーン調整
+   ④ボス戦オーバーレイ ⑤敵ドット絵・UI・エフェクト（既存z-index 3以上） */
+.battle-bg-svg { position: absolute; inset: 0; }
+.battle-bg-svg svg { width: 100%; height: 100%; display: block; }
+.battle-bg-img {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: center bottom;
+  image-rendering: pixelated;
+  animation: battleBgFade 0.35s ease-out;
+}
+@keyframes battleBgFade { from { opacity: 0; } to { opacity: 1; } }
+.battle-bg-grade { position: absolute; inset: 0; pointer-events: none; }
+.battle-bg-boss-grade {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 45%, transparent 46%, rgba(88,10,18,0.34) 100%),
+    linear-gradient(180deg, rgba(10,4,6,0.16), rgba(10,4,6,0.22));
+}
+/* 10-5白紙の玉座など明るい背景: 白文字・ポップ・状態表示に暗縁取り */
+.battle-stage.is-bright-stage .enemy-hud-name,
+.battle-stage.is-bright-stage .narration-text,
+.battle-stage.is-bright-stage .intent-badge,
+.battle-stage.is-bright-stage .enemy-hud-tags {
+  text-shadow: 0 1px 2px rgba(8,10,16,0.9), 0 0 6px rgba(8,10,16,0.75), -1px 0 2px rgba(8,10,16,0.8), 1px 0 2px rgba(8,10,16,0.8);
+}
+.battle-stage.is-bright-stage .dmg-popup {
+  text-shadow: 0 1px 3px rgba(0,0,0,0.95), 0 0 8px rgba(0,0,0,0.85);
+}
+/* タイトル背景（全画面）＋ロゴ背後の暗幕 */
+.home-shell { position: relative; }
+.home-bg-img {
+  position: fixed; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: center bottom;
+  image-rendering: pixelated; z-index: 0; pointer-events: none;
+  animation: battleBgFade 0.4s ease-out;
+}
+.home-hero {
+  position: relative; z-index: 1;
+  background: linear-gradient(180deg, rgba(10,14,26,0.72), rgba(10,14,26,0.86)) !important;
+}
+.home-hero .home-title, .home-hero .home-kicker, .home-hero .home-subtitle, .home-hero .home-catch {
+  text-shadow: 0 2px 10px rgba(0,0,0,0.85), 0 0 3px rgba(0,0,0,0.9);
+}

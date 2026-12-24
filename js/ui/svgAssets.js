@@ -1201,7 +1201,72 @@ const BATTLE_BACKGROUNDS = {
 
 };
 
-export function renderBattleBackground(mapId, enemy = null) {
+// ============================================================================
+// 背景WebP（v1.0.02 ステージ別50枚＋タイトル/訓練場）
+// 3段階フォールバック: stage.bgImage → stage.chapterBgImage（章代表）
+// → 既存SVG背景（BATTLE_BACKGROUNDS、上記は削除せず残置）。
+// トーン調整は下の定数テーブル1行で明るさ等を変えられる。
+// brightness: 1=原画 / tint: 上に重ねる色（rgba） / vignette: 四隅の暗さ 0〜1
+// ============================================================================
+export const CHAPTER_BG_GRADE = {
+  1: { brightness: 0.94, saturate: 0.95, tint: "rgba(30,34,44,0.10)", vignette: 0.28 },
+  2: { brightness: 0.96, saturate: 0.92, tint: "rgba(24,36,52,0.10)", vignette: 0.30 },
+  3: { brightness: 0.94, saturate: 0.95, tint: "rgba(18,36,28,0.12)", vignette: 0.32 },
+  4: { brightness: 0.96, saturate: 1.00, tint: "rgba(44,14,14,0.10)", vignette: 0.32 },
+  5: { brightness: 1.02, saturate: 0.98, tint: "rgba(20,22,30,0.08)", vignette: 0.30 },
+  6: { brightness: 1.02, saturate: 0.95, tint: "rgba(16,28,48,0.08)", vignette: 0.30 },
+  7: { brightness: 0.98, saturate: 0.92, tint: "rgba(22,28,40,0.12)", vignette: 0.34 },
+  8: { brightness: 0.94, saturate: 0.96, tint: "rgba(44,34,16,0.10)", vignette: 0.30 },
+  9: { brightness: 1.02, saturate: 0.98, tint: "rgba(12,18,44,0.08)", vignette: 0.30 },
+  10: { brightness: 0.98, saturate: 0.92, tint: "rgba(28,32,42,0.08)", vignette: 0.28 },
+};
+// ステージ別オーバーライド（storyNoキー）。10-5は明るい灰白のため
+// 暗転・tintをほぼ外し、文字側は .is-bright-stage の暗縁取りで受ける。
+export const STAGE_BG_GRADE = {
+  "10-5": { brightness: 1.00, saturate: 0.90, tint: "rgba(0,0,0,0)", vignette: 0.10 },
+  training: { brightness: 0.98, saturate: 0.96, tint: "rgba(36,28,18,0.08)", vignette: 0.26 },
+};
+
+const _bgPreloaded = new Set();
+export function preloadBattleBackground(src) {
+  if (!src || _bgPreloaded.has(src) || typeof Image === "undefined") return;
+  _bgPreloaded.add(src);
+  const img = new Image();
+  img.src = src;
+}
+
+export function renderBattleBackground(mapId, enemy = null, opts = {}) {
   const id = battleBackgroundIdFor(mapId, enemy);
-  return `<div class="battle-bg" data-asset="${id}" aria-hidden="true">${BATTLE_BACKGROUNDS[id]}</div>`;
+  const stage = opts.stage || null;
+  const isTraining = Boolean(opts.isTraining);
+  const src = isTraining
+    ? "assets/backgrounds/bg_training.webp"
+    : stage?.bgImage || stage?.chapterBgImage || opts.chapter?.bgImage || null;
+  const fallbackSrc = !isTraining && stage?.bgImage && stage?.chapterBgImage && stage.bgImage !== stage.chapterBgImage
+    ? stage.chapterBgImage
+    : null;
+  preloadBattleBackground(src);
+  preloadBattleBackground(fallbackSrc);
+  const grade = {
+    ...(CHAPTER_BG_GRADE[stage?.act] || {}),
+    ...(STAGE_BG_GRADE[isTraining ? "training" : stage?.storyNo] || {}),
+  };
+  const brightness = grade.brightness ?? 1;
+  const saturate = grade.saturate ?? 1;
+  const tint = grade.tint || "rgba(0,0,0,0)";
+  const vignette = grade.vignette ?? 0.3;
+  // ボス/中ボス（isBoss）戦は薄い暗転＋深紅ビネット。
+  // 10-5等 bossGrade:'none' のステージでは無効化する。
+  const bossOverlay = enemy?.isBoss && stage?.bossGrade !== "none" && !isTraining
+    ? `<div class="battle-bg-boss-grade"></div>`
+    : "";
+  const img = src
+    ? `<img class="battle-bg-img" src="${src}" alt="" decoding="async" style="filter:brightness(${brightness}) saturate(${saturate})"${fallbackSrc ? ` data-fb="${fallbackSrc}"` : ""} onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.removeAttribute('data-fb')}else{this.remove()}">`
+    : "";
+  return `<div class="battle-bg" data-asset="${id}" aria-hidden="true">`
+    + `<div class="battle-bg-svg">${BATTLE_BACKGROUNDS[id]}</div>`
+    + img
+    + `<div class="battle-bg-grade" style="background:radial-gradient(ellipse at 50% 42%, transparent 52%, rgba(4,6,12,${vignette}) 100%), linear-gradient(180deg, ${tint}, ${tint})"></div>`
+    + bossOverlay
+    + `</div>`;
 }

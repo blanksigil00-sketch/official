@@ -17,6 +17,7 @@ import { renderVisualSlot } from "./svgAssets.js";
 export function renderHomeScreen(app) {
   return `
     <div class="title-shell home-shell" data-scroll-key="title-shell">
+      <img class="home-bg-img" src="assets/backgrounds/bg_title.webp" alt="" aria-hidden="true" decoding="async" onerror="this.remove()">
       <div class="panel title-hero home-hero">
         <div class="home-emblem">${renderVisualSlot("blank_sigil", "vs-lg")}</div>
         <div class="title-kicker home-kicker">刻印なき凡人の解体譚</div>

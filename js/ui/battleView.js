@@ -616,7 +616,8 @@ function renderCombatView(app) {
   if (b.enemy.statuses.stun) eTags.push(`<span class="tag is-warn">スタン:${b.enemy.statuses.stun.turns}</span>`);
 
   const narration = b.narration || b.logs[b.logs.length - 1]?.text || "戦闘開始！";
-  const stageCls = `battle-stage${b.enemy.isBoss ? " is-boss-stage" : ""}${isAlert ? " is-alert" : ""}`;
+  const mapDef = data.byId.maps[exp.mapId] || null;
+  const stageCls = `battle-stage${b.enemy.isBoss ? " is-boss-stage" : ""}${isAlert ? " is-alert" : ""}${mapDef?.bossGrade === "none" ? " is-bright-stage" : ""}`;
 
   // --- 下段：コマンドデッキ ---
   let deckBody = "";
@@ -784,7 +785,7 @@ function renderCombatView(app) {
 
     <div class="battle-main-wrap">
     <section class="vfx-host ${stageCls}" id="battle-enemy-panel">
-      ${renderBattleBackground(exp.mapId, b.enemy)}
+      ${renderBattleBackground(exp.mapId, b.enemy, { stage: mapDef, isTraining: exp.isTraining })}
       <div class="enemy-info-band">
         <div class="enemy-hud">
           <div class="enemy-hud-name">

@@ -42,7 +42,9 @@
         "isFinal": true
       }
     ],
-    "chapterName": "鉄と砲火の要塞"
+    "chapterName": "鉄と砲火の要塞",
+    "bgImage": "assets/backgrounds/bg_ch01_01.webp",
+    "chapterBgImage": "assets/backgrounds/bg_ch01_01.webp"
   },
   {
     "id": "exp_supply_road",
@@ -121,7 +123,9 @@
         "isFinal": true
       }
     ],
-    "chapterName": "鉄と砲火の要塞"
+    "chapterName": "鉄と砲火の要塞",
+    "bgImage": "assets/backgrounds/bg_ch01_02.webp",
+    "chapterBgImage": "assets/backgrounds/bg_ch01_01.webp"
   },
   {
     "id": "exp_carapace_trench",
@@ -199,7 +203,9 @@
         "isFinal": true
       }
     ],
-    "chapterName": "鉄と砲火の要塞"
+    "chapterName": "鉄と砲火の要塞",
+    "bgImage": "assets/backgrounds/bg_ch01_03.webp",
+    "chapterBgImage": "assets/backgrounds/bg_ch01_01.webp"
   },
   {
     "id": "exp_fortress_outer",
@@ -279,7 +285,9 @@
         "isFinal": true
       }
     ],
-    "chapterName": "鉄と砲火の要塞"
+    "chapterName": "鉄と砲火の要塞",
+    "bgImage": "assets/backgrounds/bg_ch01_04.webp",
+    "chapterBgImage": "assets/backgrounds/bg_ch01_01.webp"
   },
   {
     "id": "exp_halphas_citadel",
@@ -359,7 +367,9 @@
         "beforeScenarioId": "sc_02_halphas_pre"
       }
     ],
-    "chapterName": "鉄と砲火の要塞"
+    "chapterName": "鉄と砲火の要塞",
+    "bgImage": "assets/backgrounds/bg_ch01_05.webp",
+    "chapterBgImage": "assets/backgrounds/bg_ch01_01.webp"
   },
   {
     "id": "exp_salt_wharf",
@@ -437,7 +447,9 @@
         "isFinal": true
       }
     ],
-    "chapterName": "霧雨の古戦場"
+    "chapterName": "霧雨の古戦場",
+    "bgImage": "assets/backgrounds/bg_ch02_01.webp",
+    "chapterBgImage": "assets/backgrounds/bg_ch02_01.webp"
   },
   {
     "id": "exp_sunken_ship",
@@ -515,7 +527,9 @@
         "isFinal": true
       }
     ],
-    "chapterName": "霧雨の古戦場"
+    "chapterName": "霧雨の古戦場",
+    "bgImage": "assets/backgrounds/bg_ch02_02.webp",
+    "chapterBgImage": "assets/backgrounds/bg_ch02_01.webp"
   },
   {
     "id": "exp_salt_tower",
@@ -593,7 +607,9 @@
         "isFinal": true
       }
     ],
-    "chapterName": "霧雨の古戦場"
+    "chapterName": "霧雨の古戦場",
+    "bgImage": "assets/backgrounds/bg_ch02_03.webp",
+    "chapterBgImage": "assets/backgrounds/bg_ch02_01.webp"
   },
   {
     "id": "exp_fog_breakwater",
@@ -671,7 +687,9 @@
         "isFinal": true
       }
     ],
-    "chapterName": "霧雨の古戦場"
+    "chapterName": "霧雨の古戦場",
+    "bgImage": "assets/backgrounds/bg_ch02_04.webp",
+    "chapterBgImage": "assets/backgrounds/bg_ch02_01.webp"
   },
   {
     "id": "exp_undersea_engine",
@@ -751,7 +769,9 @@
         "beforeScenarioId": "sc_08_forneus_pre"
       }
     ],
-    "chapterName": "霧雨の古戦場"
+    "chapterName": "霧雨の古戦場",
+    "bgImage": "assets/backgrounds/bg_ch02_05.webp",
+    "chapterBgImage": "assets/backgrounds/bg_ch02_01.webp"
   },
   {
     "id": "exp_spore_path",
@@ -829,7 +849,9 @@
         "isFinal": true
       }
     ],
-    "chapterName": "腐食の廃都"
+    "chapterName": "腐食の廃都",
+    "bgImage": "assets/backgrounds/bg_ch03_01.webp",
+    "chapterBgImage": "assets/backgrounds/bg_ch03_01.webp"
   },
   {
     "id": "exp_fallen_village",
@@ -907,7 +929,9 @@
         "isFinal": true
       }
     ],
-    "chapterName": "腐食の廃都"
+    "chapterName": "腐食の廃都",
+    "bgImage": "assets/backgrounds/bg_ch03_02.webp",
+    "chapterBgImage": "assets/backgrounds/bg_ch03_01.webp"
   },
   {
     "id": "exp_poison_swamp",
@@ -985,7 +1009,9 @@
         "isFinal": true
       }
     ],
-    "chapterName": "腐食の廃都"
+    "chapterName": "腐食の廃都",
+    "bgImage": "assets/backgrounds/bg_ch03_03.webp",
+    "chapterBgImage": "assets/backgrounds/bg_ch03_01.webp"
   },
   {
     "id": "exp_mycelium_corridor",
@@ -1063,7 +1089,9 @@
         "isFinal": true
       }
     ],
-    "chapterName": "腐食の廃都"
+    "chapterName": "腐食の廃都",
+    "bgImage": "assets/backgrounds/bg_ch03_04.webp",
+    "chapterBgImage": "assets/backgrounds/bg_ch03_01.webp"
   },
   {
     "id": "exp_great_tree_heart",
@@ -1143,7 +1171,9 @@
         "beforeScenarioId": "sc_13_buer_pre"
       }
     ],
-    "chapterName": "腐食の廃都"
+    "chapterName": "腐食の廃都",
+    "bgImage": "assets/backgrounds/bg_ch03_05.webp",
+    "chapterBgImage": "assets/backgrounds/bg_ch03_01.webp"
   },
   {
     "id": "exp_caravan_road",
@@ -1221,7 +1251,9 @@
         "isFinal": true
       }
     ],
-    "chapterName": "紅蓮の狂宴場"
+    "chapterName": "紅蓮の狂宴場",
+    "bgImage": "assets/backgrounds/bg_ch04_01.webp",
+    "chapterBgImage": "assets/backgrounds/bg_ch04_01.webp"
   },
   {
     "id": "exp_buried_canal",
@@ -1299,7 +1331,9 @@
         "isFinal": true
       }
     ],
-    "chapterName": "紅蓮の狂宴場"
+    "chapterName": "紅蓮の狂宴場",
+    "bgImage": "assets/backgrounds/bg_ch04_02.webp",
+    "chapterBgImage": "assets/backgrounds/bg_ch04_01.webp"
   },
   {
     "id": "exp_glass_dunes",
@@ -1377,7 +1411,9 @@
         "isFinal": true
       }
     ],
-    "chapterName": "紅蓮の狂宴場"
+    "chapterName": "紅蓮の狂宴場",
+    "bgImage": "assets/backgrounds/bg_ch04_03.webp",
+    "chapterBgImage": "assets/backgrounds/bg_ch04_01.webp"
   },
   {
     "id": "exp_mirage_market",
@@ -1455,7 +1491,9 @@
         "isFinal": true
       }
     ],
-    "chapterName": "紅蓮の狂宴場"
+    "chapterName": "紅蓮の狂宴場",
+    "bgImage": "assets/backgrounds/bg_ch04_04.webp",
+    "chapterBgImage": "assets/backgrounds/bg_ch04_01.webp"
   },
   {
     "id": "exp_solar_temple",
@@ -1535,7 +1573,9 @@
         "beforeScenarioId": "sc_18_gaap_pre"
       }
     ],
-    "chapterName": "紅蓮の狂宴場"
+    "chapterName": "紅蓮の狂宴場",
+    "bgImage": "assets/backgrounds/bg_ch04_05.webp",
+    "chapterBgImage": "assets/backgrounds/bg_ch04_01.webp"
   },
   {
     "id": "exp_frozen_gate",
@@ -1613,7 +1653,9 @@
         "isFinal": true
       }
     ],
-    "chapterName": "白銀の刻印炉"
+    "chapterName": "白銀の刻印炉",
+    "bgImage": "assets/backgrounds/bg_ch05_01.webp",
+    "chapterBgImage": "assets/backgrounds/bg_ch05_01.webp"
   },
   {
     "id": "exp_still_market",
@@ -1691,7 +1733,9 @@
         "isFinal": true
       }
     ],
-    "chapterName": "白銀の刻印炉"
+    "chapterName": "白銀の刻印炉",
+    "bgImage": "assets/backgrounds/bg_ch05_02.webp",
+    "chapterBgImage": "assets/backgrounds/bg_ch05_01.webp"
   },
   {
     "id": "exp_frozen_library",
@@ -1769,7 +1813,9 @@
         "isFinal": true
       }
     ],
-    "chapterName": "白銀の刻印炉"
+    "chapterName": "白銀の刻印炉",
+    "bgImage": "assets/backgrounds/bg_ch05_03.webp",
+    "chapterBgImage": "assets/backgrounds/bg_ch05_01.webp"
   },
   {
     "id": "exp_palace_corridor",
@@ -1847,7 +1893,9 @@
         "isFinal": true
       }
     ],
-    "chapterName": "白銀の刻印炉"
+    "chapterName": "白銀の刻印炉",
+    "bgImage": "assets/backgrounds/bg_ch05_04.webp",
+    "chapterBgImage": "assets/backgrounds/bg_ch05_01.webp"
   },
   {
     "id": "exp_frozen_throne",
@@ -1927,7 +1975,9 @@
         "beforeScenarioId": "sc_23_gremory_pre"
       }
     ],
-    "chapterName": "白銀の刻印炉"
+    "chapterName": "白銀の刻印炉",
+    "bgImage": "assets/backgrounds/bg_ch05_05.webp",
+    "chapterBgImage": "assets/backgrounds/bg_ch05_01.webp"
   },
   {
     "id": "exp_lift_tower",
@@ -2005,7 +2055,9 @@
         "isFinal": true
       }
     ],
-    "chapterName": "凍てつく記録廊"
+    "chapterName": "凍てつく記録廊",
+    "bgImage": "assets/backgrounds/bg_ch06_01.webp",
+    "chapterBgImage": "assets/backgrounds/bg_ch06_01.webp"
   },
   {
     "id": "exp_wind_deck",
@@ -2083,7 +2135,9 @@
         "isFinal": true
       }
     ],
-    "chapterName": "凍てつく記録廊"
+    "chapterName": "凍てつく記録廊",
+    "bgImage": "assets/backgrounds/bg_ch06_02.webp",
+    "chapterBgImage": "assets/backgrounds/bg_ch06_01.webp"
   },
   {
     "id": "exp_engine_wing",
@@ -2161,7 +2215,9 @@
         "isFinal": true
       }
     ],
-    "chapterName": "凍てつく記録廊"
+    "chapterName": "凍てつく記録廊",
+    "bgImage": "assets/backgrounds/bg_ch06_03.webp",
+    "chapterBgImage": "assets/backgrounds/bg_ch06_01.webp"
   },
   {
     "id": "exp_cloud_battery",
@@ -2239,7 +2295,9 @@
         "isFinal": true
       }
     ],
-    "chapterName": "凍てつく記録廊"
+    "chapterName": "凍てつく記録廊",
+    "bgImage": "assets/backgrounds/bg_ch06_04.webp",
+    "chapterBgImage": "assets/backgrounds/bg_ch06_01.webp"
   },
   {
     "id": "exp_command_dome",
@@ -2319,7 +2377,9 @@
         "beforeScenarioId": "sc_28_andras_pre"
       }
     ],
-    "chapterName": "凍てつく記録廊"
+    "chapterName": "凍てつく記録廊",
+    "bgImage": "assets/backgrounds/bg_ch06_05.webp",
+    "chapterBgImage": "assets/backgrounds/bg_ch06_01.webp"
   },
   {
     "id": "exp_pit_village",
@@ -2397,7 +2457,9 @@
         "isFinal": true
       }
     ],
-    "chapterName": "黒鉄の英霊墓"
+    "chapterName": "黒鉄の英霊墓",
+    "bgImage": "assets/backgrounds/bg_ch07_01.webp",
+    "chapterBgImage": "assets/backgrounds/bg_ch07_01.webp"
   },
   {
     "id": "exp_mining_rail",
@@ -2475,7 +2537,9 @@
         "isFinal": true
       }
     ],
-    "chapterName": "黒鉄の英霊墓"
+    "chapterName": "黒鉄の英霊墓",
+    "bgImage": "assets/backgrounds/bg_ch07_02.webp",
+    "chapterBgImage": "assets/backgrounds/bg_ch07_01.webp"
   },
   {
     "id": "exp_lava_ferry",
@@ -2553,7 +2617,9 @@
         "isFinal": true
       }
     ],
-    "chapterName": "黒鉄の英霊墓"
+    "chapterName": "黒鉄の英霊墓",
+    "bgImage": "assets/backgrounds/bg_ch07_03.webp",
+    "chapterBgImage": "assets/backgrounds/bg_ch07_01.webp"
   },
   {
     "id": "exp_deep_altar",
@@ -2632,7 +2698,9 @@
         "isBossNode": true
       }
     ],
-    "chapterName": "黒鉄の英霊墓"
+    "chapterName": "黒鉄の英霊墓",
+    "bgImage": "assets/backgrounds/bg_ch07_04.webp",
+    "chapterBgImage": "assets/backgrounds/bg_ch07_01.webp"
   },
   {
     "id": "exp_earth_core",
@@ -2712,7 +2780,9 @@
         "beforeScenarioId": "sc_33_asmodeus_pre"
       }
     ],
-    "chapterName": "黒鉄の英霊墓"
+    "chapterName": "黒鉄の英霊墓",
+    "bgImage": "assets/backgrounds/bg_ch07_05.webp",
+    "chapterBgImage": "assets/backgrounds/bg_ch07_01.webp"
   },
   {
     "id": "exp_sleep_corridor",
@@ -2790,7 +2860,9 @@
         "isFinal": true
       }
     ],
-    "chapterName": "黄金の秤宮"
+    "chapterName": "黄金の秤宮",
+    "bgImage": "assets/backgrounds/bg_ch08_01.webp",
+    "chapterBgImage": "assets/backgrounds/bg_ch08_01.webp"
   },
   {
     "id": "exp_mirror_hall",
@@ -2868,7 +2940,9 @@
         "isFinal": true
       }
     ],
-    "chapterName": "黄金の秤宮"
+    "chapterName": "黄金の秤宮",
+    "bgImage": "assets/backgrounds/bg_ch08_02.webp",
+    "chapterBgImage": "assets/backgrounds/bg_ch08_01.webp"
   },
   {
     "id": "exp_inverted_town",
@@ -2946,7 +3020,9 @@
         "isFinal": true
       }
     ],
-    "chapterName": "黄金の秤宮"
+    "chapterName": "黄金の秤宮",
+    "bgImage": "assets/backgrounds/bg_ch08_03.webp",
+    "chapterBgImage": "assets/backgrounds/bg_ch08_01.webp"
   },
   {
     "id": "exp_dream_theater",
@@ -3024,7 +3100,9 @@
         "isFinal": true
       }
     ],
-    "chapterName": "黄金の秤宮"
+    "chapterName": "黄金の秤宮",
+    "bgImage": "assets/backgrounds/bg_ch08_04.webp",
+    "chapterBgImage": "assets/backgrounds/bg_ch08_01.webp"
   },
   {
     "id": "exp_blank_bedroom",
@@ -3104,7 +3182,9 @@
         "beforeScenarioId": "sc_38_belial_pre"
       }
     ],
-    "chapterName": "黄金の秤宮"
+    "chapterName": "黄金の秤宮",
+    "bgImage": "assets/backgrounds/bg_ch08_05.webp",
+    "chapterBgImage": "assets/backgrounds/bg_ch08_01.webp"
   },
   {
     "id": "exp_office_plaza",
@@ -3182,7 +3262,9 @@
         "isFinal": true
       }
     ],
-    "chapterName": "幾何学の門"
+    "chapterName": "幾何学の門",
+    "bgImage": "assets/backgrounds/bg_ch09_01.webp",
+    "chapterBgImage": "assets/backgrounds/bg_ch09_01.webp"
   },
   {
     "id": "exp_registry_archive",
@@ -3260,7 +3342,9 @@
         "isFinal": true
       }
     ],
-    "chapterName": "幾何学の門"
+    "chapterName": "幾何学の門",
+    "bgImage": "assets/backgrounds/bg_ch09_02.webp",
+    "chapterBgImage": "assets/backgrounds/bg_ch09_01.webp"
   },
   {
     "id": "exp_peel_workshop",
@@ -3338,7 +3422,9 @@
         "isFinal": true
       }
     ],
-    "chapterName": "幾何学の門"
+    "chapterName": "幾何学の門",
+    "bgImage": "assets/backgrounds/bg_ch09_03.webp",
+    "chapterBgImage": "assets/backgrounds/bg_ch09_01.webp"
   },
   {
     "id": "exp_judgment_hall",
@@ -3416,7 +3502,9 @@
         "isFinal": true
       }
     ],
-    "chapterName": "幾何学の門"
+    "chapterName": "幾何学の門",
+    "bgImage": "assets/backgrounds/bg_ch09_04.webp",
+    "chapterBgImage": "assets/backgrounds/bg_ch09_01.webp"
   },
   {
     "id": "exp_director_office",
@@ -3496,7 +3584,9 @@
         "beforeScenarioId": "sc_45_bael_pre"
       }
     ],
-    "chapterName": "幾何学の門"
+    "chapterName": "幾何学の門",
+    "bgImage": "assets/backgrounds/bg_ch09_05.webp",
+    "chapterBgImage": "assets/backgrounds/bg_ch09_01.webp"
   },
   {
     "id": "exp_name_corridor",
@@ -3574,7 +3664,9 @@
         "isFinal": true
       }
     ],
-    "chapterName": "白紙の玉座"
+    "chapterName": "白紙の玉座",
+    "bgImage": "assets/backgrounds/bg_ch10_01.webp",
+    "chapterBgImage": "assets/backgrounds/bg_ch10_01.webp"
   },
   {
     "id": "exp_accumulation_tower",
@@ -3652,7 +3744,9 @@
         "isFinal": true
       }
     ],
-    "chapterName": "白紙の玉座"
+    "chapterName": "白紙の玉座",
+    "bgImage": "assets/backgrounds/bg_ch10_02.webp",
+    "chapterBgImage": "assets/backgrounds/bg_ch10_01.webp"
   },
   {
     "id": "exp_return_hall",
@@ -3730,7 +3824,9 @@
         "isFinal": true
       }
     ],
-    "chapterName": "白紙の玉座"
+    "chapterName": "白紙の玉座",
+    "bgImage": "assets/backgrounds/bg_ch10_03.webp",
+    "chapterBgImage": "assets/backgrounds/bg_ch10_01.webp"
   },
   {
     "id": "exp_throne_stairs",
@@ -3808,7 +3904,9 @@
         "isFinal": true
       }
     ],
-    "chapterName": "白紙の玉座"
+    "chapterName": "白紙の玉座",
+    "bgImage": "assets/backgrounds/bg_ch10_04.webp",
+    "chapterBgImage": "assets/backgrounds/bg_ch10_01.webp"
   },
   {
     "id": "exp_blank_throne",
@@ -3888,6 +3986,9 @@
         "beforeScenarioId": "sc_51_king_pre"
       }
     ],
-    "chapterName": "白紙の玉座"
+    "chapterName": "白紙の玉座",
+    "bgImage": "assets/backgrounds/bg_ch10_05.webp",
+    "chapterBgImage": "assets/backgrounds/bg_ch10_01.webp",
+    "bossGrade": "none"
   }
 ]

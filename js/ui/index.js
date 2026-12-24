@@ -185,7 +185,7 @@ export function renderApp(root, app) {
   ];
 
   const shellBg = app.tab === "hunt" && !inBattle
-    ? "assets/backgrounds/bg_explore_forest.webp"
+    ? "assets/backgrounds/bg_explore_town.webp"
     : "assets/backgrounds/bg_main_menu.webp";
   commit(`
     <div class="app-shell ${inBattle ? "is-battle-shell" : ""} ${app.tab === "hunt" && !inBattle ? "is-explore-shell" : ""}">

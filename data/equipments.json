@@ -3290,7 +3290,7 @@
     "tier": 2,
     "rarity": "rare",
     "craftable": true,
-    "targetArchetype": "大剣・重剣士/ブレイク特化",
+    "targetArchetype": "大剣士/ブレイク特化",
     "sellPrice": 150,
     "stats": {
       "atk": 36,
@@ -3422,7 +3422,7 @@
     "tier": 6,
     "rarity": "epic",
     "craftable": true,
-    "targetArchetype": "大剣・重剣士/ブレイク特化",
+    "targetArchetype": "大剣士/ブレイク特化",
     "sellPrice": 743,
     "stats": {
       "atk": 140,
@@ -3555,7 +3555,7 @@
     "tier": 10,
     "rarity": "epic",
     "craftable": true,
-    "targetArchetype": "大剣・重剣士/終盤ブレイク特化",
+    "targetArchetype": "大剣士/終盤ブレイク特化",
     "sellPrice": 1430,
     "stats": {
       "atk": 208,

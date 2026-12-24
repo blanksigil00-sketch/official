@@ -184,11 +184,15 @@ export function renderApp(root, app) {
     { id: "settings", label: "設定", key: "6", badge: "" },
   ];
 
-  const shellBg = app.tab === "hunt" && !inBattle
-    ? "assets/backgrounds/bg_explore_town.webp"
-    : "assets/backgrounds/bg_main_menu.webp";
+  const TAB_BG = {
+    hunt: "assets/backgrounds/bg_explore_town.webp", // v1.0.11 明るい町を維持（bg_tab_explore は素材として同梱）
+    town: "assets/backgrounds/bg_tab_town.webp",
+    equip: "assets/backgrounds/bg_tab_equip.webp",
+    growth: "assets/backgrounds/bg_tab_growth.webp",
+  };
+  const shellBg = !inBattle && TAB_BG[app.tab] ? TAB_BG[app.tab] : "assets/backgrounds/bg_main_menu.webp";
   commit(`
-    <div class="app-shell ${inBattle ? "is-battle-shell" : ""} ${app.tab === "hunt" && !inBattle ? "is-explore-shell" : ""}">
+    <div class="app-shell ${inBattle ? "is-battle-shell" : ""} ${app.tab === "hunt" && !inBattle ? "is-explore-shell" : ""} ${!inBattle ? `is-${app.tab}-shell` : ""}">
       <img class="main-menu-bg" src="${shellBg}" alt="" aria-hidden="true" decoding="async" onerror="this.remove()">
       <div class="main-menu-shade" aria-hidden="true"></div>
       <header class="top-header">

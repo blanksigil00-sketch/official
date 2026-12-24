@@ -431,8 +431,8 @@ export function createBattle(player, expedition, enemyId, data, opts = {}) {
       absorbShieldLabel: null,
       parryStance: null,
       actedDefensiveWindow: false, // 城壁返し: 直前に被弾/障壁受け/防御・パリィしたか
-      sunCount: 0, // 重剣士: 陽カウント（上限6、戦闘ごとにリセット）
-      moonCount: 0, // 重剣士: 陰カウント（上限6）
+      sunCount: 0, // 大剣士: 陽カウント（上限6、戦闘ごとにリセット）
+      moonCount: 0, // 大剣士: 陰カウント（上限6）
       usedBattleSkills: {}, // maxUsesPerBattle 管理（終極の一閃等）
       attackStacks: 0, // 武闘家・闘神の呼吸: 攻撃累積（最大4重）
       usedPerBattleTriggers: {},
@@ -539,7 +539,7 @@ export function pushLog(battle, text, tone = "normal") {
 export function getLiveUnits(battle, player, data) {
   const hpRate = battle.player.hp / Math.max(1, battle.player.maxHp);
   const build = computePlayerBuild(player, data, { buffs: battle.player.buffs, meal: battle.meal, hpRate });
-  // 重剣士・双刻共鳴: 陽6でATK+15%、陰6で会心率+18%（両方達成で両方）
+  // 大剣士・双刻共鳴: 陽6でATK+15%、陰6で会心率+18%（両方達成で両方）
   if (build.effects.sunMoonResonance) {
     if ((battle.player.sunCount || 0) >= 6) build.stats.atk = Math.round(build.stats.atk * 1.15);
     if ((battle.player.moonCount || 0) >= 6) build.effects.critBonus = (build.effects.critBonus || 0) + 0.18;
@@ -999,7 +999,7 @@ function applyRandomInflict(battle, player, data, randomInflict) {
   }
 }
 
-// 重剣士の陽/陰カウント加算（上限6）。which: "sun" | "moon" | "lesser"
+// 大剣士の陽/陰カウント加算（上限6）。which: "sun" | "moon" | "lesser"
 function gainSunMoonCount(battle, which, label) {
   const p = battle.player;
   let key = which === "sun" ? "sunCount" : which === "moon" ? "moonCount" : null;
@@ -1140,7 +1140,7 @@ function firePlayerTriggers(hook, battle, player, data, ctx = {}) {
     }
 
     if (sk.gainLesserCount) {
-      // 重剣士・斬り返し: 少ない方の刻印カウント+1（同数は陽優先、両方6ならなし）
+      // 大剣士・斬り返し: 少ない方の刻印カウント+1（同数は陽優先、両方6ならなし）
       gainSunMoonCount(battle, "lesser", sk.name);
     }
 
@@ -1856,7 +1856,7 @@ export function executePlayerAction(battle, action, player, expedition, data, op
           }
         }
       }
-      // 重剣士: 刻印斬の命中でカウント+1（上限6）
+      // 大剣士: 刻印斬の命中でカウント+1（上限6）
       if (anyHit && skill.sunCountGain) gainSunMoonCount(battle, "sun", skill.name);
       if (anyHit && skill.moonCountGain) gainSunMoonCount(battle, "moon", skill.name);
       // 1戦闘1回限定（終極の一閃）: 使用済みにしてカウントを0へ戻す

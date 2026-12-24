@@ -324,7 +324,7 @@ function renderExpeditionSelect(app) {
         <button type="button" class="btn is-sm" data-action="goto-equip">装備・武具</button></span>
       </div>
       <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px">
-      ${data.consumables.map(c=>{const cur=p.pouch.filter(id=>id===c.id).length; const box=(p.consumables[c.id]||0)-cur; const target=(p.pouchPreset||{})[c.id]||0; return `<div style="background:#1b2332;border-left:2px solid ${cur?'#60a5fa':target>cur&&!box?'#b91c1c':'#334155'};padding:6px"><div>${esc(c.name)}</div><div class="num" style="font-size:12px">ポーチ ${cur} ／ 箱 ${box}${target>cur?` ／ 不足 ${target-cur}`:''}</div><button type="button" class="btn is-sm" data-action="pouch-move-out" data-id="${c.id}" data-qty="1" ${cur?'':'disabled'}>-</button> <button type="button" class="btn is-sm" data-action="pouch-move-in" data-id="${c.id}" data-qty="1" ${box>0&&p.pouch.length<getPouchCapacity(p)?'':'disabled'}>+</button></div>`;}).join("")}
+      ${data.consumables.map(c=>{const cur=p.pouch.filter(id=>id===c.id).length; const box=(p.consumables[c.id]||0)-cur; const target=(p.pouchPreset||{})[c.id]||0; return `<div style="background:#1b2332;border-left:2px solid ${cur?'#60a5fa':target>cur&&!box?'#b91c1c':'#334155'};padding:6px"><div style="display:flex;align-items:center;gap:5px">${renderItemSprite(c.icon, c.id, "vs-icon", c.name)}<span>${esc(c.name)}</span></div><div class="num" style="font-size:12px">ポーチ ${cur} ／ 箱 ${box}${target>cur?` ／ 不足 ${target-cur}`:''}</div><button type="button" class="btn is-sm" data-action="pouch-move-out" data-id="${c.id}" data-qty="1" ${cur?'':'disabled'}>-</button> <button type="button" class="btn is-sm" data-action="pouch-move-in" data-id="${c.id}" data-qty="1" ${box>0&&p.pouch.length<getPouchCapacity(p)?'':'disabled'}>+</button></div>`;}).join("")}
       </div>
     </div>
   `;
@@ -562,7 +562,7 @@ function renderCombatView(app) {
     else if (bf.mpDrainPerTurn) pTags.push(`<span class="tag is-danger" title="${esc(bf.description || "")}">${esc(bf.label)}(MP-${bf.mpDrainPerTurn}/手番)</span>`);
     else pTags.push(`<span class="tag is-hp">${esc(bf.label)}:${bf.durationTurns}</span>`);
   }
-  // 重剣士の陽/陰カウント（奥義未習得でも蓄積中は表示）と武闘家の累積
+  // 大剣士の陽/陰カウント（奥義未習得でも蓄積中は表示）と武闘家の累積
   if ((b.player.sunCount || 0) > 0 || (b.player.moonCount || 0) > 0) {
     const dualReady = b.player.sunCount >= 6 && b.player.moonCount >= 6;
     pTags.push(`<span class="tag ${dualReady ? "is-danger" : "is-warn"}">陽${b.player.sunCount}/6 陰${b.player.moonCount}/6${dualReady ? " 双刻完成" : ""}</span>`);

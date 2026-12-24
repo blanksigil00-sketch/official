@@ -1235,11 +1235,13 @@ export const STAGE_BG_GRADE = {
 };
 
 const _bgPreloaded = new Set();
+let _bgRequestId = 0;
 export function preloadBattleBackground(src) {
   if (!src || _bgPreloaded.has(src) || typeof Image === "undefined") return;
   _bgPreloaded.add(src);
   const img = new Image();
   img.src = src;
+  img.decode?.().catch(() => {});
 }
 
 export function renderBattleBackground(mapId, enemy = null, opts = {}) {
@@ -1267,8 +1269,12 @@ export function renderBattleBackground(mapId, enemy = null, opts = {}) {
   const bossOverlay = enemy?.isBoss && stage?.bossGrade !== "none" && !isTraining
     ? `<div class="battle-bg-boss-grade"></div>`
     : "";
+  // v1.0.12 ちらつき対策：不透明な暗幕の上で、decode完了後にのみ
+  // フェードイン。リクエストIDで古い切替の完了通知を無効化する。
+  const reqId = ++_bgRequestId;
+  if (typeof window !== "undefined") window.__bsBgReq = reqId;
   const img = src
-    ? `<img class="battle-bg-img" src="${src}" alt="" decoding="async" style="filter:brightness(${brightness}) saturate(${saturate})"${fallbackSrc ? ` data-fb="${fallbackSrc}"` : ""} onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.removeAttribute('data-fb')}else{this.remove()}">`
+    ? `<img class="battle-bg-img" src="${src}" alt="" decoding="async" data-req="${reqId}" style="opacity:0;filter:brightness(${brightness}) saturate(${saturate})"${fallbackSrc ? ` data-fb="${fallbackSrc}"` : ""} onload="const show=()=>{if(+this.dataset.req===window.__bsBgReq)this.style.opacity=1};(this.decode?this.decode().catch(()=>{}):Promise.resolve()).finally(show)" onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.removeAttribute('data-fb')}else{this.remove()}">`
     : "";
   return `<div class="battle-bg" data-asset="${id}" aria-hidden="true">`
     + `<div class="battle-bg-svg">${BATTLE_BACKGROUNDS[id]}</div>`

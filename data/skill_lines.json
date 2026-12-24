@@ -431,7 +431,7 @@
   {
     "id": "main_greatsword",
     "category": "main",
-    "name": "重剣士",
+    "name": "大剣士",
     "role": "双刻蓄積・ボス戦特化・終極の一閃",
     "maxSp": 100,
     "baseBonus": {
@@ -1101,7 +1101,7 @@
     "id": "sub_arcane",
     "category": "sub",
     "name": "魔導",
-    "role": "必中魔法・属性刻印・魔法追撃",
+    "role": "必中魔法・魔力浸食・魔法追撃",
     "maxSp": 70,
     "nodes": [
       {
@@ -1162,7 +1162,7 @@
         "skillId": "sk_sub_spell_echo"
       }
     ],
-    "shortDesc": "必中魔法・属性刻印・魔法追撃"
+    "shortDesc": "必中魔法・魔力浸食・魔法追撃"
   },
   {
     "id": "sub_gale",
@@ -1187,8 +1187,9 @@
       {
         "reqSp": 20,
         "kind": "passive",
-        "label": "韋駄天 (回避上限+5%・速度計算+10)",
+        "label": "韋駄天 (回避率+5%・回避上限+5%・速度計算+10)",
         "effects": {
+          "evadeFlat": 0.05,
           "evadeCapBonus": 0.05,
           "ctbSpdBonus": 10
         }
@@ -1234,7 +1235,7 @@
     "id": "sub_assassination",
     "category": "sub",
     "name": "暗殺術",
-    "role": "猛毒・防御低下デバフ・貫通＆毒起爆",
+    "role": "猛毒・毒穿ち・即死",
     "maxSp": 70,
     "nodes": [
       {
@@ -1272,7 +1273,7 @@
       {
         "reqSp": 38,
         "kind": "active",
-        "skillId": "sk_sub_armor_strip"
+        "skillId": "sk_sub_venom_burst"
       },
       {
         "reqSp": 48,
@@ -1292,10 +1293,10 @@
       {
         "reqSp": 70,
         "kind": "active",
-        "skillId": "sk_sub_venom_burst"
+        "skillId": "sk_sub_mikazuki"
       }
     ],
-    "shortDesc": "猛毒・防御低下デバフ・貫通＆毒起爆"
+    "shortDesc": "猛毒・毒穿ち・即死"
   },
   {
     "id": "sub_gamble",
@@ -1387,9 +1388,9 @@
       {
         "reqSp": 20,
         "kind": "passive",
-        "label": "慈愛の心得 (全回復効果+20%)",
+        "label": "慈愛の心得 (全回復効果+10%)",
         "effects": {
-          "healMultBonus": 0.2
+          "healMultBonus": 0.1
         }
       },
       {
@@ -1612,8 +1613,12 @@
       },
       {
         "reqSp": 48,
-        "kind": "active",
-        "skillId": "sk_sub_counter_stitch"
+        "kind": "passive",
+        "label": "縫い止めの眼 (ジャストパリィ受付+25ms・成功時敵40遅延)",
+        "effects": {
+          "justParryWindowBonusMs": 25,
+          "justParryEnemyDelay": 40
+        }
       },
       {
         "reqSp": 60,
@@ -1636,8 +1641,8 @@
   {
     "id": "sub_chronobind",
     "category": "sub",
-    "name": "時縛り",
-    "role": "CTB遅延・予兆妨害・スタン",
+    "name": "時渡り",
+    "role": "CTB遅延・自己加速・先制",
     "maxSp": 70,
     "nodes": [
       {
@@ -1656,12 +1661,8 @@
       },
       {
         "reqSp": 20,
-        "kind": "passive",
-        "label": "時圧 (魔法命中時敵AV+12遅延・速度計算+6)",
-        "effects": {
-          "magicDelay": 12,
-          "ctbSpdBonus": 6
-        }
+        "kind": "active",
+        "skillId": "sk_sub_clock_up"
       },
       {
         "reqSp": 28,
@@ -1675,8 +1676,11 @@
       },
       {
         "reqSp": 38,
-        "kind": "active",
-        "skillId": "sk_sub_omen_break"
+        "kind": "passive",
+        "label": "時渡り (遅延技命中時、自分の次行動までの待ち時間-30%)",
+        "effects": {
+          "delayHitAvReduce": 0.3
+        }
       },
       {
         "reqSp": 48,
@@ -1699,7 +1703,7 @@
         "skillId": "sk_sub_stasis_field"
       }
     ],
-    "shortDesc": "CTB遅延・予兆妨害・スタン"
+    "shortDesc": "敵を遅らせ、自分の時を早める"
   },
   {
     "id": "sub_hybrid",
@@ -2045,7 +2049,7 @@
     "id": "sub_combo",
     "category": "sub",
     "name": "連撃術",
-    "role": "多段攻撃・追撃・命中",
+    "role": "多段攻撃・追い打ち・会心",
     "maxSp": 70,
     "nodes": [
       {
@@ -2064,12 +2068,8 @@
       },
       {
         "reqSp": 20,
-        "kind": "passive",
-        "label": "連環 (物理命中+8%・反応発動率+6%)",
-        "effects": {
-          "physAccBonus": 0.08,
-          "triggerBonus": 0.06
-        }
+        "kind": "trigger",
+        "skillId": "sk_sub_follow_up"
       },
       {
         "reqSp": 28,
@@ -2082,8 +2082,12 @@
       },
       {
         "reqSp": 38,
-        "kind": "trigger",
-        "skillId": "sk_sub_follow_up"
+        "kind": "passive",
+        "label": "連環 (物理命中+8%・反応発動率+5%)",
+        "effects": {
+          "physAccBonus": 0.08,
+          "triggerBonus": 0.05
+        }
       },
       {
         "reqSp": 48,
@@ -2106,7 +2110,7 @@
         "skillId": "sk_sub_thousand_strikes"
       }
     ],
-    "shortDesc": "多段攻撃・追撃・命中"
+    "shortDesc": "多段攻撃・追い打ち・会心"
   },
   {
     "id": "sub_alchemy",

@@ -104,7 +104,7 @@ export function renderSelectScreen(app) {
 // 旧名の互換用（セーブ選択画面を指す）
 export const renderTitleScreen = renderSelectScreen;
 
-const JOB_DESCS = {"剣聖": ["隙のない連撃と剣技で戦場を制す正統派", ["バランス", "連撃", "物理"], "攻守と速度のバランスに優れた万能アタッカー。クセが少なく手数と会心で着実に敵を削れるため、どのサブ系統とも組み合わせやすい。初めての冒険にもおすすめの基準職。"], "重騎士": ["鋼の守りで受け止め、反撃で叩き伏せる", ["高耐久", "反撃", "物理"], "圧倒的な防御力と耐久力を誇り、敵の猛攻を真正面から受け切る鉄壁の守護者。攻撃を受けて返すカウンター技を軸に、長期戦や強敵戦でも崩れにくい堅実な立ち回りが持ち味。"], "賢者": ["豊富な魔力と継戦力で戦況を支配する", ["魔法", "高MP", "継戦"], "高い魔力と潤沢なMPを活かした魔法戦のプロフェッショナル。序盤は打たれ弱いものの、育つほど強力な魔法火力と高い継戦能力を発揮し、長丁場の連戦でも息切れしにくい。"], "アサシン": ["誰よりも速く動き、急所と状態異常で仕留める", ["高速", "回避・会心", "トリッキー"], "抜きん出た行動速度で先手を取り続け、会心や状態異常で敵を翻弄する暗殺者。耐久力は低いため被弾には弱いが、敵に行動を許さず一気に畳み掛けるスピード戦が得意。"], "賭博王": ["運を味方に大逆転を狙うハイリスクな勝負師", ["運要素", "爆発力", "ロマン"], "ランダム性に身を委ね、上振れを引いた瞬間に規格外の火力を叩き出す異端の勝負師。下振れすると苦戦を強いられる不安定さを抱えるが、一撃で戦局をひっくり返す爽快感は随一。"], "重剣士": ["鈍重な大剣にすべてを乗せる一撃必殺型", ["超高火力", "鈍足", "一撃必殺"], "行動は遅いが、振り下ろす一撃の重さは全職屈指のパワーアタッカー。装甲や硬い敵ごと力任せに粉砕する豪快な戦い方ができ、リスクを背負うほど真価を発揮するロマン職。"], "スナイパー": ["精密な照準で装甲と弱点を撃ち抜く狙撃手", ["高技量", "防御貫通", "精密"], "高い技量（技）と命中・貫通能力で、鉄壁の装甲や回避の高い敵を確実に仕留める狙撃手。中盤までは繊細な立ち回りが求められるが、照準を合わせた貫通射撃の突破力は圧倒的。"], "双剣士": ["剣を二本持ち、多段と条件で畳み掛ける", ["二刀流", "多段", "会心"], "通常攻撃から二刀の手数で攻める近接職。会心や敵の弱り目に加速する条件パッシブが噛み合うほど火力が伸びる。"], "竜騎士": ["空に消えて、槍と一緒に落ちてくる", ["滞空", "落下", "槍"], "跳躍して滞空し、落下攻撃で叩き込む槍使い。滞空中は攻撃を躱せるが、敵の必殺で撃ち落とされる。早く落ちるか、空で粘るかの読み合いが核。"], "武闘家": ["研ぎ澄ました体術の連打で押し切る格闘家", ["安定感", "手数", "物理"], "武器に頼らぬ素早い連撃と高い回転力で、序盤から終盤まで安定して戦える近接職。手数でプレッシャーをかけながら継続的に火力を出し続けられるため、どんな戦場でも腐りにくい。"]};
+const JOB_DESCS = {"剣聖": ["隙のない連撃と剣技で戦場を制す正統派", ["バランス", "連撃", "物理"], "攻守と速度のバランスに優れた万能アタッカー。クセが少なく手数と会心で着実に敵を削れるため、どのサブ系統とも組み合わせやすい。初めての冒険にもおすすめの基準職。"], "重騎士": ["鋼の守りで受け止め、反撃で叩き伏せる", ["高耐久", "反撃", "物理"], "圧倒的な防御力と耐久力を誇り、敵の猛攻を真正面から受け切る鉄壁の守護者。攻撃を受けて返すカウンター技を軸に、長期戦や強敵戦でも崩れにくい堅実な立ち回りが持ち味。"], "賢者": ["豊富な魔力と継戦力で戦況を支配する", ["魔法", "高MP", "継戦"], "高い魔力と潤沢なMPを活かした魔法戦のプロフェッショナル。序盤は打たれ弱いものの、育つほど強力な魔法火力と高い継戦能力を発揮し、長丁場の連戦でも息切れしにくい。"], "アサシン": ["誰よりも速く動き、急所と状態異常で仕留める", ["高速", "回避・会心", "トリッキー"], "抜きん出た行動速度で先手を取り続け、会心や状態異常で敵を翻弄する暗殺者。耐久力は低いため被弾には弱いが、敵に行動を許さず一気に畳み掛けるスピード戦が得意。"], "賭博王": ["運を味方に大逆転を狙うハイリスクな勝負師", ["運要素", "爆発力", "ロマン"], "ランダム性に身を委ね、上振れを引いた瞬間に規格外の火力を叩き出す異端の勝負師。下振れすると苦戦を強いられる不安定さを抱えるが、一撃で戦局をひっくり返す爽快感は随一。"], "大剣士": ["鈍重な大剣にすべてを乗せる一撃必殺型", ["超高火力", "鈍足", "一撃必殺"], "行動は遅いが、振り下ろす一撃の重さは全職屈指のパワーアタッカー。装甲や硬い敵ごと力任せに粉砕する豪快な戦い方ができ、リスクを背負うほど真価を発揮するロマン職。"], "スナイパー": ["精密な照準で装甲と弱点を撃ち抜く狙撃手", ["高技量", "防御貫通", "精密"], "高い技量（技）と命中・貫通能力で、鉄壁の装甲や回避の高い敵を確実に仕留める狙撃手。中盤までは繊細な立ち回りが求められるが、照準を合わせた貫通射撃の突破力は圧倒的。"], "双剣士": ["剣を二本持ち、多段と条件で畳み掛ける", ["二刀流", "多段", "会心"], "通常攻撃から二刀の手数で攻める近接職。会心や敵の弱り目に加速する条件パッシブが噛み合うほど火力が伸びる。"], "竜騎士": ["空に消えて、槍と一緒に落ちてくる", ["滞空", "落下", "槍"], "跳躍して滞空し、落下攻撃で叩き込む槍使い。滞空中は攻撃を躱せるが、敵の必殺で撃ち落とされる。早く落ちるか、空で粘るかの読み合いが核。"], "武闘家": ["研ぎ澄ました体術の連打で押し切る格闘家", ["安定感", "手数", "物理"], "武器に頼らぬ素早い連撃と高い回転力で、序盤から終盤まで安定して戦える近接職。手数でプレッシャーをかけながら継続的に火力を出し続けられるため、どんな戦場でも腐りにくい。"]};
 
 export function renderCreateScreen(app) {
   const data = app.data;
@@ -133,7 +133,8 @@ export function renderCreateScreen(app) {
                 const sel = c.mainJobId === job.id;
                 const d = JOB_DESCS[job.name];
                 return `
-                <div class="card ${sel ? "is-selected" : ""}" style="margin:0; cursor:pointer;" data-action="pick-main-job" data-id="${job.id}">
+                <div class="card job-card ${sel ? "is-selected" : ""}" style="margin:0; cursor:pointer;" data-action="pick-main-job" data-id="${job.id}">
+                  <img class="job-card-portrait" src="assets/jobs/${job.id}.webp" alt="${esc(job.name)}" decoding="async" onerror="this.remove()">
                   <div style="display:flex; justify-content:space-between; font-weight:700;">
                     <span>${esc(job.name)}</span>
                     <span>${sel ? "[選択中]" : ""}</span>
@@ -144,10 +145,14 @@ export function renderCreateScreen(app) {
               .join("")}
           </div>
           ${(() => { const job = data.mainJobs.find((j) => j.id === c.mainJobId); const d = job && JOB_DESCS[job.name]; return d ? `
-          <div class="card" style="margin-top:8px;">
-            <div style="font-weight:700;">${esc(job.name)} <span class="muted" style="font-weight:400; font-size:12px;">${esc(d[0])}</span></div>
-            <div style="margin:4px 0;">${d[1].map((tag) => `<span class="tag">${esc(tag)}</span>`).join(" ")}</div>
-            <p style="margin:0; font-size:13px; line-height:1.6;">${esc(d[2])}</p><div style="text-align:center;">${radarSvg({atk:14+(job.baseBonus.atk||0),def:14+(job.baseBonus.def||0),mag:14+(job.baseBonus.mag||0),tec:14+(job.baseBonus.tec||0),spd:14+(job.baseBonus.spd||0),luk:14+(job.baseBonus.luk||0)},160)}</div>
+          <div class="card job-detail" style="margin-top:8px;">
+            <figure class="job-detail-portrait"><img src="assets/jobs/${job.id}.webp" alt="${esc(job.name)}" decoding="async" onerror="this.closest('figure').remove()"><figcaption>${esc(job.name)}</figcaption></figure>
+            <div class="job-detail-body">
+              <div style="font-weight:700;">${esc(job.name)} <span class="muted" style="font-weight:400; font-size:12px;">${esc(d[0])}</span></div>
+              <div style="margin:4px 0;">${d[1].map((tag) => `<span class="tag">${esc(tag)}</span>`).join(" ")}</div>
+              <p style="margin:0; font-size:13px; line-height:1.6;">${esc(d[2])}</p>
+              <div class="job-detail-radar">${radarSvg({atk:14+(job.baseBonus.atk||0),def:14+(job.baseBonus.def||0),mag:14+(job.baseBonus.mag||0),tec:14+(job.baseBonus.tec||0),spd:14+(job.baseBonus.spd||0),luk:14+(job.baseBonus.luk||0)},160)}</div>
+            </div>
           </div>` : ""; })()}
         </div>
 

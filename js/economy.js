@@ -69,11 +69,11 @@ export function questRewardGold(quest, data = null) {
   return Math.max(1, gold);
 }
 
-// 食事価格：定義値 × (1 + 0.35×(到達章-1))。定義値自体は変えない。
+// 食事価格（v1.0.05）：定義値をそのまま使う（最低500Gの階段価格へ再設定済み。
+// 章スケールを重ねると肉シチュー等が想定帯を超えるため、食事は一律価格）。
 export function mealPrice(meal, player) {
   if (!meal) return 0;
-  const act = reachedChapter(player);
-  return Math.round(meal.price * (1 + 0.35 * (act - 1)));
+  return Math.round(meal.price);
 }
 
 // 消耗品の買値：定義値 × (1 + 0.25×(到達章-1))。売値は買値の半額（切り捨て）。

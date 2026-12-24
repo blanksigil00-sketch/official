@@ -10,7 +10,7 @@ export const MEAL_DEFS = [
   {
     id: "meal_stew",
     name: "荒野の干し肉スープ",
-    price: 60,
+    price: 600,
     desc: "探索中、最大HP+12%・全被ダメ-6%",
     flavor: "干し肉を煮戻しただけの汁。腹の底が温まる",
     icon: "assets/items/food_21_dried_meat_soup.webp",
@@ -19,7 +19,7 @@ export const MEAL_DEFS = [
   {
     id: "meal_grill",
     name: "香辛料の鉄板焼き",
-    price: 80,
+    price: 800,
     desc: "探索中、攻撃+10%・魔力+10%",
     flavor: "香辛料で誤魔化した肉。誤魔化しきれていない",
     icon: "assets/items/food_22_spiced_grill.webp",
@@ -28,7 +28,7 @@ export const MEAL_DEFS = [
   {
     id: "meal_tea",
     name: "解体屋の強壮茶",
-    price: 100,
+    price: 1000,
     desc: "探索中、ドロップ率+15%・行動MP回復+2",
     flavor: "濃く煎じた茶。目利きが冴える気がする",
     icon: "assets/items/food_20_concentrated_tonic_tea.webp",
@@ -37,7 +37,7 @@ export const MEAL_DEFS = [
   {
     id: "meal_marrow_soup",
     name: "解体屋の骨髄スープ",
-    price: 90,
+    price: 900,
     desc: "探索中、防御+12%・物理被ダメ-5%",
     flavor: "解体した獣の骨を割って髄を啜る。脂が喉を焼き、体の芯が重くなる",
     icon: "assets/items/food_06_bone_marrow_soup.webp",
@@ -46,7 +46,7 @@ export const MEAL_DEFS = [
   {
     id: "meal_venison_skewers",
     name: "鹿肉の串焼き",
-    price: 90,
+    price: 900,
     desc: "探索中、素早さ+12%・回避率+4%",
     flavor: "霧雨の森で獲れた鹿の串。焼き加減は雑だが、足が軽くなる気がする",
     icon: "assets/items/food_05_venison_skewers.webp",
@@ -55,7 +55,7 @@ export const MEAL_DEFS = [
   {
     id: "meal_ash_bird",
     name: "灰塩の焼き鳥",
-    price: 70,
+    price: 700,
     desc: "探索中、会心率+6%・技+8%",
     flavor: "灰塩をまぶして焼いた小鳥。骨まで噛める。目が冴える",
     icon: "assets/items/food_32_ash_salt_grilled_bird.webp",
@@ -64,7 +64,7 @@ export const MEAL_DEFS = [
   {
     id: "meal_mist_fish",
     name: "霧雨の焼き魚",
-    price: 110,
+    price: 1100,
     desc: "探索中、状態異常の付与率+12%・命中率+5%",
     flavor: "塩水の魚を竈の縁で焼いた。身は痩せているが、舌が痺れるほど塩辛い",
     icon: "assets/items/food_04_roasted_fish.webp",
@@ -73,7 +73,7 @@ export const MEAL_DEFS = [
   {
     id: "meal_smoked_meat",
     name: "燻製肉の切り落とし",
-    price: 120,
+    price: 1200,
     desc: "探索中、追加ドロップ抽選+10%",
     flavor: "解体屋が吊るしていた燻製の端切れ。煙の匂いが服に残り、獣が寄ってくるという",
     icon: "assets/items/food_07_smoked_sausage.webp",
@@ -82,7 +82,7 @@ export const MEAL_DEFS = [
   {
     id: "meal_travel_rations",
     name: "解体屋の携帯糧食",
-    price: 50,
+    price: 500,
     desc: "敗北時、未確定戦利品の減少が半減ではなく25%減になる",
     flavor: "干し肉と黒パンを布で包んだ携帯糧食。逃げ帰る足を止めないための飯",
     icon: "assets/items/food_11_travel_rations.webp",
@@ -91,7 +91,7 @@ export const MEAL_DEFS = [
   {
     id: "meal_ash_stew",
     name: "灰の竈特製・肉シチュー",
-    price: 500,
+    price: 4000,
     desc: "探索中、最大HP+15%・全被ダメ-8%・行動MP回復+2",
     flavor: "灰の竈が本気で作るシチュー。肉は解体屋の上物、煮込みは半日。値段には理由がある",
     icon: "assets/items/food_02_meat_stew_cauldron.webp",

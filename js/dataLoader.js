@@ -1,3 +1,7 @@
+// キャッシュ対策（v1.0.09）：JSONにも版数クエリを付ける。
+// リリースのたびに index.html の importmap と合わせて ?v= を新バージョンへ上げること。
+const DATA_VERSION = "1.0.09";
+
 export async function loadGameData() {
   const files = [
     ["skillLines", "./data/skill_lines.json"],
@@ -9,7 +13,7 @@ export async function loadGameData() {
     ["consumables", "./data/consumables.json"],
     ["quests", "./data/quests.json"],
     ["scenarios", "./data/scenarios.json"],
-  ];
+  ].map(([key, url]) => [key, `${url}?v=${DATA_VERSION}`]);
 
   const entries = await Promise.all(
     files.map(async ([key, url]) => {

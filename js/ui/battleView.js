@@ -947,7 +947,7 @@ function renderBattleModal(app, eUnit, pUnit, build) {
           .map((d) => {
             const mat = data.byId.materials[d.itemId];
             const rate = Math.round(
-              calcDropRate(d.baseRate * (app.expedition?.materialDropMult || 1), pUnit.luk, (build.effects.dropRateMult || 0) + (b.dropBonusTriggered ? 0.5 : 0) + (app.expedition?.courseDropBonus || 0)) * 100
+              calcDropRate(d.baseRate * (app.expedition?.materialDropMult || 1), pUnit.luk, Math.min(0.65, (build.effects.dropRateMult || 0) + (b.dropBonusTriggered ? 0.5 : 0) + (app.expedition?.courseDropBonus || 0) + ((app.expedition?.dropOilBattlesLeft || 0) > 0 ? (app.expedition?.dropOilBonus || 0) : 0))) * 100
             );
             return `<div>${esc(mat?.name || d.itemId)} <span class="tag rarity-tag-${esc(mat?.rarity || "common")}">${rarityLabel(mat?.rarity)}</span> <span class="num c-hp">${rate}%</span></div>`;
           })

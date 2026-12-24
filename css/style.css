@@ -2846,3 +2846,12 @@ button,.cmd-btn,.skill-btn{line-height:1.32}
 .vs-status { width: 16px; height: 16px; vertical-align: -3px; margin-right: 2px; }
 .meal-card-head { display: flex; align-items: center; gap: 8px; }
 .meal-flavor { font-size: 11px; margin-top: 2px; }
+
+/* v1.0.05 掲示板：依頼種別バッジ（カード左側、インラインSVG） */
+.notice-title-row { display: flex; align-items: center; gap: 8px; }
+.quest-type-badge { flex: 0 0 auto; display: inline-flex; flex-direction: column; align-items: center; gap: 1px; min-width: 34px; padding: 4px 2px 3px; border: 1px solid; border-radius: 2px; font-size: 10px; font-weight: 800; line-height: 1.1; }
+.quest-type-badge.is-hunt { color: #991b1b; background: #fee2e2; border-color: #b91c1c; }
+.quest-type-badge.is-deliver { color: #1e40af; background: #dbeafe; border-color: #1d4ed8; }
+.quest-type-badge.is-collect { color: #166534; background: #dcfce7; border-color: #15803d; }
+.quest-type-badge.is-other { color: #475569; background: #e2e8f0; border-color: #64748b; }
+.vs-quest-type { width: 26px; height: 26px; image-rendering: pixelated; }

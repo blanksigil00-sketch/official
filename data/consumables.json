@@ -10,7 +10,8 @@
       "value": 0.45
     },
     "description": "最大HPの45%を回復する。連戦の生命線。",
-    "icon": "assets/items/consumable_01_healing_potion.webp"
+    "icon": "assets/items/consumable_01_healing_potion.webp",
+    "unlockChapter": 1
   },
   {
     "id": "con_mana_potion",
@@ -23,7 +24,8 @@
       "value": 0.4
     },
     "description": "最大MPの40%を回復する。",
-    "icon": "assets/items/consumable_02_mana_potion.webp"
+    "icon": "assets/items/consumable_02_mana_potion.webp",
+    "unlockChapter": 1
   },
   {
     "id": "con_antidote",
@@ -36,7 +38,8 @@
       "healHpRate": 0.15
     },
     "description": "状態異常を全解除し、HPを15%回復する。",
-    "icon": "assets/items/consumable_03_antidote_vial.webp"
+    "icon": "assets/items/consumable_03_antidote_vial.webp",
+    "unlockChapter": 1
   },
   {
     "id": "con_flash_bomb",
@@ -49,8 +52,9 @@
       "delay": 40,
       "armorBreak": 2
     },
-    "description": "敵のタメ・強撃予兆を崩し、装甲-2 ＆ AV+40遅延。",
-    "icon": "assets/items/consumable_05_smoke_bomb.webp"
+    "description": "敵のタメ・強撃の予兆を崩し、装甲を-2削って次の行動を遅らせる。",
+    "icon": "assets/items/consumable_05_smoke_bomb.webp",
+    "unlockChapter": 1
   },
   {
     "id": "con_armor_acid",
@@ -63,7 +67,9 @@
       "armorBreak": 2,
       "durationTurns": 3
     },
-    "description": "敵の鉄鋼装甲を即座に-2削り、3手番DEF/MAGを20%低下。"
+    "description": "敵の鉄鋼装甲を-2削り、3手番の間、防御と魔力を20%低下させる。",
+    "unlockChapter": 1,
+    "icon": "assets/items/consumable_08_acid_flask.webp"
   },
   {
     "id": "con_power_dust",
@@ -77,7 +83,8 @@
       "dmgMultBonus": 0.25
     },
     "description": "3手番の間、自身の与ダメージを+25%強化する。",
-    "icon": "assets/items/consumable_07_bandage_herb_pouch.webp"
+    "icon": "assets/items/consumable_07_bandage_herb_pouch.webp",
+    "unlockChapter": 1
   },
   {
     "id": "con_mega_potion",
@@ -91,7 +98,8 @@
       "cureStatus": true
     },
     "description": "最大HPの80%を回復し、状態異常を全解除する。ボス戦の切り札。",
-    "icon": "assets/items/consumable_04_golden_elixir.webp"
+    "icon": "assets/items/consumable_04_golden_elixir.webp",
+    "unlockChapter": 1
   },
   {
     "id": "con_heavy_breaker",
@@ -104,7 +112,118 @@
       "armorBreak": 3,
       "delay": 35
     },
-    "description": "敵の鉄鋼装甲を即座に-3削り、行動順を+35遅延させる。",
-    "icon": "assets/items/consumable_06_throwing_knives.webp"
+    "description": "敵の鉄鋼装甲を-3削り、次の行動を大きく遅らせる。",
+    "icon": "assets/items/consumable_06_throwing_knives.webp",
+    "unlockChapter": 1
+  },
+  {
+    "id": "con_regen_salve",
+    "name": "再生の軟膏",
+    "shortName": "再生膏",
+    "price": 600,
+    "avWeight": 0.6,
+    "unlockChapter": 2,
+    "pouchLimit": 5,
+    "effect": {
+      "type": "regen",
+      "regenHpRate": 0.1,
+      "durationTurns": 4
+    },
+    "description": "4手番の間、自分の手番ごとに最大HPの10%を回復する（合計40%）。",
+    "icon": "assets/items/consumable_10_regen_salve.webp"
+  },
+  {
+    "id": "con_ward_amulet",
+    "name": "抗障の護符",
+    "shortName": "抗障符",
+    "price": 900,
+    "avWeight": 0.55,
+    "unlockChapter": 3,
+    "pouchLimit": 3,
+    "effect": {
+      "type": "statusWard",
+      "statusResistBonus": 0.5,
+      "durationTurns": 4
+    },
+    "description": "4手番の間、状態異常への耐性が+50%上がる（完全には防げない）。",
+    "icon": "assets/items/consumable_11_ward_amulet.webp"
+  },
+  {
+    "id": "con_haste_oil",
+    "name": "加速の香油",
+    "shortName": "加速油",
+    "price": 700,
+    "avWeight": 0.25,
+    "unlockChapter": 3,
+    "pouchLimit": 5,
+    "effect": {
+      "type": "haste"
+    },
+    "description": "塗ると次の行動までの重さがとても軽くなり、すぐ動ける（小さいほど次に早く動ける）。",
+    "icon": "assets/items/consumable_13_haste_oil.webp"
+  },
+  {
+    "id": "con_dual_elixir",
+    "name": "双命の霊薬",
+    "shortName": "双命薬",
+    "price": 1800,
+    "avWeight": 0.65,
+    "unlockChapter": 4,
+    "pouchLimit": 3,
+    "effect": {
+      "type": "healHpMpRate",
+      "hpRate": 0.35,
+      "mpRate": 0.35
+    },
+    "description": "最大HPの35%と最大MPの35%を同時に回復する。連戦・ボス戦用。",
+    "icon": "assets/items/consumable_09_dual_elixir.webp"
+  },
+  {
+    "id": "con_scavenge_oil",
+    "name": "剥ぎ取りの香油",
+    "shortName": "剥ぎ油",
+    "price": 1200,
+    "avWeight": 0.6,
+    "unlockChapter": 4,
+    "pouchLimit": 3,
+    "effect": {
+      "type": "dropOil",
+      "dropBonus": 0.18,
+      "battles": 3
+    },
+    "description": "この戦闘を含む3戦の間、素材ドロップ率が+18%上がる（他の上昇と合わせた上限あり）。",
+    "icon": "assets/items/consumable_15_scavenge_oil.webp"
+  },
+  {
+    "id": "con_blind_smoke",
+    "name": "妨害の煙筒",
+    "shortName": "妨害煙",
+    "price": 1500,
+    "avWeight": 0.6,
+    "unlockChapter": 5,
+    "pouchLimit": 3,
+    "effect": {
+      "type": "blindSmoke",
+      "accDown": 0.2,
+      "durationTurns": 3
+    },
+    "description": "3手番の間、敵の命中率を20%低下させる（ダメージは与えない）。",
+    "icon": "assets/items/consumable_12_blind_smoke.webp"
+  },
+  {
+    "id": "con_guard_powder",
+    "name": "守りの粉",
+    "shortName": "守り粉",
+    "price": 2400,
+    "avWeight": 0.55,
+    "unlockChapter": 6,
+    "pouchLimit": 3,
+    "effect": {
+      "type": "guardPowder",
+      "mitRate": 0.3,
+      "durationTurns": 2
+    },
+    "description": "2手番の間、受けるダメージを30%軽減する（完全には防げない）。",
+    "icon": "assets/items/consumable_14_guard_powder.webp"
   }
 ]

@@ -15,23 +15,16 @@ export const POUCH_BASE_SLOTS = INITIAL_POUCH_CAPACITY; // 互換用エイリア
 export const POUCH_EXPANSION_CONFIRM_COST = 10000;
 // 互換用エイリアス（旧名で参照する箇所・スモーク向け）
 export const POUCH_MAX_SLOTS = MAX_POUCH_CAPACITY;
-// ポーチ段階拡張コスト（キー=拡張前の現在枠数、値=+1枠の費用G）。
-// 初期6枠→30枠の累計は48,200G。
-export const POUCH_UPGRADE_COSTS_UNDER_30 = {
-  4: 100,   5: 100,   6: 100,   7: 200,   8: 300,   9: 400,
-  10: 500,  11: 600,  12: 700,  13: 800,  14: 1000,
-  15: 1200, 16: 1400, 17: 1600, 18: 1800, 19: 2000,
-  20: 2200, 21: 2500, 22: 2800, 23: 3100, 24: 3400,
-  25: 3700, 26: 4000, 27: 4300, 28: 4600, 29: 5000,
-};
+// ポーチ拡張コスト（v1.0.05）：30枠までは1枠5,000G固定（初期6枠→30枠の累計120,000G）。
+export const POUCH_UPGRADE_COST_UNDER_30 = 5000;
 
 // 現在容量 currentCap から +1枠 へ拡張する費用（G）。最大到達時は null。
-// 30〜39枠は1枠10,000G、40〜49枠は1枠20,000G（10枠帯ごとに+10,000G）。
+// 30枠までは5,000G固定、30〜39枠は1枠10,000G、40〜49枠は1枠20,000G。
 export function getPouchUpgradeCost(currentCap) {
   const cap = Math.floor(Number(currentCap));
   if (!Number.isFinite(cap) || cap >= MAX_POUCH_CAPACITY) return null;
   if (cap < 30) {
-    return POUCH_UPGRADE_COSTS_UNDER_30[cap] ?? 5000;
+    return POUCH_UPGRADE_COST_UNDER_30;
   }
   const tier = Math.floor((cap - 30) / 10);
   return 10000 + tier * 10000;
@@ -554,10 +547,18 @@ export function syncPouchPreset(player) {
 }
 
 // ボックス→ポーチ移動。枠上限・ボックス在庫の範囲で最大 qty 個まで。
+// 持ち込み上限のある消耗品（v1.0.07新規品。data/consumables.json の pouchLimit と一致させる）
+export const POUCH_ITEM_LIMITS = {
+  con_regen_salve: 5, con_ward_amulet: 3, con_haste_oil: 5, con_dual_elixir: 3,
+  con_scavenge_oil: 3, con_blind_smoke: 3, con_guard_powder: 3,
+};
+export function pouchItemLimit(itemId) { return POUCH_ITEM_LIMITS[itemId] || Infinity; }
+
 export function moveToPouch(player, itemId, qty = 1) {
   const want = Math.max(0, Math.floor(Number(qty)) || 0);
   const freeSlots = getPouchCapacity(player) - (player.pouch || []).length;
-  const moved = Math.max(0, Math.min(want, freeSlots, boxCount(player, itemId)));
+  const limitRoom = Math.max(0, pouchItemLimit(itemId) - countInPouch(player, itemId));
+  const moved = Math.max(0, Math.min(want, freeSlots, boxCount(player, itemId), limitRoom));
   for (let i = 0; i < moved; i++) player.pouch.push(itemId);
   return moved;
 }
@@ -626,6 +627,9 @@ export const SHOP_BUY_MAX = 99;
 export function buyConsumable(player, itemId, qty, data) {
   const item = data.byId.consumables[itemId];
   if (!item) return { ok: false, msg: "商品が見つかりません" };
+  if ((item.unlockChapter || 1) > reachedChapter(player)) {
+    return { ok: false, msg: `${item.unlockChapter}章到達で解禁されます` };
+  }
   const want = Math.min(Math.max(0, Math.floor(Number(qty)) || 0), SHOP_BUY_MAX);
   const unitPrice = consumableBuyPrice(item, player);
   const affordable = Math.floor(player.gold / unitPrice);

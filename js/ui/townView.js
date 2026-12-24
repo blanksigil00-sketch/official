@@ -93,6 +93,18 @@ function renderTrainingView(app, seg) {
   `;
 }
 
+// 依頼種別アイコン（v1.0.07）：専用ドット絵＋種別ラベル。
+// 現行データの種別は hunt（討伐）／deliver（納品）。採取系が増えた場合用に collect/gather も用意。
+function questTypeBadge(type) {
+  const kinds = {
+    hunt: { label: "討伐", cls: "is-hunt", icon: "assets/items/quest_hunt.webp" },
+    deliver: { label: "納品", cls: "is-deliver", icon: "assets/items/quest_deliver.webp" },
+    collect: { label: "採取", cls: "is-collect", icon: "assets/items/quest_collect.webp" },
+  };
+  const kind = kinds[type] || (type === "gather" ? kinds.collect : { label: "依頼", cls: "is-other", icon: "assets/items/icon_03_quest_board.webp" });
+  return `<span class="quest-type-badge ${kind.cls}" title="依頼種別：${kind.label}">${renderItemSprite(kind.icon, "blank_sigil", "vs-quest-type", kind.label)}<span>${kind.label}</span></span>`;
+}
+
 function renderGuildBoardView(app, seg) {
   const p = app.player;
   const data = app.data;
@@ -111,7 +123,7 @@ function renderGuildBoardView(app, seg) {
           <span class="rank-stamp ${rankCls} num">依頼級 ${q.rank}</span>
           ${renderVisualSlot(q.icon || "enemy_hound", "vs-sm")}
         </div>
-        <div class="notice-title">${esc(q.title)}</div>
+        <div class="notice-title-row">${questTypeBadge(q.type)}<div class="notice-title">${esc(q.title)}</div></div>
         <p class="notice-desc">${esc(formatDialogText(q.description, p))}</p>
         <p class="muted" style="font-size:10px; margin:0 0 4px;">※受注後の討伐／獲得分からカウント${q.type === "deliver" && st.isActive ? `（所持 ${st.owned} / 必要 ${st.required}）` : ""}</p>
 
@@ -364,6 +376,16 @@ export function renderShopView(app) {
       const total = p.consumables[c.id] || 0;
       const box = boxCount(p, c.id);
       const unitPrice = consumableBuyPrice(c, p);
+      const locked = (c.unlockChapter || 1) > reachedChapter(p);
+      if (locked) {
+        return `
+      <div class="pb-row shop-row is-locked" style="opacity:.55">
+        ${renderItemSprite(c.icon, c.id, "vs-icon", c.name)}
+        <span class="pb-name">${esc(c.name)}<span class="muted pb-sub">${esc(c.description)}</span></span>
+        <span class="num pb-count">${c.unlockChapter}章到達で解禁</span>
+        <span class="pb-btns"><button class="btn is-sm" disabled>未解禁</button></span>
+      </div>`;
+      }
       const maxBuy = Math.min(99, Math.floor(p.gold / unitPrice));
       return `
       <div class="pb-row shop-row">

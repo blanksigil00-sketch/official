@@ -1416,6 +1416,44 @@ export function executePlayerAction(battle, action, player, expedition, data, op
       pushLog(battle, `[ポーチ:${item.name}] 敵の防御・魔力を${Math.round(-acidRate * 100)}%低下！`, "highlight");
       emitVfx(battle, { type: "hit", target: "enemy", flash: "cyan" });
       emitBossVoice(battle, "onStatus", "装甲腐食");
+    } else if (fx.type === "healHpMpRate") {
+      const cap = action.amplify ? 0.50 : 1;
+      const heal = Math.round(p.maxHp * Math.min(cap, fx.hpRate * (action.amplify ? amp : 1)) * (1 + (build.effects.healMultBonus || 0)));
+      const rec = Math.round(p.maxMp * Math.min(cap, fx.mpRate * (action.amplify ? amp : 1)));
+      p.hp = Math.min(p.maxHp, p.hp + heal);
+      p.mp = Math.min(p.maxMp, p.mp + rec);
+      pushLog(battle, `[ポーチ:${item.name}] HPが ${heal}、MPが ${rec} 回復！`, "good");
+      emitVfx(battle, { type: "popup", target: "player", text: `+${heal} / +${rec}MP`, style: "heal" });
+    } else if (fx.type === "regen") {
+      const rate = action.amplify ? 0.13 : fx.regenHpRate;
+      const turns = fx.durationTurns + (action.amplify ? 1 : 0);
+      applyBuff(p, { id: "buff_regen_salve", label: "再生", durationTurns: turns, regenHpRate: rate });
+      pushLog(battle, `[ポーチ:${item.name}] ${turns}手番、手番ごとに最大HPの${Math.round(rate * 100)}%を回復する。`, "good");
+    } else if (fx.type === "statusWard") {
+      const bonus = action.amplify ? 0.65 : fx.statusResistBonus;
+      const turns = fx.durationTurns + (action.amplify ? 1 : 0);
+      applyBuff(p, { id: "buff_ward_amulet", label: "抗障", durationTurns: turns, statusResistBonus: bonus });
+      pushLog(battle, `[ポーチ:${item.name}] ${turns}手番、状態異常耐性+${Math.round(bonus * 100)}%。`, "good");
+    } else if (fx.type === "blindSmoke") {
+      const down = action.amplify ? 0.25 : fx.accDown;
+      const turns = fx.durationTurns + (action.amplify ? 1 : 0);
+      applyBuff(e, { id: "debuff_blind_smoke", label: `命中低下${Math.round(down * 100)}%`, durationTurns: turns, accDown: down });
+      pushLog(battle, `[ポーチ:${item.name}] 敵の命中率を${Math.round(down * 100)}%低下させた！`, "highlight");
+      emitVfx(battle, { type: "hit", target: "enemy", flash: "cyan" });
+    } else if (fx.type === "haste") {
+      avWeight = (item.avWeight || 0.25) * (action.amplify ? 0.7 : 1);
+      pushLog(battle, `[ポーチ:${item.name}] 次の行動までの重さがとても軽くなった！`, "good");
+    } else if (fx.type === "guardPowder") {
+      const mit = action.amplify ? 0.40 : fx.mitRate;
+      const turns = fx.durationTurns + (action.amplify ? 1 : 0);
+      applyBuff(p, { id: "buff_guard_powder", label: `守り${Math.round(mit * 100)}%`, durationTurns: turns, allMitFlat: mit });
+      pushLog(battle, `[ポーチ:${item.name}] ${turns}手番、被ダメージ-${Math.round(mit * 100)}%（完全無効ではない）。`, "good");
+    } else if (fx.type === "dropOil") {
+      const bonus = action.amplify ? 0.24 : fx.dropBonus;
+      const battles = fx.battles + (action.amplify ? 1 : 0);
+      expedition.dropOilBonus = bonus;
+      expedition.dropOilBattlesLeft = battles;
+      pushLog(battle, `[ポーチ:${item.name}] この戦闘を含む${battles}戦、素材ドロップ率+${Math.round(bonus * 100)}%。`, "good");
     } else if (fx.type === "dmgBuff") {
       const dustBonus = fx.dmgMultBonus + (action.amplify ? 0.10 : 0);
       const dustTurns = fx.durationTurns + (action.amplify ? 1 : 0);
@@ -2072,7 +2110,7 @@ function executeEnemyTurn(battle, player, data, opts = {}) {
           ? { damage: intent.fixedDamage, isEvaded: false, isCrit: false, heavyMitApplied: false }
           : calcAttack(eUnit, pUnit, jpJust ? { ...hitIntent, sureHit: true } : hitIntent, {
           // 敵側の混乱・剥離・忘却はプレイヤー側と同じ命中低下
-          atkEffects: { accBonus: -((e.statuses.confusion ? 0.15 : 0) + (e.statuses.peel ? 0.1 : 0) + (e.statuses.oblivion ? 0.08 : 0)) },
+          atkEffects: { accBonus: -((e.statuses.confusion ? 0.15 : 0) + (e.statuses.peel ? 0.1 : 0) + (e.statuses.oblivion ? 0.08 : 0) + (e.buffs || []).reduce((s, b) => s + (b.accDown || 0), 0)) },
           defEffects: (p.statuses.gale || p.statuses.pressure || p.statuses.peel)
             ? { ...build.effects,
                 evadeFlat: (build.effects.evadeFlat || 0) - (p.statuses.gale ? 0.12 : 0) - (p.statuses.peel ? 0.08 : 0),
@@ -2198,7 +2236,8 @@ function executeEnemyTurn(battle, player, data, opts = {}) {
 
         if (hitIntent.inflict && p.hp > 0) {
           const resistKey = { burn: "heatResist", frost: "iceResist", seal: "sealResist", gale: "windResist", pressure: "pressureResist", confusion: "confusionResist", peel: "peelResist", oblivion: "oblivionResist" }[hitIntent.inflict.status] || "poisonResist";
-          const resist = build.effects[resistKey] || 0;
+          const wardBonus = (battle.player.buffs || []).reduce((s, b) => s + (b.statusResistBonus || 0), 0);
+          const resist = (build.effects[resistKey] || 0) + wardBonus;
           let chance = calcStatusChance(hitIntent.inflict.baseRate, eUnit.tec, pUnit.tec, Math.min(0.8, resist));
           if (jpJust) chance *= JUST_PARRY_CONFIG.justStatusRateMult; // JUST時は付与率半減
           if (Math.random() < chance) {
@@ -2361,10 +2400,14 @@ function finalizeVictory(battle, player, expedition, data) {
   const prevKills = player.defeatedEnemies[battle.enemyId] || 0;
 
   // Material drops go into expedition pendingLoot (confirmed on base return / clear)
-  const dropMult =
+  // 剥ぎ取りの香油（v1.0.07）：残り戦闘数がある間だけ加算し、合計上昇に上限65%を設ける
+  const oilActive = (expedition.dropOilBattlesLeft || 0) > 0;
+  const dropMult = Math.min(0.65,
     (build.effects.dropRateMult || 0) +
     (battle.dropBonusTriggered ? 0.50 : 0) +
-    (expedition.courseDropBonus || 0);
+    (expedition.courseDropBonus || 0) +
+    (oilActive ? (expedition.dropOilBonus || 0) : 0));
+  if (oilActive) expedition.dropOilBattlesLeft -= 1;
   const materialDropMult = expedition.materialDropMult || 1;
   const droppedMats = [];
   let firstKillGuaranteed = false;

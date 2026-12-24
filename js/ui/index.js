@@ -192,7 +192,7 @@ export function renderApp(root, app) {
   ];
 
   const TAB_BG = {
-    hunt: "assets/backgrounds/bg_explore_town.webp", // v1.0.11 明るい町を維持（bg_tab_explore は素材として同梱）
+    hunt: "assets/backgrounds/bg_tab_explore.webp", // v1.0.22 探索＝ダンジョン入口（明るい町は街タブ側）
     town: "assets/backgrounds/bg_tab_town.webp",
     equip: "assets/backgrounds/bg_tab_equip.webp",
     growth: "assets/backgrounds/bg_tab_growth.webp",

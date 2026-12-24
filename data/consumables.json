@@ -3,7 +3,7 @@
     "id": "con_potion",
     "name": "野戦回復薬",
     "shortName": "回復薬",
-    "price": 40,
+    "price": 80,
     "avWeight": 0.65,
     "effect": {
       "type": "healHpRate",
@@ -16,7 +16,7 @@
     "id": "con_mana_potion",
     "name": "凝縮マナ液",
     "shortName": "マナ液",
-    "price": 50,
+    "price": 100,
     "avWeight": 0.65,
     "effect": {
       "type": "healMpRate",
@@ -29,7 +29,7 @@
     "id": "con_antidote",
     "name": "浄化軟膏",
     "shortName": "浄化膏",
-    "price": 35,
+    "price": 70,
     "avWeight": 0.55,
     "effect": {
       "type": "cureStatus",
@@ -42,7 +42,7 @@
     "id": "con_flash_bomb",
     "name": "閃光玉",
     "shortName": "閃光玉",
-    "price": 90,
+    "price": 180,
     "avWeight": 0.6,
     "effect": {
       "type": "cancelIntentAndDelay",
@@ -56,7 +56,7 @@
     "id": "con_armor_acid",
     "name": "腐食酸瓶",
     "shortName": "腐食瓶",
-    "price": 100,
+    "price": 200,
     "avWeight": 0.65,
     "effect": {
       "type": "shredArmorAndFragile",
@@ -69,7 +69,7 @@
     "id": "con_power_dust",
     "name": "狂戦の粉",
     "shortName": "狂戦粉",
-    "price": 110,
+    "price": 220,
     "avWeight": 0.6,
     "effect": {
       "type": "dmgBuff",
@@ -83,7 +83,7 @@
     "id": "con_mega_potion",
     "name": "特効回復薬",
     "shortName": "特効薬",
-    "price": 180,
+    "price": 1000,
     "avWeight": 0.65,
     "effect": {
       "type": "healHpRate",
@@ -97,7 +97,7 @@
     "id": "con_heavy_breaker",
     "name": "重破甲爆弾",
     "shortName": "重破甲弾",
-    "price": 220,
+    "price": 440,
     "avWeight": 0.7,
     "effect": {
       "type": "armorBreakDelay",

@@ -186,6 +186,8 @@ export function renderApp(root, app) {
 
   commit(`
     <div class="app-shell">
+      <img class="main-menu-bg" src="assets/backgrounds/bg_main_menu.webp" alt="" aria-hidden="true" decoding="async" onerror="this.remove()">
+      <div class="main-menu-shade" aria-hidden="true"></div>
       <header class="top-header">
         <div class="header-left">
           <span class="header-brand"><span style="color:#f0f4f8">白紙</span><span style="color:#cbd5e1">の</span><span style="color:#c49a52">刻印</span></span>

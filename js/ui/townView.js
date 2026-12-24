@@ -16,7 +16,7 @@ import {
 import { TRAINING_DEF_CHOICES, TRAINING_HP_PRESETS, TRAINING_MODES } from "../battle.js";
 import { esc, fmtStatsInline, formatDialogText, rarityLabel } from "./common.js";
 import { renderForgeView } from "./forgeView.js";
-import { renderItemSprite, renderVisualSlot } from "./svgAssets.js";
+import { renderItemSprite } from "./svgAssets.js";
 
 // 街は5施設に再編する（すべて3文字表記）：
 //   鍛冶屋（旧工房）／道具屋（売買専用）／掲示板（旧ギルド）／食事処／訓練場（探索タブから移設）。
@@ -105,6 +105,61 @@ function questTypeBadge(type) {
   return `<span class="quest-type-badge ${kind.cls}" title="依頼種別：${kind.label}">${renderItemSprite(kind.icon, "blank_sigil", "vs-quest-type", kind.label)}<span>${kind.label}</span></span>`;
 }
 
+// 依頼カード右上の対象アイコン（v1.0.08）。
+// 旧実装は q.icon の簡易SVG（svgAssets の SVG_LIBRARY）を表示していたため、
+// 左の種別ドット絵と画風が浮いていた。討伐は対象モンスターの系統別
+// ドット絵エンブレム9種へ自動で紐付け、納品は既存アイテム絵があれば
+// それを、無ければ納品種別アイコンを表示する。
+// ※戦闘画面の敵表示は別系統（enemySvg.js＋assets/enemies のドット絵）で、
+//   この簡易SVGは戦闘では使われていない。
+const QUEST_EMBLEM_RULES = [
+  ["fungus", /spore|mycelium|poison_flower|菌|胞子|腐食獣/],
+  ["insect", /beetle|carapace|crab|甲殻|虫/],
+  ["machine", /drone|turret|cannon|auto_gun|砲|ドローン|機械|輸送車/],
+  ["crystal", /wind_sprite|crystal|結晶|氷精|精霊/],
+  ["wraith", /wraith|wanderer|salt_dead|shade|phantom|swarm|director|亡霊|亡者|影|群れ|支配人|徘徊/],
+  ["beast", /hound|wolf|sand_beast|猟犬|群狼|闘技場の獣/],
+  ["knight", /knight|scout|soldier|miner|ferryman|guard|judge|sailor|騎士|兵|斥候|渡し守|警備|審判/],
+  ["dragon", /dragon|竜|龍/],
+];
+const DELIVER_ICONS = {
+  del_carapace_horn: "assets/items/material_06_demon_horn.webp",
+  del_spore_sample: "assets/items/material_11_corrosion_gland.webp",
+  del_wing_fragment: "assets/items/material_04_blue_crystal.webp",
+  del_market_coin: "assets/items/material_14_gold_coins.webp",
+  del_inverted_coin: "assets/items/material_14_gold_coins.webp",
+  del_tower_core: "assets/items/material_08_geometric_core.webp",
+  del_broken_peeler: "assets/items/material_08_geometric_core.webp",
+  del_port_ledger: "assets/items/material_13_frozen_record_page.webp",
+  del_foghorn_record: "assets/items/material_13_frozen_record_page.webp",
+  del_village_record: "assets/items/material_13_frozen_record_page.webp",
+  del_caravan_ledger: "assets/items/material_13_frozen_record_page.webp",
+  del_banned_index: "assets/items/material_13_frozen_record_page.webp",
+  del_dream_diary: "assets/items/material_13_frozen_record_page.webp",
+  del_resident_registry: "assets/items/material_13_frozen_record_page.webp",
+};
+function questTargetIcon(q, data) {
+  if (q.type === "hunt") {
+    const enemy = data.byId.enemies[q.targetId];
+    const hay = `${enemy?.asset || ""} ${enemy?.name || ""} ${enemy?.tag || ""}`;
+    let family = "demon";
+    if ((enemy?.asset || "").startsWith("boss_")) {
+      family = enemy.asset === "boss_nameless_king" ? "dragon" : "demon";
+    } else {
+      for (const [name, re] of QUEST_EMBLEM_RULES) {
+        if (re.test(hay)) { family = name; break; }
+      }
+    }
+    return renderItemSprite(`assets/items/quest_emblem_${family}.webp`, "blank_sigil", "vs-quest-target", enemy?.name || q.title);
+  }
+  if (q.type === "deliver" || q.type === "collect" || q.type === "gather") {
+    const item = data.byId.materials[q.targetId];
+    const icon = DELIVER_ICONS[q.targetId] || item?.icon || (q.type === "deliver" ? "assets/items/quest_deliver.webp" : "assets/items/quest_collect.webp");
+    return renderItemSprite(icon, "blank_sigil", "vs-quest-target", item?.name || q.title);
+  }
+  return renderItemSprite("assets/items/icon_03_quest_board.webp", "blank_sigil", "vs-quest-target", q.title);
+}
+
 function renderGuildBoardView(app, seg) {
   const p = app.player;
   const data = app.data;
@@ -121,7 +176,7 @@ function renderGuildBoardView(app, seg) {
       <div class="notice-card ${rankCls} ${st.ready ? "is-ready" : ""} ${st.isActive ? "is-active" : ""}" ${st.isCompleted && !q.repeatable && !st.isActive ? 'style="opacity:.55"' : ""}>
         <div class="notice-top">
           <span class="rank-stamp ${rankCls} num">依頼級 ${q.rank}</span>
-          ${renderVisualSlot(q.icon || "enemy_hound", "vs-sm")}
+          ${questTargetIcon(q, data)}
         </div>
         <div class="notice-title-row">${questTypeBadge(q.type)}<div class="notice-title">${esc(q.title)}</div></div>
         <p class="notice-desc">${esc(formatDialogText(q.description, p))}</p>

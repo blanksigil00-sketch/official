@@ -221,7 +221,7 @@ function renderEquipPresets(app, invByUid) {
       <div class="preset-row" title="${esc(summary)}">
         <span class="tag is-strong num">${idx + 1}</span>
         <input class="input preset-name-input" id="preset-name-${idx}" type="text"
-               maxlength="${EQUIP_PRESET_NAME_MAX}" value="${esc(preset.name)}"
+               maxlength="${EQUIP_PRESET_NAME_MAX}" value="${esc(app.presetNameDrafts?.[idx] ?? preset.name)}"
                aria-label="マイセット${idx + 1}の名前" />
         <span class="preset-summary muted" title="${esc(summary)}">${esc(summary)}</span>
         <span class="preset-actions">

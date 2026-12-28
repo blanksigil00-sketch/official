@@ -2,7 +2,7 @@ import { calcDropRate, normalizeBattleSpeed } from "../calc.js";
 import { JUST_PARRY_CONFIG, TRAINING_PARRY_PATTERNS, canUseSkill, getLiveUnits, getTimelinePreview } from "../battle.js";
 import { COURSE_DEFS, STORY_MAP_ORDER, getOrderedMeal, getPendingLootCount, isMapCleared, isMapUnlocked, normalizeCourse } from "../expedition.js";
 import { MAX_ACTIVE_QUESTS, getPouchCapacity, getQuestProgress } from "../state.js";
-import { esc, getSkillRoleClass, rarityLabel, sortConsumables } from "./common.js";
+import { battleSkillEntries, esc, getSkillRoleClass, rarityLabel, sortConsumables } from "./common.js";
 import { renderBattleBackground, renderItemSprite, renderVisualSlot } from "./svgAssets.js";
 import { renderEnemyVisual } from "./enemySvg.js";
 import { renderGrowthView } from "./skillsView.js";
@@ -670,8 +670,9 @@ function renderCombatView(app) {
         </div>
       </div>`;
   } else {
-    const activeSkills = build.activeSkillIds.map((id) => data.byId.skills[id]).filter(Boolean)
-      .filter((sk) => !sk.amplifyItem);
+    // D-13：表示・キーバッジ・キー処理で同一のスキル一覧を使う
+    // （錬金・増幅除外、魔法瓶x1/x2/x3展開、Q〜Y・4〜9の割当まで共通）。
+    const skillEntries = battleSkillEntries(build, data);
 
     const air = b.player.airborne;
     const rightBlock = air
@@ -738,15 +739,12 @@ function renderCombatView(app) {
           ${curBonus ? `<span class="bonus-chip" title="${esc(curBonus.desc)}">恩恵：${esc(curBonus.label)}</span>` : `<span class="muted num">${b.turnCount}手目</span>`}
         </div>
         ${
-          activeSkills.length === 0
+          skillEntries.length === 0
             ? `<p class="muted deck-empty">習得済みアクティブスキルがありません。</p>`
             : `<div class="skill-deck-grid">
-                ${activeSkills
-                  .flatMap((sk) => sk.flaskUse ? [1, 2, 3].map((n) => ({ ...sk, _flaskCount: n,
-                    name: `魔法瓶錬金術 x${n}`,
-                    description: n === 1 ? "魔法瓶1個：MP+5回復" : n === 2 ? "魔法瓶2個：爆撃（魔力×1.5・必中）" : "魔法瓶3個：MP+10＋爆撃（魔力×3.0）両方2倍" })) : [sk])
-                  .map((sk) => {
-                    const chk = canUseSkill(sk, b, p, data, { flaskCount: sk._flaskCount || 1 });
+                ${skillEntries
+                  .map(({ skill: sk, flaskCount, keyLabel }) => {
+                    const chk = canUseSkill(sk, b, p, data, { flaskCount: flaskCount || 1 });
                     const costStr = chk.ok ? `MP ${chk.mpCost}` : chk.reason;
                     const hpCondReady = sk.requireHpRateAtMost != null && b.player.hp / Math.max(1, b.player.maxHp) <= sk.requireHpRateAtMost;
                     // 終極の一閃: 進捗 [陽x/6 陰y/6]・解禁点灯・使用済表示
@@ -758,9 +756,9 @@ function renderCombatView(app) {
                       : "";
                     const roleCls = getSkillRoleClass(sk) + ((hpCondReady || dualReady) && chk.ok ? " is-berserk-ready" : "");
                     return `
-                    <button class="btn cmd-btn ${roleCls}" data-action="battle-skill" data-id="${sk.id}" data-flask="${sk._flaskCount || ""}" data-hover-av="${sk.avWeight ?? 1.0}"
+                    <button class="btn cmd-btn ${roleCls}" data-action="battle-skill" data-id="${sk.id}" data-flask="${flaskCount || ""}" data-hover-av="${sk.avWeight ?? 1.0}"
                             title="${esc(sk.description)}" ${locked || !chk.ok ? "disabled" : ""}>
-                      <span class="cmd-name"><span class="key-badge">[${"QWERTY"[activeSkills.indexOf(sk)] || ""}]</span>${esc(sk.name)}${dualSuffix}${sk.armorBreak ? ` <span class="c-shield num">[破甲${sk.armorBreak}]</span>` : ""}</span>
+                      <span class="cmd-name"><span class="key-badge">[${keyLabel}]</span>${esc(sk.name)}${dualSuffix}${sk.armorBreak ? ` <span class="c-shield num">[破甲${sk.armorBreak}]</span>` : ""}</span>
                       <span class="cmd-desc">${esc(sk.description)}</span>
                       <span class="cmd-sub num">${esc(costStr)} / AV ${(sk.avWeight ?? 1.0).toFixed(2)}</span>
                     </button>`;

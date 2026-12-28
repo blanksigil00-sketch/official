@@ -92,7 +92,7 @@ export function renderSettingsView(app) {
         <div class="settings-row">
           <span class="settings-row-label">呼称</span>
           <input class="input settings-name-input" id="settings-rename-input" type="text" maxlength="16"
-                 value="${esc(p.name)}" placeholder="白紙" />
+                 value="${esc(app.settingsRenameDraft ?? p.name)}" placeholder="白紙" />
           <button class="btn is-sm is-primary" data-action="settings-rename">名前を変更する</button>
         </div>
         <div class="settings-row">

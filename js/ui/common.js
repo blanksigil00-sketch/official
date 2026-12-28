@@ -142,3 +142,40 @@ export function sortConsumables(list) {
   return [...(list || [])].sort((a, b) =>
     (Number(a?.sortOrder) || 9999) - (Number(b?.sortOrder) || 9999));
 }
+
+// D-13：戦闘スキルの表示とキーボード対応を同一リストで決める。
+// 錬金・増幅（amplifyItem）はポーチ詳細側で使うためスキルデッキに出さず、
+// 魔法瓶錬金術（flaskUse）は x1/x2/x3 の3ボタンへ展開する。
+// キーは 1〜6件目が Q〜Y、7〜12件目が 4〜9。13件目以降はキーなし（表示は [—]）。
+export function battleSkillEntries(build, data) {
+  const skills = (build?.activeSkillIds || [])
+    .map((id) => data?.byId?.skills?.[id])
+    .filter(Boolean)
+    .filter((sk) => !sk.amplifyItem);
+  const entries = [];
+  for (const sk of skills) {
+    if (sk.flaskUse) {
+      for (const n of [1, 2, 3]) {
+        entries.push({
+          skill: {
+            ...sk,
+            name: `魔法瓶錬金術 x${n}`,
+            description:
+              n === 1
+                ? "魔法瓶1個：MP+5回復"
+                : n === 2
+                  ? "魔法瓶2個：爆撃（魔力×1.5・必中）"
+                  : "魔法瓶3個：MP+10＋爆撃（魔力×2.0）",
+          },
+          flaskCount: n,
+        });
+      }
+    } else {
+      entries.push({ skill: sk, flaskCount: 0 });
+    }
+  }
+  return entries.map((entry, i) => ({
+    ...entry,
+    keyLabel: i < 6 ? "QWERTY"[i] : i < 12 ? String(i - 2) : "—",
+  }));
+}

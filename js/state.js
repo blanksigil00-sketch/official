@@ -113,10 +113,12 @@ export function createRandomDropEquipment(baseEq, tierBoost = 0, rng = Math.rand
 
   const poolKey = baseEq.slot === "weapon" ? "weapon" : baseEq.slot === "accessory" ? "accessory" : "armor";
   const pool = opPools[poolKey];
-  const chosenOp = { ...pool[Math.floor(rng() * pool.length)] };
+  // B-18：rng()=1 の境界でも添字が範囲外にならないよう末尾へ丸める。
+  const pickOp = () => ({ ...pool[Math.min(pool.length - 1, Math.floor(rng() * pool.length))] });
+  const chosenOp = pickOp();
   const traits = [chosenOp];
   if (plus >= 2 && rng() < Math.min(0.85, 0.5 + tierBoost)) {
-    const second = { ...pool[Math.floor(rng() * pool.length)] };
+    const second = pickOp();
     if (second.type !== chosenOp.type) traits.push(second);
   }
 

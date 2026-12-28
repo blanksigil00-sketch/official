@@ -339,7 +339,10 @@ export function rollValuable(rank = "wood", rng = Math.random) {
 export function buildExpeditionSteps(mapDef, course = 3, rng = Math.random) {
   const courseDef = COURSE_DEFS[normalizeCourse(course)];
   const totalBattles = courseDef.battles;
-  const battleTemplates = (mapDef.steps || []).filter((st) => st.type === "battle");
+  const battleTemplates = (mapDef?.steps || []).filter((st) => st.type === "battle");
+  // B-17：戦闘テンプレートが無いマップは例外にせず空ステップを返し、
+  // 呼び出し側（createExpedition）で出撃不可として扱う。
+  if (battleTemplates.length === 0) return [];
   const finalTemplate = battleTemplates.find((st) => st.isFinal) || battleTemplates[battleTemplates.length - 1];
   const normalTemplates = battleTemplates.filter((st) => st !== finalTemplate);
   const branchTemplate = (mapDef.steps || []).find((st) => st.type === "branch") || {
@@ -428,12 +431,20 @@ export function isMapUnlocked(mapDef, player) {
 // mealId を明示した場合はそれを使い、注文には触れない（互換用）。
 // 通常は mealId=null で、食事処の注文（player.nextMealId）を自動適用して消費する。
 export function createExpedition(player, mapId, data, course = 3, mealId = null, rng = Math.random) {
-  const mapDef = data.byId.maps[mapId];
-  const meal = getMealDef(mealId ?? consumeOrderedMeal(player));
-  const build = computePlayerBuild(player, data, { meal });
-  sanitizePouch(player);
+  // B-16/B-17：マップ定義と戦闘テンプレートの確認を、食事消費・ポーチ整理
+  // などの副作用より前に行う。不正なマップでは何も消費せず null を返し、
+  // 呼び出し側で出撃不可として知らせる。
+  const mapDef = data?.byId?.maps?.[mapId];
+  if (!player || !mapDef) return null;
   const courseNo = normalizeCourse(course);
   const courseDef = COURSE_DEFS[courseNo];
+  const steps = buildExpeditionSteps(mapDef, courseNo, rng);
+  if (steps.length === 0) return null;
+  // 食事はまず定義だけ確認し、ビルド計算が通ってから消費する。
+  const meal = mealId != null ? getMealDef(mealId) : getOrderedMeal(player);
+  const build = computePlayerBuild(player, data, { meal });
+  if (mealId == null) consumeOrderedMeal(player);
+  sanitizePouch(player);
 
   return {
     mapId,
@@ -450,7 +461,7 @@ export function createExpedition(player, mapId, data, course = 3, mealId = null,
     expMult: Number(mapDef.expMult) || 1,
     materialDropMult: Number(mapDef.materialDropMult) || 1,
     act: mapDef.act || 1,
-    steps: buildExpeditionSteps(mapDef, courseNo, rng),
+    steps,
     stepIdx: 0,
     lastEnemyId: null, // 道中の連続出現を避けるための直近敵ID
     mode: "battle", // battle | branch | treasure | summary_clear | summary_retreat | summary_defeat
@@ -560,14 +571,16 @@ export function rollTreasureReward(exp, data, rankOrGolden = "silver", rng = Mat
     gold: [["common", 30], ["rare", 50], ["epic", 20]],
   }[rank];
   const itemCount = rank === "gold" ? 2 + (rng() < 0.5 ? 1 : 0)
-    : rank === "silver" ? 1 + Math.floor(rng() * 3)
+    : rank === "silver" ? 1 + Math.min(2, Math.floor(rng() * 3))
     : 1 + (rng() < 0.5 ? 1 : 0);
   const materials = [];
   for (let i = 0; i < itemCount; i++) {
     let rarity = pickWeightedPair(rarityWeights, rng);
     if (!pools[rarity]?.length) rarity = ["rare", "common", "epic"].find((r) => pools[r]?.length);
     if (!rarity) break;
-    materials.push(pools[rarity][Math.floor(rng() * pools[rarity].length)]);
+    // B-18：rng()=1 でも添字が範囲外にならないよう末尾へ丸める。
+    const pool = pools[rarity];
+    materials.push(pool[Math.min(pool.length - 1, Math.floor(rng() * pool.length))]);
   }
   const consumables = [];
   if (rank === "gold") {
@@ -603,7 +616,8 @@ export function executeBranchScavenge(exp, player, data) {
   const count = Math.max(2, Math.round((2 + (Math.random() < 0.45 ? 1 : 0)) * rewardMult));
   for (let i = 0; i < count; i++) {
     if (pool.length > 0) {
-      gainedMats.push(pool[Math.floor(Math.random() * pool.length)]);
+      // B-18：乱数境界でも添字が範囲外にならないよう末尾へ丸める。
+      gainedMats.push(pool[Math.min(pool.length - 1, Math.floor(Math.random() * pool.length))]);
     }
   }
 

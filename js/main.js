@@ -43,6 +43,8 @@ import {
   saveEquipPreset,
   renamePlayer,
   saveSlot,
+  getQuestProgress,
+  normalizeEquipPresets,
   STORAGE_KEY,
 } from "./state.js";
 import {
@@ -85,7 +87,7 @@ import {
   setSeVolume,
 } from "./sound.js";
 import { renderApp } from "./ui/index.js";
-import { isBlueprintUnlocked } from "./ui/common.js";
+import { battleSkillEntries, isBlueprintUnlocked, sortConsumables } from "./ui/common.js";
 import { renderTimelineCells } from "./ui/battleView.js";
 import { renderCodexBody } from "./ui/baseView.js";
 import { MILKA_QUOTES } from "./ui/townView.js";
@@ -229,6 +231,12 @@ const app = {
   codexQuery: "", // v1.0.24 図鑑検索
   trainingDetailOpen: false, // v1.0.24 戦闘中「訓練詳細」モーダル
   itemMsg: "", // ポーチ＆ボックス／道具屋の1行フィードバック
+  // D-10：未保存入力テキストの退避先。再描画（ヘルプ開閉等）で消えないよう
+  // inputイベントでここへ保持し、各ビューはドラフトを優先して描く。
+  importCodeDraft: "", // タイトル画面のセーブコード貼り付け欄
+  settingsRenameDraft: null, // 設定タブの名前入力（null=現在の名前を表示）
+  renameDraft: null, // 名前変更モーダルの入力（null=現在の名前を表示）
+  presetNameDrafts: {}, // マイセット名入力 {枠index: 入力中テキスト}
   createForm: {
     name: "",
     mainJobId: null,
@@ -242,6 +250,141 @@ const app = {
 function resetSaveCodeState() {
   app.exportedCode = "";
   app.saveCopyMsg = "";
+}
+
+// D-06：スロット切替・新規作成・タイトル戻りでUI状態を一括初期化する。
+// 別キャラの育成スナップショット・施設フィルタ・モーダル・入力ドラフト等を
+// 持ち越さない。テーマ／戦闘速度／ジャストパリィ設定／訓練設定などの
+// 環境設定と、呼び出し側が設定する screen・slotIdx・player は触らない。
+function resetUiState() {
+  app.tab = "hunt";
+  app.townSubTab = "forge";
+  app.equipSelectedSlot = "weapon";
+  app.forgeSlotFilter = "weapon";
+  app.forgeWeaponTypeFilter = "all";
+  app.forgeMode = "craft";
+  app.forgeEnhanceUid = null;
+  app.forgeSelectedId = null;
+  app.forgeOnlyCraftable = false;
+  app.forgeKind = "weapon";
+  app.forgeArmorSlotFilter = "head";
+  app.forgeEnhanceCat = undefined;
+  app.forgeSort = undefined;
+  app.baldoQuote = BALDO_QUOTES.enter;
+  app.milkaQuote = null;
+  app.helpOpen = false;
+  app.helpSection = null;
+  app.tutorial = null;
+  app.debugOpen = false;
+  app.renameOpen = false;
+  app.expedition = null;
+  app.battle = null;
+  app.showItemMenu = false;
+  app.battleModal = null;
+  app.battleGrowthOpen = false;
+  app.trainingDetailOpen = false;
+  app.hoverAvWeight = 1.0;
+  app.scenarioQueue = [];
+  app.activeScenario = null;
+  app.scenarioLineIdx = 0;
+  app.presetMsg = "";
+  app.itemMsg = "";
+  app.equipSubTab = "gear";
+  app.exploreChapter = null;
+  app.exploreSelectedMapId = null;
+  app.equipSlotModal = null;
+  app.equipWeaponTypeFilter = "all";
+  app.pouchBoxFilter = "all";
+  app.materialFilter = "all";
+  app.shopMode = "buy";
+  app.shopSellFilter = "consumable";
+  app.shopBuyFilter = "all";
+  app.boardFilter = "all";
+  app.dinerFilter = "all";
+  app.pouchSelectedId = null;
+  app.battlePouchSelectedId = null;
+  app.codexCategory = "enemies";
+  app.codexQuery = "";
+  app.growthSnapshot = null;
+  app.battleGrowthSnapshot = null;
+  app.lvUpPromptDone = false;
+  app.branchFocus = 0;
+  app.branchShownAt = 0;
+  app.encounterBanner = null;
+  app.subFilter = "all";
+  app.importCodeDraft = "";
+  app.settingsRenameDraft = null;
+  app.renameDraft = null;
+  app.presetNameDrafts = {};
+  app.saveNotice = "";
+  app.saveWarned = false;
+  app.createForm = {
+    name: "",
+    mainJobId: null,
+    subLineIds: [],
+    bonusStartStats: Object.fromEntries(STAT_KEYS.map((k) => [k, 0])),
+    bonusTouched: false,
+  };
+  resetSaveCodeState();
+}
+
+// D-03：連打による二重購入・二重鍛造・二重強化などを防ぐ短時間ロック。
+// 同じ操作（対象込み）が300ms以内に再実行されたら2回目を捨てる。
+// ダブルクリックの間隔（通常300ms未満）だけを弾き、正規の連続操作
+// （1個ずつ繰り返し買う等）は妨げない。
+const GUARDED_ACTION_WINDOW_MS = 300;
+const lastGuardedActionAt = new Map();
+function guardedActionKey(act, el) {
+  const d = el?.dataset || {};
+  switch (act) {
+    case "buy-item":
+    case "sell-consumable":
+    case "sell-delivery":
+      return `${act}:${d.id || ""}`;
+    case "craft-equip":
+    case "craft-equip-and-wear":
+      return `craft:${d.id || ""}`;
+    case "enhance-equip":
+    case "sell-equip":
+      return `${act}:${d.uid || ""}`;
+    case "meal-order":
+    case "meal-cancel":
+      return "meal";
+    case "quest-claim":
+    case "quest-abandon":
+      return `${act}:${d.id || ""}`;
+    case "preset-save":
+    case "preset-clear":
+      return `${act}:${d.index || ""}`;
+    case "buy-blueprint":
+    case "buy-pouch-expansion":
+    case "sell-valuables-all":
+    case "quest-claim-all":
+    case "open-treasure":
+    case "branch-scavenge":
+    case "branch-camp":
+    case "exp-next-step":
+    case "exp-redeploy":
+    case "start-expedition":
+      return act;
+    default:
+      return null;
+  }
+}
+function isDuplicateGuardedAction(act, el) {
+  const key = guardedActionKey(act, el);
+  if (!key) return false;
+  const now = performance.now();
+  const last = lastGuardedActionAt.get(key);
+  if (last !== undefined && now - last < GUARDED_ACTION_WINDOW_MS) return true;
+  lastGuardedActionAt.set(key, now);
+  return false;
+}
+// 確認ダイアログをキャンセルした場合は実行されていないので、
+// 直後の再クリックが連打ロックに食われないよう解除する。
+function clearGuardedAction(act, el) {
+  const key = guardedActionKey(act, el);
+  if (key) lastGuardedActionAt.delete(key);
 }
 
 function persist() {
@@ -911,6 +1054,16 @@ function resetTraining() {
 }
 
 function startExpedition(mapId, course = app.selectedCourse) {
+  // B-16/B-17：まず探索を生成し、不正なマップ（定義なし・戦闘テンプレート
+  // 空）なら食事・訪問記録などの副作用を残さず出撃不可として知らせる。
+  // 食事処の注文（player.nextMealId）は生成時に自動適用・消費される。
+  // 課金は注文時に済んでいる。
+  const expedition = createExpedition(app.player, mapId, app.data, normalizeCourse(course));
+  if (!expedition) {
+    alert("このダンジョンには出撃できません（マップデータが見つからないか、戦闘データがありません）。注文済みの食事は消費されていません。");
+    render(false);
+    return;
+  }
   // 出撃時のポーチ構成を一括補充の目標として記憶する（空ポーチでは上書きしない）
   if ((app.player.pouch || []).length > 0) syncPouchPreset(app.player);
   if (!app.player.visitedMaps.includes(mapId)) {
@@ -918,8 +1071,7 @@ function startExpedition(mapId, course = app.selectedCourse) {
     const pending = checkPendingScenarios(app.player, { type: "onEnterMap", targetId: mapId }, app.data);
     enqueueScenarios(pending);
   }
-  // 食事処の注文（player.nextMealId）はここで自動適用・消費される。課金は注文時に済んでいる。
-  app.expedition = createExpedition(app.player, mapId, app.data, normalizeCourse(course));
+  app.expedition = expedition;
   persist();
   enterCurrentExpeditionStep();
 }
@@ -976,6 +1128,8 @@ function captureCreateName() {
 function handleAction(el) {
   const act = el.dataset.action;
   if (!act) return;
+  // D-03：経済・進行系アクションの連打二重実行を捨てる。
+  if (isDuplicateGuardedAction(act, el)) return;
   if (act !== "start-create") captureCreateName();
 
   if (act === "battle-growth-open") {
@@ -1064,7 +1218,8 @@ function handleAction(el) {
   }
   if (act === "settings-rename") {
     const input = document.getElementById("settings-rename-input");
-    renamePlayer(app.player, input ? input.value : app.player.name);
+    renamePlayer(app.player, input ? input.value : app.settingsRenameDraft ?? app.player.name);
+    app.settingsRenameDraft = null;
     persist();
     render(false);
     return;
@@ -1175,6 +1330,7 @@ function handleAction(el) {
   if (act === "open-rename") {
     if (!app.player || app.expedition) return;
     app.renameOpen = true;
+    app.renameDraft = app.player.name;
     render(false);
     const input = document.getElementById("rename-input");
     if (input) {
@@ -1185,13 +1341,16 @@ function handleAction(el) {
   }
   if (act === "cancel-rename") {
     app.renameOpen = false;
+    app.renameDraft = null;
     render(false);
     return;
   }
   if (act === "confirm-rename") {
     const input = document.getElementById("rename-input");
-    renamePlayer(app.player, input ? input.value : app.player.name);
+    renamePlayer(app.player, input ? input.value : app.renameDraft ?? app.player.name);
     app.renameOpen = false;
+    app.renameDraft = null;
+    app.settingsRenameDraft = null; // 設定タブ側の古い入力を持ち越さない
     persist();
     render(false);
     return;
@@ -1230,6 +1389,8 @@ function handleAction(el) {
     return;
   }
   if (act === "back-home") {
+    app.helpOpen = false;
+    app.helpSection = null;
     app.screen = "home";
     render(false);
     return;
@@ -1237,7 +1398,10 @@ function handleAction(el) {
   if (act === "back-title") {
     // 新規登録画面の「戻る」はセーブデータ選択画面へ
     if (app.screen === "create") {
-      resetSaveCodeState();
+      // D-06：一括初期化するが、貼り付け済みセーブコードだけは選択画面へ戻っても残す。
+      const importDraft = app.importCodeDraft;
+      resetUiState();
+      app.importCodeDraft = importDraft;
       app.screen = "select";
       render(false);
       return;
@@ -1245,7 +1409,8 @@ function handleAction(el) {
     // 訓練中は状態を復元して訓練終了として扱う（確認なし）
     if (app.expedition?.isTraining) {
       endTraining();
-      resetSaveCodeState();
+      resetUiState();
+      app.player = null;
       app.screen = "home";
       render(false);
       return;
@@ -1260,28 +1425,21 @@ function handleAction(el) {
       return; // キャンセル時は探索をそのまま維持する
     }
     cancelBattleSequence();
-    app.renameOpen = false;
-    app.expedition = null;
-    app.battle = null;
-    app.activeScenario = null;
-    app.scenarioQueue = [];
-    app.tutorial = null;
     persist(); // 現在のデータを即時保存してからホームへ（BGMはrender→syncBgmで街用へ）
-    resetSaveCodeState();
+    // D-06：タイトル戻りでUI状態を一括初期化し、別キャラへ持ち越さない。
+    resetUiState();
+    app.player = null;
     app.screen = "home";
     render(false);
     return;
   }
   if (act === "start-create") {
+    // 新規登録を開くたび完全未選択から始める（前回の選択・フィルタを持ち越さない）。
+    // 貼り付け済みセーブコードだけは選択画面へ戻ったときのために残す。
+    const importDraft = app.importCodeDraft;
+    resetUiState();
+    app.importCodeDraft = importDraft;
     app.slotIdx = Number(el.dataset.slot);
-    // 新規登録を開くたび完全未選択から始める（前回の選択を持ち越さない）
-    app.createForm = {
-      name: "",
-      mainJobId: null,
-      subLineIds: [],
-      bonusStartStats: Object.fromEntries(STAT_KEYS.map((k) => [k, 0])),
-      bonusTouched: false,
-    };
     app.screen = "create";
     render(false);
     return;
@@ -1309,20 +1467,15 @@ function handleAction(el) {
     const slots = loadAllSlots(app.data);
     if (!slots[idx]) return;
     cancelBattleSequence();
-    resetSaveCodeState();
-    app.saveNotice = "";
-    app.saveWarned = false;
+    // D-06：スロット切替でUI状態を一括初期化する（育成スナップショット・
+    // 施設フィルタ・モーダル・図鑑検索・入力ドラフト等を持ち越さない）。
+    resetUiState();
     app.slotIdx = idx;
     app.player = slots[idx];
     // 旧セーブ補完：最終戦撃破済みダンジョンを clearedMaps へ登録する
     if (completeClearedMapsFromDefeated(app.player).length > 0) persist();
     app.screen = "play";
-    app.tab = "hunt";
-    app.debugOpen = false;
-    app.renameOpen = false;
     syncPlayerSettings();
-    app.expedition = null;
-    app.battle = null;
     enqueueScenarios(checkPendingScenarios(app.player, { type: "onHomeReturn" }, app.data));
     render(false);
     return;
@@ -1344,7 +1497,7 @@ function handleAction(el) {
   }
   if (act === "import-to-slot") {
     const idx = Number(el.dataset.slot);
-    const code = document.getElementById("title-import-code")?.value || "";
+    const code = document.getElementById("title-import-code")?.value || app.importCodeDraft || "";
     try {
       const imported = importPlayerCode(code, app.data);
       const existing = loadAllSlots(app.data)[idx];
@@ -1366,6 +1519,7 @@ function handleAction(el) {
         return;
       }
       resetSaveCodeState();
+      app.importCodeDraft = ""; // 復元済みコードは欄に残さない
       alert(`記録枠 ${idx + 1} に復元しました。`);
       render(false);
     } catch (err) {
@@ -1403,15 +1557,11 @@ function handleAction(el) {
       { fillToFull: true }
     );
     app.player = createNewPlayer(app.createForm, app.data);
-    resetSaveCodeState();
-    app.saveNotice = "";
-    app.saveWarned = false;
+    // D-06：新規作成でもUI状態を一括初期化してから始める。
+    resetUiState();
     syncPlayerSettings();
     persist();
     app.screen = "play";
-    app.tab = "hunt";
-    app.expedition = null;
-    app.battle = null;
     enqueueScenarios(checkPendingScenarios(app.player, { type: "onStart" }, app.data));
     render(false);
     return;
@@ -1452,10 +1602,17 @@ function handleAction(el) {
     }
     if (el.dataset.tab !== "hunt") cancelJustParry(); // 予兆中に画面を離れたら見送り
     const tabAlias = { build: "equip", skills: "growth" };
+    const prevTab = app.tab;
     app.tab = tabAlias[el.dataset.tab] || el.dataset.tab;
     app.equipSlotModal = null;
     if (app.tab === "town" && app.townSubTab === "forge") {
       app.baldoQuote = BALDO_QUOTES.enter;
+      // D-22：他タブから街（鍛冶屋）へ戻ったときも未選択から始める。
+      // 施設切替・鍛造/強化切替・フィルタ切替と同じ入口初期化に揃える。
+      if (prevTab !== "town") {
+        app.forgeSelectedId = null;
+        app.forgeEnhanceUid = null;
+      }
     }
     render(false);
     return;
@@ -1600,6 +1757,9 @@ function handleAction(el) {
       app.tab = "town";
       app.townSubTab = "forge";
       app.baldoQuote = BALDO_QUOTES.enter;
+      // D-22：探索結果から鍛冶屋へ入る場合も未選択から始める。
+      app.forgeSelectedId = null;
+      app.forgeEnhanceUid = null;
     }
     render(false);
     return;
@@ -1676,6 +1836,7 @@ function handleAction(el) {
     const cost = getPouchUpgradeCost(cap);
     if (pouchExpansionNeedsConfirm(cost)
       && !confirm(`ポーチ容量を ${cap}枠 → ${cap + 1}枠 に拡張しますか？（${cost.toLocaleString("ja-JP")}G）`)) {
+      clearGuardedAction(act, el);
       return;
     }
     const res = buyPouchExpansion(app.player);
@@ -1690,7 +1851,16 @@ function handleAction(el) {
     return;
   }
   if (act === "sell-delivery") {
-    const res = sellDeliveryItem(app.player, el.dataset.id, Number(el.dataset.qty), app.data);
+    // D-24：「すべて」売却の誤タップ対策。大量（10個以上）を一度に売るときだけ確認する。
+    const qty = Number(el.dataset.qty);
+    if (qty >= 10) {
+      const item = app.data.byId.materials[el.dataset.id];
+      if (!confirm(`${item?.name || el.dataset.id} ×${qty} をまとめて売却しますか？（買い戻しはできません）`)) {
+        clearGuardedAction(act, el);
+        return;
+      }
+    }
+    const res = sellDeliveryItem(app.player, el.dataset.id, qty, app.data);
     if (!res.ok) alert(res.msg);
     else {
       const item = app.data.byId.materials[el.dataset.id];
@@ -1786,6 +1956,14 @@ function handleAction(el) {
     return;
   }
   if (act === "quest-abandon") {
+    // D-24：依頼破棄は進捗が消えるため確認する。達成済み（報酬受取可能）の
+    // 場合は報酬も失うことを明示する（報酬受取ボタンの隣にある誤タップ対策）。
+    const quest = app.data.byId.quests[el.dataset.id];
+    const st = quest ? getQuestProgress(app.player, quest) : null;
+    const msg = st?.ready
+      ? `「${quest.title}」は達成済みです。破棄すると報酬も受け取れなくなります。破棄しますか？`
+      : `依頼「${quest?.title || el.dataset.id}」を破棄しますか？（進捗 ${st?.current ?? 0}/${st?.required ?? "?"} は消えます）`;
+    if (!confirm(msg)) { clearGuardedAction(act, el); return; }
     abandonQuest(app.player, el.dataset.id);
     persist();
     render(false);
@@ -1891,7 +2069,16 @@ function handleAction(el) {
     return;
   }
   if (act === "sell-consumable") {
-    const res = sellConsumable(app.player, el.dataset.id, Number(el.dataset.qty), app.data);
+    // D-24：「すべて」売却の誤タップ対策。大量（10個以上）を一度に売るときだけ確認する。
+    const qty = Number(el.dataset.qty);
+    if (qty >= 10) {
+      const item = app.data.byId.consumables[el.dataset.id];
+      if (!confirm(`${item?.name || el.dataset.id} ×${qty} をまとめて売却しますか？（買い戻しはできません）`)) {
+        clearGuardedAction(act, el);
+        return;
+      }
+    }
+    const res = sellConsumable(app.player, el.dataset.id, qty, app.data);
     app.itemMsg = res.ok ? `${res.item.name} ×${res.qty} を売却（+${res.gold}G）` : res.msg;
     persist();
     render(false);
@@ -1994,6 +2181,18 @@ function handleAction(el) {
   if (act === "preset-save" || act === "preset-apply" || act === "preset-rename" || act === "preset-clear") {
     const idx = Number(el.dataset.index);
     const slotLabels = { weapon: "武器", head: "頭", body: "胴", legs: "脚", accessory: "装飾" };
+    // D-24：保存済みマイセットの上書き・消去は確認する（未保存枠への保存は確認なし）。
+    const existingPreset = normalizeEquipPresets(app.player.equipPresets)[idx];
+    if (act === "preset-save" && existingPreset?.saved &&
+        !confirm(`マイセット${idx + 1}「${existingPreset.name}」は保存済みです。現在の装備で上書きしますか？`)) {
+      clearGuardedAction(act, el);
+      return;
+    }
+    if (act === "preset-clear" && existingPreset?.saved &&
+        !confirm(`マイセット${idx + 1}「${existingPreset.name}」を消去しますか？`)) {
+      clearGuardedAction(act, el);
+      return;
+    }
     if (act === "preset-save") {
       const res = saveEquipPreset(app.player, idx);
       app.presetMsg = res.ok ? `「${res.preset.name}」に現在の装備を保存した。` : res.msg;
@@ -2010,10 +2209,12 @@ function handleAction(el) {
       }
     } else if (act === "preset-rename") {
       const input = document.getElementById(`preset-name-${idx}`);
-      const res = renameEquipPreset(app.player, idx, input ? input.value : "");
+      const res = renameEquipPreset(app.player, idx, input ? input.value : app.presetNameDrafts[idx] ?? "");
+      if (res.ok) delete app.presetNameDrafts[idx];
       app.presetMsg = res.ok ? `名前を「${res.preset.name}」に変更した。` : res.msg;
     } else {
       const res = clearEquipPreset(app.player, idx);
+      if (res.ok) delete app.presetNameDrafts[idx];
       app.presetMsg = res.ok ? `マイセット${idx + 1}を消去した。` : res.msg;
     }
     persist();
@@ -2050,7 +2251,10 @@ function handleAction(el) {
     let res = sellEquipment(app.player, el.dataset.uid, app.data);
     if (res.needsConfirm) {
       const label = `${res.base?.name || res.inst.name}${res.enhanceLv > 0 ? ` +${res.enhanceLv}` : ""}`;
-      if (!confirm(`「${label}」は${res.enhanceLv >= 1 ? "強化済み" : "高Tier"}装備です。本当に売却しますか？`)) return;
+      if (!confirm(`「${label}」は${res.enhanceLv >= 1 ? "強化済み" : "高Tier"}装備です。本当に売却しますか？`)) {
+        clearGuardedAction(act, el);
+        return;
+      }
       res = sellEquipment(app.player, el.dataset.uid, app.data, { confirmed: true });
     }
     if (res.ok) {
@@ -2201,6 +2405,25 @@ root.addEventListener("input", (e) => {
     app.createForm.name = e.target.value;
     return;
   }
+  // D-10：未保存入力テキストをドラフトへ退避する（再描画で消えない）。
+  // ここでは保存だけで再描画しないため、IME変換中でも安全。
+  if (e.target.id === "title-import-code") {
+    app.importCodeDraft = e.target.value;
+    return;
+  }
+  if (e.target.id === "settings-rename-input") {
+    app.settingsRenameDraft = e.target.value;
+    return;
+  }
+  if (e.target.id === "rename-input") {
+    app.renameDraft = e.target.value;
+    return;
+  }
+  const presetNameMatch = /^preset-name-(\d+)$/.exec(e.target.id || "");
+  if (presetNameMatch) {
+    app.presetNameDrafts[Number(presetNameMatch[1])] = e.target.value;
+    return;
+  }
   const volKind = e.target.dataset?.volume;
   if (volKind === "bgm" || volKind === "se") {
     app.sound = volKind === "bgm" ? setBgmVolume(e.target.value) : setSeVolume(e.target.value);
@@ -2232,21 +2455,74 @@ root.addEventListener("mouseover", (e) => {
 
 window.addEventListener("keydown", (e) => {
   if (e.repeat) return; // 長押しリピート無視
-  if (app.renameOpen) {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      handleAction({ dataset: { action: "confirm-rename" } });
-    } else if (e.key === "Escape") {
-      handleAction({ dataset: { action: "cancel-rename" } });
+  // D-11：IME変換中（変換確定Enter含む）はどのキー処理も発火させない。
+  // 図鑑検索のcomposition対策とは別に、名前変更等の誤爆をここで止める。
+  if (e.isComposing || e.keyCode === 229) return;
+  const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+
+  // D-02：モーダル表示中は背面へのキーボード操作を遮断し、Escで閉じる
+  // （シナリオはEscでスキップ、戦闘中育成はEscで確定して閉じる）。
+  // 名前変更モーダルだけは入力欄へのタイプを許可する。
+  const modalOpen = Boolean(
+    app.renameOpen || app.battleGrowthOpen || app.activeScenario || app.tutorial ||
+    app.helpOpen || app.trainingDetailOpen || app.battleModal || app.equipSlotModal
+  );
+  if (modalOpen) {
+    if (app.renameOpen) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        handleAction({ dataset: { action: "confirm-rename" } });
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        handleAction({ dataset: { action: "cancel-rename" } });
+      }
+      return;
+    }
+    // 背面の入力欄にフォーカスが残っていてもタイプが通らないよう止める
+    // （修飾キー併用・ファンクションキーはブラウザ操作のため通す）。
+    if (!e.ctrlKey && !e.metaKey && !e.altKey && !/^F\d+$/.test(e.key)) e.preventDefault();
+    if (app.battleGrowthOpen) {
+      if (e.key === "Escape") handleAction({ dataset: { action: "battle-growth-close" } });
+    } else if (app.activeScenario) {
+      if (e.key === "Escape") handleAction({ dataset: { action: "scenario-skip" } });
+      else if (e.key === "Enter" || e.key === " " || key === "z") {
+        handleAction({ dataset: { action: "scenario-next" } });
+      }
+    } else if (app.tutorial) {
+      if (e.key === "Escape" || e.key === "Enter" || e.key === " " || key === "z") {
+        handleAction({ dataset: { action: "tutorial-close" } });
+      }
+    } else if (app.helpOpen) {
+      if (e.key === "Escape") handleAction({ dataset: { action: "close-help" } });
+    } else if (app.trainingDetailOpen) {
+      if (e.key === "Escape") handleAction({ dataset: { action: "close-training-detail" } });
+    } else if (app.battleModal) {
+      if (e.key === "Escape" || key === "x" ||
+          (app.battleModal === "log" && key === "l") ||
+          (app.battleModal === "analysis" && key === "i")) {
+        app.battleModal = null;
+        render(false);
+      }
+    } else if (app.equipSlotModal) {
+      if (e.key === "Escape") {
+        app.equipSlotModal = null;
+        render(false);
+      }
     }
     return;
   }
+
   const tag = e.target?.tagName;
-  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-  const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-  // 育成モーダル中は背面ロック（Escで確定して閉じる）
-  if (app.battleGrowthOpen) {
-    if (e.key === "Escape") handleAction({ dataset: { action: "battle-growth-close" } });
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") {
+    // D-11：設定タブの名前入力・マイセット名入力はEnterで確定する
+    // （変換中は上で除外済み）。それ以外の入力欄ではキー操作をしない。
+    if (e.key === "Enter" && e.target.id === "settings-rename-input") {
+      e.preventDefault();
+      handleAction({ dataset: { action: "settings-rename" } });
+    } else if (e.key === "Enter" && /^preset-name-\d+$/.test(e.target.id || "")) {
+      e.preventDefault();
+      handleAction({ dataset: { action: "preset-rename", index: e.target.id.slice("preset-name-".length) } });
+    }
     return;
   }
   // ジャストパリィ入力（Space / Z / Enter / P）
@@ -2261,21 +2537,12 @@ window.addEventListener("keydown", (e) => {
     handleAction({ dataset: { action: "encounter-start" } });
     return;
   }
-  if (app.activeScenario) {
-    if (e.key === "Enter" || e.key === " " || key === "z") {
-      e.preventDefault();
-      handleAction({ dataset: { action: "scenario-next" } });
-    }
-    return;
-  }
   if (app.screen === "home" && e.key === "Enter") {
     e.preventDefault();
     handleAction({ dataset: { action: "start-game" } });
     return;
   }
   if (app.screen !== "play") return;
-  if (app.equipSlotModal && e.key === "Escape") { app.equipSlotModal = null; render(false); return; }
-  if (app.helpOpen && e.key === "Escape") { app.helpOpen = false; render(false); return; }
 
   if (app.expedition?.mode === "branch" && !app.expedition.branchResult && !app.battle) {
     if ([" ", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) e.preventDefault();
@@ -2330,7 +2597,8 @@ window.addEventListener("keydown", (e) => {
     if (app.showItemMenu) {
       if (e.key === "3" || e.key === "Escape" || key === "x") { app.showItemMenu = false; render(false); return; }
       // v1.0.25：数字キーは固定順の選択のみ（誤爆回避）。Enter/Zで使用、Aで錬金・増幅。
-      const items = (app.data.consumables || []).map((c) => c.id).filter((id) => app.expedition.pouch.includes(id));
+      // D-13：表示側（sortConsumables順）と同一の並びで番号を対応させる。
+      const items = sortConsumables(app.data.consumables || []).map((c) => c.id).filter((id) => app.expedition.pouch.includes(id));
       const idx = "123456789".indexOf(e.key);
       if (idx >= 0 && items[idx]) {
         app.battlePouchSelectedId = items[idx];
@@ -2356,20 +2624,33 @@ window.addEventListener("keydown", (e) => {
     else if (e.key === "2") runBattleAction({ type: "guard" });
     else if (e.key === "3") { app.showItemMenu = true; render(false); }
     else {
-      const skillIdx = "qwerty".indexOf(key) >= 0 ? "qwerty".indexOf(key) : "456789".indexOf(e.key);
+      // D-13：表示と同一のスキル一覧（錬金・増幅除外・魔法瓶展開済み）で
+      // Q〜Y＝1〜6件目、4〜9＝7〜12件目に対応させる。
+      const skillIdx = "qwerty".indexOf(key) >= 0
+        ? "qwerty".indexOf(key)
+        : "456789".indexOf(e.key) >= 0
+          ? "456789".indexOf(e.key) + 6
+          : -1;
       if (skillIdx >= 0) {
         const build = computePlayerBuild(app.player, app.data, { meal: app.expedition?.meal });
-        const skillId = build.activeSkillIds[skillIdx];
-        if (skillId) runBattleAction({ type: "skill", skillId });
-        else playSe("parry_lock");
+        const entry = battleSkillEntries(build, app.data)[skillIdx];
+        if (entry) {
+          runBattleAction({
+            type: "skill",
+            skillId: entry.skill.id,
+            flaskCount: entry.flaskCount || undefined,
+          });
+        } else playSe("parry_lock");
       }
     }
     return;
   }
 
   if (!app.expedition) {
+    // D-05：数字キーのタブ切替も通常のswitch-tab処理を通す
+    // （育成未確定確認・ジャストパリィ取消・モーダル初期化・鍛冶屋入口初期化）。
     const tabMap = { "1": "hunt", "2": "town", "3": "equip", "4": "growth", "5": "base", "6": "settings" };
-    if (tabMap[e.key]) { app.tab = tabMap[e.key]; render(false); }
+    if (tabMap[e.key]) handleAction({ dataset: { action: "switch-tab", tab: tabMap[e.key] } });
   }
 });
 

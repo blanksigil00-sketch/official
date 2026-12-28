@@ -93,7 +93,7 @@ export function renderSelectScreen(app) {
 
       <div class="panel" style="margin-top:10px;">
         <div class="panel-head"><span>セーブコードの復元</span></div>
-        <textarea class="textarea" id="title-import-code" placeholder="設定タブで出力したセーブコードを貼り付け"></textarea>
+        <textarea class="textarea" id="title-import-code" placeholder="設定タブで出力したセーブコードを貼り付け">${esc(app.importCodeDraft || "")}</textarea>
         <div class="btn-row" style="margin-top:6px;">
           ${[0, 1, 2]
             .map((i) => `<button class="btn is-sm" data-action="import-to-slot" data-slot="${i}">記録枠 ${i + 1}へ復元</button>`)

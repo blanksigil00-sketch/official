@@ -1,7 +1,7 @@
 import { calcDropRate, normalizeBattleSpeed } from "../calc.js";
 import { JUST_PARRY_CONFIG, TRAINING_PARRY_PATTERNS, canUseSkill, getLiveUnits, getTimelinePreview } from "../battle.js";
 import { COURSE_DEFS, STORY_MAP_ORDER, getOrderedMeal, getPendingLootCount, isMapCleared, isMapUnlocked, normalizeCourse } from "../expedition.js";
-import { MAX_ACTIVE_QUESTS, getPouchCapacity, getQuestProgress } from "../state.js";
+import { MAX_ACTIVE_QUESTS, getPouchCapacity, getQuestProgress, pouchItemLimit } from "../state.js";
 import { battleSkillEntries, esc, getSkillRoleClass, rarityLabel, sortConsumables } from "./common.js";
 import { renderBattleBackground, renderItemSprite, renderVisualSlot } from "./svgAssets.js";
 import { renderEnemyVisual } from "./enemySvg.js";
@@ -304,12 +304,13 @@ function renderExpeditionSelect(app) {
     <div class="pouch-prep-bar" style="background:#141821;border:1px solid #334155;padding:8px 10px;margin-top:8px;width:100%;max-width:none;box-sizing:border-box;grid-column:1/-1">
       <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between">
         <strong>ポーチ準備 <span class="num">${p.pouch.length} / ${getPouchCapacity(p)}</span></strong>
+        ${app.itemMsg ? `<span class="item-msg" role="status">${esc(app.itemMsg)}</span>` : ""}
         <span><button type="button" class="btn is-sm is-primary" data-action="pouch-restock">一括補充</button>
         ${data.consumables.some(c=>{const t=(p.pouchPreset||{})[c.id]||0; const cur=p.pouch.filter(id=>id===c.id).length; const box=(p.consumables[c.id]||0)-cur; return t>cur && box < t-cur;}) ? '<button type="button" class="btn is-sm" style="border-color:#b91c1c" data-action="goto-shop">道具屋へ</button>' : ''}
         <button type="button" class="btn is-sm" data-action="goto-equip">装備・武具</button></span>
       </div>
       <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px">
-      ${data.consumables.map(c=>{const cur=p.pouch.filter(id=>id===c.id).length; const box=(p.consumables[c.id]||0)-cur; const target=(p.pouchPreset||{})[c.id]||0; return `<div style="background:#1b2332;border-left:2px solid ${cur?'#60a5fa':target>cur&&!box?'#b91c1c':'#334155'};padding:6px"><div style="display:flex;align-items:center;gap:5px">${renderItemSprite(c.icon, c.id, "vs-icon", c.name)}<span>${esc(c.name)}</span></div><div class="num" style="font-size:12px">ポーチ ${cur} ／ 箱 ${box}${target>cur?` ／ 不足 ${target-cur}`:''}</div><button type="button" class="btn is-sm" data-action="pouch-move-out" data-id="${c.id}" data-qty="1" ${cur?'':'disabled'}>-</button> <button type="button" class="btn is-sm" data-action="pouch-move-in" data-id="${c.id}" data-qty="1" ${box>0&&p.pouch.length<getPouchCapacity(p)?'':'disabled'}>+</button></div>`;}).join("")}
+      ${data.consumables.map(c=>{const cur=p.pouch.filter(id=>id===c.id).length; const box=(p.consumables[c.id]||0)-cur; const target=(p.pouchPreset||{})[c.id]||0; return `<div style="background:#1b2332;border-left:2px solid ${cur?'#60a5fa':target>cur&&!box?'#b91c1c':'#334155'};padding:6px"><div style="display:flex;align-items:center;gap:5px">${renderItemSprite(c.icon, c.id, "vs-icon", c.name)}<span>${esc(c.name)}</span></div><div class="num" style="font-size:12px">ポーチ ${cur} ／ 箱 ${box}${target>cur?` ／ 不足 ${target-cur}`:''}</div><button type="button" class="btn is-sm" data-action="pouch-move-out" data-id="${c.id}" data-qty="1" ${cur?'':'disabled'} aria-label="${esc(c.name)}をポーチから戻す">-</button> <button type="button" class="btn is-sm" data-action="pouch-move-in" data-id="${c.id}" data-qty="1" ${box>0&&p.pouch.length<getPouchCapacity(p)&&cur<pouchItemLimit(c.id)?'':'disabled'} aria-label="${esc(c.name)}をポーチへ入れる">+</button></div>`;}).join("")}
       </div>
     </div>
   `;
@@ -684,7 +685,7 @@ function renderCombatView(app) {
             <span class="cmd-sub num">MP 0</span></button>` : ""}
           <button class="btn cmd-btn role-phys" data-action="battle-airborne" data-choice="fall" ${locked ? "disabled" : ""}>
             <span class="cmd-name">通常落下</span><span class="cmd-desc">落下攻撃（倍率${(air.fallMult + (air.turnsLeft - 1) * 0.3).toFixed(2)}・命中時MP+3）</span>
-            <span class="cmd-sub num">MP 0 / AV 1.10</span></button>
+            <span class="cmd-sub num">MP 0 / 重さ 1.10</span></button>
           ${build.effects.fallSkillCrash ? `<button class="btn cmd-btn role-phys" data-action="battle-airborne" data-choice="crash" ${locked || b.player.mp < 4 ? "disabled" : ""}>
             <span class="cmd-name">崩落槍</span><span class="cmd-desc">落下倍率-0.20、装甲-3＋敵AV+25遅延</span>
             <span class="cmd-sub num">追加MP 4</span></button>` : ""}
@@ -907,7 +908,7 @@ function renderTrainingHud(app) {
     : `<span>最大単発 <strong class="num c-warn">${t.maxHit}</strong></span>
        <span>累計ダメ <strong class="num">${t.totalDamage}</strong></span>
        <span>行動数/平均 <strong class="num">${t.playerActions} / ${avg}</strong></span>
-       <span>DPS(対AV) <strong class="num c-hp">${dps}</strong></span>`;
+       <span>DPS(対・行動の重さ) <strong class="num c-hp">${dps}</strong></span>`;
   return `
     <div class="training-hud">
       <span class="tag is-strong">訓練計測</span>
@@ -935,30 +936,7 @@ function renderJustParryRing(app) {
        </div>`;
 }
 
-function renderJustParryGuide(app, b) {
-  if (b.phase === "victory" || b.phase === "defeat") return "";
-  const speed = normalizeBattleSpeed(app.battleSpeed);
-  const enabled = app.justParryEnabled !== false;
-  const jp = app.justParry || null;
-  let cls = "is-idle";
-  let main = "PARRY";
-  let sub = "着弾に合わせてタップ";
-  if (speed !== 1) {
-    cls = "is-disabled"; main = "PARRY (1x専用)"; sub = "倍速中は周回モード";
-  } else if (!enabled) {
-    cls = "is-disabled"; main = "PARRY (設定OFF)"; sub = "設定タブで有効化できる";
-  } else if (jp?.input === "miss") {
-    cls = "is-locked"; main = "LOCKED"; sub = `早押し！ カウンター被弾 ×${JUST_PARRY_CONFIG.counterHitMult.toFixed(1)} 警戒`;
-  } else if (jp) {
-    cls = `is-active${jp.tier === "heavy" ? " is-heavy" : ""}`;
-    main = "PARRY！";
-    sub = jp.tier === "heavy" ? "大技の着弾に合わせろ！" : "リングが重なる瞬間にタップ！";
-  }
-  return `<button type="button" class="just-parry-guide ${cls}" id="just-parry-btn" data-action="battle-just-parry" ${cls === "is-disabled" ? "disabled" : ""}>
-             <span class="just-parry-btn-main">${main}</span>
-             <span class="just-parry-btn-sub">${sub}</span>
-           </button>`;
-}
+// D-15：ジャストパリィのガイドボタンUIは撤去済み。
 
 function renderBattleModal(app, eUnit, pUnit, build) {
   const b = app.battle;
@@ -990,7 +968,7 @@ function renderBattleModal(app, eUnit, pUnit, build) {
 
   return `
     <div class="battle-modal-overlay" data-action="close-battle-modal">
-      <div class="battle-modal">
+      <div class="battle-modal" role="dialog" aria-modal="true" aria-label="${isLog ? "詳細ログ" : "敵解析・ドロップ表"}">
         <div class="panel-head">
           <span>${isLog ? "詳細ログ" : "敵解析・ドロップ表"}</span>
           <button class="btn is-sm" data-action="close-battle-modal">閉じる [Esc]</button>

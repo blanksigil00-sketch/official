@@ -41,6 +41,7 @@ import {
   clearEquipPreset,
   renameEquipPreset,
   saveEquipPreset,
+  recoverInterruptedExpedition,
   renamePlayer,
   saveSlot,
   getQuestProgress,
@@ -75,7 +76,7 @@ import {
   restoreTrainingSnapshot,
   syncBattleToExpedition,
 } from "./battle.js";
-import { flushBattleVfx, setVfxSpeedScale, triggerForgeStrikeAnimation } from "./vfx.js";
+import { cancelBattleVfx, flushBattleVfx, setVfxSpeedScale, triggerForgeStrikeAnimation } from "./vfx.js";
 import {
   getSoundSettings,
   initSoundOnFirstGesture,
@@ -83,6 +84,7 @@ import {
   setBgm,
   setBgmEnabled,
   setBgmVolume,
+  setPreMuteSettings,
   setSeEnabled,
   setSeVolume,
 } from "./sound.js";
@@ -554,23 +556,7 @@ function scheduleParryOverlayRelease() {
   }, JUST_PARRY_CONFIG.postAttackInputLockMs);
 }
 
-function resetJustParryGuide() {
-  const btn = document.getElementById("just-parry-btn");
-  if (!btn) return;
-  if (app.battleSpeed !== 1) {
-    btn.className = "just-parry-guide is-disabled";
-    btn.disabled = true;
-    btn.innerHTML = `<span class="just-parry-btn-main">PARRY (1x専用)</span><span class="just-parry-btn-sub">倍速中は周回モード</span>`;
-  } else if (!app.justParryEnabled) {
-    btn.className = "just-parry-guide is-disabled";
-    btn.disabled = true;
-    btn.innerHTML = `<span class="just-parry-btn-main">PARRY (設定OFF)</span><span class="just-parry-btn-sub">設定タブで有効化できる</span>`;
-  } else {
-    btn.className = "just-parry-guide is-idle";
-    btn.disabled = false;
-    btn.innerHTML = `<span class="just-parry-btn-main">PARRY</span><span class="just-parry-btn-sub">着弾に合わせてタップ</span>`;
-  }
-}
+// D-15：ジャストパリィのガイドボタンUIは撤去済み（全画面タップ＋リング表示のみ）。
 
 function finishJustParry(result) {
   const jp = app.justParry;
@@ -581,7 +567,6 @@ function finishJustParry(result) {
   if (jp.rafId) cancelAnimationFrame(jp.rafId);
   app.justParry = null;
   document.querySelector(".just-parry-ring-wrap")?.remove();
-  resetJustParryGuide();
   // 解決直後もオーバーレイを220ms残して遅押しを吸収する
   if (app.parryTapOverlay) scheduleParryOverlayRelease();
   jp.resolve(result);
@@ -606,11 +591,6 @@ function handleJustParryInput(now = performance.now()) {
   } else if (judged === "miss") {
     jp.input = "miss"; // 即時ロック。以後の入力は無効、着弾でカウンター
     playSe("parry_lock");
-    const btn = document.getElementById("just-parry-btn");
-    if (btn) {
-      btn.className = "just-parry-guide is-locked";
-      btn.innerHTML = `<span class="just-parry-btn-main">LOCKED</span><span class="just-parry-btn-sub">早押し！ カウンター被弾 ×2.0 警戒</span>`;
-    }
   }
   // "late"（遅押し）は見送り。着弾後220msのオーバーレイ吸収で誤爆も防ぐ。
 }
@@ -644,14 +624,6 @@ function runJustParryTelegraph(pending) {
         `<div class="just-parry-ring-target${heavyCls}"></div>` +
         `<div class="just-parry-ring-outer${heavyCls}" id="just-parry-ring-outer"></div>`;
       visual.appendChild(wrap);
-    }
-    const btn = document.getElementById("just-parry-btn");
-    if (btn) {
-      btn.disabled = false;
-      btn.className = `just-parry-guide is-active${pending.tier === "heavy" ? " is-heavy" : ""}`;
-      btn.innerHTML =
-        `<span class="just-parry-btn-main">PARRY！</span>` +
-        `<span class="just-parry-btn-sub">${pending.tier === "heavy" ? "大技の着弾に合わせろ！" : "リングが重なる瞬間にタップ！"}</span>`;
     }
 
     const animate = () => {
@@ -884,7 +856,14 @@ async function runBattleSequence(token, initialWaitMs, opts = {}) {
 
 
 
+let lastRenderedScreenTab = "";
 function render(flushVfx = true) {
+  // D-17：画面・タブが変わったら遅延VFXとカットインを取り消す。
+  const screenTab = `${app.screen}/${app.tab}`;
+  if (screenTab !== lastRenderedScreenTab) {
+    if (lastRenderedScreenTab) cancelBattleVfx();
+    lastRenderedScreenTab = screenTab;
+  }
   document.body.setAttribute("data-theme", app.theme);
   renderApp(root, app);
   syncBgm();
@@ -1168,8 +1147,16 @@ function handleAction(el) {
   }
   if (act === "toggle-mute") {
     const turnOn = !(app.sound.bgm || app.sound.se);
-    app.sound = setBgmEnabled(turnOn);
-    app.sound = setSeEnabled(turnOn);
+    if (!turnOn) {
+      // D-29：ミュート前のBGM/SE個別設定を覚えておく。
+      setPreMuteSettings(app.sound.bgm, app.sound.se);
+      app.sound = setBgmEnabled(false);
+      app.sound = setSeEnabled(false);
+    } else {
+      app.sound = setBgmEnabled(app.sound.preMuteBgm ?? true);
+      app.sound = setSeEnabled(app.sound.preMuteSe ?? true);
+      app.sound = setPreMuteSettings(null, null);
+    }
     if (app.tab === "settings" && app.screen === "play") render(false);
     else updateSoundToggleLabels();
     playSe("click");
@@ -1212,10 +1199,6 @@ function handleAction(el) {
     render(false);
     return;
   }
-  if (act === "battle-just-parry") {
-    // 入力判定は pointerdown / Space・Pキーで行う。click は誤爆防止のため無効。
-    return;
-  }
   if (act === "settings-rename") {
     const input = document.getElementById("settings-rename-input");
     renamePlayer(app.player, input ? input.value : app.settingsRenameDraft ?? app.player.name);
@@ -1228,8 +1211,13 @@ function handleAction(el) {
     // D-01：コピー時は必ず現在のプレイヤーから再生成する（古いコードを渡さない）。
     app.exportedCode = exportPlayerCode(app.player);
     const code = app.exportedCode;
+    const screenAtCopy = app.screen;
+    const tabAtCopy = app.tab;
     const done = (msg) => {
       app.saveCopyMsg = msg;
+      // D-28：完了コールバックが遅れて画面が変わっていたら全体再描画しない
+      // （戦闘演出中のVFX DOMを消さないため）。
+      if (app.screen !== screenAtCopy || app.tab !== tabAtCopy || app.battle) return;
       render(false);
       const ta = document.getElementById("settings-save-code");
       if (ta && msg.includes("手で")) {
@@ -1255,7 +1243,6 @@ function handleAction(el) {
     render(false);
     return;
   }
-  if (act === "set-forge-enhance-cat") { app.forgeEnhanceCat = el.dataset.cat; app.forgeEnhanceUid = null; render(false); return; }
   if (act === "set-forge-sort") { app.forgeSort = el.dataset.sort; render(false); return; }
   if (act === "goto-equip") { app.tab = "equip"; render(); return; }
   if (act === "goto-board") {
@@ -1315,13 +1302,6 @@ function handleAction(el) {
     return;
   }
 
-  if (act === "toggle-theme") {
-    app.theme = app.theme === "dark" ? "light" : "dark";
-    persistTheme(app.theme);
-    if (app.player) savePlayerSettings();
-    render(false);
-    return;
-  }
   if (act === "toggle-debug") {
     app.debugOpen = !app.debugOpen;
     render(false);
@@ -1425,6 +1405,8 @@ function handleAction(el) {
       return; // キャンセル時は探索をそのまま維持する
     }
     cancelBattleSequence();
+    // B-05：探索中断として確定させる（採取進捗の巻き戻し＋食事代返金）。
+    if (inExpedition) recoverInterruptedExpedition(app.player);
     persist(); // 現在のデータを即時保存してからホームへ（BGMはrender→syncBgmで街用へ）
     // D-06：タイトル戻りでUI状態を一括初期化し、別キャラへ持ち越さない。
     resetUiState();
@@ -1472,6 +1454,14 @@ function handleAction(el) {
     resetUiState();
     app.slotIdx = idx;
     app.player = slots[idx];
+    // B-05：探索中断ガードが残っていたら採取進捗を戻し食事代を返金する。
+    const recovered = recoverInterruptedExpedition(app.player);
+    if (recovered.recovered) {
+      app.itemMsg = recovered.mealRefundGold > 0
+        ? `探索が中断されていたため、採取の進捗を戻し食事代 ${recovered.mealRefundGold}G を返金した。`
+        : "探索が中断されていたため、採取の進捗を探索開始時点へ戻した。";
+      persist();
+    }
     // 旧セーブ補完：最終戦撃破済みダンジョンを clearedMaps へ登録する
     if (completeClearedMapsFromDefeated(app.player).length > 0) persist();
     app.screen = "play";
@@ -1895,13 +1885,6 @@ function handleAction(el) {
     render(false);
     return;
   }
-  if (act === "set-forge-slot") {
-    app.forgeSlotFilter = el.dataset.slot;
-    app.forgeSelectedId = null;
-    app.forgeEnhanceUid = null;
-    render(false);
-    return;
-  }
   if (act === "set-forge-weapon-type") {
     app.forgeWeaponTypeFilter = el.dataset.weaponType || "all";
     app.forgeSelectedId = null;
@@ -2080,6 +2063,10 @@ function handleAction(el) {
     }
     const res = sellConsumable(app.player, el.dataset.id, qty, app.data);
     app.itemMsg = res.ok ? `${res.item.name} ×${res.qty} を売却（+${res.gold}G）` : res.msg;
+    // D-25：所持0になった品の選択状態を残さない。
+    if (app.pouchSelectedId && (app.player.consumables[app.pouchSelectedId] || 0) <= 0) {
+      app.pouchSelectedId = null;
+    }
     persist();
     render(false);
     return;
@@ -2109,6 +2096,7 @@ function handleAction(el) {
   if (act === "pouch-clear") {
     // 全戻しでは目標構成を更新しない（直後の一括補充で元の構成へ復帰できる）
     clearPouch(app.player);
+    app.pouchSelectedId = null; // D-25：全戻し後は選択状態を片付ける
     app.itemMsg = "ポーチの中身をすべてボックスへ戻した（[一括補充]で元の構成に戻せる）";
     persist();
     render(false);
@@ -2137,7 +2125,7 @@ function handleAction(el) {
   }
 
   // --- 装備（全身5枠）／育成（直接振り） ---
-  if (act === "select-equip-slot" || act === "open-equip-slot") {
+  if (act === "open-equip-slot") {
     // スロットタップで該当部位だけの選択モーダルを開く（背面スクロールは保持）
     app.equipSelectedSlot = el.dataset.slot;
     app.equipSlotModal = el.dataset.slot;
@@ -2251,7 +2239,7 @@ function handleAction(el) {
     let res = sellEquipment(app.player, el.dataset.uid, app.data);
     if (res.needsConfirm) {
       const label = `${res.base?.name || res.inst.name}${res.enhanceLv > 0 ? ` +${res.enhanceLv}` : ""}`;
-      if (!confirm(`「${label}」は${res.enhanceLv >= 1 ? "強化済み" : "高Tier"}装備です。本当に売却しますか？`)) {
+      if (!confirm(`「${label}」は${res.enhanceLv >= 1 ? "強化済み" : "高Tier"}装備です。売却額は ${res.sellPrice}G で、強化に使ったゴールド・素材は売却額に反映されません。本当に売却しますか？`)) {
         clearGuardedAction(act, el);
         return;
       }
@@ -2347,9 +2335,25 @@ function handleAction(el) {
 // 予兆中は全画面タップオーバーレイ（システムボタン帯を除く）が受け付け、
 // 着弾後220msの吸収中もここでタップを止めて下のコマンドへ通さない。
 root.addEventListener("pointerdown", (e) => {
-  if (e.target.closest("#parry-tap-overlay, #just-parry-btn")) {
+  if (e.target.closest("#parry-tap-overlay")) {
     e.preventDefault();
     handleJustParryInput();
+  }
+});
+
+// D-19：クリック可能カード（role="button"）を Enter / Space でも操作できるようにする。
+// カード内のボタンにフォーカスがある場合は二重発火させない。
+root.addEventListener("keydown", (e) => {
+  if (e.key !== "Enter" && e.key !== " ") return;
+  const card = e.target.closest?.('[data-action][role="button"]');
+  if (!card || e.target !== card) return;
+  e.preventDefault();
+  try {
+    handleAction(card);
+  } catch (err) {
+    console.error(err);
+    app.itemMsg = "操作の処理でエラーが発生しました。画面を再表示します。";
+    try { render(false); } catch { /* noop */ }
   }
 });
 
@@ -2360,7 +2364,6 @@ root.addEventListener("click", (e) => {
   // 着弾直後220msはコマンド入力をロックし、遅押しの誤爆を防ぐ
   if (
     act.startsWith("battle-") &&
-    act !== "battle-just-parry" &&
     performance.now() < app.battleInputLockUntil
   ) {
     return;
@@ -2375,7 +2378,14 @@ root.addEventListener("click", (e) => {
   if (!act.startsWith("battle-") && act !== "toggle-bgm" && act !== "toggle-se" && act !== "toggle-mute" && !target.disabled) {
     playSe("click");
   }
-  handleAction(target);
+  // D-18：アクション境界で例外を捕捉し、画面が固まったままにならないようにする。
+  try {
+    handleAction(target);
+  } catch (err) {
+    console.error(err);
+    app.itemMsg = "操作の処理でエラーが発生しました。画面を再表示します。";
+    try { render(false); } catch { /* 再描画も失敗したらコンソールのみ */ }
+  }
 });
 
 // 図鑑検索（v1.0.25）：変換中は更新せず、確定後も結果リストだけを
@@ -2676,7 +2686,7 @@ async function init() {
       <div class="boot-screen">
         <div class="panel">
           <div class="panel-head c-danger">データ読み込みエラー</div>
-          <p>${err.message}</p>
+          <p>${String(err?.message ?? err).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</p>
           <p class="muted" style="font-size:12px;">
             JSONファイルを <code>fetch()</code> で読み込むES Modules構成のため、VS Code の Live Server、<code>python -m http.server 8000</code>、または GitHub Pages 経由で開いてください。
           </p>

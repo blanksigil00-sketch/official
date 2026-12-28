@@ -161,9 +161,9 @@ function renderCodexEnemies(app, seenSet, query) {
       const mat = data.byId.materials[d.itemId];
       return `${esc(mat?.name || d.itemId)} ${Math.round(d.baseRate * 100)}%`;
     }).join(" / ") || "なし";
-    const kind = e.asset?.startsWith("boss_") || e.id === "mob_leon" ? "章ボス" : e.isBoss ? "中ボス" : "通常";
+    const kind = e.isChapterBoss || e.id === "mob_leon" ? "章ボス" : e.isBoss ? "中ボス" : "通常"; // B-28：明示フラグ
     return `<div class="card v24-codex-card">
-      ${renderEnemyVisual(e, "vs-sm")}
+      ${renderEnemyVisual(e, "vs-sm", { lazy: true })}
       <div class="v24-codex-card-main">
         <div class="v24-codex-name">${esc(e.name)} <span class="tag">${kind}</span> <span class="num muted">Lv.${e.lv}</span></div>
         <div class="muted v24-codex-detail">${esc(e.tag)}</div>
@@ -182,7 +182,7 @@ function renderCodexEnemies(app, seenSet, query) {
   return Array.from({ length: 10 }, (_, i) => i + 1).map((chapter) => {
     const list = data.enemies.filter((e) => chapterOf[e.id] === chapter);
     const got = list.filter((e) => seenSet.has(e.id)).length;
-    return `<details class="v24-codex-chapter"><summary class="v24-codex-chapter-summary">第${chapter}章：${esc(CHAPTER_NAMES[chapter] || "")}（${got}/${list.length}体）</summary>${list.map(rowOf).join("")}</details>`;
+    return `<details class="v24-codex-chapter" data-details-key="codex-enemies-${chapter}"><summary class="v24-codex-chapter-summary">第${chapter}章：${esc(CHAPTER_NAMES[chapter] || "")}（${got}/${list.length}体）</summary>${list.map(rowOf).join("")}</details>`;
   }).join("");
 }
 

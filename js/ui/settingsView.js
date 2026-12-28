@@ -28,7 +28,7 @@ function renderStoryReplay(app) {
         .join("");
       const readCount = data.scenarios.filter((sc) => (sc.chapter || 1) === chapter && readSet.has(sc.id)).length;
       const total = data.scenarios.filter((sc) => (sc.chapter || 1) === chapter).length;
-      return `<details ${readCount > 0 ? "open" : ""}><summary style="font-weight:700; cursor:pointer; padding:6px 2px;">第${chapter}章：${esc(CHAPTER_NAMES[chapter] || "")}（${readCount}/${total}）</summary>${rows}</details>`;
+      return `<details data-details-key="story-${chapter}" ${readCount > 0 ? "open" : ""}><summary style="font-weight:700; cursor:pointer; padding:6px 2px;">第${chapter}章：${esc(CHAPTER_NAMES[chapter] || "")}（${readCount}/${total}）</summary>${rows}</details>`;
     })
     .join("");
   return `

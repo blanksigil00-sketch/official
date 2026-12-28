@@ -5,6 +5,16 @@
 
 let cutinQueue = [];
 let cutinRunning = false;
+// D-17：世代管理。画面遷移で cancelBattleVfx を呼ぶと、遅延中のポップアップ・
+// カットインが遷移先の画面へ出ない。
+let vfxGeneration = 0;
+export function cancelBattleVfx() {
+  vfxGeneration += 1;
+  cutinQueue = [];
+  cutinRunning = false;
+  const layer = typeof document !== "undefined" ? document.getElementById("cutin-layer") : null;
+  if (layer) layer.innerHTML = "";
+}
 
 // 戦闘速度（1x/2x/3x）に合わせた演出時間の倍率。main.js が設定する。
 // CSSアニメーション側は --vfx-speed 変数で同じ倍率を共有する。
@@ -56,9 +66,14 @@ export function triggerPanelHit(target, flash = "white") {
 }
 
 export function triggerDamagePopup(target, text, label = "", style = "normal", delayMs = 0) {
+  const gen = vfxGeneration;
   setTimeout(() => {
+    if (gen !== vfxGeneration) return; // D-17：遷移後の遅延表示を捨てる
     const host = document.getElementById(target === "enemy" ? "battle-enemy-panel" : "battle-player-panel");
     if (!host) return;
+    // D-17：ポップアップ数の上限（多段・連打でDOMが膨らまないように）。
+    const existing = host.querySelectorAll(".dmg-popup");
+    if (existing.length >= 24) existing[0].remove();
     const pop = document.createElement("div");
     pop.className = `dmg-popup num is-${style}`;
     const jitterX = Math.round((Math.random() - 0.5) * 44);
@@ -111,7 +126,9 @@ const EFFECT_SVGS = {
 export function triggerStageEffect(kind, delayMs = 0) {
   const svg = EFFECT_SVGS[kind];
   if (!svg) return;
+  const gen = vfxGeneration;
   setTimeout(() => {
+    if (gen !== vfxGeneration) return; // D-17：遷移後の遅延表示を捨てる
     const host =
       document.querySelector("#battle-enemy-panel .stage-center-visual") ||
       document.getElementById("battle-enemy-panel");
@@ -189,7 +206,9 @@ function runNextCutin() {
 }
 
 export function triggerForgeStrikeAnimation() {
-  const bench = document.getElementById("forge-preview-bench");
+  // D-08：鍛造（forge-preview-bench）と強化（forge-enhance-bench）の両方で発火させる。
+  const bench = document.getElementById("forge-preview-bench")
+    || document.getElementById("forge-enhance-bench");
   if (!bench) return;
   bench.classList.remove("anim-forge-strike");
   void bench.offsetWidth;

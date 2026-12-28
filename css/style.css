@@ -46,9 +46,7 @@
   --font-mono: ui-monospace, "Cascadia Mono", "Consolas", monospace;
 }
 
-/* Scene-Specific Color Themes */
-body[data-scene="title"],
-body[data-scene="base"] {
+body[data-scene="title"], body[data-scene="base"] {
   --bg-top: #0b1430;
   --bg-mid: #131d3b;
   --bg-bot: #070b18;
@@ -60,8 +58,7 @@ body[data-scene="base"] {
   --inv-ink: #0f172a;
 }
 
-body[data-scene="hunt"],
-body[data-scene="training"] {
+body[data-scene="hunt"], body[data-scene="training"] {
   --bg-top: #2b1312;
   --bg-mid: #1a1a28;
   --bg-bot: #0d1018;
@@ -207,11 +204,9 @@ html, body {
 .c-warn { color: var(--c-warn); }
 .c-danger { color: var(--c-danger); }
 .c-shield { color: var(--c-shield); }
-.c-bonus { color: var(--c-bonus); }
 
 .boot-screen { max-width: 560px; margin: 40px auto; padding: 16px; }
 
-/* App Shell & Navigation */
 .app-shell {
   display: grid;
   grid-template-rows: var(--header-h) 1fr;
@@ -312,7 +307,6 @@ body[data-theme="light"] .nav-bar { background: rgba(255, 255, 255, 0.96); }
   color: #ffffff;
 }
 
-/* Panels, Cards, Visual Slots */
 .panel {
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-panel);
@@ -368,12 +362,10 @@ body[data-theme="light"] .nav-bar { background: rgba(255, 255, 255, 0.96); }
   overflow: hidden;
 }
 .visual-slot svg { width: 100%; height: 100%; display: block; }
-.vs-xs { width: 22px; height: 22px; padding: 1px; border: 0; background: transparent; }
 .vs-icon { width: 32px; height: 32px; padding: 2px; border-color: rgba(255,255,255,0.16); background: rgba(10,15,28,0.75); }
 .vs-sm { width: 42px; height: 42px; padding: 3px; }
 .vs-md { width: 72px; height: 54px; padding: 3px; }
 .vs-lg { width: 82px; height: 82px; padding: 4px; border-color: var(--accent); box-shadow: 0 0 18px var(--accent-glow); }
-.vs-forge { width: 108px; height: 66px; padding: 2px; border-color: var(--c-forge); box-shadow: 0 0 16px rgba(249, 115, 22, 0.45); }
 .vs-enemy-stage {
   width: 132px;
   height: 98px;
@@ -382,16 +374,7 @@ body[data-theme="light"] .nav-bar { background: rgba(255, 255, 255, 0.96); }
   background: transparent;
   filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.65));
 }
-.vs-paperdoll {
-  width: 146px;
-  height: 234px;
-  padding: 4px;
-  border: 1px solid rgba(56, 189, 248, 0.45);
-  background: radial-gradient(circle at 50% 45%, rgba(56, 189, 248, 0.16) 0%, rgba(15, 23, 42, 0.85) 75%);
-  box-shadow: 0 0 22px rgba(56, 189, 248, 0.18), inset 0 0 16px rgba(56, 189, 248, 0.12);
-}
 
-/* Buttons, Segments, Inputs, Tags */
 .btn {
   min-height: 36px;
   padding: 6px 12px;
@@ -491,13 +474,12 @@ body[data-theme="light"] .input, body[data-theme="light"] .textarea { background
 body[data-theme="light"] .tag { background: #e2e8f0; }
 .tag.is-strong { border-color: var(--accent); color: var(--ink); }
 .tag.is-danger { border-color: #f87171; color: #fca5a5; background: rgba(127, 29, 29, 0.55); }
-.tag.is-warn   { border-color: #fbbf24; color: #fde68a; background: rgba(120, 53, 15, 0.50); }
-.tag.is-hp     { border-color: #4ade80; color: #bbf7d0; background: rgba(20, 83, 45, 0.55); }
-.tag.is-mp     { border-color: #60a5fa; color: #bfdbfe; background: rgba(30, 58, 138, 0.55); }
+.tag.is-warn { border-color: #fbbf24; color: #fde68a; background: rgba(120, 53, 15, 0.50); }
+.tag.is-hp { border-color: #4ade80; color: #bbf7d0; background: rgba(20, 83, 45, 0.55); }
+.tag.is-mp { border-color: #60a5fa; color: #bfdbfe; background: rgba(30, 58, 138, 0.55); }
 .tag.is-shield { border-color: #38bdf8; color: #bae6fd; background: rgba(12, 74, 110, 0.60); }
-.tag.is-forge  { border-color: #fb923c; color: #fed7aa; background: rgba(154, 52, 18, 0.65); }
+.tag.is-forge { border-color: #fb923c; color: #fed7aa; background: rgba(154, 52, 18, 0.65); }
 
-/* Rarity Styling & Random Drop Gold Glow */
 .rarity-common { border-color: rgba(226, 232, 240, 0.28); }
 .rarity-rare {
   border-color: rgba(56, 189, 248, 0.68) !important;
@@ -513,8 +495,8 @@ body[data-theme="light"] .tag { background: #e2e8f0; }
 }
 
 .rarity-text-common { color: var(--r-common); }
-.rarity-text-rare   { color: var(--r-rare); }
-.rarity-text-epic   { color: var(--r-epic); }
+.rarity-text-rare { color: var(--r-rare); }
+.rarity-text-epic { color: var(--r-epic); }
 .equip-name-drop {
   color: var(--r-drop);
   text-shadow: 0 0 10px rgba(251, 191, 36, 0.55);
@@ -531,10 +513,9 @@ body[data-theme="light"] .tag { background: #e2e8f0; }
   margin-right: 4px;
 }
 .rarity-tag-common { border-color: #94a3b8; color: #e2e8f0; }
-.rarity-tag-rare   { border-color: #38bdf8; color: #7dd3fc; background: rgba(12, 74, 110, 0.55); }
-.rarity-tag-epic   { border-color: #c084fc; color: #e9d5ff; background: rgba(88, 28, 135, 0.55); }
+.rarity-tag-rare { border-color: #38bdf8; color: #7dd3fc; background: rgba(12, 74, 110, 0.55); }
+.rarity-tag-epic { border-color: #c084fc; color: #e9d5ff; background: rgba(88, 28, 135, 0.55); }
 
-/* Rich Gradient Gauges */
 .bar-track {
   width: 100%;
   height: 10px;
@@ -566,7 +547,6 @@ body[data-theme="light"] .tag { background: #e2e8f0; }
   box-shadow: 0 0 8px rgba(192, 132, 252, 0.45);
 }
 
-/* Title Screen */
 .title-shell { max-width: 1000px; margin: 0 auto; padding: 20px 12px 36px; }
 .title-hero {
   background: linear-gradient(135deg, rgba(15, 28, 62, 0.94) 0%, rgba(19, 26, 48, 0.94) 65%, rgba(36, 24, 18, 0.92) 100%);
@@ -593,32 +573,12 @@ body[data-theme="light"] .title-main { color: #0f172a; background: none; }
 }
 body[data-theme="light"] .title-catch { color: #334155; }
 
-/* Expedition Step Bar & Battle Stage */
 .exp-topbar {
   padding: 10px 12px;
   background: linear-gradient(90deg, rgba(40, 20, 18, 0.92) 0%, rgba(22, 28, 44, 0.92) 100%);
 }
 .exp-steps-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
 .step-track { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
-.step-node {
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: rgba(10, 14, 24, 0.72);
-  padding: 3px 8px;
-  font-size: 11px;
-  display: flex;
-  gap: 5px;
-  align-items: center;
-}
-.step-node.is-done { border-color: #4ade80; color: #86efac; background: rgba(20, 83, 45, 0.45); }
-.step-node.is-current {
-  border-color: #fb923c;
-  background: linear-gradient(135deg, #f97316, #dc2626);
-  color: #ffffff;
-  font-weight: 800;
-  box-shadow: 0 0 12px rgba(249, 115, 22, 0.45);
-}
-.step-arrow { color: var(--ink-muted); font-size: 12px; }
 .exp-status-row {
   display: flex;
   justify-content: space-between;
@@ -636,17 +596,6 @@ body[data-theme="light"] .title-catch { color: #334155; }
   font-size: 12px;
   font-weight: 700;
 }
-.pouch-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px 8px;
-  border-radius: 6px;
-  border: 1px solid rgba(45, 212, 191, 0.55);
-  background: rgba(15, 45, 52, 0.7);
-  font-size: 12px;
-  font-weight: 700;
-}
 
 .battle-stage {
   background:
@@ -661,14 +610,13 @@ body[data-theme="light"] .title-catch { color: #334155; }
     linear-gradient(180deg, #450a0a 0%, #1c1917 55%, #090d16 100%) !important;
   border-color: rgba(248, 113, 113, 0.78) !important;
 }
-.stage-top-meta { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 13px; }
 .stage-center-visual { display: flex; justify-content: center; align-items: center; padding: 8px 0 4px; min-height: 108px; }
 
 .timeline-strip { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 5px; margin-bottom: 10px; }
 .tl-cell { border: 1px solid var(--line); border-radius: 6px; background: rgba(15, 23, 42, 0.75); padding: 5px 2px; text-align: center; font-size: 11px; font-weight: 800; }
 .tl-cell.is-player { border-color: rgba(56, 189, 248, 0.65); color: #bae6fd; }
-.tl-cell.is-enemy  { border-color: rgba(248, 113, 113, 0.65); color: #fecaca; }
-.tl-cell.is-first  {
+.tl-cell.is-enemy { border-color: rgba(248, 113, 113, 0.65); color: #fecaca; }
+.tl-cell.is-first {
   background: linear-gradient(135deg, #fbbf24 0%, #f97316 100%);
   color: #0f172a;
   border-color: #fef08a;
@@ -702,58 +650,27 @@ body[data-theme="light"] .title-catch { color: #334155; }
 .armor-pip { width: 18px; height: 9px; border-radius: 3px; border: 1px solid #7dd3fc; display: inline-block; }
 .armor-pip.is-on { background: linear-gradient(90deg, #0284c7, #38bdf8, #bae6fd); box-shadow: 0 0 8px rgba(56, 189, 248, 0.75); }
 .armor-pip.is-off { background: rgba(15, 23, 42, 0.5); opacity: 0.35; }
-
-.intent-box {
-  border-radius: 6px;
-  border: 1px solid rgba(251, 191, 36, 0.65);
-  background: rgba(15, 23, 42, 0.78);
-  padding: 7px 10px;
-  margin-top: 8px;
-  font-size: 13px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.intent-box.is-heavy {
-  border-color: #f87171;
-  background: linear-gradient(90deg, rgba(127, 29, 29, 0.62) 0%, rgba(30, 15, 20, 0.85) 100%);
-  box-shadow: 0 0 12px rgba(239, 68, 68, 0.25);
-}
-
-.bonus-callout {
-  border-color: #fbbf24 !important;
-  background: linear-gradient(90deg, rgba(180, 83, 9, 0.35) 0%, rgba(30, 24, 15, 0.88) 100%) !important;
-  margin-bottom: 8px;
-  padding: 6px 10px;
-  font-size: 12px;
-}
-
-/* Role-Colored Combat Skill Buttons */
-.cmd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
 .cmd-btn { min-height: 54px; padding: 7px 10px; text-align: left; display: flex; flex-direction: column; justify-content: space-between; border-left-width: 4px; }
 .cmd-sub { font-size: 11px; font-weight: 400; color: var(--ink-muted); }
 
-.cmd-btn.role-phys    { border-left-color: #f97316; background: linear-gradient(90deg, rgba(249, 115, 22, 0.20) 0%, rgba(30, 34, 48, 0.94) 60%); }
-.cmd-btn.role-magic   { border-left-color: #3b82f6; background: linear-gradient(90deg, rgba(59, 130, 246, 0.22) 0%, rgba(24, 34, 58, 0.94) 60%); }
-.cmd-btn.role-guard   { border-left-color: #06b6d4; background: linear-gradient(90deg, rgba(6, 182, 212, 0.22) 0%, rgba(20, 38, 48, 0.94) 60%); }
-.cmd-btn.role-heal    { border-left-color: #22c55e; background: linear-gradient(90deg, rgba(34, 197, 94, 0.22) 0%, rgba(20, 42, 34, 0.94) 60%); }
-.cmd-btn.role-debuff  { border-left-color: #a855f7; background: linear-gradient(90deg, rgba(168, 85, 247, 0.22) 0%, rgba(36, 24, 54, 0.94) 60%); }
+.cmd-btn.role-phys { border-left-color: #f97316; background: linear-gradient(90deg, rgba(249, 115, 22, 0.20) 0%, rgba(30, 34, 48, 0.94) 60%); }
+.cmd-btn.role-magic { border-left-color: #3b82f6; background: linear-gradient(90deg, rgba(59, 130, 246, 0.22) 0%, rgba(24, 34, 58, 0.94) 60%); }
+.cmd-btn.role-guard { border-left-color: #06b6d4; background: linear-gradient(90deg, rgba(6, 182, 212, 0.22) 0%, rgba(20, 38, 48, 0.94) 60%); }
+.cmd-btn.role-heal { border-left-color: #22c55e; background: linear-gradient(90deg, rgba(34, 197, 94, 0.22) 0%, rgba(20, 42, 34, 0.94) 60%); }
+.cmd-btn.role-debuff { border-left-color: #a855f7; background: linear-gradient(90deg, rgba(168, 85, 247, 0.22) 0%, rgba(36, 24, 54, 0.94) 60%); }
 .cmd-btn.role-crimson { border-left-color: #ef4444; background: linear-gradient(90deg, rgba(239, 68, 68, 0.26) 0%, rgba(48, 20, 26, 0.94) 60%); }
 
 .battle-log { height: 190px; overflow-y: auto; border-radius: 6px; border: 1px solid var(--line); background: rgba(8, 11, 20, 0.85); padding: 8px 10px; font-size: 12px; }
 body[data-theme="light"] .battle-log { background: #f8fafc; }
 .log-line { margin-bottom: 4px; border-bottom: 1px dotted rgba(148, 163, 184, 0.16); padding-bottom: 3px; }
 .log-line.tone-highlight { color: #fde047; font-weight: 700; }
-.log-line.tone-danger    { color: #fca5a5; font-weight: 700; }
-.log-line.tone-good      { color: #86efac; }
-.log-line.tone-warn      { color: #fdba74; }
-.log-line.tone-sys       { color: #7dd3fc; font-weight: 700; }
-.log-line.tone-voice     { color: #ffffff; background: rgba(153, 27, 27, 0.35); border-left: 3px solid #f87171; padding: 3px 7px; border-radius: 4px; font-weight: 700; }
-.log-line.tone-muted     { color: var(--ink-muted); }
+.log-line.tone-danger { color: #fca5a5; font-weight: 700; }
+.log-line.tone-good { color: #86efac; }
+.log-line.tone-warn { color: #fdba74; }
+.log-line.tone-sys { color: #7dd3fc; font-weight: 700; }
+.log-line.tone-voice { color: #ffffff; background: rgba(153, 27, 27, 0.35); border-left: 3px solid #f87171; padding: 3px 7px; border-radius: 4px; font-weight: 700; }
+.log-line.tone-muted { color: var(--ink-muted); }
 
-/* Baldo's Forge */
 .forge-banner {
   display: flex;
   align-items: center;
@@ -774,7 +691,6 @@ body[data-theme="light"] .battle-log { background: #f8fafc; }
 .forge-recipe-card:hover { transform: translateY(-1px); }
 .forge-recipe-list { max-height: 470px; overflow-y: auto; padding-right: 2px; }
 
-/* Guild Notice Board */
 .notice-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
 .notice-card {
   border-radius: 8px;
@@ -791,7 +707,7 @@ body[data-theme="light"] .notice-card { background: linear-gradient(180deg, #fef
 .notice-card.rank-2 { border-top-color: #c084fc; }
 .notice-card.rank-3 { border-top-color: #ef4444; box-shadow: 0 4px 16px rgba(239, 68, 68, 0.20); }
 .notice-card.is-active { border-color: #38bdf8; }
-.notice-card.is-ready  { border-color: #4ade80; box-shadow: 0 0 14px rgba(74, 222, 128, 0.25); }
+.notice-card.is-ready { border-color: #4ade80; box-shadow: 0 0 14px rgba(74, 222, 128, 0.25); }
 
 .notice-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
 .rank-stamp { padding: 2px 8px; border-radius: 5px; font-size: 11px; font-weight: 900; letter-spacing: 0.05em; }
@@ -803,50 +719,27 @@ body[data-theme="light"] .notice-title { color: #1c1917; }
 .notice-desc { font-size: 12px; margin: 5px 0 9px; flex: 1; color: #cbd5e1; }
 body[data-theme="light"] .notice-desc { color: #475569; }
 
-/* Shop & Pouch */
-.pouch-list { display: flex; flex-direction: column; gap: 7px; }
-.pouch-slot { border-radius: 8px; border: 1px solid rgba(45, 212, 191, 0.50); background: linear-gradient(90deg, rgba(15, 58, 64, 0.72) 0%, rgba(16, 34, 42, 0.90) 100%); padding: 8px 10px; }
-.pouch-slot.is-empty { border-style: dashed; border-color: var(--line); background: rgba(10, 22, 28, 0.45); opacity: 0.72; }
-.pouch-empty-num { width: 32px; height: 32px; border-radius: 6px; border: 1px dashed var(--line); display: inline-flex; align-items: center; justify-content: center; color: var(--ink-muted); }
-
-/* Paperdoll 5-Slot UI */
-.paperdoll-grid { display: grid; grid-template-columns: 1fr; gap: 10px; align-items: center; }
-.pd-col { display: flex; flex-direction: column; gap: 8px; }
-.pd-center { display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.pd-slot { border-radius: 8px; border: 1px solid var(--line); background: var(--card-bg); padding: 8px 10px; cursor: pointer; min-height: 74px; box-shadow: var(--shadow-card); transition: all 0.14s ease; }
-.pd-slot:hover { transform: translateY(-1px); border-color: var(--accent); }
-.pd-slot.is-empty { border-style: dashed; opacity: 0.78; }
-.pd-slot.is-active { border-width: 2px; border-color: #38bdf8 !important; box-shadow: 0 0 16px rgba(56, 189, 248, 0.32); opacity: 1; }
-.pd-slot-head { display: flex; justify-content: space-between; align-items: center; font-size: 11px; margin-bottom: 4px; }
-.pd-slot-name { font-weight: 800; font-size: 12px; margin-bottom: 4px; }
-.pd-slot-badges { display: flex; flex-wrap: wrap; gap: 2px; }
-
-/* Skill Lines */
 .node-row { display: grid; grid-template-columns: 44px 56px 1fr; gap: 6px; padding: 6px 8px; margin-bottom: 4px; border-radius: 6px; border: 1px solid transparent; font-size: 12px; align-items: center; }
 .node-row.is-unlocked { background: linear-gradient(90deg, rgba(168, 85, 247, 0.22) 0%, rgba(56, 189, 248, 0.14) 100%); border-color: rgba(192, 132, 252, 0.62); box-shadow: 0 0 10px rgba(168, 85, 247, 0.18); }
 .node-row.is-locked { background: rgba(10, 12, 22, 0.45); border-color: rgba(148, 163, 184, 0.12); opacity: 0.48; }
 
-/* Tables & Grids */
 .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
 .data-table th, .data-table td { border-bottom: 1px solid var(--line); padding: 6px 5px; text-align: left; }
 .data-table th { color: var(--ink-muted); font-size: 12px; }
 .grid-2 { display: grid; grid-template-columns: 1fr; gap: 10px; }
 .grid-3 { display: grid; grid-template-columns: 1fr; gap: 10px; }
-/* キャラメイク主職8種: スマホ2×4 / PC4×2（横溢れ防止） */
 .job-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .job-grid > .card { min-width: 0; overflow-wrap: anywhere; }
 
 .branch-scavenge { border-top: 3px solid #fbbf24; }
-.branch-camp     { border-top: 3px solid #4ade80; }
-.branch-retreat  { border-top: 3px solid #38bdf8; }
+.branch-camp { border-top: 3px solid #4ade80; }
+.branch-retreat { border-top: 3px solid #38bdf8; }
 
-/* Scenario Overlay */
 .scenario-overlay { position: fixed; inset: 0; z-index: 100; background: rgba(4, 7, 16, 0.86); backdrop-filter: blur(4px); display: flex; align-items: flex-end; justify-content: center; padding: 16px; }
 .scenario-box { width: 100%; max-width: 740px; border-radius: 10px; border: 2px solid var(--accent-2); background: linear-gradient(180deg, rgba(18, 25, 44, 0.98) 0%, rgba(11, 15, 28, 0.98) 100%); padding: 16px; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65); }
 .scenario-speaker { display: inline-block; border-radius: 6px; background: var(--inv-bg); color: var(--inv-ink); padding: 3px 12px; font-weight: 800; margin-bottom: 10px; }
 .scenario-text { min-height: 76px; font-size: 15px; line-height: 1.7; margin: 0 0 14px; }
 
-/* Lightweight CSS Animations */
 .vfx-host { position: relative; overflow: visible; }
 .dmg-popup {
   position: absolute;
@@ -867,12 +760,12 @@ body[data-theme="light"] .notice-desc { color: #475569; }
   animation: dmgPopRise calc(0.68s * var(--vfx-speed, 1)) ease-out forwards;
 }
 .dmg-popup .dmg-label { display: block; font-size: 10px; letter-spacing: 0.06em; line-height: 1.1; }
-.dmg-popup.is-crit   { font-size: 26px; color: #fde047; border-color: #fbbf24; box-shadow: 0 0 16px rgba(251, 191, 36, 0.65); }
+.dmg-popup.is-crit { font-size: 26px; color: #fde047; border-color: #fbbf24; box-shadow: 0 0 16px rgba(251, 191, 36, 0.65); }
 .dmg-popup.is-danger { font-size: 22px; color: #fca5a5; border-color: #ef4444; box-shadow: 0 0 14px rgba(239, 68, 68, 0.55); }
 .dmg-popup.is-counter { font-size: 30px; font-weight: 900; color: #ff2222; border-color: #ff2222; background: rgba(69, 10, 10, 0.92); box-shadow: 0 0 22px rgba(255, 34, 34, 0.8); letter-spacing: 0.02em; }
 .dmg-popup.is-heal, .dmg-popup.is-good { color: #86efac; border-color: #22c55e; }
 .dmg-popup.is-shield { color: #7dd3fc; border-color: #38bdf8; }
-.dmg-popup.is-miss   { font-size: 15px; color: #94a3b8; border-color: #64748b; }
+.dmg-popup.is-miss { font-size: 15px; color: #94a3b8; border-color: #64748b; }
 
 @keyframes dmgPopRise {
   0%   { opacity: 0; transform: translate(-50%, 8px) scale(0.88); }
@@ -882,8 +775,8 @@ body[data-theme="light"] .notice-desc { color: #475569; }
 
 .anim-hit-shake { animation: sharpHitShake calc(0.16s * var(--vfx-speed, 1)) linear; }
 .anim-flash-white { border-color: #ffffff !important; box-shadow: 0 0 24px rgba(255, 255, 255, 0.55) !important; }
-.anim-flash-red   { border-color: #ef4444 !important; box-shadow: 0 0 26px rgba(239, 68, 68, 0.65) !important; }
-.anim-flash-cyan  { border-color: #38bdf8 !important; box-shadow: 0 0 26px rgba(56, 189, 248, 0.65) !important; }
+.anim-flash-red { border-color: #ef4444 !important; box-shadow: 0 0 26px rgba(239, 68, 68, 0.65) !important; }
+.anim-flash-cyan { border-color: #38bdf8 !important; box-shadow: 0 0 26px rgba(56, 189, 248, 0.65) !important; }
 
 @keyframes sharpHitShake {
   0%   { transform: translateX(0); }
@@ -920,7 +813,7 @@ body[data-theme="light"] .notice-desc { color: #475569; }
 }
 .cutin-banner.is-out { animation: cutinSlideOut 0.16s ease-in forwards; }
 .cutin-banner.is-danger { border-color: #ef4444; box-shadow: 0 8px 26px rgba(239, 68, 68, 0.42); }
-.cutin-banner.is-break  { border-color: #fbbf24; box-shadow: 0 8px 26px rgba(251, 191, 36, 0.42); }
+.cutin-banner.is-break { border-color: #fbbf24; box-shadow: 0 8px 26px rgba(251, 191, 36, 0.42); }
 .cutin-banner.is-shield { border-color: #38bdf8; box-shadow: 0 8px 26px rgba(56, 189, 248, 0.42); }
 .cutin-speaker { font-size: 11px; font-weight: 900; padding: 2px 8px; border-radius: 5px; background: var(--inv-bg); color: var(--inv-ink); white-space: nowrap; }
 .cutin-banner.is-danger .cutin-speaker { background: #ef4444; color: #ffffff; }
@@ -960,13 +853,9 @@ body[data-theme="light"] .notice-desc { color: #475569; }
   .grid-3 { grid-template-columns: repeat(3, 1fr); }
   .job-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .notice-grid { grid-template-columns: repeat(3, 1fr); }
-  .paperdoll-grid { grid-template-columns: 1fr 154px 1fr; }
   .scenario-overlay { align-items: center; }
 }
 
-/* ============================================================================
-   完全1画面RPG化（スクロール厳禁）・戦闘演出・モーダル
-   ============================================================================ */
 :root { --header-h: 46px; --nav-h: 52px; }
 
 html, body { height: 100dvh; overflow: hidden; }
@@ -992,16 +881,13 @@ html, body { height: 100dvh; overflow: hidden; }
   gap: 8px;
   margin-inline: auto;
 }
-.main-workspace.is-battle,
-.main-workspace.is-expedition {
+.main-workspace.is-battle, .main-workspace.is-expedition {
   overflow: hidden;
   padding: 6px;
   display: block;
   max-width: 1400px;
 }
 
-/* 他画面（探索選択・街・編成・スキル）のコンパクト化：ページ自体はスクロールせず
-   main-workspace 内だけがスクロールする */
 .panel { padding: 10px; }
 .panel-head { padding-bottom: 5px; margin-bottom: 7px; }
 .card { padding: 8px 10px; margin-bottom: 6px; }
@@ -1014,10 +900,8 @@ html, body { height: 100dvh; overflow: hidden; }
 .exp-main-panel { flex: 1; min-height: 0; overflow-y: auto; }
 .exp-steps-row { margin-bottom: 4px; flex-wrap: nowrap; overflow: hidden; }
 .step-track { flex-wrap: nowrap; overflow: hidden; }
-.step-node { padding: 2px 6px; white-space: nowrap; }
 .exp-map-name { white-space: nowrap; }
 
-/* --- 戦闘画面 3段構成 --- */
 .battle-screen {
   height: 100%;
   min-height: 0;
@@ -1027,7 +911,6 @@ html, body { height: 100dvh; overflow: hidden; }
   overflow: hidden;
 }
 
-/* 上段：探索ステップ＋未確定戦利品＋CTBタイムライン（約68px） */
 .battle-topbar {
   flex: none;
   height: 68px;
@@ -1048,7 +931,6 @@ html, body { height: 100dvh; overflow: hidden; }
 .battle-topbar .tl-cell { padding: 3px 1px; font-size: 11px; line-height: 1.25; }
 .battle-topbar .tl-bonus { display: block; font-size: 9px; margin-top: 0; line-height: 1.1; }
 
-/* 中段：ワイドバトルステージ（可変 1fr） */
 .battle-screen .battle-stage {
   flex: 1;
   min-height: 0;
@@ -1073,9 +955,6 @@ html, body { height: 100dvh; overflow: hidden; }
   80% { transform: translate(4px, 1px); }
   100% { transform: translate(0, 0); }
 }
-
-.stage-tools { position: absolute; top: 8px; right: 8px; z-index: 6; display: flex; gap: 6px; }
-.stage-tool-btn { background: rgba(8, 12, 22, 0.85); }
 
 .enemy-hud { position: relative; z-index: 3; width: min(470px, 68%); }
 .enemy-hud-name { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 15px; }
@@ -1165,8 +1044,6 @@ html, body { height: 100dvh; overflow: hidden; }
   text-overflow: ellipsis;
 }
 
-/* ジャストパリィ（PS防御）：収束リング＋幅広PARRYボタン。
-   どちらも absolute オーバーレイでレイアウトを一切動かさない。 */
 .just-parry-ring-wrap {
   position: absolute;
   inset: 0;
@@ -1176,8 +1053,7 @@ html, body { height: 100dvh; overflow: hidden; }
   justify-content: center;
   pointer-events: none;
 }
-.just-parry-ring-target,
-.just-parry-ring-outer {
+.just-parry-ring-target, .just-parry-ring-outer {
   position: absolute;
   width: 118px;
   height: 118px;
@@ -1201,76 +1077,14 @@ html, body { height: 100dvh; overflow: hidden; }
   border-color: rgba(248, 113, 113, 0.98);
   box-shadow: 0 0 16px rgba(239, 68, 68, 0.75);
 }
-.just-parry-btn {
-  position: absolute;
-  left: 8px;
-  bottom: 48px;
-  z-index: 8;
-  /* 待機中は左下に控えめに置き、右下の次手予兆バッジと重ねない。
-     予兆中（is-active / is-locked）だけ幅広に展開して押しやすくする。 */
-  width: min(400px, 54%);
-  transition: width 0.12s ease-out;
-  min-height: 44px;
-  padding: 5px 14px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  border: 2px solid rgba(103, 232, 249, 0.55);
-  border-radius: 6px;
-  background: rgba(8, 18, 28, 0.88);
-  color: #cffafe;
-  font: inherit;
-  cursor: pointer;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-  user-select: none;
-}
-.just-parry-btn-main { font-size: 16px; font-weight: 900; letter-spacing: 0.08em; white-space: nowrap; }
-.just-parry-btn-sub { font-size: 11px; opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.just-parry-btn.is-idle { opacity: 0.72; }
-.just-parry-btn.is-active,
-.just-parry-btn.is-locked { width: min(560px, 92%); }
-.just-parry-btn.is-active {
-  border-color: #67e8f9;
-  background: linear-gradient(90deg, rgba(8, 74, 110, 0.95), rgba(12, 30, 48, 0.95));
-  box-shadow: 0 0 18px rgba(103, 232, 249, 0.65);
-  animation: justParryPulse 0.32s ease-in-out infinite alternate;
-}
-.just-parry-btn.is-active.is-heavy {
-  border-color: #fbbf24;
-  background: linear-gradient(90deg, rgba(127, 29, 29, 0.95), rgba(48, 16, 12, 0.95));
-  box-shadow: 0 0 20px rgba(239, 68, 68, 0.7);
-  color: #fef3c7;
-}
 @keyframes justParryPulse {
   from { filter: brightness(1); }
   to { filter: brightness(1.35); }
 }
-.just-parry-btn.is-locked {
-  border-color: #ef4444;
-  background: rgba(69, 10, 10, 0.92);
-  color: #fecaca;
-  cursor: not-allowed;
-}
-.just-parry-btn.is-disabled {
-  border-color: rgba(148, 163, 184, 0.4);
-  background: rgba(15, 23, 42, 0.75);
-  color: #94a3b8;
-  cursor: not-allowed;
-  opacity: 0.75;
-}
 @media (max-width: 560px) {
-  .just-parry-btn { bottom: 44px; width: min(400px, 56%); min-height: 48px; }
-  .just-parry-btn.is-active, .just-parry-btn.is-locked { width: 94%; min-height: 54px; }
-  .just-parry-btn-main { font-size: 15px; }
-  .just-parry-btn-sub { display: none; }
-  .just-parry-btn.is-active .just-parry-btn-sub,
-  .just-parry-btn.is-locked .just-parry-btn-sub { display: inline; }
   .just-parry-ring-target, .just-parry-ring-outer { width: 96px; height: 96px; }
 }
 
-/* SVGヒットエフェクト・オーバーレイ */
 .vfx-overlay {
   position: absolute;
   inset: 0;
@@ -1310,7 +1124,6 @@ html, body { height: 100dvh; overflow: hidden; }
   100% { opacity: 0; transform: scale(1.32); }
 }
 
-/* 下段：コマンド＆ステータスデッキ（約210〜230px固定） */
 .battle-deck {
   flex: none;
   height: clamp(210px, 30dvh, 230px);
@@ -1422,7 +1235,6 @@ html, body { height: 100dvh; overflow: hidden; }
 .battle-result-detail { font-size: 12px; display: flex; flex-wrap: wrap; gap: 4px 12px; }
 .battle-result-actions { display: flex; flex-direction: column; gap: 6px; min-width: 210px; }
 
-/* 詳細ログ／敵解析モーダル */
 .battle-modal-overlay {
   position: fixed;
   inset: 0;
@@ -1454,7 +1266,6 @@ html, body { height: 100dvh; overflow: hidden; }
 }
 @media (max-width: 860px) {
   .header-left .muted { display: none; }
-  .step-label { display: none; }
 }
 @media (max-height: 700px) {
   .battle-topbar { height: 60px; }
@@ -1481,8 +1292,6 @@ html, body { height: 100dvh; overflow: hidden; }
   }
   .battle-topbar .timeline-strip { grid-column: 1 / -1; }
   .battle-topbar .exp-map-name { display: none; }
-  .stage-tools { flex-direction: column; gap: 4px; }
-  .stage-tool-btn { font-size: 11px; padding: 2px 7px; }
   .enemy-hud { width: calc(100% - 104px); }
   .enemy-hud-name { font-size: 13px; }
   .intent-badge { max-width: 76%; font-size: 11px; bottom: 46px; right: 6px; }
@@ -1500,10 +1309,6 @@ html, body { height: 100dvh; overflow: hidden; }
   .battle-result-actions { min-width: 0; }
 }
 
-/* ============================================================================
-   脱AI感UI刷新：金属二重縁取り・石版／鉄板質感・金／鉄／紅／翠
-   既存の1画面レイアウト寸法は変えず、質感と色だけを骨太に寄せる。
-   ============================================================================ */
 :root {
   --bg-top: #211a16;
   --bg-mid: #171310;
@@ -1563,17 +1368,15 @@ html, body {
     repeating-linear-gradient(0deg, rgba(255,255,255,0.012) 0 2px, transparent 2px 5px),
     radial-gradient(circle at 50% -10%, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
 }
-/* 金属の二重縁取りウィンドウ */
-.panel, .card, .battle-deck, .battle-topbar, .battle-modal, .scenario-box,
-.notice-card, .pouch-slot, .pd-slot, .seg-bar, .title-hero {
+.panel, .card, .battle-deck, .battle-topbar, .battle-modal, .scenario-box, .notice-card, .seg-bar, .title-hero {
   border: 1px solid var(--line-strong);
   outline: 1px solid rgba(0,0,0,0.7);
   outline-offset: -4px;
   border-radius: var(--radius-panel);
   box-shadow: var(--shadow-panel);
 }
-.card, .notice-card, .pouch-slot, .pd-slot { box-shadow: var(--shadow-card); }
-.card.is-selected, .pd-slot.is-active, .notice-card.is-active {
+.card, .notice-card { box-shadow: var(--shadow-card); }
+.card.is-selected, .notice-card.is-active {
   border-color: var(--accent-2);
   box-shadow: inset 0 0 0 1px rgba(0,0,0,0.6), inset 0 0 0 2px rgba(227,197,101,0.35), 0 4px 14px rgba(0,0,0,0.5);
 }
@@ -1650,8 +1453,7 @@ body[data-theme="light"] .tag { background: rgba(255,250,240,0.8); }
 .rarity-rare { border-color: rgba(143,195,221,0.75) !important; background: var(--card-bg) !important; }
 .rarity-epic { border-color: rgba(201,160,220,0.8) !important; background: var(--card-bg) !important; }
 .visual-slot { border-radius: 2px; border-color: rgba(96,165,250,0.4); background: rgba(16,12,9,0.72); }
-.vs-lg, .vs-forge { box-shadow: var(--shadow-card); border-color: var(--line-strong); }
-.vs-paperdoll { border-color: rgba(96,165,250,0.5); background: radial-gradient(circle at 50% 45%, rgba(96,165,250,0.14) 0%, rgba(24,18,13,0.9) 78%); box-shadow: var(--shadow-card); }
+.vs-lg { box-shadow: var(--shadow-card); border-color: var(--line-strong); }
 .cmd-btn.role-phys { border-left-color: #c2542a; background: linear-gradient(180deg, #3a2c22, #28201a); }
 .cmd-btn.role-magic { border-left-color: #5b8fc0; background: linear-gradient(180deg, #2c3038, #201e24); }
 .cmd-btn.role-guard { border-left-color: #9fc6d8; background: linear-gradient(180deg, #2c3436, #1f2422); }
@@ -1677,7 +1479,6 @@ body[data-theme="light"] .tag { background: rgba(255,250,240,0.8); }
 .notice-title { color: var(--accent-2); }
 body[data-theme="light"] .notice-title { color: #54400f; }
 .notice-desc { color: var(--ink-muted); }
-.pouch-slot { background: var(--card-bg); border-color: rgba(87,199,133,0.45); }
 .branch-scavenge, .branch-camp, .branch-retreat { border-top: 1px solid var(--line-strong); }
 .node-row { border-radius: 2px; }
 .node-row.is-unlocked { background: rgba(84,64,15,0.35); border-color: rgba(96,165,250,0.6); box-shadow: none; }
@@ -1693,7 +1494,6 @@ body[data-theme="light"] .notice-title { color: #54400f; }
 .tl-bonus { color: #f0d47a; }
 .tl-cell.is-first .tl-bonus { color: #fff7dd; }
 .pending-loot-pill { border-radius: 2px; border-color: rgba(96,165,250,0.75); background: rgba(84,64,15,0.5); }
-.pouch-chip { border-radius: 2px; border-color: rgba(87,199,133,0.55); background: rgba(24,48,34,0.7); }
 .bonus-chip { border-radius: 2px; border-color: #cbd5e1; background: rgba(84,64,15,0.6); color: #f0d47a; }
 .narration-bar { border-left: 1px solid var(--line-strong); border-radius: 2px; background: rgba(12,9,7,0.94); }
 .intent-badge { border-radius: 2px; background: rgba(16,12,9,0.9); border-color: rgba(96,165,250,0.65); }
@@ -1703,27 +1503,11 @@ body[data-theme="light"] .notice-title { color: #54400f; }
 .scenario-speaker { border-radius: 2px; }
 .exp-topbar, .battle-topbar { background: linear-gradient(180deg, #33291f, #211a14); }
 
-/* --- コース選択・戦闘速度・進行ドット --- */
 .course-select { display: flex; flex-wrap: wrap; gap: 6px; align-items: stretch; margin-bottom: 8px; }
 .course-select-label { font-weight: 800; align-self: center; color: var(--ink-muted); font-size: 12px; }
 .course-btn { flex: 1; min-width: 150px; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 6px 10px; }
 .speed-select { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
 .speed-btn .cmd-sub { font-size: 10px; }
-.stage-tools .speed-btn { display: inline-flex; flex-direction: column; align-items: center; gap: 0; line-height: 1.25; }
-.stage-tools .speed-btn .cmd-sub { display: none; }
-
-/* --- ダンジョン一覧（本編／目的別／発掘・2列コンパクト） --- */
-.map-category-head {
-  font-weight: 900; font-size: 13px; color: var(--accent-2);
-  border-bottom: 1px solid var(--line); padding-bottom: 3px; margin: 10px 0 6px;
-}
-.map-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
-.map-grid .map-card { margin-bottom: 0; min-width: 0; }
-.map-card.is-dig { border-color: rgba(224, 123, 57, 0.75); }
-.map-card.is-locked { opacity: 0.62; }
-@media (min-width: 768px) {
-  .map-grid { grid-template-columns: 1fr 1fr; }
-}
 .progress-label { font-weight: 800; white-space: nowrap; margin-right: 6px; }
 .progress-dots { display: inline-flex; align-items: center; gap: 4px; flex-wrap: nowrap; }
 .progress-dot {
@@ -1739,14 +1523,12 @@ body[data-theme="light"] .notice-title { color: #54400f; }
 .progress-dot.is-final.is-current { background: #7d241c; border-color: #e05a4e; color: #ffe3dc; }
 .progress-dot.is-final.is-done { background: #7d241c; color: #ffe3dc; }
 
-/* --- 戦闘フィールド背景と接地影 --- */
 .battle-stage { background: #1a120e !important; border-color: rgba(96,165,250,0.6) !important; }
 .battle-stage.is-boss-stage { background: #160d0c !important; border-color: rgba(224,90,78,0.75) !important; }
 .battle-bg { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
 .battle-bg svg { width: 100%; height: 100%; display: block; }
-.battle-stage .enemy-hud, .battle-stage .stage-center-visual,
-.battle-stage .intent-badge, .battle-stage .narration-bar, .battle-stage .stage-tools { position: relative; z-index: 3; }
-.battle-stage .intent-badge, .battle-stage .narration-bar, .battle-stage .stage-tools { position: absolute; }
+.battle-stage .enemy-hud, .battle-stage .stage-center-visual, .battle-stage .intent-badge, .battle-stage .narration-bar { position: relative; z-index: 3; }
+.battle-stage .intent-badge, .battle-stage .narration-bar { position: absolute; }
 .enemy-visual-wrap { flex-direction: column; }
 .enemy-ground-shadow {
   width: 72%; height: 15px; margin-top: -9px; border-radius: 50%;
@@ -1765,7 +1547,6 @@ body[data-theme="light"] .notice-title { color: #54400f; }
 .bg-searchlight-b { transform-origin: right center; animation-duration: 8.5s; }
 @keyframes bgSearchSweep { from { transform: rotate(-2.4deg); } to { transform: rotate(2.8deg); } }
 
-/* --- 育成画面（1画面・パネル内スクロール） --- */
 .main-workspace.is-growth { overflow: hidden; }
 .growth-screen {
   height: 100%; min-height: 0;
@@ -1791,7 +1572,6 @@ body[data-theme="light"] .growth-stat-row { background: rgba(255,250,240,0.65); 
 .growth-line-list { display: flex; flex-direction: column; gap: 8px; }
 .growth-line-card { margin-bottom: 0; }
 
-/* --- 拠点の検証用道具（隅の小さなトグル）・名前変更 --- */
 .debug-corner { margin-top: 16px; text-align: right; }
 .debug-toggle { font-size: 10px; min-height: 22px; padding: 1px 7px; opacity: 0.75; }
 .debug-panel { text-align: left; margin-top: 8px; padding: 9px; border: 1px dashed rgba(96,165,250,0.55); border-radius: 2px; }
@@ -1805,11 +1585,6 @@ body[data-theme="light"] .growth-stat-row { background: rgba(255,250,240,0.65); 
   .course-btn { min-width: 104px; }
 }
 
-/* ============================================================================
-   最終ポリッシュ：初期ボーナス・設定タブ・ポーチ超コンパクト化
-   ============================================================================ */
-
-/* キャラメイク初期ボーナス */
 .bonus-stat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 14px; }
 .bonus-stat-row {
   display: grid; grid-template-columns: 52px 64px 76px 1fr; align-items: center; gap: 6px;
@@ -1822,7 +1597,6 @@ body[data-theme="light"] .bonus-stat-row { background: rgba(255,250,240,0.65); }
 .bonus-btn { min-width: 30px; min-height: 26px; padding: 1px 7px; font-weight: 800; }
 .bonus-stat-pt { min-width: 34px; text-align: center; font-weight: 800; }
 
-/* 設定タブ */
 .settings-screen { display: grid; grid-template-columns: 1fr; gap: 8px; align-content: start; }
 @media (min-width: 900px) { .settings-screen { grid-template-columns: 1fr 1fr; } }
 .settings-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; padding: 5px 0; }
@@ -1833,23 +1607,6 @@ body[data-theme="light"] .bonus-stat-row { background: rgba(255,250,240,0.65); }
 .settings-note { font-size: 11px; margin: 5px 0 0; }
 .settings-screen .textarea { margin-top: 6px; min-height: 64px; }
 
-/* v1.0.26 探索出撃画面の上部ポーチバー（pouch-slim-bar）は削除済み */
-.pouch-chip { padding: 1px 7px; font-size: 11px; }
-
-/* 道具屋ポーチ枠：高さ36〜40pxの1行スロット */
-.pouch-list { gap: 4px; }
-.pouch-slot {
-  display: flex; align-items: center; gap: 8px;
-  height: 38px; min-height: 36px; max-height: 40px; padding: 2px 8px;
-}
-.pouch-slot-name { flex: 1; min-width: 0; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pouch-remove-btn { flex: none; min-width: 30px; min-height: 26px; padding: 0 7px; font-weight: 800; }
-.pouch-empty-num { width: 24px; height: 24px; flex: none; }
-
-/* 戦闘中ポーチデッキ：説明行を省いたコンパクト表示 */
-.pouch-deck-grid .cmd-btn { min-height: 44px; padding: 5px 8px; gap: 2px; }
-.pouch-deck-grid .cmd-name { display: flex; align-items: center; gap: 6px; }
-
 @media (max-width: 767px) {
   .bonus-stat-grid { grid-template-columns: 1fr; }
   .bonus-stat-row { grid-template-columns: 48px 58px 70px 1fr; }
@@ -1858,15 +1615,11 @@ body[data-theme="light"] .bonus-stat-row { background: rgba(255,250,240,0.65); }
   .nav-badge { font-size: 9px; padding: 0 3px; }
 }
 
-/* ============================================================================
-   スマホ対応（Android Chrome / iPhone Safari）
-   PC表示は変えず、タップ・セーフエリア・横溢れだけを底上げする。
-   ============================================================================ */
 :root { --safe-bottom: env(safe-area-inset-bottom, 0px); }
 
 html, body { overscroll-behavior: none; }
 body { -webkit-text-size-adjust: 100%; }
-button, .nav-btn, .seg-btn, .pd-slot, .forge-recipe-card {
+button, .nav-btn, .seg-btn, .forge-recipe-card {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
@@ -1875,14 +1628,11 @@ button {
   user-select: none;
   -webkit-user-select: none;
 }
-/* iOS Safariは16px未満の入力欄で自動ズームするため、入力欄だけ16pxを保証 */
 .input, .textarea, select { font-size: 16px; }
 .input { min-height: 44px; }
 .textarea { line-height: 1.45; }
 input[type="range"] { touch-action: pan-x; }
-/* 内側スクロールの引っ張り更新・連鎖スクロールを止める */
-.main-workspace, .title-shell, .growth-pane, .skill-deck-grid,
-.exp-main-panel, .forge-recipe-list, .battle-modal, .battle-log {
+.main-workspace, .title-shell, .growth-pane, .skill-deck-grid, .exp-main-panel, .forge-recipe-list, .battle-modal, .battle-log {
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
 }
@@ -1891,7 +1641,6 @@ img, svg { max-width: 100%; }
 .data-table th, .data-table td { overflow-wrap: anywhere; }
 
 @media (max-width: 767px) {
-  /* ホームバー／ジェスチャーバーに下部ナビが被らない */
   .app-shell { padding-bottom: calc(var(--nav-h) + var(--safe-bottom)); }
   .nav-bar {
     height: calc(var(--nav-h) + var(--safe-bottom));
@@ -1909,19 +1658,14 @@ img, svg { max-width: 100%; }
   .battle-modal { max-height: calc(100dvh - 20px - var(--safe-bottom)); }
   .cutin-layer { padding-left: max(12px, env(safe-area-inset-left, 0px)); padding-right: max(12px, env(safe-area-inset-right, 0px)); }
 
-  /* タップターゲット：主要ボタンは40px前後を確保 */
   .btn { min-height: 42px; padding: 7px 12px; }
   .btn.is-sm { min-height: 40px; padding: 5px 10px; font-size: 12px; }
   .seg-btn { min-height: 44px; }
   .debug-toggle { min-height: 36px; padding: 4px 10px; }
-  .stage-tool-btn { min-height: 40px; }
-  .pouch-slot { height: auto; min-height: 44px; max-height: none; }
-  .pouch-remove-btn { min-width: 40px; min-height: 40px; }
   .settings-slider { min-height: 40px; }
   .settings-row .btn { min-height: 42px; }
   .course-btn { min-height: 48px; }
 
-  /* 育成 -5/-1/+1/+5 とキャラメイク -/+ は指で押しやすく、横溢れしない寸法に */
   .growth-stat-row { grid-template-columns: 46px 40px 40px minmax(0, 1fr); gap: 4px; padding: 5px; }
   .growth-stat-btns { gap: 3px; }
   .growth-stat-btns .btn { min-width: 38px; min-height: 42px; padding: 4px 2px; }
@@ -1930,24 +1674,17 @@ img, svg { max-width: 100%; }
   .bonus-btn { min-width: 42px; min-height: 42px; padding: 4px 6px; font-size: 16px; }
   .bonus-stat-pt { min-width: 30px; }
 
-  /* 戦闘：基本コマンド5行が各40px前後になるようデッキを少し高くし、
-     ステージ側（1fr）が縮んで1画面に収める */
   .battle-deck { height: clamp(258px, 40dvh, 282px); }
   .basic-commands { gap: 4px; }
   .cmd-basic { min-height: 38px; }
   .skill-deck-grid { grid-auto-rows: 56px; }
   .skill-deck-grid .cmd-btn { min-height: 56px; }
-  .pouch-deck-grid .cmd-btn { min-height: 56px; }
   .battle-result-actions .btn { min-height: 44px; }
 
-  /* 横幅360〜430pxで横スクロールしないための詰め */
   .main-workspace { width: 100%; max-width: 100%; }
   .panel, .card { max-width: 100%; }
   .title-shell { padding-left: 8px; padding-right: 8px; }
   .title-main { font-size: 22px; }
-  .vs-forge { width: 84px; height: 54px; }
-  .vs-paperdoll { width: 132px; height: 212px; }
-  .pd-slot { min-height: 64px; }
   .node-row { grid-template-columns: 40px 48px minmax(0, 1fr); }
   .settings-row-label { min-width: 96px; }
   .settings-slider { min-width: 96px; }
@@ -1968,11 +1705,7 @@ img, svg { max-width: 100%; }
   .narration-bar { height: 30px; }
   .intent-badge { bottom: 42px; }
 }
-
-/* --- 食事（食事処の献立）・チュートリアル・解体手引き --- */
-.meal-select { margin: 8px 0; }
 .meal-grid { display: grid; grid-template-columns: 1fr; gap: 6px; margin: 6px 0; }
-.meal-btn { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; min-height: 44px; }
 @media (min-width: 720px) {
   .meal-grid { grid-template-columns: repeat(3, 1fr); }
 }
@@ -1993,17 +1726,13 @@ img, svg { max-width: 100%; }
 .help-item:last-child { border-bottom: none; }
 .help-item-title { font-weight: 800; margin-bottom: 4px; }
 .help-item-body { font-size: 13px; line-height: 1.6; margin: 0; }
-.pouch-slot.is-locked { opacity: 0.55; }
 
-/* --- 街5施設（鍛冶屋／道具屋／掲示板／食事処／訓練場）---
-   ラベルはすべて3文字。スマホ幅（360〜430px）でも折り返しなしの1行5等分に収める */
 .seg-bar-town { display: grid; grid-template-columns: repeat(5, 1fr); }
 .seg-bar-town .seg-btn { min-height: 38px; padding: 4px 2px; white-space: nowrap; }
 @media (max-width: 767px) {
   .seg-bar-town .seg-btn { font-size: 13px; min-height: 40px; padding: 6px 1px; }
 }
 
-/* ホーム画面（起動直後）→ セーブ選択画面の2段階遷移 */
 .home-shell { display: flex; align-items: center; justify-content: center; min-height: 100%; }
 .home-hero { text-align: center; padding: 36px 20px 30px; max-width: 640px; width: 100%; }
 .home-emblem { display: flex; justify-content: center; margin-bottom: 10px; }
@@ -2015,14 +1744,12 @@ img, svg { max-width: 100%; }
 .home-start-btn { font-size: 17px; padding: 14px 44px; min-height: 52px; }
 .home-enter-note { font-size: 11px; margin: 0; }
 
-/* 踏破済みダンジョンの CLEAR バッジ */
 .tag.is-clear {
   border-color: #57c785; color: #0d2417; font-weight: 800; letter-spacing: 0.08em;
   background: linear-gradient(180deg, #9fe8bb, #57c785);
 }
 body[data-theme="light"] .tag.is-clear { color: #0d2417; }
 
-/* 宝箱ステップ */
 .progress-dot.is-treasure { border-color: #cbd5e1; color: #f0d47a; background: rgba(84, 64, 15, 0.55); }
 .progress-dot.is-treasure.is-done { background: #8a6d1f; color: #fff7dd; }
 .treasure-panel { text-align: center; }
@@ -2030,7 +1757,6 @@ body[data-theme="light"] .tag.is-clear { color: #0d2417; }
 .treasure-chest-svg { width: min(220px, 60vw); height: auto; }
 .treasure-reward { max-width: 520px; margin: 8px auto 0; }
 
-/* 装備マイセット */
 .preset-panel { margin-bottom: 10px; }
 .preset-row {
   display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
@@ -2050,7 +1776,6 @@ body[data-theme="light"] .tag.is-clear { color: #0d2417; }
   .home-hero { padding: 26px 14px 22px; }
 }
 
-/* 死線の暴竜: HP15%以下で発動可能になったら赤〜金で強調 */
 .cmd-btn.is-berserk-ready {
   border-color: #f59e0b;
   box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.8), 0 0 14px rgba(239, 68, 68, 0.65);
@@ -2062,9 +1787,7 @@ body[data-theme="light"] .tag.is-clear { color: #0d2417; }
   to { box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.95), 0 0 18px rgba(239, 68, 68, 0.85); }
 }
 
-/* 工房：部位（1段目）→武器種（2段目）の2段階フィルタ */
 .forge-filter-bar { margin-bottom: 8px; }
-.forge-slot-tabs { margin-bottom: 6px; }
 .forge-craftable-toggle { margin-left: auto; }
 .forge-weapon-type-tabs {
   display: flex;
@@ -2100,7 +1823,6 @@ body[data-theme="light"] .forge-type-chip { background: rgba(255, 250, 240, 0.8)
   .forge-craftable-toggle { margin-left: 0; }
 }
 
-/* --- 訓練場（訓練木馬） --- */
 .training-panel {
   border: 1px solid var(--line-strong, #6b5a43);
   padding: 8px 10px;
@@ -2134,16 +1856,13 @@ body[data-theme="light"] .forge-type-chip { background: rgba(255, 250, 240, 0.8)
   .training-mode-desc { display: none; }
 }
 
-/* --- ポーチ＆ボックス / 道具屋（角丸・影なし高密度） --- */
 .seg-bar-shop-mode, .seg-bar-box-filter { margin-bottom: 7px; flex-wrap: wrap; }
 .item-msg { margin: 0 0 7px; padding: 5px 8px; border: 1px solid var(--line); font-size: 12px; font-weight: 700; }
-.pb-grid { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: start; }
 .pb-panel { min-width: 0; }
 .pb-head-btns { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .pb-list { display: flex; flex-direction: column; }
 .pb-row { display: flex; align-items: center; gap: 7px; padding: 4px 2px; border-bottom: 1px solid var(--line); min-height: 34px; }
 .pb-row:last-child { border-bottom: none; }
-/* 道具屋[買う]最上段のポーチ容量拡張行は消耗品と罫線で区切る */
 .pouch-expand-row { border-bottom: 2px solid var(--line); }
 .pb-name { flex: 1; min-width: 0; font-weight: 700; font-size: 13px; overflow-wrap: anywhere; }
 .pb-sub { display: block; font-weight: 400; font-size: 11px; }
@@ -2153,12 +1872,10 @@ body[data-theme="light"] .forge-type-chip { background: rgba(255, 250, 240, 0.8)
 .pb-btns .btn { min-height: 30px; padding: 2px 8px; }
 .pb-empty { font-size: 12px; margin: 4px 0; }
 @media (max-width: 640px) {
-  .pb-grid { grid-template-columns: 1fr; }
   .pb-btns .btn { min-height: 36px; padding: 2px 9px; }
   .pb-row { gap: 5px; }
 }
 
-/* --- UI・導線再編：探索タブ（左=食事/依頼・右=章タブ/ダンジョン） --- */
 .explore-layout {
   grid-column: 1 / -1;
   display: grid;
@@ -2175,7 +1892,6 @@ body[data-theme="light"] .forge-type-chip { background: rgba(255, 250, 240, 0.8)
     grid-template-columns: minmax(240px, 30%) minmax(0, 1fr);
     grid-template-areas: "meal main" "quests main";
   }
-  .explore-main .map-grid { grid-template-columns: 1fr 1fr; }
 }
 .meal-shortcut { margin-bottom: 0; }
 .meal-shortcut.is-warning {
@@ -2236,20 +1952,9 @@ body[data-theme="light"] .chapter-tab { background: #e2e8f0; color: #334155; }
   .meal-shortcut-body { margin-bottom: 4px; }
 }
 
-/* 装備タブの2サブ切替（武具・マイセット／ポーチ・ボックス） */
 .seg-bar-equip-sub { grid-column: 1 / -1; }
 .seg-bar-equip-sub .seg-btn { white-space: nowrap; }
 
-/* ============================================================================
-   スマホ実機テスト反映：戦闘・装備・探索 UI/UX改善
-   - 戦闘：敵情報帯／状態異常帯／モンスターSVG専用ステージの縦分離（重なり廃止）
-   - ジャストパリィ：予兆中の全画面タップ＋細いガイドバー＋着弾後220ms吸収
-   - 装備：スロット行タップ→選択モーダル（ボトムシート）、マイセット最下段
-   - 探索：ダンジョン行→連戦数選択の2段階（初期表示圧縮）
-   角丸・影は増やさず、高密度の罫線リストで統一する。
-   ============================================================================ */
-
-/* --- 戦闘レイアウト：ステージ＋デッキを包む相対ラッパー（オーバーレイの基準） --- */
 .battle-main-wrap {
   flex: 1;
   min-height: 0;
@@ -2265,12 +1970,7 @@ body[data-theme="light"] .chapter-tab { background: #e2e8f0; color: #334155; }
   gap: 4px;
   padding: 6px 8px;
 }
-/* 背景SVGだけが全面に敷かれ、テキスト類は通常フローで分離する */
-.battle-stage .enemy-info-band,
-.battle-stage .enemy-status-band,
-.battle-stage .stage-center-visual,
-.battle-stage .just-parry-guide,
-.battle-stage .narration-bar {
+.battle-stage .enemy-info-band, .battle-stage .enemy-status-band, .battle-stage .stage-center-visual, .battle-stage .narration-bar {
   position: relative;
   z-index: 3;
 }
@@ -2286,15 +1986,6 @@ body[data-theme="light"] .chapter-tab { background: #e2e8f0; color: #334155; }
 .enemy-info-band .enemy-hud { flex: 1; min-width: 0; width: auto; }
 .enemy-hud-name { flex-wrap: wrap; row-gap: 1px; }
 .enemy-hud-hp { margin-left: auto; font-weight: 800; white-space: nowrap; }
-.enemy-info-band .stage-tools {
-  position: relative;
-  top: auto;
-  right: auto;
-  z-index: 50; /* パリィオーバーレイより上（システムボタンは除外） */
-  flex: none;
-  display: flex;
-  gap: 4px;
-}
 .enemy-status-band {
   flex: none;
   min-height: 26px;
@@ -2337,7 +2028,6 @@ body[data-theme="light"] .chapter-tab { background: #e2e8f0; color: #334155; }
   padding: 0 9px;
 }
 
-/* --- ジャストパリィ：全画面タップ＋ガイドバー --- */
 #parry-tap-overlay {
   position: absolute;
   inset: 0;
@@ -2348,73 +2038,17 @@ body[data-theme="light"] .chapter-tab { background: #e2e8f0; color: #334155; }
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
-/* デッキ内のシステムボタン（速度・撤退・訓練終了）はオーバーレイの上 */
-.basic-commands .speed-btn,
-.basic-commands .is-danger {
+.basic-commands .speed-btn, .basic-commands .is-danger {
   position: relative;
   z-index: 50;
 }
-.just-parry-guide {
-  flex: none;
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  padding: 6px 4px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  text-align: center;
-  border: 1px solid rgba(103, 232, 249, 0.45);
-  border-radius: 2px;
-  background: rgba(8, 18, 28, 0.82);
-  color: #cffafe;
-  font: inherit;
-  cursor: pointer;
-  touch-action: manipulation;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-tap-highlight-color: transparent;
-}
-.just-parry-guide .just-parry-btn-main { font-size: 17px; font-weight: 900; letter-spacing: 0.08em; }
-.just-parry-guide .just-parry-btn-sub { font-size: 11px; }
-.just-parry-guide.is-idle { opacity: 0.78; }
-.just-parry-guide.is-active {
-  border-color: #67e8f9;
-  background: linear-gradient(90deg, rgba(8, 74, 110, 0.95), rgba(12, 30, 48, 0.95));
-  box-shadow: inset 0 0 0 1px rgba(103, 232, 249, 0.5);
-  animation: justParryPulse 0.32s ease-in-out infinite alternate;
-}
-.just-parry-guide.is-active.is-heavy {
-  border-color: #fbbf24;
-  background: linear-gradient(90deg, rgba(127, 29, 29, 0.95), rgba(48, 16, 12, 0.95));
-  color: #fef3c7;
-}
-.just-parry-guide.is-locked {
-  border-color: #ef4444;
-  background: rgba(69, 10, 10, 0.92);
-  color: #fecaca;
-  cursor: not-allowed;
-}
-.just-parry-guide.is-disabled {
-  border-color: rgba(148, 163, 184, 0.4);
-  background: rgba(15, 23, 42, 0.75);
-  color: #94a3b8;
-  cursor: not-allowed;
-  opacity: 0.75;
-}
-/* 戦闘ボタン全般：ダブルタップ拡大・テキスト選択防止 */
-.battle-screen button,
-.battle-screen .cmd-btn,
-.battle-screen .cmd-basic {
+.battle-screen button, .battle-screen .cmd-btn, .battle-screen .cmd-basic {
   touch-action: manipulation;
   user-select: none;
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
 
-/* --- 装備タブ：ステータス要約・スロット行・選択モーダル --- */
 .equip-status-strip {
   display: flex;
   flex-wrap: wrap;
@@ -2497,7 +2131,6 @@ body[data-theme="light"] .chapter-tab { background: #e2e8f0; color: #334155; }
   .equip-slot-overlay { align-items: center; padding: 14px; }
 }
 
-/* --- 探索タブ：ダンジョン行→連戦数選択の2段階 --- */
 .map-list { display: flex; flex-direction: column; }
 .map-entry { border-bottom: 1px solid var(--line); }
 .map-entry:last-child { border-bottom: 0; }
@@ -2549,14 +2182,8 @@ button.map-row:hover, button.map-row:focus-visible { background: rgba(96, 165, 2
   .battle-screen .battle-stage { padding: 5px 6px; gap: 3px; }
   .enemy-info-band { padding: 3px 5px; gap: 5px; }
   .enemy-hud-name { font-size: 13px; }
-  .enemy-info-band .stage-tools { flex-direction: column; gap: 3px; }
-  .enemy-info-band .stage-tool-btn { font-size: 10px; padding: 2px 6px; min-height: 26px; }
   .enemy-status-band { min-height: 24px; padding: 2px 5px; }
   .stage-center-visual { min-height: 84px; }
-  .just-parry-guide { min-height: 30px; padding: 2px 7px; }
-  .just-parry-guide .just-parry-btn-sub { display: none; }
-  .just-parry-guide.is-active .just-parry-btn-sub,
-  .just-parry-guide.is-locked .just-parry-btn-sub { display: inline; }
   .battle-stage .narration-bar { height: 28px; }
   .equip-slot-row { min-height: 56px; }
   .equip-slot-sheet { max-height: 88dvh; }
@@ -2565,18 +2192,15 @@ button.map-row:hover, button.map-row:focus-visible { background: rgba(96, 165, 2
 }
 @media (max-height: 700px) {
   .battle-stage .narration-bar { height: 26px; }
-  .just-parry-guide { min-height: 26px; }
   .enemy-status-band { min-height: 23px; }
   .stage-center-visual { min-height: 72px; }
 }
 
-/* モンスタービジュアル（通常=無骨／ボス=威圧的な悪魔） */
 .enemy-visual { position: relative; }
 .enemy-visual .enemy-sprite { width: 100%; height: 100%; object-fit: contain; display: block; image-rendering: pixelated; filter: drop-shadow(0 10px 14px rgba(0,0,0,0.55)); }
 .enemy-visual .enemy-svg-fallback { display: block; width: 100%; height: 100%; }
 .mon-svg { width: 100%; height: 100%; display: block; overflow: visible; }
-.mon-svg .mon-body, .mon-svg .mon-aura-spin, .mon-svg .mon-eyes-glow,
-.mon-svg .mon-demon-wings, .mon-svg .mon-demon-core, .mon-svg .mon-demon-aura {
+.mon-svg .mon-body, .mon-svg .mon-aura-spin, .mon-svg .mon-eyes-glow, .mon-svg .mon-demon-wings, .mon-svg .mon-demon-core, .mon-svg .mon-demon-aura {
   transform-box: fill-box; transform-origin: center; will-change: transform, opacity;
 }
 .mon-pop .mon-body { animation: monBreath 3.8s ease-in-out infinite; }
@@ -2625,12 +2249,9 @@ button.map-row:hover, button.map-row:focus-visible { background: rgba(96, 165, 2
   52% { opacity: 1; transform: scale(1.012) rotate(0.35deg); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .mon-pop .mon-body, .mon-dummy .mon-body, .mon-boss .mon-body,
-  .mon-svg .mon-aura-spin, .mon-svg .mon-eyes-glow,
-  .mon-svg .mon-demon-wings, .mon-svg .mon-demon-core, .mon-svg .mon-demon-aura { animation: none; }
+  .mon-pop .mon-body, .mon-dummy .mon-body, .mon-boss .mon-body, .mon-svg .mon-aura-spin, .mon-svg .mon-eyes-glow, .mon-svg .mon-demon-wings, .mon-svg .mon-demon-core, .mon-svg .mon-demon-aura { animation: none; }
 }
 
-/* 通常モンスターのファンタジー発光（transform/opacityのみ） */
 .mon-fantasy-orbs { animation: monFantasyFloat 3.8s ease-in-out infinite; transform-origin: 120px 70px; }
 .mon-fantasy-runes { animation: monFantasyPulse 4.6s ease-in-out infinite; }
 @keyframes monFantasyFloat { 0%,100% { transform: translateY(0); opacity: .86; } 50% { transform: translateY(-5px); opacity: 1; } }
@@ -2638,22 +2259,10 @@ button.map-row:hover, button.map-row:focus-visible { background: rgba(96, 165, 2
 @media (prefers-reduced-motion: reduce) {
   .mon-fantasy-orbs, .mon-fantasy-runes { animation: none; }
 }
-
-.mon-fantasy-halo { animation: monFantasyPulse 5.2s ease-in-out infinite; transform-origin: 120px 66px; }
-.mon-fantasy-ground { animation: monFantasyPulse 4.2s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) {
-  .mon-fantasy-halo, .mon-fantasy-ground { animation: none; }
-}
-
-/* コマンド欄右端のパリィ縦ボタン（親指で押しやすい位置） */
-.command-deck .just-parry-guide { position: relative; z-index: 45; }
 @media (max-width: 640px) {
   .command-deck { grid-template-columns: minmax(0, 30fr) minmax(0, 50fr) minmax(58px, 20fr); }
-  .just-parry-guide .just-parry-btn-main { font-size: 15px; }
-  .just-parry-guide .just-parry-btn-sub { font-size: 10px; }
 }
 
-/* エンカウント演出バナー（呼吸の間） */
 .encounter-banner {
   position: absolute; inset: auto 8px 10px 8px; z-index: 44;
   display: flex; flex-direction: column; align-items: center; gap: 8px;
@@ -2666,7 +2275,6 @@ button.map-row:hover, button.map-row:focus-visible { background: rgba(96, 165, 2
 .map-precheck { font-size: 11px; color: var(--ink-muted); margin-top: 4px; }
 .stage-center-visual { position: relative; }
 
-/* 戦闘中LvUP割り振りモーダル */
 .battle-growth-overlay { position: fixed; inset: 0; z-index: 90; background: rgba(0,0,0,0.72); display: flex; align-items: center; justify-content: center; padding: 10px; }
 .battle-growth-modal { width: min(980px, 100%); max-height: 90dvh; display: flex; flex-direction: column; background: var(--panel-bg); border: 1px solid var(--line-strong); padding: 10px; }
 .battle-growth-body { overflow-y: auto; min-height: 0; }
@@ -2674,7 +2282,6 @@ button.map-row:hover, button.map-row:focus-visible { background: rgba(96, 165, 2
 .key-badge { display: none; font-size: 10px; color: var(--ink-muted); }
 @media (min-width: 641px) and (hover: hover) { .key-badge { display: inline; } }
 
-/* 右端補助ボタン列（旧PARRY枠） */
 .battle-aux-col { display: flex; flex-direction: column; gap: 5px; min-height: 0; position: relative; z-index: 50; }
 .battle-aux-col .aux-btn { flex: 1; min-height: 36px; font-size: 12px; padding: 4px 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; }
 .battle-aux-col .speed-btn .cmd-sub { display: none; }
@@ -2709,7 +2316,6 @@ button.map-row:hover, button.map-row:focus-visible { background: rgba(96, 165, 2
   .bar-track.is-lg { height: 6px; }
 }
 
-/* LvUPモーダルスクロール＆見切れ解消＆再圧縮 */
 .battle-growth-modal { max-height: 88dvh; overflow: hidden; }
 .battle-growth-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y; }
 .battle-growth-body .growth-screen, .battle-growth-body .growth-pane { min-height: 0; }
@@ -2729,61 +2335,52 @@ button.map-row:hover, button.map-row:focus-visible { background: rgba(96, 165, 2
 .battle-growth-modal [data-action="growth-confirm"], .battle-growth-modal [data-action="open-help-growth"] { display:none; }
 .battle-growth-body .growth-skills-pane { max-height:52dvh; overflow-y:auto; min-height:0; overscroll-behavior:contain; }
 
-.battle-growth-modal{height:min(86dvh,760px);display:flex;flex-direction:column;overflow:hidden}.battle-growth-body{flex:1 1 0;min-height:0;overflow:hidden}.battle-growth-body .growth-screen{height:100%;min-height:0}.battle-growth-body .growth-skills-pane{overflow-y:auto;min-height:0;overscroll-behavior:contain;scrollbar-gutter:stable}
+.battle-growth-modal {height:min(86dvh,760px);display:flex;flex-direction:column;overflow:hidden}.battle-growth-body {flex:1 1 0;min-height:0;overflow:hidden}.battle-growth-body .growth-screen {height:100%;min-height:0}.battle-growth-body .growth-skills-pane {overflow-y:auto;min-height:0;overscroll-behavior:contain;scrollbar-gutter:stable}
 .battle-stage { background: radial-gradient(ellipse at 50% 30%, rgba(96,165,250,.28), rgba(30,41,59,.55) 55%, rgba(15,23,42,.85)), linear-gradient(180deg,#334155,#1e293b 60%,#0f172a) !important; }
 .battle-stage.is-boss-stage { background: radial-gradient(ellipse at 50% 30%, rgba(239,68,68,.32), rgba(69,10,10,.55) 55%, rgba(15,23,42,.9)), linear-gradient(180deg,#450a0a,#1e293b 65%,#0f172a) !important; }
 .enemy-visual .enemy-sprite { filter: none; background: transparent; }
 
 .enemy-visual, .enemy-visual-wrap, .stage-center-visual { background: transparent !important; border: none; box-shadow: none; }
 @media (min-width: 641px) {
-  .battle-screen .cmd-btn, .battle-screen .skill-btn { min-height: 44px; line-height: 1.3; white-space: normal; overflow: visible; }
+  .battle-screen .cmd-btn { min-height: 44px; line-height: 1.3; white-space: normal; overflow: visible; }
   .enemy-hud-name, .intent-badge { white-space: normal; overflow: visible; }
 }
 
-:root{--tier-n:#cbd5e1;--tier-r:#60a5fa;--tier-sr:#c084fc;--tier-ssr:#f5c542;--tier-ur:#f87171}
-.notice-card{background:#eee8dc !important;color:#1e242b !important}
-.notice-card .muted,.notice-card .notice-desc{color:#475569 !important}
-:root{--font-sigil:"Kaisei Tokumin","Shippori Mincho","Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif}
-.title-main span:last-child,.header-brand span:last-child{font-family:var(--font-sigil);font-weight:800;font-size:1.08em;letter-spacing:.08em;color:#d4a853 !important}
-.notice-title{color:#1e40af !important}
-.top-header{background:#1e3a8a !important;border-bottom:1px solid #3b5cbd;color:#f1f5f9}
-.nav-btn{background:#c2410c !important;color:#fff7ed !important;border-color:#9a3412 !important}
-.nav-btn:hover:not(:disabled){background:#d95f18 !important}
-.nav-btn.is-active{background:#fb923c !important;color:#14161a !important;box-shadow:inset 4px 0 0 #f8fafc}
-.nav-badge{background:#1e3a8a !important;color:#fff !important}
-/* main menu palette polish */
-.top-header{background:#16265c !important;border-bottom:2px solid #d4a853}
-.nav-btn{background:#1b2440 !important;color:#dbeafe !important;border-color:#2e3a5f !important}
-.nav-btn:hover:not(:disabled){background:#24315a !important;color:#fff !important}
-.nav-btn.is-active{background:#f59e0b !important;color:#14161a !important;box-shadow:inset 4px 0 0 #fff}
+:root {--tier-n:#cbd5e1;--tier-r:#60a5fa;--tier-sr:#c084fc;--tier-ssr:#f5c542;--tier-ur:#f87171}
+.notice-card {background:#eee8dc !important;color:#1e242b !important}
+.notice-card .muted, .notice-card .notice-desc {color:#475569 !important}
+:root {--font-sigil:"Kaisei Tokumin","Shippori Mincho","Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif}
+.title-main span:last-child, .header-brand span:last-child {font-family:var(--font-sigil);font-weight:800;font-size:1.08em;letter-spacing:.08em;color:#d4a853 !important}
+.notice-title {color:#1e40af !important}
+.top-header {background:#1e3a8a !important;border-bottom:1px solid #3b5cbd;color:#f1f5f9}
+.nav-btn {background:#c2410c !important;color:#fff7ed !important;border-color:#9a3412 !important}
+.nav-btn:hover:not(:disabled) {background:#d95f18 !important}
+.nav-btn.is-active {background:#fb923c !important;color:#14161a !important;box-shadow:inset 4px 0 0 #f8fafc}
+.nav-badge {background:#1e3a8a !important;color:#fff !important}
+.top-header {background:#16265c !important;border-bottom:2px solid #d4a853}
+.nav-btn {background:#1b2440 !important;color:#dbeafe !important;border-color:#2e3a5f !important}
+.nav-btn:hover:not(:disabled) {background:#24315a !important;color:#fff !important}
+.nav-btn.is-active {background:#f59e0b !important;color:#14161a !important;box-shadow:inset 4px 0 0 #fff}
 
-@media (max-width:767px){.pouch-prep-bar>div:last-child{grid-template-columns:repeat(2,minmax(0,1fr)) !important}}
+@media (max-width:767px){.pouch-prep-bar>div:last-child {grid-template-columns:repeat(2,minmax(0,1fr)) !important}}
 
-/* pouch prep bar: flat 3-color buttons (no gradient/shadow) */
-.pouch-prep-bar .btn{background:#1b2332;color:#e2e8f0;border:1px solid #3a4a63;box-shadow:none}
-.pouch-prep-bar .btn:hover:not(:disabled){background:#24314a;border-color:#60a5fa;filter:none}
-.pouch-prep-bar .btn.is-primary{background:#1d4ed8;color:#eff6ff;border-color:#60a5fa;box-shadow:none}
-.pouch-prep-bar .btn.is-primary:hover:not(:disabled){background:#2563eb;border-color:#93c5fd}
-.pouch-prep-bar .btn:disabled{background:#2a2f3a;color:#8b93a3;border-color:#3a4152;box-shadow:none}
+.pouch-prep-bar .btn {background:#1b2332;color:#e2e8f0;border:1px solid #3a4a63;box-shadow:none}
+.pouch-prep-bar .btn:hover:not(:disabled) {background:#24314a;border-color:#60a5fa;filter:none}
+.pouch-prep-bar .btn.is-primary {background:#1d4ed8;color:#eff6ff;border-color:#60a5fa;box-shadow:none}
+.pouch-prep-bar .btn.is-primary:hover:not(:disabled) {background:#2563eb;border-color:#93c5fd}
+.pouch-prep-bar .btn:disabled {background:#2a2f3a;color:#8b93a3;border-color:#3a4152;box-shadow:none}
 
-button,.cmd-btn,.skill-btn{line-height:1.32}
-@media(min-width:768px){.cmd-btn,.skill-btn{height:auto;min-height:42px;white-space:normal;overflow:visible}}
-.enemy-name,.battle-log,.ctb-strip{white-space:normal;overflow:visible;text-overflow:clip}
-/* boss battle clipping fix */
-.battle-stage{overflow:visible}
-.stage-center-visual{overflow:visible;min-height:0}
-.stage-center-visual .vs-enemy-stage{max-width:min(240px,60vw);max-height:100%}
-.vs-enemy-stage img{width:100%;height:100%;object-fit:contain;display:block}
-.battle-stage .narration-bar{height:auto;min-height:30px;white-space:normal;overflow:visible;line-height:1.35;padding-top:4px;padding-bottom:4px}
-.enemy-info-band,.enemy-status-band{flex-wrap:wrap;overflow:visible}
-.enemy-hud-name,.enemy-hud-tags{white-space:normal;overflow:visible;text-overflow:clip}
+button, .cmd-btn {line-height:1.32}
+@media(min-width:768px){.cmd-btn {height:auto;min-height:42px;white-space:normal;overflow:visible}}
+.battle-log {white-space:normal;overflow:visible;text-overflow:clip}
+.battle-stage {overflow:visible}
+.stage-center-visual {overflow:visible;min-height:0}
+.stage-center-visual .vs-enemy-stage {max-width:min(240px,60vw);max-height:100%}
+.vs-enemy-stage img {width:100%;height:100%;object-fit:contain;display:block}
+.battle-stage .narration-bar {height:auto;min-height:30px;white-space:normal;overflow:visible;line-height:1.35;padding-top:4px;padding-bottom:4px}
+.enemy-info-band, .enemy-status-band {flex-wrap:wrap;overflow:visible}
+.enemy-hud-name, .enemy-hud-tags {white-space:normal;overflow:visible;text-overflow:clip}
 
-.scenario-line[data-speaker="刻印の声"]{border-left:2px solid #93c5fd;color:#dbeafe;padding-left:8px}
-.scenario-line[data-speaker="老鍛冶師バルド（通信）"]{border-left:2px solid #d4a853;padding-left:8px}
-
-/* --- v1.0.02 背景WebP（ステージ別50枚＋タイトル/訓練場） ---
-   レイヤー順: ①SVGフォールバック ②背景WebP ③トーン調整
-   ④ボス戦オーバーレイ ⑤敵ドット絵・UI・エフェクト（既存z-index 3以上） */
 .battle-bg-svg { position: absolute; inset: 0; }
 .battle-bg-svg svg { width: 100%; height: 100%; display: block; }
 .battle-bg-img {
@@ -2799,17 +2396,12 @@ button,.cmd-btn,.skill-btn{line-height:1.32}
     radial-gradient(ellipse at 50% 45%, transparent 46%, rgba(88,10,18,0.34) 100%),
     linear-gradient(180deg, rgba(10,4,6,0.16), rgba(10,4,6,0.22));
 }
-/* 10-5白紙の玉座など明るい背景: 白文字・ポップ・状態表示に暗縁取り */
-.battle-stage.is-bright-stage .enemy-hud-name,
-.battle-stage.is-bright-stage .narration-text,
-.battle-stage.is-bright-stage .intent-badge,
-.battle-stage.is-bright-stage .enemy-hud-tags {
+.battle-stage.is-bright-stage .enemy-hud-name, .battle-stage.is-bright-stage .narration-text, .battle-stage.is-bright-stage .intent-badge, .battle-stage.is-bright-stage .enemy-hud-tags {
   text-shadow: 0 1px 2px rgba(8,10,16,0.9), 0 0 6px rgba(8,10,16,0.75), -1px 0 2px rgba(8,10,16,0.8), 1px 0 2px rgba(8,10,16,0.8);
 }
 .battle-stage.is-bright-stage .dmg-popup {
   text-shadow: 0 1px 3px rgba(0,0,0,0.95), 0 0 8px rgba(0,0,0,0.85);
 }
-/* タイトル背景（全画面）＋ロゴ背後の暗幕 */
 .home-shell { position: relative; }
 .home-bg-img {
   position: fixed; inset: 0; width: 100%; height: 100%;
@@ -2824,7 +2416,6 @@ button,.cmd-btn,.skill-btn{line-height:1.32}
   text-shadow: 0 2px 10px rgba(0,0,0,0.85), 0 0 3px rgba(0,0,0,0.9);
 }
 
-/* v1.1.00 アイテムスプライト（装備・食事・消耗品・施設・状態異常） */
 .item-sprite { position: relative; display: inline-flex; flex: none; align-items: center; justify-content: center; overflow: hidden; }
 .item-sprite .item-sprite-fallback { width: 100%; height: 100%; padding: 0; border: 0; background: transparent; }
 .item-sprite img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
@@ -2834,7 +2425,6 @@ button,.cmd-btn,.skill-btn{line-height:1.32}
 .meal-card-head { display: flex; align-items: center; gap: 8px; }
 .meal-flavor { font-size: 11px; margin-top: 2px; }
 
-/* v1.0.05 掲示板：依頼種別バッジ（カード左側、インラインSVG） */
 .notice-title-row { display: flex; align-items: center; gap: 8px; }
 .quest-type-badge { flex: 0 0 auto; display: inline-flex; flex-direction: column; align-items: center; gap: 1px; min-width: 34px; padding: 4px 2px 3px; border: 1px solid; border-radius: 2px; font-size: 10px; font-weight: 800; line-height: 1.1; }
 .quest-type-badge.is-hunt { color: #991b1b; background: #fee2e2; border-color: #b91c1c; }
@@ -2843,12 +2433,9 @@ button,.cmd-btn,.skill-btn{line-height:1.32}
 .quest-type-badge.is-other { color: #475569; background: #e2e8f0; border-color: #64748b; }
 .vs-quest-type { width: 26px; height: 26px; image-rendering: pixelated; }
 
-/* v1.0.08 掲示板：対象系統エンブレム（カード右上） */
 .vs-quest-target { width: 44px; height: 44px; image-rendering: pixelated; }
 .notice-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
 
-/* v1.0.08 メインメニュー専用背景：中央は暗く静かに、左右に柱・鎖・燭台。
-   薄い暗転＋濃い半透明パネル＋シャープな直線枠で可読性を保つ。 */
 .app-shell { position: relative; }
 .main-menu-bg {
   position: fixed; inset: 0; width: 100%; height: 100%;
@@ -2864,15 +2451,10 @@ button,.cmd-btn,.skill-btn{line-height:1.32}
 }
 .app-shell .main-workspace { position: relative; z-index: 1; }
 .app-shell .panel, .app-shell .card { border-radius: 2px; }
-body[data-theme="light"] .main-menu-bg,
-body[data-theme="light"] .main-menu-shade { display: none; }
+body[data-theme="light"] .main-menu-bg, body[data-theme="light"] .main-menu-shade { display: none; }
 
-/* v1.0.10 戦闘中は左タブ（スマホは下部タブ）を非表示にして戦闘を全幅化。
-   探索タブは森の専用背景。パネルは濃い半透明のまま可読性を保つ。 */
 .app-shell.is-battle-shell { grid-template-columns: 1fr; padding-bottom: 0; }
 .app-shell.is-battle-shell .main-workspace { max-width: 1400px; width: 100%; }
-/* v1.0.11 探索背景を明るい町並みに差し替え。暗転は明るさを殺さない程度に弱め、
-   可読性は濃い半透明パネル側で保つ。 */
 .app-shell.is-explore-shell .main-menu-shade {
   background:
     radial-gradient(ellipse at 50% 42%, rgba(10,14,24,0.10) 0%, rgba(10,14,24,0.20) 62%, rgba(8,11,20,0.34) 100%),
@@ -2880,7 +2462,6 @@ body[data-theme="light"] .main-menu-shade { display: none; }
 }
 .growth-stat-head { font-size: 11px; font-weight: 800; color: var(--ink-muted); padding-top: 2px; padding-bottom: 2px; background: transparent; border-color: transparent; }
 
-/* v1.0.12 タブ別背景・ジョブ立ち絵・戦闘背景ちらつき対策 */
 .battle-bg { background: #05070c; }
 .battle-bg-img { transition: opacity 0.35s ease-out; }
 .growth-portrait-radar { display: flex; align-items: flex-end; justify-content: center; gap: 8px; }
@@ -2894,8 +2475,6 @@ body[data-theme="light"] .main-menu-shade { display: none; }
   .growth-job-portrait img { max-height: 180px; }
 }
 
-/* v1.0.13 街タブは添付の明るい町背景、装備タブ倉庫は明りを追加。
-   明るさを殺さないよう暗転を弱め、可読性は濃い半透明パネルで保つ。 */
 .app-shell.is-town-shell .main-menu-shade {
   background:
     radial-gradient(ellipse at 50% 42%, rgba(10,14,24,0.08) 0%, rgba(10,14,24,0.18) 62%, rgba(8,11,20,0.32) 100%),
@@ -2908,7 +2487,6 @@ body[data-theme="light"] .main-menu-shade { display: none; }
 }
 
 
-/* v1.0.19 ジョブ選択カードと選択中詳細に立ち絵を表示 */
 .job-card-portrait { display: block; width: 100%; height: 150px; object-fit: contain; image-rendering: pixelated; margin-bottom: 6px; }
 .job-detail { display: flex; gap: 14px; align-items: center; }
 .job-detail-portrait { margin: 0; text-align: center; flex: 0 1 190px; min-width: 0; }
@@ -2926,12 +2504,9 @@ body[data-theme="light"] .main-menu-shade { display: none; }
   .job-detail-portrait img { max-height: 160px; }
 }
 
-/* v1.0.21 戦闘背景のちらつき・戦闘中割り振りのスクロール戻り修正 */
 .battle-bg-img.is-shown { transition: none; animation: none; }
 .growth-job-portrait img, .job-detail-portrait img { aspect-ratio: 1 / 1; height: auto; }
 
-/* v1.0.23 第1回：PC広幅最適化・ログ見切れ・割り振りバー下段化・背景再フェード停止
-   （追記のみ。スマホ用CSSは削除・変更していない） */
 .main-menu-bg { animation: none; }
 .narration-bar { height: auto; min-height: 34px; }
 .narration-text { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; line-height: 1.35; padding: 4px 0; }
@@ -2957,7 +2532,6 @@ body[data-theme="light"] .main-menu-shade { display: none; }
   .grid-3 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
-/* v1.0.24 第2回：施設UI・ポーチ・鍛冶屋・図鑑（追記のみ、スマホ用CSS不変） */
 .v24-filter-tabs { flex-wrap: wrap; }
 .v24-empty-note { padding: 14px 10px; color: var(--ink-muted); font-size: 13px; }
 .v24-facility-img { height: 96px; width: auto; max-width: 42%; object-fit: contain; display: block; }
@@ -2967,24 +2541,11 @@ body[data-theme="light"] .main-menu-shade { display: none; }
 .v24-diner-kamado { height: 96px; }
 .v24-diner-quote { flex: 1 1 auto; min-width: 0; }
 .v24-pouch-wrap { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 8px; }
-.v24-pouch-layout { display: flex; gap: 10px; align-items: flex-start; }
-.v24-pouch-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: repeat(10, minmax(0, 1fr)); gap: 4px; flex: 1 1 auto; min-width: 0; }
 .v24-pouch-cell { position: relative; border: 1px solid var(--line); background: rgba(16,12,9,0.45); min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 3px; overflow: hidden; text-align: center; }
 .v24-pouch-cell-item { cursor: pointer; color: inherit; font: inherit; }
 .v24-pouch-cell-item.is-selected { border-color: var(--accent-2); outline: 1px solid var(--accent-2); }
 .v24-pouch-cell-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.55; pointer-events: none; }
-.v24-pouch-cell-icon { width: 30px; height: 30px; object-fit: contain; position: relative; }
-.v24-pouch-cell-name { font-size: 10px; font-weight: 700; line-height: 1.15; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; position: relative; }
 .v24-pouch-cell-label { font-size: 10px; color: var(--ink-muted); position: relative; }
-.v24-pouch-detail { flex: 0 0 280px; border: 1px solid var(--line-strong); padding: 10px; background: var(--panel-bg); }
-.v24-pouch-detail-head { display: flex; align-items: center; gap: 8px; }
-.v24-pouch-detail-icon { width: 44px; height: 44px; object-fit: contain; }
-.v24-pouch-detail-name { font-weight: 800; font-size: 15px; }
-.v24-pouch-detail-desc { font-size: 12px; color: var(--ink-muted); }
-.v24-pouch-detail-counts { font-size: 12px; display: flex; flex-direction: column; gap: 2px; }
-.v24-pouch-detail-btns { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
-.v24-pouch-detail-empty { color: var(--ink-muted); font-size: 12px; }
-.v24-pouch-bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: start; }
 .v24-training-settings { display: flex; flex-direction: column; gap: 8px; }
 .v24-forge-banner { display: flex; align-items: flex-end; gap: 10px; }
 .v24-forge-banner-imgs { display: flex; align-items: flex-end; gap: 6px; }
@@ -3002,10 +2563,6 @@ body[data-theme="light"] .main-menu-shade { display: none; }
   .v24-forge-card-expanded { grid-column: 1 / -1; }
 }
 @media (max-width: 767px) {
-  .v24-pouch-layout { flex-direction: column; }
-  .v24-pouch-grid { width: 100%; }
-  .v24-pouch-detail { flex: 1 1 auto; width: 100%; box-sizing: border-box; }
-  .v24-pouch-bottom { grid-template-columns: 1fr; }
   .v24-diner-milka, .v24-forge-bald { height: 84px; }
   .v24-diner-kamado, .v24-forge-workbench { height: 68px; }
 }
@@ -3028,7 +2585,6 @@ body[data-theme="light"] .main-menu-shade { display: none; }
 .v24-treasure-chest { display: inline-block; }
 .v24-treasure-chest-img { width: min(220px, 60vw); height: auto; display: block; margin: 0 auto; }
 
-/* v1.0.25：ポーチコンパクト化・素材分離・戦闘ポーチミニグリッド（追記のみ） */
 .v25-pouch-layout { display: flex; gap: 10px; align-items: flex-start; }
 .v25-pouch-grid { display: grid; grid-template-columns: repeat(5, 38px); grid-template-rows: repeat(10, 38px); gap: 3px; flex: 0 0 auto; width: 202px; }
 .v25-pouch-cell { min-height: 0; width: 38px; height: 38px; padding: 1px; box-sizing: border-box; }
@@ -3069,4 +2625,33 @@ body[data-theme="light"] .main-menu-shade { display: none; }
   .v25-battle-pouch-grid { grid-template-columns: repeat(auto-fill, 42px); }
   .v25-battle-pouch-cell { width: 42px; height: 42px; }
   .v25-battle-pouch-icon { width: 30px; height: 30px; }
+}
+
+/* ===== v1.0.32 監査バッチ5（整理・表示・性能） ===== */
+/* D-07：暗色固定の探索ポーチ準備バーは文字色も固定し、ライトテーマで読めるようにする */
+.pouch-prep-bar { color: #e8ecf4; }
+.pouch-prep-bar .muted { color: #a8b3c7; }
+/* D-26：キーボードフォーカスの可視化（ボタン・カード・入力） */
+.btn:focus-visible, .nav-btn:focus-visible, .seg-btn:focus-visible,
+[data-action][role="button"]:focus-visible, .input:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--accent, #60a5fa);
+  outline-offset: 1px;
+}
+/* D-30：動きを減らす設定では主要アニメーション・遷移を抑制する */
+@media (prefers-reduced-motion: reduce) {
+  .anim-hit-shake, .anim-stage-shake, .anim-enemy-lunge, .anim-enemy-defeat,
+  .anim-forge-strike, .cutin-banner, .dmg-popup, .vfx-overlay,
+  .encounter-banner, .just-parry-ring-outer {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+/* D-32：スマホ幅（360〜390px）での溢れ防止（最小修正・実機未確認） */
+@media (max-width: 480px) {
+  .top-header { flex-wrap: wrap; row-gap: 2px; }
+  .header-left, .header-right { flex-wrap: wrap; }
+  .player-status-strip { flex-wrap: wrap; row-gap: 2px; }
+  .seg-bar-town .seg-btn { font-size: 12px; padding: 6px 0; }
+  .pouch-prep-bar > div:last-child { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
 }

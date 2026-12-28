@@ -42,11 +42,14 @@ export function cutinDurationFor(speed, normalMs) {
   return Math.max(620, Math.round(normalMs * battleSpeedDef(speed).cutinMult));
 }
 
+// 恩恵枠（3手番ごと）：確定会心・与ダメ1.5倍はその手番の行動者に付くため、
+// 敵の手番に当たると敵が恩恵を受ける（C-07：現行仕様として明記。変更は
+// バランス判断が要るため要確認）。MP消費0・ドロップ+50%は自手番でのみ有効。
 export const BONUS_SLOTS = [
-  { id: "crit", label: "確定会心", short: "会心", desc: "この手番の攻撃が確定で会心になる" },
-  { id: "free_mp", label: "MP消費0", short: "MP0", desc: "この手番のスキル消費MPが0になる" },
-  { id: "dmg_up", label: "与ダメ1.5x", short: "1.5x", desc: "この手番の与ダメージが1.5倍になる" },
-  { id: "drop_up", label: "ドロップ+50%", short: "泥+", desc: "この枠で行動すると戦闘終了時の戦利品率が上がる" },
+  { id: "crit", label: "確定会心", short: "会心", desc: "この手番の行動者の攻撃が確定で会心になる（敵の手番では敵が会心）" },
+  { id: "free_mp", label: "MP消費0", short: "MP0", desc: "自手番ならこの手番のスキル消費MPが0になる" },
+  { id: "dmg_up", label: "与ダメ1.5x", short: "1.5x", desc: "この手番の行動者の与ダメージが1.5倍になる（敵の手番では敵が1.5倍）" },
+  { id: "drop_up", label: "ドロップ+50%", short: "泥+", desc: "自手番でこの枠に行動すると戦闘終了時の戦利品率が上がる" },
 ];
 
 export const clamp = (min, max, v) => Math.max(min, Math.min(max, v));
@@ -79,13 +82,13 @@ export function predictTurnOrder(units, count = 8, activeId = null, hoverWeight 
   if (sim.length === 0) return order;
 
   for (let i = 0; i < count; i++) {
+    // C-08：実進行（battle.js advanceBattleStep）と同じタイブレークに統一する。
+    // AV同値ならSPDが高い方、SPDも同値ならプレイヤー優先（TECは見ない）。
     sim.sort((a, b) =>
       a.av !== b.av
         ? a.av - b.av
         : b.spd !== a.spd
         ? b.spd - a.spd
-        : b.tec !== a.tec
-        ? b.tec - a.tec
         : a.isPlayer !== b.isPlayer
         ? a.isPlayer
           ? -1
@@ -109,6 +112,8 @@ export function calcEvadeChance(atkTec, defSpd, accBonus = 0, evadeFlat = 0, eva
   return clamp(0, CALC_CONFIG.evadeCap + (evadeCapBonus || 0), raw);
 }
 
+// C-24：会心率は最低3%、状態異常付与率は最低5%の下限がある（完全耐性でも
+// わずかに通る現行仕様。取扱説明書にも明記する）。
 export function calcCritChance(atkLuk, defLuk, critBonus = 0) {
   const raw = 0.03 + (atkLuk / (100 + defLuk)) * 0.55 + critBonus;
   return clamp(0.03, CALC_CONFIG.critCap, raw);

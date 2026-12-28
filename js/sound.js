@@ -23,6 +23,9 @@ function loadSettings() {
       se: parsed.se !== false,
       bgmVolume: clampVolume(parsed.bgmVolume),
       seVolume: clampVolume(parsed.seVolume),
+      // D-29：ミュート前のBGM/SE個別設定（解除時に戻す）。
+      preMuteBgm: typeof parsed.preMuteBgm === "boolean" ? parsed.preMuteBgm : null,
+      preMuteSe: typeof parsed.preMuteSe === "boolean" ? parsed.preMuteSe : null,
     };
   } catch {
     return { ...fallback };
@@ -74,6 +77,14 @@ export function setBgmEnabled(enabled) {
   return getSoundSettings();
 }
 
+// D-29：ミュート前の個別設定を保存する（nullで消去）。
+export function setPreMuteSettings(bgm, se) {
+  settings.preMuteBgm = typeof bgm === "boolean" ? bgm : null;
+  settings.preMuteSe = typeof se === "boolean" ? se : null;
+  persistSettings();
+  return getSoundSettings();
+}
+
 export function setSeEnabled(enabled) {
   settings.se = Boolean(enabled);
   persistSettings();
@@ -111,10 +122,19 @@ export function setSeVolume(volume) {
 }
 
 function ensureContext() {
+  // D-16：closed になったコンテキストは作り直す（iOSの割り込み等）。
+  if (ctx && ctx.state === "closed") {
+    ctx = null; masterGain = null; bgmGain = null; seGain = null; noiseBuffer = null;
+    playingTrack = null;
+  }
   if (ctx) return ctx;
   const AC = typeof window !== "undefined" ? window.AudioContext || window.webkitAudioContext : null;
   if (!AC) return null;
-  ctx = new AC();
+  try {
+    ctx = new AC();
+  } catch {
+    return null; // D-16：生成失敗でゲームを止めない
+  }
 
   const comp = ctx.createDynamicsCompressor();
   comp.threshold.value = -14;
@@ -157,7 +177,8 @@ function ensureContext() {
 export function unlockAudio() {
   const c = ensureContext();
   if (!c) return false;
-  if (c.state === "suspended") {
+  // D-16：suspended / interrupted（iOS）から復帰を試みる。
+  if (c.state === "suspended" || c.state === "interrupted") {
     c.resume().catch(() => {});
   }
   if (settings.bgm && desiredTrack && playingTrack !== desiredTrack) {
@@ -170,10 +191,27 @@ export function unlockAudio() {
 export function initSoundOnFirstGesture() {
   if (gestureHooked || typeof window === "undefined") return;
   gestureHooked = true;
-  const unlock = () => unlockAudio();
+  // D-29：アンロック成功後はリスナーを解除する（毎タップで resume を呼ばない）。
+  const unlock = () => {
+    if (unlockAudio() && ctx && ctx.state === "running") {
+      window.removeEventListener("pointerdown", unlock, { capture: true });
+      window.removeEventListener("keydown", unlock, { capture: true });
+      window.removeEventListener("touchstart", unlock, { capture: true });
+    }
+  };
   window.addEventListener("pointerdown", unlock, { capture: true });
   window.addEventListener("keydown", unlock, { capture: true });
   window.addEventListener("touchstart", unlock, { capture: true, passive: true });
+  // D-16：タブ復帰時に中断したコンテキストとBGMを戻す。
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState !== "visible") return;
+    if (ctx && (ctx.state === "suspended" || ctx.state === "interrupted")) {
+      ctx.resume().catch(() => {});
+    }
+    if (settings.bgm && desiredTrack && playingTrack !== desiredTrack) {
+      unlockAudio();
+    }
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -197,6 +235,8 @@ function tone({ freq, freqEnd = null, type = "square", at = 0, dur = 0.15, gain 
   g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
   osc.connect(g);
   g.connect(dest || seGain);
+  // D-29：終了後にノードを切断してGCに任せる。
+  osc.onended = () => { try { osc.disconnect(); g.disconnect(); } catch { /* noop */ } };
   osc.start(t0);
   osc.stop(t0 + dur + 0.02);
 }

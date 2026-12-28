@@ -150,7 +150,7 @@ export function orderMeal(player, mealId) {
     return { ok: false, msg: `「${meal.name}」は注文済みです` };
   }
   const refund = orderedMealPaidPrice(player);
-  const price = mealPrice(meal, player);
+  const price = mealPrice(meal);
   if ((player.gold || 0) + refund < price) {
     return { ok: false, msg: `ゴールドが足りません（必要 ${price}G）` };
   }
@@ -293,7 +293,6 @@ function cleanStepLabel(label) {
 // 宝箱の出現抽選：最終戦以外の各戦闘後に抽選し、1探索に最大1個まで差し込む。
 // 出現率（少なくとも1個）は 3戦 約21%／5戦 約22%／10戦 約24%。
 export const TREASURE_ROLL_RATE = { 3: 0.11, 5: 0.06, 10: 0.03 };
-export const TREASURE_GOLDEN_RATE = 0.2; // 旧2段階の名残（互換用に残置）
 
 // v1.0.26 宝箱3段階：ランク抽選 金10%／銀25%／木65%。
 export const TREASURE_RANK_RATES = [["gold", 10], ["silver", 25], ["wood", 65]];
@@ -305,10 +304,15 @@ const TREASURE_RANK_DESCS = {
 };
 
 // 旧ステップ互換：golden:true -> gold、false -> silver。rank があれば優先。
+// B-27：未知のランク文字列は金箱扱いにせず、最も格の低い木箱へ落とす
+// （将来ランク名を増やした際に旧コードが金箱として扱う事故を防ぐ）。
 export function normalizeTreasureRank(stepOrRank) {
-  if (typeof stepOrRank === "string" && TREASURE_RANK_LABELS[stepOrRank]) return stepOrRank;
+  if (typeof stepOrRank === "string") {
+    return TREASURE_RANK_LABELS[stepOrRank] ? stepOrRank : "wood";
+  }
   if (stepOrRank && typeof stepOrRank === "object") {
     if (TREASURE_RANK_LABELS[stepOrRank.rank]) return stepOrRank.rank;
+    if (typeof stepOrRank.rank === "string") return "wood";
     return stepOrRank.golden ? "gold" : "silver";
   }
   return stepOrRank ? "gold" : "silver";
@@ -412,7 +416,11 @@ export function buildExpeditionSteps(mapDef, course = 3, rng = Math.random) {
 export function isMapUnlocked(mapDef, player) {
   if (!mapDef || !player) return false;
   const idx = STORY_MAP_ORDER.findIndex((s) => s.mapId === mapDef.id);
-  if (idx <= 0) return true;
+  // B-29：ストーリー外マップは解禁条件を明示するまでロック扱いにする
+  // （IDのタイプミスや未実装ダンジョンが無条件解禁にならないように）。
+  // 将来の追加ダンジョン（迷宮等）はここへ解禁条件を足してから出すこと。
+  if (idx < 0) return false;
+  if (idx === 0) return true;
   if (idx <= 5 && (player.defeatedEnemies?.mob_boss_halphas || 0) > 0) return true;
   if (idx <= 10 && (player.defeatedEnemies?.mob_boss_forneus || 0) > 0) return true;
   if (idx <= 15 && (player.defeatedEnemies?.mob_boss_buer || 0) > 0) return true;
@@ -422,7 +430,7 @@ export function isMapUnlocked(mapDef, player) {
   if (idx <= 35 && (player.defeatedEnemies?.mob_boss_asmodeus || 0) > 0) return true;
   if (idx <= 40 && (player.defeatedEnemies?.mob_boss_belial || 0) > 0) return true;
   if (idx <= 45 && (player.defeatedEnemies?.mob_boss_bael || 0) > 0) return true;
-  if (idx <= 50 && (player.defeatedEnemies?.mob_boss_nameless_king || 0) > 0) return true;
+  if ((player.defeatedEnemies?.mob_boss_nameless_king || 0) > 0) return true;
   if (isMapCleared(mapDef, player)) return true;
   const prev = STORY_MAP_ORDER[idx - 1];
   return isMapCleared({ id: prev.mapId }, player);
@@ -443,6 +451,21 @@ export function createExpedition(player, mapId, data, course = 3, mealId = null,
   // 食事はまず定義だけ確認し、ビルド計算が通ってから消費する。
   const meal = mealId != null ? getMealDef(mealId) : getOrderedMeal(player);
   const build = computePlayerBuild(player, data, { meal });
+  // B-05：探索中断（リロード等）時の最小ガード。採取クエスト進捗の開始時控えと
+  // 消費する食事の支払い額をセーブへ残し、確定（帰還・全滅）で消す。中断した
+  // まま再開した場合は recoverInterruptedExpedition（state.js）が巻き戻す。
+  {
+    const questProgress = {};
+    for (const [qid, entry] of Object.entries(player.quests?.active || {})) {
+      if (data?.byId?.quests?.[qid]?.type === "gather") {
+        questProgress[qid] = Math.max(0, Math.floor(Number(entry?.progress) || 0));
+      }
+    }
+    player.expeditionGuard = {
+      questProgress,
+      mealRefundGold: mealId == null && meal ? orderedMealPaidPrice(player) : 0,
+    };
+  }
   if (mealId == null) consumeOrderedMeal(player);
   sanitizePouch(player);
 
@@ -518,8 +541,8 @@ export function getPendingLootCount(exp) {
 }
 
 // --- 宝箱報酬 ---
-// 章ごとのゴールド基準（鉄の宝箱。黄金は約2.2倍）。道中敵のゴールド水準に合わせた。
-export const TREASURE_GOLD_BASE = [80, 220, 380, 560, 850, 1150, 1600, 2300, 3000, 4300];
+// 直接ゴールドは排出しない（gold:0固定）。旧TREASURE_GOLD_BASE等の
+// 死に定数は v1.0.32 で削除した（B-27/A-06）。
 const TREASURE_CONSUMABLES_IRON = [
   ["con_potion", 30], ["con_mana_potion", 25], ["con_antidote", 15],
   ["con_flash_bomb", 12], ["con_armor_acid", 10], ["con_power_dust", 8],
@@ -660,6 +683,7 @@ export function executeBranchCamp(exp, player, data) {
 export function finalizeExpeditionSafe(exp, player, mode = "summary_clear", data = null) {
   // B-06: 確定済み（summary系）探索の再確定で clearedMaps 登録や二重確定をしない。
   if (!exp || String(exp.mode || "").startsWith("summary_")) return;
+  delete player.expeditionGuard; // B-05：確定した探索は中断扱いにしない
   // 踏破（最終戦まで完走）したら次ダンジョン解放のため記録する
   if (mode === "summary_clear") {
     if (!Array.isArray(player.clearedMaps)) player.clearedMaps = [];
@@ -695,9 +719,13 @@ export function finalizeExpeditionSafe(exp, player, mode = "summary_clear", data
 
 // Wipe penalty: forced return to base, lose 50% pending gold & materials, and 50% chance per unconfirmed equip.
 // 携帯糧食（defeatKeepRate 0.75）の探索中は減少が25%減になる。
+// B-32：保持数は種類ごとに切り捨てる（1個ずつ10種類なら全損、同じ素材10個なら
+// 5個残る）。合計個数ベースの按分へ変えると実効が変わるため現行仕様として
+// 明記し、変更は要確認に残す。
 export function finalizeExpeditionDefeat(exp, player, data = null) {
   // B-06: 確定済み（summary系）探索への敗北確定の二重適用を防ぐ。
   if (!exp || String(exp.mode || "").startsWith("summary_")) return;
+  delete player.expeditionGuard; // B-05：確定した探索は中断扱いにしない
   const loot = exp.pendingLoot;
   const keepRate = exp.meal?.effects?.defeatKeepRate ?? 0.5;
   const keptGold = Math.floor(loot.gold * keepRate);

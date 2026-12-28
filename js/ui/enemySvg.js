@@ -1866,7 +1866,9 @@ export const CUSTOM_ENEMY_SPRITE_IDS = new Set([
   "mob_return_priest",
   "mob_throne_guardian",
 ]);
-export function renderEnemyVisual(enemy, extraClass = "") {
+export function renderEnemyVisual(enemy, extraClass = "", opts = {}) {
+  // D-21：図鑑など一覧表示では遅延読み込みにする（全110体の即時読込を避ける）。
+  const lazyAttrs = opts.lazy ? ` loading="lazy" decoding="async"` : "";
   const svg = enemySvgFor(enemy || {});
   const key = escAttr(enemy?.asset || enemy?.defId || enemy?.id || "enemy");
   const form = spriteForEnemy(enemy || {});
@@ -1877,13 +1879,13 @@ export function renderEnemyVisual(enemy, extraClass = "") {
     const src = enemy?.image || `assets/enemies/${id}.webp`;
     const fbFilter = (form.filter || "").replace(/"/g, "");
     return `<div class="visual-slot enemy-visual ${extraClass}" data-asset="${key}">` +
-      `<img class="enemy-sprite" src="${escAttr(src)}" alt="" draggable="false" ` +
+      `<img class="enemy-sprite" src="${escAttr(src)}" alt="" draggable="false"${lazyAttrs} ` +
       `style="${scale}filter:drop-shadow(0 10px 14px rgba(0,0,0,0.55))" ` +
       `onerror="if(this.dataset.fb){this.nextElementSibling.style.display='block';this.remove()}else{this.dataset.fb='1';this.src='${form.src}';this.style.filter='${fbFilter}'}"` +
       `><span class="enemy-svg-fallback" style="display:none">${svg}</span></div>`;
   }
   return `<div class="visual-slot enemy-visual ${extraClass}" data-asset="${key}">` +
-    `<img class="enemy-sprite" src="${escAttr(form.src)}" alt="" draggable="false" ` +
+    `<img class="enemy-sprite" src="${escAttr(form.src)}" alt="" draggable="false"${lazyAttrs} ` +
     (form.filter || scale ? `style="${scale}${form.filter ? `filter:${form.filter}` : ""}" ` : "") +
     `onerror="this.nextElementSibling.style.display='block';this.remove()">` +
     `<span class="enemy-svg-fallback" style="display:none">${svg}</span></div>`;

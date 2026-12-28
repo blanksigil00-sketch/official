@@ -81,8 +81,9 @@ export function renderForgeView(app, townSegHtml) {
   const data = app.data;
   const kind = forgeKindOf(app);
   const armorSlot = forgeArmorSlotOf(app);
-  const ownedIds = new Set((p.inventory || []).map((it) => it.baseId));
-  const craftableEquips = data.equipments.filter((eq) => eq.craftable !== false && eq.recipe && !ownedIds.has(eq.id));
+  // D-09：所持済みレシピも一覧に残す（双剣士の2本目など同一装備の再作成用。
+  // 「所持N」タグで所持数が分かる）。
+  const craftableEquips = data.equipments.filter((eq) => eq.craftable !== false && eq.recipe);
 
   // タブ件数は「表示対象レシピ」（作成可能のみトグル適用後）で数える。
   // 武器種は1件以上あるものだけを動的に出す（0件カテゴリは隠す）。
@@ -221,7 +222,7 @@ export function renderForgeView(app, townSegHtml) {
         .join("・");
       return `
       <div class="card forge-recipe-card ${rCls} ${isSel ? "is-selected v24-forge-card-expanded" : ""} ${ok ? "is-ready" : ""}"
-           data-action="select-forge-recipe" data-id="${eq.id}">
+           data-action="select-forge-recipe" data-id="${eq.id}" tabindex="0" role="button" aria-label="レシピ ${esc(eq.name)} を選択">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
           <div style="display:flex; align-items:center; gap:6px; min-width:0;">
             ${renderItemSprite(eq.icon, `slot_${eq.slot}`, "vs-icon", eq.name)}
@@ -369,7 +370,7 @@ function renderEnhanceView(app) {
       const isSel = inst.uid === selectedUid;
       return `
       <div class="card forge-recipe-card ${getEquipRarityClasses(res)} ${isSel ? "is-selected v24-forge-card-expanded" : ""}"
-           data-action="select-enhance-item" data-uid="${esc(inst.uid)}">
+           data-action="select-enhance-item" data-uid="${esc(inst.uid)}" tabindex="0" role="button" aria-label="強化対象 ${esc(res.name)} を選択">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
           <span style="display:flex; align-items:center; gap:6px; min-width:0;">
             ${renderItemSprite(res.icon, `slot_${res.slot}`, "vs-icon", res.name)}

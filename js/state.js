@@ -452,6 +452,25 @@ export function migratePlayerSave(raw, data = null) {
     }
     p.readScenarios = [...read];
   }
+  // B-05：探索中断ガード（後方互換の追加フィールド。旧セーブは未定義＝なし）。
+  // 探索開始時に採取クエスト進捗の控えと食事の支払い額を保存し、帰還・全滅の
+  // 確定で消す。リロード等で探索が中断されたまま再開した場合は
+  // recoverInterruptedExpedition が採取進捗を控えへ戻し、食事代を返金する
+  // （素材を持ち帰らずに採取クエストだけ進む経路を塞ぐ最小ガード）。
+  if (isPlainObject(p.expeditionGuard)) {
+    const questProgress = {};
+    if (isPlainObject(p.expeditionGuard.questProgress)) {
+      for (const [qid, v] of Object.entries(p.expeditionGuard.questProgress)) {
+        if (isSafeId(qid)) questProgress[qid] = toFiniteInt(v, 0, 0, MAX_COUNT);
+      }
+    }
+    p.expeditionGuard = {
+      questProgress,
+      mealRefundGold: toFiniteInt(p.expeditionGuard.mealRefundGold, 0, 0, 999999999),
+    };
+  } else {
+    delete p.expeditionGuard;
+  }
   if (!isPlainObject(p.settings)) p.settings = {};
   if (![3, 5, 10].includes(Number(p.settings.expeditionCourse))) p.settings.expeditionCourse = 3;
   // AUTO廃止に伴い旧設定は破棄する（旧版で読み直しても既定値に戻るだけ）
@@ -925,6 +944,8 @@ export function addItemToPouch(player, itemId) {
   if ((player.pouch || []).length >= getPouchCapacity(player)) return false;
   const owned = player.consumables[itemId] || 0;
   if (countInPouch(player, itemId) >= owned) return false;
+  // B-25：持ち込み上限の迂回経路にしない（moveToPouch と同じ上限を見る）。
+  if (countInPouch(player, itemId) >= pouchItemLimit(itemId)) return false;
   player.pouch.push(itemId);
   return true;
 }
@@ -990,7 +1011,9 @@ export function syncPouchPreset(player) {
 }
 
 // ボックス→ポーチ移動。枠上限・ボックス在庫の範囲で最大 qty 個まで。
-// 持ち込み上限のある消耗品（v1.0.07新規品。data/consumables.json の pouchLimit と一致させる）
+// 持ち込み上限のある消耗品（v1.0.07新規品）。B-25/A-06：上限の正はこの定数で、
+// data/consumables.json 側の pouchLimit は二重管理のため v1.0.32 で削除した。
+// 上限を変える場合はここだけを変える（図鑑・ポーチ表示もこの関数経由）。
 export const POUCH_ITEM_LIMITS = {
   con_regen_salve: 5, con_ward_amulet: 3, con_haste_oil: 5, con_dual_elixir: 3,
   con_scavenge_oil: 3, con_blind_smoke: 3, con_guard_powder: 3,
@@ -1074,7 +1097,9 @@ export function buyConsumable(player, itemId, qty, data) {
     return { ok: false, msg: `${item.unlockChapter}章到達で解禁されます` };
   }
   const want = Math.min(Math.max(0, Math.floor(Number(qty)) || 0), SHOP_BUY_MAX);
-  const unitPrice = consumableBuyPrice(item, player);
+  const unitPrice = consumableBuyPrice(item);
+  // B-13：価格定義が欠損した品は0Gで買わせない。
+  if (unitPrice <= 0) return { ok: false, msg: "この商品は現在購入できません" };
   const affordable = Math.floor(player.gold / unitPrice);
   const bought = Math.min(want, affordable);
   if (bought <= 0) return { ok: false, msg: "ゴールドが足りません" };
@@ -1085,7 +1110,7 @@ export function buyConsumable(player, itemId, qty, data) {
 
 // 消耗品の売価：買値（全章固定）の半額（切り捨て）。
 export function consumableSellPrice(item, player = null) {
-  return consumableSellPriceFor(item, player);
+  return consumableSellPriceFor(item);
 }
 
 // 道具屋・売る（消耗品）：売却対象はボックス在庫のみ。
@@ -1095,8 +1120,10 @@ export function sellConsumable(player, itemId, qty, data) {
   if (!item) return { ok: false, msg: "アイテムが見つかりません" };
   const sellQty = Math.min(Math.max(0, Math.floor(Number(qty)) || 0), boxCount(player, itemId));
   if (sellQty <= 0) return { ok: false, msg: "ボックスに在庫がありません（ポーチ分は売却できません）" };
+  const unitSellPrice = consumableSellPrice(item, player);
+  if (unitSellPrice <= 0) return { ok: false, msg: "このアイテムは現在売却できません" };
   player.consumables[itemId] -= sellQty;
-  const gained = consumableSellPrice(item, player) * sellQty;
+  const gained = unitSellPrice * sellQty;
   player.gold += gained;
   return { ok: true, qty: sellQty, gold: gained, item };
 }
@@ -1115,10 +1142,13 @@ export function sellEquipment(player, uid, data, opts = {}) {
   const base = data.byId.equipments[inst.baseId];
   const enhanceLv = Math.max(0, Math.floor(inst.enhanceLv || 0));
   const tier = base?.tier ?? 0;
+  // B-24：売却額は強化段階・特性では増えない（現行仕様）。額は0以上の整数に
+  // 丸め、確認ダイアログで売却額と「強化分は戻らない」ことを明示できるよう返す。
+  const rawPrice = Number(inst.sellPrice ?? base?.sellPrice ?? 50);
+  const gained = Number.isFinite(rawPrice) ? Math.max(0, Math.round(rawPrice)) : 50;
   if ((enhanceLv >= 1 || tier >= EQUIP_SELL_CONFIRM_TIER) && !opts.confirmed) {
-    return { ok: false, needsConfirm: true, inst, base, enhanceLv, tier };
+    return { ok: false, needsConfirm: true, inst, base, enhanceLv, tier, sellPrice: gained };
   }
-  const gained = inst.sellPrice ?? base?.sellPrice ?? 50;
   player.gold += gained;
   player.inventory.splice(idx, 1);
   return { ok: true, gold: gained, inst, base };
@@ -1137,14 +1167,21 @@ export function getQuestProgress(player, quest) {
   const owned = quest.type === "deliver" ? player.materials?.[quest.targetId] || 0 : current;
   const ready = isActive && current >= quest.required && owned >= quest.required;
   const canAccept = !isActive && (quest.repeatable || !isCompleted) && activeCount < MAX_ACTIVE_QUESTS;
-  return { isActive, isCompleted, current, owned, required: quest.required, ready, canAccept };
+  // B-26：受注できない理由を分けて返す（従来は一律「同時受注上限」だった）。
+  // 章・解禁による受注制限は現行UI（全依頼表示）と合わせて設計判断のため
+  // ここでは追加していない（要確認）。
+  const acceptBlockReason = canAccept ? null
+    : isActive ? "受注中です"
+    : isCompleted && !quest.repeatable ? "達成済みの依頼です"
+    : `同時受注は最大${MAX_ACTIVE_QUESTS}件までです`;
+  return { isActive, isCompleted, current, owned, required: quest.required, ready, canAccept, acceptBlockReason };
 }
 
 export function acceptQuest(player, questId, data) {
   const quest = data.byId.quests[questId];
   if (!quest) return { ok: false, msg: "依頼が見つかりません" };
   const st = getQuestProgress(player, quest);
-  if (!st.canAccept) return { ok: false, msg: `同時受注は最大${MAX_ACTIVE_QUESTS}件までです` };
+  if (!st.canAccept) return { ok: false, msg: st.acceptBlockReason || `同時受注は最大${MAX_ACTIVE_QUESTS}件までです` };
   player.quests.active[questId] = { progress: 0, acceptedAt: Date.now() };
   return { ok: true };
 }
@@ -1212,6 +1249,31 @@ export function recordQuestGather(player, materials, data) {
     }
   }
   return updated;
+}
+
+// B-05：探索が中断されたまま（リロード・タイトル戻り等）再開したときの後始末。
+// 採取クエスト進捗を開始時の控えへ戻し、消費済み食事の支払い額を返金する。
+// EXP・撃破記録・討伐進捗は従来どおり残る（探索スナップショット保存は
+// 設計判断が先のため未実装で、要確認として残す）。
+export function recoverInterruptedExpedition(player) {
+  const guard = player?.expeditionGuard;
+  if (!isPlainObject(guard)) return { recovered: false, mealRefundGold: 0, rolledBack: [] };
+  const rolledBack = [];
+  const active = isPlainObject(player.quests?.active) ? player.quests.active : {};
+  for (const [qid, before] of Object.entries(isPlainObject(guard.questProgress) ? guard.questProgress : {})) {
+    const entry = active[qid];
+    if (!isPlainObject(entry)) continue;
+    const cur = toFiniteInt(entry.progress, 0, 0, MAX_COUNT);
+    const target = Math.min(cur, toFiniteInt(before, 0, 0, MAX_COUNT));
+    if (target < cur) {
+      entry.progress = target;
+      rolledBack.push(qid);
+    }
+  }
+  const mealRefundGold = toFiniteInt(guard.mealRefundGold, 0, 0, 999999999);
+  if (mealRefundGold > 0) player.gold = toFiniteInt(player.gold, 0, 0, 999999999) + mealRefundGold;
+  delete player.expeditionGuard;
+  return { recovered: true, mealRefundGold, rolledBack };
 }
 
 export function claimQuestReward(player, questId, data) {
@@ -1300,10 +1362,12 @@ export function enhanceEquipment(player, uid, data) {
 export function sellDeliveryItem(player, itemId, qty, data) {
   const item = data.byId.materials[itemId];
   if (!item || (item.kind !== "delivery" && item.kind !== "valuable")) return { ok: false, msg: "このアイテムは売却できません" };
-  const sellQty = Math.min(Math.max(0, Math.floor(qty) || 0), player.materials[itemId] || 0);
+  const sellQty = Math.min(Math.max(0, Math.floor(qty) || 0), Math.floor(player.materials[itemId] || 0));
   if (sellQty <= 0) return { ok: false, msg: "所持していません" };
+  const unitPrice = deliverySellPrice(item);
+  if (unitPrice <= 0) return { ok: false, msg: "このアイテムは現在売却できません" };
   player.materials[itemId] -= sellQty;
-  const gained = deliverySellPrice(item, reachedChapter(player)) * sellQty;
+  const gained = unitPrice * sellQty;
   player.gold += gained;
   return { ok: true, qty: sellQty, gold: gained };
 }
@@ -1314,11 +1378,11 @@ export function sellAllValuables(player, data) {
   let gold = 0;
   for (const item of data.materials || []) {
     if (item.kind !== "valuable") continue;
-    const n = player.materials[item.id] || 0;
+    const n = Math.floor(player.materials[item.id] || 0);
     if (n <= 0) continue;
     player.materials[item.id] = 0;
     qty += n;
-    gold += deliverySellPrice(item, reachedChapter(player)) * n;
+    gold += deliverySellPrice(item) * n;
   }
   if (qty <= 0) return { ok: false, msg: "換金品を所持していません" };
   player.gold += gold;

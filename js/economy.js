@@ -3,6 +3,17 @@
 // 道具屋の価格（消耗品の買値・売値、納品品・換金品の売却額）と食事価格は
 // v1.0.27 で全章固定にした（到達章で変動しない）。
 // 表示金額と実際の獲得・支払い額は、必ずこのモジュールの関数を通して一致させる。
+//
+// 丸め方針（B-32）：価格・報酬・強化費・食事は四捨五入、消耗品の売値は
+// 買値の半額の切り捨て、ダメージは四捨五入で最低1（calc.js）、全滅時の
+// 未確定戦利品の保持は種類ごとに切り捨て（expedition.js）。方式は現行の
+// 実効値を変えないため統一せず、ここに明記して仕様として固定する。
+// 定義値が欠損・非有限の価格は0を返す（B-13：NaN価格や1G売却を作らない。
+// 呼び出し側は0を購入不可・売却不可として扱う）。
+function finitePrice(v) {
+  const n = Number(v);
+  return Number.isFinite(n) && n > 0 ? n : 0;
+}
 
 export const CHAPTER_GOLD_SCALE = [1, 0.7, 0.45, 0.32, 0.24, 0.18, 0.14, 0.11, 0.09, 0.07];
 
@@ -68,11 +79,13 @@ export function questChapter(quest) {
 }
 
 // 納品品・換金品の売却単価。v1.0.27 で章スケールを廃止し、
-// 定義値 sellPrice のまま全章固定にした（換金品の固定額面も同じ扱い）。
-// act 引数は既存呼び出し互換のため残すが、価格には影響しない。
-export function deliverySellPrice(item, act) {
+// 定義値 sellPrice のまま全章固定にした。換金品の固定額面も sellPrice が
+// 正であり、旧 fixedSellPrice フラグは v1.0.32 でデータから削除した（B-14）。
+// B-21：到達章で価格が変わると誤読されないよう、互換引数 act は廃止した。
+export function deliverySellPrice(item) {
   if (!item) return 0;
-  return Math.max(1, Math.round(item.sellPrice || 0));
+  const price = finitePrice(item.sellPrice);
+  return price > 0 ? Math.max(1, Math.round(price)) : 0;
 }
 
 // 依頼報酬金。章スケール適用後、反復納品は売却換算の1.5倍を上限にする
@@ -84,7 +97,7 @@ export function questRewardGold(quest, data = null) {
   let gold = Math.round(base * chapterGoldScale(act));
   if (quest.repeatable && quest.type === "deliver" && data?.byId?.materials?.[quest.targetId]) {
     const item = data.byId.materials[quest.targetId];
-    const cap = Math.round(deliverySellPrice(item, act) * (quest.required || 1) * 1.5);
+    const cap = Math.round(deliverySellPrice(item) * (quest.required || 1) * 1.5);
     gold = Math.min(gold, cap);
   }
   return Math.max(1, gold);
@@ -92,24 +105,29 @@ export function questRewardGold(quest, data = null) {
 
 // 食事価格（v1.0.05）：定義値をそのまま使う（最低500Gの階段価格へ再設定済み。
 // 章スケールを重ねると肉シチュー等が想定帯を超えるため、食事は一律価格）。
-export function mealPrice(meal, player) {
+export function mealPrice(meal) {
   if (!meal) return 0;
-  return Math.round(meal.price);
+  const price = finitePrice(meal.price);
+  return price > 0 ? Math.max(1, Math.round(price)) : 0;
 }
 
 // 消耗品の買値：v1.0.27 で到達章スケールを廃止し、定義値のまま全章固定。
-// 売値は買値の半額（切り捨て）。player 引数は既存呼び出し互換のため残す。
-export function consumableBuyPrice(item, player) {
+// 売値は買値の半額（切り捨て）。B-21：互換引数 player は廃止した。
+export function consumableBuyPrice(item) {
   if (!item) return 0;
-  return Math.max(1, Math.round(item.price));
+  const price = finitePrice(item.price);
+  return price > 0 ? Math.max(1, Math.round(price)) : 0;
 }
 
-export function consumableSellPriceFor(item, player) {
-  return Math.max(1, Math.floor(consumableBuyPrice(item, player) / 2));
+export function consumableSellPriceFor(item) {
+  const buy = consumableBuyPrice(item);
+  return buy > 0 ? Math.max(1, Math.floor(buy / 2)) : 0;
 }
 
 // 強化費のtierスケール：×(0.6 + 0.2×tier)
 export function enhanceGoldCost(baseCost, tier) {
+  const base = finitePrice(baseCost);
+  if (base <= 0) return 0;
   const t = Math.max(0, Math.floor(Number(tier) || 0));
-  return Math.round(baseCost * (0.6 + 0.2 * t));
+  return Math.max(1, Math.round(base * (0.6 + 0.2 * t)));
 }

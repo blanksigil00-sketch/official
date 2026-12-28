@@ -65,9 +65,7 @@
         "itemId": "del_hound_tag",
         "baseRate": 0.35
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_carapace_beetle",
@@ -147,9 +145,7 @@
         "itemId": "del_carapace_horn",
         "baseRate": 0.18
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_rustfang_wolf",
@@ -217,9 +213,7 @@
         "itemId": "del_hound_tag",
         "baseRate": 0.4
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_escort_drone",
@@ -288,9 +282,7 @@
         "itemId": "del_supply_cipher",
         "baseRate": 0.3
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_armored_transport",
@@ -389,9 +381,7 @@
         "itemId": "del_supply_cipher",
         "baseRate": 0.55
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_heavy_carapace",
@@ -471,9 +461,7 @@
         "itemId": "del_carapace_horn",
         "baseRate": 0.3
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_crimson_carapace",
@@ -554,9 +542,7 @@
         "itemId": "del_carapace_horn",
         "baseRate": 0.6
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_fortress_drone",
@@ -625,9 +611,7 @@
         "itemId": "del_turret_log",
         "baseRate": 0.25
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_siege_turret",
@@ -707,9 +691,7 @@
         "itemId": "del_turret_log",
         "baseRate": 0.6
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_boss_halphas",
@@ -717,6 +699,7 @@
     "tag": "第1章BOSS・鉄鋼装甲＆解体斉射",
     "asset": "boss_halphas",
     "isBoss": true,
+    "isChapterBoss": true,
     "lv": 9,
     "exp": 520,
     "gold": 500,
@@ -841,9 +824,7 @@
         "itemId": "del_halphas_crest",
         "baseRate": 0.4
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_rust_sailor",
@@ -912,9 +893,7 @@
         "itemId": "del_port_ledger",
         "baseRate": 0.3
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_fog_wanderer",
@@ -982,9 +961,7 @@
         "itemId": "del_port_ledger",
         "baseRate": 0.25
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_cargo_carapace",
@@ -1065,9 +1042,7 @@
         "itemId": "del_port_ledger",
         "baseRate": 0.55
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_salt_dead",
@@ -1140,9 +1115,7 @@
         "itemId": "mat_brass_valve",
         "baseRate": 0.2
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_drowned_mage",
@@ -1236,9 +1209,7 @@
         "itemId": "del_salt_tag",
         "baseRate": 0.5
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_salt_slinger",
@@ -1308,9 +1279,7 @@
         "itemId": "del_foghorn_record",
         "baseRate": 0.2
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_foghorn_warden",
@@ -1404,9 +1373,7 @@
         "itemId": "del_foghorn_record",
         "baseRate": 0.55
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_rust_auto_gun",
@@ -1501,9 +1468,7 @@
         "itemId": "del_foghorn_record",
         "baseRate": 0.55
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_deep_crawler",
@@ -1573,9 +1538,7 @@
         "itemId": "del_salt_tag",
         "baseRate": 0.25
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_boss_forneus",
@@ -1583,6 +1546,7 @@
     "tag": "第2章の魔将・霧と水圧",
     "asset": "boss_forneus",
     "isBoss": true,
+    "isChapterBoss": true,
     "lv": 16,
     "exp": 1100,
     "gold": 1200,
@@ -1694,8 +1658,6 @@
         "baseRate": 0.4
       }
     ],
-    "equipDropRate": 0,
-    "equipDropPool": [],
     "phase2": {
       "hpThreshold": 0.5,
       "label": "予見解放",
@@ -1800,9 +1762,7 @@
         "itemId": "del_spore_sample",
         "baseRate": 0.3
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_poison_flower",
@@ -1876,9 +1836,7 @@
         "itemId": "del_spore_sample",
         "baseRate": 0.28
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_mycelium_brute",
@@ -1974,9 +1932,7 @@
         "itemId": "del_spore_sample",
         "baseRate": 0.55
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_parasite_carapace",
@@ -2045,9 +2001,7 @@
         "itemId": "del_nameless_charm",
         "baseRate": 0.25
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_parasitized_elder",
@@ -2162,9 +2116,7 @@
         "itemId": "del_village_record",
         "baseRate": 0.55
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_swamp_leech",
@@ -2238,9 +2190,7 @@
         "itemId": "del_spore_sample",
         "baseRate": 0.25
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_swamp_ferryman",
@@ -2346,9 +2296,7 @@
         "itemId": "del_nameless_charm",
         "baseRate": 0.5
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_miasma_wraith",
@@ -2423,9 +2371,7 @@
         "itemId": "del_village_record",
         "baseRate": 0.25
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_mycelium_queen",
@@ -2535,9 +2481,7 @@
         "itemId": "del_village_record",
         "baseRate": 0.55
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_root_warden",
@@ -2607,9 +2551,7 @@
         "itemId": "del_nameless_charm",
         "baseRate": 0.3
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_boss_buer",
@@ -2617,6 +2559,7 @@
     "tag": "第3章の魔将・毒と再生",
     "asset": "boss_buer",
     "isBoss": true,
+    "isChapterBoss": true,
     "lv": 23,
     "exp": 1800,
     "gold": 1900,
@@ -2731,8 +2674,6 @@
         "baseRate": 0.4
       }
     ],
-    "equipDropRate": 0,
-    "equipDropPool": [],
     "phase2": {
       "hpThreshold": 0.5,
       "label": "万毒開花・第二形態",
@@ -2848,9 +2789,7 @@
         "itemId": "del_caravan_ledger",
         "baseRate": 0.28
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_heat_drone",
@@ -2925,9 +2864,7 @@
         "itemId": "del_dried_herb",
         "baseRate": 0.25
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_dune_warden",
@@ -3029,9 +2966,7 @@
         "itemId": "del_caravan_ledger",
         "baseRate": 0.55
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_canal_serpent",
@@ -3106,9 +3041,7 @@
         "itemId": "del_dried_herb",
         "baseRate": 0.32
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_canal_keeper",
@@ -3215,9 +3148,7 @@
         "itemId": "del_dried_herb",
         "baseRate": 0.55
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_glass_scorpion",
@@ -3297,9 +3228,7 @@
         "itemId": "del_market_coin",
         "baseRate": 0.2
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_mirage_shade",
@@ -3375,9 +3304,7 @@
         "itemId": "del_market_coin",
         "baseRate": 0.3
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_glass_golem",
@@ -3478,9 +3405,7 @@
         "itemId": "del_market_coin",
         "baseRate": 0.55
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_market_phantom",
@@ -3588,9 +3513,7 @@
         "itemId": "del_market_coin",
         "baseRate": 0.6
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_sun_guardian",
@@ -3666,9 +3589,7 @@
         "itemId": "del_caravan_ledger",
         "baseRate": 0.3
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_boss_gaap",
@@ -3676,6 +3597,7 @@
     "tag": "第4章の魔将・幻影と熱線",
     "asset": "boss_gaap",
     "isBoss": true,
+    "isChapterBoss": true,
     "lv": 30,
     "exp": 2600,
     "gold": 2700,
@@ -3797,8 +3719,6 @@
         "baseRate": 0.4
       }
     ],
-    "equipDropRate": 0,
-    "equipDropPool": [],
     "phase2": {
       "hpThreshold": 0.5,
       "label": "狂宴崩壊・第二形態",
@@ -3928,9 +3848,7 @@
         "itemId": "del_merchant_keepsake",
         "baseRate": 0.24
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_frozen_heavy",
@@ -4010,9 +3928,7 @@
         "itemId": "del_frozen_ledger",
         "baseRate": 0.26
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_gate_ice_statue",
@@ -4123,9 +4039,7 @@
         "itemId": "del_frozen_ledger",
         "baseRate": 0.55
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_frozen_merchant",
@@ -4207,9 +4121,7 @@
         "itemId": "del_frozen_ledger",
         "baseRate": 0.28
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_record_drone",
@@ -4283,9 +4195,7 @@
         "itemId": "del_banned_index",
         "baseRate": 0.22
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_still_market_master",
@@ -4391,9 +4301,7 @@
         "itemId": "del_frozen_ledger",
         "baseRate": 0.6
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_knowledge_remnant",
@@ -4476,9 +4384,7 @@
         "itemId": "del_banned_index",
         "baseRate": 0.34
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_librarian_golem",
@@ -4584,9 +4490,7 @@
         "itemId": "del_banned_index",
         "baseRate": 0.6
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_burst_ice_statue",
@@ -4665,9 +4569,7 @@
         "itemId": "del_frozen_ledger",
         "baseRate": 0.24
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_palace_knight",
@@ -4785,9 +4687,7 @@
         "itemId": "del_merchant_keepsake",
         "baseRate": 0.4
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_boss_gremory",
@@ -4795,6 +4695,7 @@
     "tag": "第5章の魔将・灼熱と型焼き直し",
     "asset": "boss_gremory",
     "isBoss": true,
+    "isChapterBoss": true,
     "lv": 37,
     "exp": 3800,
     "gold": 3800,
@@ -4915,8 +4816,6 @@
         "baseRate": 0.4
       }
     ],
-    "equipDropRate": 0,
-    "equipDropPool": [],
     "phase2": {
       "hpThreshold": 0.55,
       "label": "白熱鋳造・型焼き直し",
@@ -5054,9 +4953,7 @@
         "itemId": "del_wing_fragment",
         "baseRate": 0.24
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_steam_deck",
@@ -5137,9 +5034,7 @@
         "itemId": "del_maintenance_oil",
         "baseRate": 0.28
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_lift_warden",
@@ -5251,9 +5146,7 @@
         "itemId": "del_maintenance_oil",
         "baseRate": 0.55
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_gale_wyvern",
@@ -5334,9 +5227,7 @@
         "itemId": "del_wing_fragment",
         "baseRate": 0.36
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_tracking_drone",
@@ -5416,9 +5307,7 @@
         "itemId": "del_cipher_key",
         "baseRate": 0.2
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_deck_captain",
@@ -5507,9 +5396,7 @@
         "itemId": "del_wing_fragment",
         "baseRate": 0.6
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_cyclone_beast",
@@ -5591,9 +5478,7 @@
         "itemId": "del_wing_fragment",
         "baseRate": 0.28
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_engine_guardian",
@@ -5703,9 +5588,7 @@
         "itemId": "del_maintenance_oil",
         "baseRate": 0.6
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_gatling",
@@ -5785,9 +5668,7 @@
         "itemId": "del_cipher_key",
         "baseRate": 0.24
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_cloud_cannon",
@@ -5900,9 +5781,7 @@
         "itemId": "del_cipher_key",
         "baseRate": 0.55
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_boss_andras",
@@ -5910,6 +5789,7 @@
     "tag": "第6章の魔将・凍傷と検閲",
     "asset": "boss_andras",
     "isBoss": true,
+    "isChapterBoss": true,
     "lv": 44,
     "exp": 5200,
     "gold": 5200,
@@ -6023,8 +5903,6 @@
         "baseRate": 0.4
       }
     ],
-    "equipDropRate": 0,
-    "equipDropPool": [],
     "phase2": {
       "hpThreshold": 0.55,
       "label": "永久氷結",
@@ -6174,9 +6052,7 @@
         "itemId": "del_miner_tag",
         "baseRate": 0.3
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_lava_turtle",
@@ -6258,9 +6134,7 @@
         "itemId": "del_old_chain",
         "baseRate": 0.24
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_pit_gatekeeper",
@@ -6374,9 +6248,7 @@
         "itemId": "del_miner_tag",
         "baseRate": 0.55
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_shadow_slave",
@@ -6459,9 +6331,7 @@
         "itemId": "del_old_chain",
         "baseRate": 0.36
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_core_drone",
@@ -6549,9 +6419,7 @@
         "itemId": "del_old_chain",
         "baseRate": 0.26
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_rail_driller",
@@ -6666,9 +6534,7 @@
         "itemId": "del_old_chain",
         "baseRate": 0.6
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_lava_lizard",
@@ -6755,9 +6621,7 @@
         "itemId": "del_ritual_ash",
         "baseRate": 0.2
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_gray_watcher",
@@ -6835,9 +6699,7 @@
         "itemId": "del_ritual_ash",
         "baseRate": 0.32
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_lava_ferryman",
@@ -6955,9 +6817,7 @@
         "itemId": "del_ritual_ash",
         "baseRate": 0.5
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_soot_priest",
@@ -7044,9 +6904,7 @@
         "itemId": "del_ritual_ash",
         "baseRate": 0.6
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_boss_asmodeus",
@@ -7054,6 +6912,7 @@
     "tag": "第7章の魔将・重圧と炉心",
     "asset": "boss_asmodeus",
     "isBoss": true,
+    "isChapterBoss": true,
     "lv": 51,
     "exp": 6800,
     "gold": 6800,
@@ -7169,8 +7028,6 @@
         "baseRate": 0.4
       }
     ],
-    "equipDropRate": 0,
-    "equipDropPool": [],
     "phase2": {
       "hpThreshold": 0.55,
       "label": "炉心過熱",
@@ -7319,9 +7176,7 @@
         "itemId": "del_dream_ticket",
         "baseRate": 0.26
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_mirror_blank",
@@ -7404,9 +7259,7 @@
         "itemId": "del_dream_diary",
         "baseRate": 0.2
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_corridor_warden",
@@ -7520,9 +7373,7 @@
         "itemId": "del_dream_ticket",
         "baseRate": 0.55
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_inverted_shadow",
@@ -7606,9 +7457,7 @@
         "itemId": "del_inverted_coin",
         "baseRate": 0.34
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_glass_beast",
@@ -7692,9 +7541,7 @@
         "itemId": "del_inverted_coin",
         "baseRate": 0.24
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_mirror_knight",
@@ -7786,9 +7633,7 @@
         "itemId": "del_dream_diary",
         "baseRate": 0.5
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_inverted_mayor",
@@ -7898,9 +7743,7 @@
         "itemId": "del_inverted_coin",
         "baseRate": 0.6
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_dream_eater",
@@ -7987,9 +7830,7 @@
         "itemId": "del_dream_diary",
         "baseRate": 0.3
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_void_puppet",
@@ -8068,9 +7909,7 @@
         "itemId": "del_dream_ticket",
         "baseRate": 0.3
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_theater_director",
@@ -8163,9 +8002,7 @@
         "itemId": "del_dream_ticket",
         "baseRate": 0.65
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_boss_belial",
@@ -8173,6 +8010,7 @@
     "tag": "第8章の魔将・天秤と調停",
     "asset": "boss_belial",
     "isBoss": true,
+    "isChapterBoss": true,
     "lv": 58,
     "exp": 8600,
     "gold": 8600,
@@ -8314,8 +8152,6 @@
         "baseRate": 0.4
       }
     ],
-    "equipDropRate": 0,
-    "equipDropPool": [],
     "phase2": {
       "hpThreshold": 0.55,
       "label": "天秤の目覚め",
@@ -8461,9 +8297,7 @@
         "itemId": "del_resident_registry",
         "baseRate": 0.24
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_watch_drone",
@@ -8548,9 +8382,7 @@
         "itemId": "del_broken_peeler",
         "baseRate": 0.26
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_law_enforcer",
@@ -8667,9 +8499,7 @@
         "itemId": "del_forbidden_code",
         "baseRate": 0.4
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_registry_drone",
@@ -8748,9 +8578,7 @@
         "itemId": "del_resident_registry",
         "baseRate": 0.34
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_peel_worker",
@@ -8836,9 +8664,7 @@
         "itemId": "del_broken_peeler",
         "baseRate": 0.34
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_archive_keeper",
@@ -8926,9 +8752,7 @@
         "itemId": "del_resident_registry",
         "baseRate": 0.6
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_dismantle_doll",
@@ -9018,9 +8842,7 @@
         "itemId": "del_broken_peeler",
         "baseRate": 0.3
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_peel_chief",
@@ -9145,9 +8967,7 @@
         "itemId": "del_broken_peeler",
         "baseRate": 0.62
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_inquisitor",
@@ -9236,9 +9056,7 @@
         "itemId": "del_forbidden_code",
         "baseRate": 0.34
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_chief_judge",
@@ -9332,9 +9150,7 @@
         "itemId": "del_forbidden_code",
         "baseRate": 0.62
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_eligos",
@@ -9449,8 +9265,6 @@
         "baseRate": 0.4
       }
     ],
-    "equipDropRate": 0,
-    "equipDropPool": [],
     "phase2": {
       "hpThreshold": 0.5,
       "label": "名を賭けた決着",
@@ -9491,6 +9305,7 @@
     "tag": "第9章の魔将・律法と剥離",
     "asset": "boss_bael",
     "isBoss": true,
+    "isChapterBoss": true,
     "lv": 65,
     "exp": 10800,
     "gold": 10800,
@@ -9660,8 +9475,6 @@
         "baseRate": 0.4
       }
     ],
-    "equipDropRate": 0,
-    "equipDropPool": [],
     "phase2": {
       "hpThreshold": 0.55,
       "label": "律法の暴走",
@@ -9814,9 +9627,7 @@
         "itemId": "del_forgotten_poem",
         "baseRate": 0.3
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_memory_shadow",
@@ -9903,9 +9714,7 @@
         "itemId": "del_forgotten_poem",
         "baseRate": 0.28
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_corridor_keeper",
@@ -10023,9 +9832,7 @@
         "itemId": "del_forgotten_poem",
         "baseRate": 0.55
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_accumulation_machine",
@@ -10105,9 +9912,7 @@
         "itemId": "del_tower_core",
         "baseRate": 0.34
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_crystal_guardian",
@@ -10193,9 +9998,7 @@
         "itemId": "del_tower_core",
         "baseRate": 0.3
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_tower_keeper",
@@ -10285,9 +10088,7 @@
         "itemId": "del_tower_core",
         "baseRate": 0.6
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_return_apostle",
@@ -10378,9 +10179,7 @@
         "itemId": "del_return_sake",
         "baseRate": 0.32
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_record_keeper",
@@ -10461,9 +10260,7 @@
         "itemId": "del_return_sake",
         "baseRate": 0.3
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_return_priest",
@@ -10581,9 +10378,7 @@
         "itemId": "del_return_sake",
         "baseRate": 0.62
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_throne_guardian",
@@ -10685,9 +10480,7 @@
         "itemId": "del_return_sake",
         "baseRate": 0.45
       }
-    ],
-    "equipDropRate": 0,
-    "equipDropPool": []
+    ]
   },
   {
     "id": "mob_boss_nameless_king",
@@ -10695,6 +10488,7 @@
     "tag": "ラスボス・幾何学の集積者",
     "asset": "boss_nameless_king",
     "isBoss": true,
+    "isChapterBoss": true,
     "lv": 75,
     "exp": 15000,
     "gold": 15000,
@@ -10862,8 +10656,6 @@
         "baseRate": 0.4
       }
     ],
-    "equipDropRate": 0,
-    "equipDropPool": [],
     "phase2": {
       "hpThreshold": 0.55,
       "label": "素の決闘者",
@@ -11015,8 +10807,6 @@
         "baseRate": 0.6
       }
     ],
-    "equipDropRate": 0,
-    "equipDropPool": [],
     "voices": {
       "onBuildReact": "「……記録ニ、ナイ……剣筋……」",
       "onStatus": "「……身体ガ、重イ……命令、優先……」",

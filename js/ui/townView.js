@@ -59,6 +59,8 @@ export function renderTownView(app) {
 // 訓練設定UI（モード／木馬DEF／開始HP）。v1.0.24で切り出し、
 // 訓練場画面と戦闘中モーダル（訓練詳細）で共用する。開始ボタンは含まない。
 export function renderTrainingSettings(app) {
+  // D-33：訓練中は設定変更を受け付けない（次回訓練から反映される誤解を防ぐ）。
+  const settingsDisabled = app.battle?.isTraining ? "disabled" : "";
   const trainingMode = TRAINING_MODES[app.trainingMode] ? app.trainingMode : "normal";
   const trainingDef = TRAINING_DEF_CHOICES[app.trainingDefChoice] ? app.trainingDefChoice : "standard";
   const trainingHp = TRAINING_HP_PRESETS.includes(Number(app.trainingHpPreset)) ? Number(app.trainingHpPreset) : 100;
@@ -67,16 +69,16 @@ export function renderTrainingSettings(app) {
       <div class="training-row">
         <span class="course-select-label">モード</span>
         ${Object.entries(TRAINING_MODES).map(([key, m]) =>
-          `<button class="btn is-sm ${trainingMode === key ? "is-primary" : ""}" data-action="set-training-mode" data-mode="${key}" title="${esc(m.desc)}">${esc(m.label)}</button>`).join("")}
+          `<button class="btn is-sm ${trainingMode === key ? "is-primary" : ""}" data-action="set-training-mode" data-mode="${key}" ${settingsDisabled} title="${esc(m.desc)}">${esc(m.label)}</button>`).join("")}
         <span class="muted training-mode-desc">${esc(TRAINING_MODES[trainingMode].desc)}</span>
       </div>
       <div class="training-row">
         ${trainingMode === "normal" ? `<span class="course-select-label">木馬DEF</span>
         ${Object.entries(TRAINING_DEF_CHOICES).map(([key, d]) =>
-          `<button class="btn is-sm ${trainingDef === key ? "is-primary" : ""}" data-action="set-training-def" data-def="${key}">${esc(d.label)}</button>`).join("")}` : ""}
+          `<button class="btn is-sm ${trainingDef === key ? "is-primary" : ""}" data-action="set-training-def" data-def="${key}" ${settingsDisabled}>${esc(d.label)}</button>`).join("")}` : ""}
         <span class="course-select-label">開始HP</span>
         ${TRAINING_HP_PRESETS.map((v) =>
-          `<button class="btn is-sm ${trainingHp === v ? "is-primary" : ""}" data-action="set-training-hp" data-hp="${v}">HP ${v}%</button>`).join("")}
+          `<button class="btn is-sm ${trainingHp === v ? "is-primary" : ""}" data-action="set-training-hp" data-hp="${v}" ${settingsDisabled}>HP ${v}%</button>`).join("")}
       </div>
     </div>`;
 }
@@ -99,7 +101,7 @@ function renderTrainingView(app, seg) {
             <button class="btn is-primary training-start-btn" data-action="start-training">訓練開始</button>
           </div>
         </div>
-        <p class="muted" style="font-size:11px; margin:0;">訓練中は経験値・ゴールド・ドロップ・図鑑・進行が一切増えない。HP15%開始で捨身『死線の暴竜』（HP20%以下で攻撃・速2倍）の検証、模擬戦人形で判定誤差（ms）の確認ができる。</p>
+        <p class="muted" style="font-size:11px; margin:0;">訓練中は経験値・ゴールド・ドロップ・図鑑・進行が一切増えない。HP15%開始で捨身『死線の暴竜』（HP20%以下で攻撃・速2倍）の検証、模擬戦人形で判定誤差（ms）の確認ができる。割合ダメージ技（暗技・三日月など）は訓練木馬の参照HPで計測されるため、実戦の敵HPに対する割合とは数値が異なる。</p>
       </div>
     </div>
   `;
@@ -269,7 +271,7 @@ function renderGuildBoardView(app, seg) {
 export const MILKA_QUOTES = {
   enter: "「おかえり、{{name}}。無理はしてない？ 出る前に、ちゃんと温かいもの食べていきなさい」——竈番のミルカ",
   ordered: "「はい、用意しておくね。次の探索に出たら効くから、気をつけて行ってらっしゃい」——竈番のミルカ",
-  changed: "「いいよ、こっちで下げておくね。お代はそのまま返すから、別のものがよければ言って」——竈番のミルカ",
+  changed: "「はい、こっちに替えておくね。前のお代は返してあるから、安心して」——竈番のミルカ",
   cancelled: "「いいよ、こっちで下げておくね。お代はそのまま返すから、別のものがよければ言って」——竈番のミルカ",
 };
 
@@ -291,7 +293,7 @@ function renderDinerView(app, seg) {
   const menuHtml = visibleMeals.map((meal) => {
     const isOrdered = ordered?.id === meal.id;
     const unlocked = isMealUnlocked(meal, p);
-    const price = mealPrice(meal, p);
+    const price = mealPrice(meal);
     // 変更時は旧注文の返金込みで支払えるかを見る（orderMeal と同じ判定）
     const afford = p.gold + (ordered && !isOrdered ? orderedMealPaidPrice(p) : 0) >= price;
     const label = isOrdered ? "注文済み" : !unlocked ? "6章クリアで解禁" : ordered ? "この献立に変更する" : "注文する";
@@ -487,7 +489,7 @@ export function renderMaterialsView(app) {
   const rows = owned.map((m) => {
     const n = p.materials[m.id] || 0;
     const sell = m.kind === "delivery" || m.kind === "valuable"
-      ? `${deliverySellPrice(m, reachedChapter(p)).toLocaleString("ja-JP")}G`
+      ? `${deliverySellPrice(m).toLocaleString("ja-JP")}G`
       : `売却不可（基準 ${m.sellPrice ?? 0}G）`;
     return `
       <div class="pb-row v25-material-row" title="${esc(m.desc || "")}">
@@ -557,7 +559,7 @@ export function renderShopView(app) {
     const itemRows = visibleConsumables.map((c) => {
       const total = p.consumables[c.id] || 0;
       const box = boxCount(p, c.id);
-      const unitPrice = consumableBuyPrice(c, p);
+      const unitPrice = consumableBuyPrice(c);
       const locked = (c.unlockChapter || 1) > reachedChapter(p);
       if (locked) {
         return `
@@ -622,14 +624,14 @@ export function renderShopView(app) {
   } else if (filter === "material") {
     // v1.0.26 換金品は別枠（固定額面）＋まとめて売る導線。納品品・素材は従来どおり。
     const ownedValuables = data.materials.filter((m) => m.kind === "valuable" && (p.materials[m.id] || 0) > 0);
-    const valuableTotal = ownedValuables.reduce((sum, m) => sum + deliverySellPrice(m, reachedChapter(p)) * (p.materials[m.id] || 0), 0);
+    const valuableTotal = ownedValuables.reduce((sum, m) => sum + deliverySellPrice(m) * (p.materials[m.id] || 0), 0);
     const valuableRows = ownedValuables.map((m) => {
       const n = p.materials[m.id] || 0;
       return `
       <div class="pb-row shop-row">
         ${renderItemSprite(m.icon, m.id, "vs-icon", m.name)}
         <span class="pb-name">${esc(m.name)} <span class="tag rarity-tag-${m.rarity}">${rarityLabel(m.rarity)}</span><span class="muted pb-sub">換金品（全章固定額面）</span></span>
-        <span class="num pb-count">${deliverySellPrice(m, reachedChapter(p)).toLocaleString("ja-JP")}G</span>
+        <span class="num pb-count">${deliverySellPrice(m).toLocaleString("ja-JP")}G</span>
         <span class="num pb-count">${n}</span>
         <span class="pb-btns">
           <button class="btn is-sm" data-action="sell-delivery" data-id="${m.id}" data-qty="1">1個</button>
@@ -659,7 +661,7 @@ export function renderShopView(app) {
         return `
       <div class="pb-row shop-row">
         <span class="pb-name">${esc(m.name)} <span class="tag rarity-tag-${m.rarity}">${rarityLabel(m.rarity)}</span><span class="muted pb-sub">納品品</span></span>
-        <span class="num pb-count">${deliverySellPrice(m, reachedChapter(p))}G</span>
+        <span class="num pb-count">${deliverySellPrice(m)}G</span>
         <span class="num pb-count">${n}</span>
         <span class="pb-btns">
           <button class="btn is-sm" data-action="sell-delivery" data-id="${m.id}" data-qty="1">1個</button>

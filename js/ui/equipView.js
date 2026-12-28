@@ -77,7 +77,7 @@ function renderPaperdollSubView(app) {
     fx.defPen ? `防御貫通 +${Math.round(fx.defPen * 100)}%` : "",
     fx.parryArmorBreak ? `パリィ追加破甲+${fx.parryArmorBreak}` : "",
     fx.breakDmgBonus ? `ブレイク追撃 +${Math.round(fx.breakDmgBonus * 100)}%` : "",
-    fx.magicDelay ? `魔法遅延 +${fx.magicDelay}AV` : "",
+    fx.magicDelay ? `魔法遅延 +${fx.magicDelay}（行動の重さ）` : "",
     fx.dropRateMult ? `ドロップ率 +${Math.round(fx.dropRateMult * 100)}%` : "",
   ].filter(Boolean);
 

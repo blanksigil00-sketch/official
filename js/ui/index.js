@@ -35,7 +35,7 @@ let lastViewKey = null;
 export function viewKeyForApp(app) {
   if (app.screen !== "play") return app.screen;
   const sub = app.tab === "town" ? normalizeTownSub(app.townSubTab)
-    : app.tab === "equip" ? (app.equipSubTab === "pouch" ? "pouch" : "gear") : "";
+    : app.tab === "equip" ? (["pouch", "material"].includes(app.equipSubTab) ? app.equipSubTab : "gear") : "";
   return `play:${app.tab}:${sub}`;
 }
 
@@ -74,7 +74,13 @@ export function captureScrollState(root) {
           selectionEnd: active.selectionEnd ?? null,
         }
       : null;
+  // D-27：details（図鑑の章・ストーリー振り返り）の開閉を再描画で失わない。
+  const detailsOpen = new Map();
+  for (const el of root.querySelectorAll("details[data-details-key]")) {
+    detailsOpen.set(el.dataset.detailsKey, Boolean(el.open));
+  }
   return {
+    detailsOpen,
     windowX: typeof window !== "undefined" ? window.scrollX || 0 : 0,
     windowY:
       typeof window !== "undefined"
@@ -97,6 +103,13 @@ export function restoreScrollState(root, state) {
     }
   };
   apply();
+  if (state.detailsOpen) {
+    for (const el of root.querySelectorAll("details[data-details-key]")) {
+      if (state.detailsOpen.has(el.dataset.detailsKey)) {
+        el.open = state.detailsOpen.get(el.dataset.detailsKey);
+      }
+    }
+  }
   // v1.0.21: 立ち絵など画像の読み込み完了で内容の高さが変わると、
   // 復元直後に scrollTop が上限へ丸められて先頭付近へ戻ることがある。
   // レイアウト確定後の次フレームでもう一度同じ位置を適用する。
@@ -199,8 +212,13 @@ export function renderApp(root, app) {
   };
   const shellBg = TAB_BG[app.tab] || "assets/backgrounds/bg_main_menu.webp";
   // v1.0.23: ログを読み返している間は最下部へ跳ばない（底付近のときだけ追従）
-  const oldLogEl = root.querySelector(".battle-log");
+  const oldLogEl = root.querySelector(".battle-log:not(.battle-log-modal)");
   const logStick = !oldLogEl || oldLogEl.scrollHeight - oldLogEl.scrollTop - oldLogEl.clientHeight < 40;
+  // D-12：戦闘ログモーダルは読み返し位置を保持し、底付近のときだけ追従する。
+  const oldModalLogEl = root.querySelector(".battle-log-modal");
+  const modalLogTop = oldModalLogEl ? oldModalLogEl.scrollTop : null;
+  const modalLogStick = !oldModalLogEl
+    || oldModalLogEl.scrollHeight - oldModalLogEl.scrollTop - oldModalLogEl.clientHeight < 40;
   commit(`
     <div class="app-shell ${inBattle ? "is-battle-shell" : ""} ${app.tab === "hunt" && !inBattle ? "is-explore-shell" : ""} ${!inBattle ? `is-${app.tab}-shell` : ""}">
       ${inBattle ? "" : `<img class="main-menu-bg" src="${shellBg}" alt="" aria-hidden="true" decoding="async" onerror="this.remove()"><div class="main-menu-shade" aria-hidden="true"></div>`}
@@ -244,12 +262,22 @@ export function renderApp(root, app) {
     ${app.tutorial ? renderTutorialBox(app) : ""}
   `);
 
-  const logEl = root.querySelector(".battle-log");
+  const logEl = root.querySelector(".battle-log:not(.battle-log-modal)");
   if (logEl && logStick) {
     logEl.scrollTop = logEl.scrollHeight;
     if (typeof requestAnimationFrame !== "undefined") {
       requestAnimationFrame(() => { logEl.scrollTop = logEl.scrollHeight; });
     }
+  }
+  const modalLogEl = root.querySelector(".battle-log-modal");
+  if (modalLogEl) {
+    const applyModalLog = () => {
+      modalLogEl.scrollTop = modalLogStick || modalLogTop === null
+        ? modalLogEl.scrollHeight
+        : modalLogTop;
+    };
+    applyModalLog();
+    if (typeof requestAnimationFrame !== "undefined") requestAnimationFrame(applyModalLog);
   }
 }
 
@@ -278,7 +306,7 @@ function renderScenarioOverlay(app) {
 function renderRenameOverlay(app) {
   return `
     <div class="battle-modal-overlay" data-action="cancel-rename">
-      <div class="battle-modal rename-modal">
+      <div class="battle-modal rename-modal" role="dialog" aria-modal="true" aria-label="呼称の変更">
         <div class="panel-head"><span>呼称の変更</span></div>
         <p class="muted" style="font-size:12px; margin-top:0;">新しい名前を刻む。空欄のままなら「白紙」になる。</p>
         <input class="input" id="rename-input" type="text" maxlength="16" value="${esc(app.renameDraft ?? app.player.name)}" placeholder="白紙" />
@@ -310,28 +338,28 @@ function renderTutorialBox(app) {
 
 function renderHelpOverlay(app) {
   const items = [
-    ["能力と育成", "攻撃は物理火力、防御は被物理軽減、魔力は魔法火力と魔法軽減、技は命中・会心・弩系火力、速は行動回転と回避、運は会心・状態異常・ドロップ・賭博系に反映される。APはステータス、SPは主職1＋サブ2のサブスキルラインに振る。六角形チャートは6能力の輪郭。育成画面の割り振りは仮振り→[確定する]でロックされ、確定済み分は下げられない。振り直しは[リセット]（確認付き）のみ。"],
+    ["能力と育成", "攻撃は物理火力、防御は被物理軽減、魔力は魔法火力と魔法軽減、技は命中・会心・弩系火力、速は行動回転と回避、運は会心・状態異常・ドロップ・賭博系に反映される。APはステータス、SPは主職1＋サブ2のサブスキルラインに振る。六角形チャートは6能力の輪郭。育成画面の割り振りは仮振り→[確定する]でロックされ、確定済み分は下げられない。振り直しは[リセット]（確認付き）のみ。戦闘中のレベルアップで開く割り振りは操作ごとに保存され、途中でリロードするとその時点の割り振りで確定扱いになる。"],
 
-    ["連戦探索と未確定戦利品", "ダンジョンは3/5/10戦の連戦。HP・MP・ポーチは引き継がれる。戦利品は帰還するまで未確定で、全滅すると半分を失う。分岐では採取・野営・撤退を選べる。"],
-    ["鉄鋼装甲とブレイク（解体）", "装甲持ちの敵は物理ダメージがカットされる。破甲スキル・パリィ・閃光玉・重破甲爆弾・魔法で装甲を削り切り、解体中（被ダメ1.5倍）に叩き込むのが基本。"],
-    ["CTBタイムライン・予兆・パリィ", "上部のタイムラインが行動順。敵の次手予兆を見て、タメ強撃にはパリィ待機・防御・閃光玉で備える。戦闘速度は1x/2x/3x切替（[S]キー）。速度1xでは敵の着弾±65ms（ボス必中大技±55ms）に画面タップでジャストパリィ（75%軽減＋反撃）。攻撃ごとにタイミングの速度がランダムに変化する。早押しは2.0倍のカウンター被弾になるので、自信がない技は見送る判断も大事だ。"],
+    ["連戦探索と未確定戦利品", "ダンジョンは3/5/10戦の連戦。HP・MP・ポーチは引き継がれる。戦利品は帰還するまで未確定で、全滅すると半分を失う。分岐では採取・野営・撤退を選べる。探索途中でリロード・タイトルへ戻ると未確定戦利品と食事効果は消えるが、経験値・撃破記録・討伐依頼の進捗は残る。採取依頼の進捗は素材を持ち帰るまで確定せず、中断時は探索開始時の進捗へ戻り食事代が返金される。全滅時の保持は素材の種類ごとに切り捨てて数える。"],
+    ["鉄鋼装甲とブレイク（解体）", "装甲持ちの敵は物理ダメージがカットされる。破甲スキル・パリィ・閃光玉・重破甲爆弾・魔法で装甲を削り切り、解体中（被ダメ1.5倍）に叩き込むのが基本。装甲削りはその行動の全段が終わった後にまとめて適用されるため、破甲した一撃自体は装甲軽減を受ける。ブレイクの残りは敵の行動ごとに減る。"],
+    ["CTBタイムライン・予兆・パリィ", "上部のタイムラインが行動順。敵の次手予兆を見て、タメ強撃にはパリィ待機・防御・閃光玉で備える。戦闘速度は1x/2x/3x切替（[S]キー）。速度1xでは敵の着弾±65ms（ボス必中大技±55ms）に画面タップでジャストパリィ（75%軽減＋反撃）。攻撃ごとにタイミングの速度がランダムに変化する。早押しは2.0倍のカウンター被弾になるので、自信がない技は見送る判断も大事だ。早押しの2.0倍は多段攻撃の全段に乗る。3手番ごとの恩恵枠（確定会心・与ダメ1.5倍など）はその手番の行動者に付くため、敵の手番に当たると敵が恩恵を受ける。"],
     ["素材（鍛冶）と納品品（ギルド・換金）の違い", "鍛冶素材は鍛造・強化専用で売却できない。納品品はクラフトに使えず、ギルドの納品依頼や換金でゴールドに替える。消耗品の購入と納品品の換金は街の道具屋、ポーチ編成・一括補充と所持品の確認は装備タブの[ポーチ]・[素材]、依頼の受注・報告は街の掲示板に集約されている。ゴールドは強化・食事・ポーチ拡張・設計図・切り札消耗品に使う。"],
     ["操作一覧", "PC推奨。1通常攻撃／2防御／3ポーチ、スキルは表示順にQ〜Y（1〜6件目）・4〜9（7〜12件目）、Space/Z/Enter/Pでジャストパリィ、F速度、Lログ、I解析、Mミュート、B撤退、K訓練リセット、分かれ道は1/2/3と矢印＋決定。探索外では1〜6でタブ切替。モーダル表示中は背面のキー操作を受け付けず、Escで閉じる。"],
     ["各章ボス攻略目安", "1章Lv.9、2章Lv.15、3章Lv.22、4章Lv.29、5章Lv.36、6章Lv.43、7章Lv.50、8章Lv.57、9章Lv.64、10章Lv.74（対策装備+2前提）。"],
-    ["状態異常とバフの持続の数え方", "状態異常タグの数字は継続ダメージの残り回数。封印と、混乱・剥離・忘却・風圧・重圧の付随効果（命中低下など）は、その数字より1手番早く切れる（例：付与直後に封印3と出ても、MPスキルが封じられるのは自手番2回分）。敵に付けたデバフ（装甲剥ぎ・腐食酸瓶・妨害の煙筒など）と、敵ターン中に付いた反応バフ（闘志燃焼など）は、タグの残り手番が実効どおりに表示される。"],
+    ["状態異常とバフの持続の数え方", "状態異常タグの数字は継続ダメージの残り回数。封印と、混乱・剥離・忘却・風圧・重圧の付随効果（命中低下など）は、その数字より1手番早く切れる（例：付与直後に封印3と出ても、MPスキルが封じられるのは自手番2回分）。敵に付けたデバフ（装甲剥ぎ・腐食酸瓶・妨害の煙筒など）と、敵ターン中に付いた反応バフ（闘志燃焼など）は、タグの残り手番が実効どおりに表示される。会心率は最低3%、状態異常の付与率は最低5%の下限があり、完全耐性でもわずかに通る。敵がスタンで行動を飛ばした手番は、バフ・ブレイク・転換構えの残り手番が減らない。"],
     ["食事処「灰の竈」と食事の注文", "食事（1探索バフ）は街の食事処「灰の竈」で注文する。代金は注文時に支払い、次の探索に出発した時点で自動で付いて消費される。出発画面では注文できない。出発前なら食事処で取消（全額返金）・変更ができる。"],
   ];
   const shownItems = app.helpSection === "growth" ? items.slice(0, 1) : items;
   return `
     <div class="battle-modal-overlay" data-action="close-help">
-      <div class="battle-modal help-modal">
+      <div class="battle-modal help-modal" role="dialog" aria-modal="true" aria-label="取扱説明書">
         <div class="panel-head">
           <span>${app.helpSection === "growth" ? "育成の説明" : "取扱説明書"}</span>
           <button class="btn is-sm" data-action="close-help">閉じる [Esc]</button>
         </div>
         ${shownItems.map(([title, body], i) => `
           <div class="help-item">
-            <div class="help-item-title">${["①", "②", "③", "④", "⑤"][i] || ""} ${esc(title)}</div>
+            <div class="help-item-title">${i + 1}. ${esc(title)}</div>
             <p class="help-item-body">${esc(body)}</p>
           </div>`).join("")}
       </div>

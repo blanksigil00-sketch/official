@@ -38,7 +38,6 @@
     "price": 600,
     "avWeight": 0.6,
     "unlockChapter": 2,
-    "pouchLimit": 5,
     "effect": {
       "type": "regen",
       "regenHpRate": 0.1,
@@ -113,7 +112,7 @@
     "description": "最大HPの20%と最大MPの20%を同時に回復する。試作品ゆえ安い。",
     "icon": "assets/items/consumable_17_dual_trial_potion.webp",
     "unlockChapter": 3,
-    "unlockLabel": "2章クリアで解禁",
+    "unlockLabel": "3章到達で解禁",
     "sortOrder": 70
   },
   {
@@ -123,7 +122,6 @@
     "price": 1800,
     "avWeight": 0.65,
     "unlockChapter": 4,
-    "pouchLimit": 3,
     "effect": {
       "type": "healHpMpRate",
       "hpRate": 0.35,
@@ -158,7 +156,6 @@
     "price": 700,
     "avWeight": 0.25,
     "unlockChapter": 3,
-    "pouchLimit": 5,
     "effect": {
       "type": "haste"
     },
@@ -174,7 +171,6 @@
     "price": 900,
     "avWeight": 0.55,
     "unlockChapter": 3,
-    "pouchLimit": 3,
     "effect": {
       "type": "statusWard",
       "statusResistBonus": 0.5,
@@ -192,7 +188,6 @@
     "price": 2400,
     "avWeight": 0.55,
     "unlockChapter": 6,
-    "pouchLimit": 3,
     "effect": {
       "type": "guardPowder",
       "mitRate": 0.3,
@@ -210,7 +205,6 @@
     "price": 1200,
     "avWeight": 0.6,
     "unlockChapter": 4,
-    "pouchLimit": 3,
     "effect": {
       "type": "dropOil",
       "dropBonus": 0.18,
@@ -279,7 +273,6 @@
     "price": 1500,
     "avWeight": 0.6,
     "unlockChapter": 5,
-    "pouchLimit": 3,
     "effect": {
       "type": "blindSmoke",
       "accDown": 0.2,

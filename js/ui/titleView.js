@@ -136,7 +136,7 @@ export function renderCreateScreen(app) {
                 const sel = c.mainJobId === job.id;
                 const d = JOB_DESCS[job.name];
                 return `
-                <div class="card job-card ${sel ? "is-selected" : ""}" style="margin:0; cursor:pointer;" data-action="pick-main-job" data-id="${job.id}">
+                <div class="card job-card ${sel ? "is-selected" : ""}" style="margin:0; cursor:pointer;" data-action="pick-main-job" data-id="${job.id}" tabindex="0" role="button" aria-pressed="${sel ? "true" : "false"}" aria-label="主職 ${esc(job.name)} を選択">
                   <img class="job-card-portrait" src="assets/jobs/${job.id}.webp" alt="${esc(job.name)}" decoding="async" onerror="this.remove()">
                   <div style="display:flex; justify-content:space-between; font-weight:700;">
                     <span>${esc(job.name)}</span>
@@ -172,7 +172,7 @@ export function renderCreateScreen(app) {
               .map((sub) => {
                 const sel = c.subLineIds.includes(sub.id);
                 return `
-                <div class="card ${sel ? "is-selected" : ""}" style="margin:0; cursor:pointer;" data-action="toggle-sub-line" data-id="${sub.id}">
+                <div class="card ${sel ? "is-selected" : ""}" style="margin:0; cursor:pointer;" data-action="toggle-sub-line" data-id="${sub.id}" tabindex="0" role="button" aria-pressed="${sel ? "true" : "false"}" aria-label="サブスキル ${esc(sub.name)} を選択">
                   <div style="display:flex; justify-content:space-between; font-weight:700;">
                     <span>${esc(sub.name)}</span>
                     <span>${sel ? "[選択中]" : ""}</span>

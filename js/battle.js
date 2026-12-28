@@ -27,8 +27,9 @@ import { chapterGoldScale } from "./economy.js";
 // 調整はこの定数オブジェクトの数値だけを変えればよい。
 // ============================================================================
 export const JUST_PARRY_CONFIG = {
-  // 攻撃種別ごとのアプローチ時間（予兆リング発生→着弾まで）
-  approachMs: { fast: 380, standard: 500, heavy: 740 },
+  // 攻撃種別ごとのアプローチ時間（予兆リング発生→着弾まで）の抽選範囲。
+  // 攻撃ごとにこの範囲からランダムに引く（設定画面の説明と一致させる）。
+  approachMsRange: { fast: [360, 520], standard: [380, 760], heavy: [540, 860] },
   justWindowMs: 65, // 通常攻撃・スキル: |diff| <= 65ms でJUST
   bossSureHitWindowMs: 55, // ボス必中大技: |diff| <= 55ms でJUST
   justMitigation: 0.75, // JUST時の被ダメージ軽減（既存軽減と乗算）
@@ -37,7 +38,7 @@ export const JUST_PARRY_CONFIG = {
   justCounterScaling: { atk: 0.5, tec: 0.4 }, // 軽反撃の参照能力
   justMpRecover: 3,
   justArmorBreak: 1,
-  justStatusRateMult: 1.0, // その攻撃の状態異常付与率の倍率
+  justStatusRateMult: 1.0, // JUST時の状態異常付与率の倍率（半減は撤去済みで等倍）
   counterHitMult: 2.0, // MISS（早押し）時の最終被ダメージ倍率
   postAttackInputLockMs: 220, // 着弾・解決後の入力吸収ロック（全画面タップオーバーレイ残置時間）
   hitStopMs: 100, // JUST成功時のヒットストップ
@@ -61,7 +62,10 @@ export function classifyJustParryAttack(intent, enemy = {}) {
   return {
     tier,
     bossSureHit,
-    approachMs: Math.round(({fast:[360,520],standard:[380,760],heavy:[540,860]})[tier][0] + Math.random()*(({fast:[360,520],standard:[380,760],heavy:[540,860]})[tier][1]-({fast:[360,520],standard:[380,760],heavy:[540,860]})[tier][0])),
+    approachMs: Math.round(
+      JUST_PARRY_CONFIG.approachMsRange[tier][0] +
+        Math.random() * (JUST_PARRY_CONFIG.approachMsRange[tier][1] - JUST_PARRY_CONFIG.approachMsRange[tier][0])
+    ),
     windowMs: bossSureHit ? JUST_PARRY_CONFIG.bossSureHitWindowMs : JUST_PARRY_CONFIG.justWindowMs,
   };
 }
@@ -82,12 +86,16 @@ export function getPendingEnemyAttack(battle, player, data) {
   if (battle.player.parryStance) return null; // スキル版パリィを優先実行
   if (battle.enemy.hp <= 0 || battle.player.hp <= 0) return null;
   if (battle.enemy.statuses?.stun) return null;
-  // 毒の継続ダメージで敵ターン開始時に倒れるなら攻撃は来ない
-  const poison = battle.enemy.statuses?.poison;
-  if (poison) {
+  // C-11：継続ダメージ（毒・灼熱・凍傷・風圧・重圧・混乱・剥離・忘却）の合計で
+  // 敵ターン開始時に倒れるなら攻撃は来ない（tickUnitStartTurn と同じ計算）。
+  {
     const dotBase = battle.isTraining ? TRAINING_REF_HP : battle.enemy.maxHp;
-    const dot = Math.max(1, Math.round(dotBase * (poison.dotHpRate || 0.06)));
-    if (battle.enemy.hp - dot <= 0) return null;
+    let dotTotal = 0;
+    for (const statusId of ["poison", "burn", "frost", "gale", "pressure", "confusion", "peel", "oblivion"]) {
+      const st = battle.enemy.statuses?.[statusId];
+      if (st) dotTotal += Math.max(1, Math.round(dotBase * (st.dotHpRate || 0.06)));
+    }
+    if (dotTotal > 0 && battle.enemy.hp - dotTotal <= 0) return null;
   }
   const { pUnit, eUnit, build } = getLiveUnits(battle, player, data);
   const actorIsPlayer = pUnit.av < eUnit.av || (pUnit.av === eUnit.av && pUnit.spd >= eUnit.spd);
@@ -160,7 +168,7 @@ export function createTrainingDummyDef(mode = "normal", defChoice = "standard") 
     tag: "訓練用", asset: "dummy_normal", isBoss: false, isTrainingDummy: true,
     lv: 1, exp: 0, gold: 0, maxArmor: 0, armorPhysMit: 0,
     delayRes: 0, statusRes: { poison: 0, stun: 0 },
-    drops: [], equipDropRate: 0, equipDropPool: [],
+    drops: [],
     stats: { maxHp: 999999, maxMp: 999, atk: 1, mag: 1, def: 40, spd: 40, tec: 10, luk: 1 },
   };
   if (mode === "armored") {
@@ -192,9 +200,11 @@ function freshTrainingMetrics() {
 // 訓練開始前のプレイヤー状態を退避する（終了・リセットで完全復元するため）。
 function snapshotPlayerForTraining(player) {
   // pouchBonusSlots は退避・復元対象に含めない（訓練で容量を巻き戻さない）。
+  // C-28：図鑑記録・食事支払い額・探索中断ガードも含め、訓練中の変化を残さない。
   const fields = ["gold", "lv", "exp", "pouch", "pouchPreset", "consumables", "materials", "inventory",
     "defeatedEnemies", "quests", "flags", "readScenarios", "clearedMaps", "visitedMaps",
-    "nextMealId", "settings", "lineSp", "allocAp", "equips"];
+    "nextMealId", "nextMealPaidPrice", "settings", "lineSp", "allocAp", "equips",
+    "codexSeen", "expeditionGuard", "bonusSp", "blueprintUnlocked"];
   const snap = {};
   for (const f of fields) snap[f] = JSON.parse(JSON.stringify(player[f] ?? null));
   return snap;
@@ -328,6 +338,11 @@ function pickWeighted(list, rng = Math.random) {
   return list[list.length - 1];
 }
 
+// C-27：敵スキルが空でも例外にせず、通常攻撃相当のフォールバック行動を返す。
+const FALLBACK_ENEMY_INTENT = {
+  id: "fallback_attack", name: "通常攻撃", intent: "物理", damageType: "physical",
+  scaling: { atk: 1.0 }, mult: 1.0, avWeight: 1.0, weight: 1,
+};
 function chooseNextEnemyIntent(enemyUnit, forcedSkillId = null, battle = null) {
   if (battle?.isTraining && !forcedSkillId) return chooseTrainingIntent(battle);
   if (battle?.isTraining && forcedSkillId) battle.training.intentIdx += 1; // タメ→重撃の次は通常周期へ戻す
@@ -342,6 +357,7 @@ function chooseNextEnemyIntent(enemyUnit, forcedSkillId = null, battle = null) {
   // weightHpBelow: 自HPが閾値以下のとき使用頻度（重み）が上がる行動
   // （アスモダイ『虚無の連斬』HP50%以下で優先度微増など）。
   const hpRate = enemyUnit.maxHp > 0 ? enemyUnit.hp / enemyUnit.maxHp : 1;
+  if (!Array.isArray(pool) || pool.length === 0) return { ...FALLBACK_ENEMY_INTENT };
   const weighted = pool.map((s) => {
     const w = s.weightHpBelow && hpRate <= s.weightHpBelow.threshold
       ? (s.weight || 1) * (s.weightHpBelow.mult || 1)
@@ -388,6 +404,10 @@ function emitBossVoice(battle, key, subtitle = null) {
 
 export function createBattle(player, expedition, enemyId, data, opts = {}) {
   const enemyDef = opts.enemyDef || data.byId.enemies[enemyId];
+  // C-27：未知の敵ID・定義欠損は原因の分かるエラーにする（D-18で捕捉される）。
+  if (!enemyDef || !enemyDef.stats) {
+    throw new Error(`敵データが見つかりません: ${enemyId}`);
+  }
   const build = computePlayerBuild(player, data, { meal: expedition.meal });
 
   const pInitAv =
@@ -453,6 +473,10 @@ export function createBattle(player, expedition, enemyId, data, opts = {}) {
       image: enemyDef.image || null,
       lv: enemyDef.lv,
       isBoss: Boolean(enemyDef.isBoss),
+      // B-28：章ボス判定はアセット名ではなく明示フラグで行う（旧データ向けに
+      // asset の boss_ 接頭辞もフォールバックとして残す）。
+      isChapterBoss: Boolean(enemyDef.isChapterBoss) ||
+        (typeof enemyDef.asset === "string" && enemyDef.asset.startsWith("boss_")),
       isTrainingDummy: Boolean(enemyDef.isTrainingDummy),
       isPlayer: false,
       baseStats: { ...enemyDef.stats },
@@ -474,9 +498,7 @@ export function createBattle(player, expedition, enemyId, data, opts = {}) {
       delayRes: enemyDef.delayRes || 0,
       statusRes: enemyDef.statusRes || {},
       skills: enemyDef.skills,
-      drops: enemyDef.drops,
-      equipDropRate: enemyDef.equipDropRate || 0,
-      equipDropPool: enemyDef.equipDropPool || [],
+      drops: enemyDef.drops || [],
       exp: enemyDef.exp,
       gold: enemyDef.gold,
       buffs: [],
@@ -588,8 +610,11 @@ export function getTimelinePreview(battle, player, data, hoverWeight = 1.0) {
   const { pUnit, eUnit } = getLiveUnits(battle, player, data);
   const activeId = battle.phase === "waiting_player" ? "player" : null;
   const order = predictTurnOrder([pUnit, eUnit], 8, activeId, hoverWeight);
+  // C-08：自手番待ち中は turnCount が現在の手番を指すため、先頭は turnCount。
+  // それ以外（次手番が未開始）は turnCount+1 から数える。
+  const firstTurnNum = battle.phase === "waiting_player" ? battle.turnCount : battle.turnCount + 1;
   return order.map((entry, idx) => {
-    const turnNum = battle.turnCount + idx + 1;
+    const turnNum = firstTurnNum + idx;
     return {
       ...entry,
       turnNum,
@@ -618,6 +643,7 @@ export function getActualMpCost(skill, battle, effects) {
 }
 
 export function canUseSkill(skill, battle, player, data, action = {}) {
+  if (!skill) return { ok: false, reason: "スキルが見つかりません" };
   const { build } = getLiveUnits(battle, player, data);
   const p = battle.player;
   if (skill.requireHpRateAtMost != null && p.hp / Math.max(1, p.maxHp) > skill.requireHpRateAtMost) {
@@ -658,6 +684,9 @@ export function canUseSkill(skill, battle, player, data, action = {}) {
   return { ok: true, mpCost };
 }
 
+// C-22：装甲削りは各行動の全段終了後に一括適用される（破甲した一撃自体は
+// 装甲軽減を受けたまま）。ブレイク（breakTurns=2）の減算は敵ターン終了時で、
+// 速いビルドは敵2行動の間に複数回1.5倍で殴れる。現行仕様として明記する。
 function shredEnemyArmor(battle, amount, reason = "") {
   const e = battle.enemy;
   if (e.maxArmor <= 0 || e.armor <= 0 || amount <= 0) return false;
@@ -700,6 +729,8 @@ function checkEnemyPhase2(battle) {
     }
     if (e.phase2.forcedSkillId) {
       e.nextIntent = chooseNextEnemyIntent(e, e.phase2.forcedSkillId, battle);
+      // C-23：予告済み行動を強制技へ差し替えたら、タメ倍率は持ち越さない。
+      e.chargeBonus = 0;
     }
     pushLog(
       battle,
@@ -1194,6 +1225,35 @@ function firePlayerTriggers(hook, battle, player, data, ctx = {}) {
 // advanceBattleStep を呼ぶ）。既定は従来どおり同期で次手番まで進める。
 export function executePlayerAction(battle, action, player, expedition, data, opts = {}) {
   if (battle.phase !== "waiting_player") return;
+  // C-18/C-27：却下される行動では恩恵枠の確保（drop_up確定等）や増幅MP消費
+  // などの副作用を先に走らせない。副作用の前に行動の妥当性を検証する。
+  {
+    const reject = (msg) => {
+      pushLog(battle, msg, "warn");
+      battle.phase = "waiting_player";
+    };
+    if (!action || typeof action.type !== "string") { reject("その行動は実行できない。"); return; }
+    if (action.type === "skill") {
+      const sk = data.byId.skills[action.skillId];
+      if (!sk) { reject("そのスキルは見つからない。"); return; }
+      // 反応技の却下条件は行動処理側の判定に委ね、ここでは通常技のみ検証する。
+      if (!sk.trigger) {
+        const chk = canUseSkill(sk, battle, player, data, action);
+        if (!chk.ok) { reject(chk.reason || "そのスキルは使えない。"); return; }
+      }
+    } else if (action.type === "pouch_item") {
+      const item = data.byId.consumables[action.itemId];
+      if (!item || !item.effect) { reject("そのアイテムは使えない。"); return; }
+      if (countInPouch(player, action.itemId) <= 0) { reject("そのアイテムはポーチにない。"); return; }
+      if (action.amplify) {
+        const chk = canUseSkill(data.byId.skills.sk_al_amplify, battle, player, data, { itemId: action.itemId });
+        if (!chk.ok) { reject(chk.reason || "錬金・増幅は使えない。"); return; }
+      }
+    } else if (!["attack", "guard", "retreat"].includes(action.type)) {
+      reject("その行動は実行できない。");
+      return;
+    }
+  }
   battle._actionTriggerIds = new Set(); // maxPerAction 反応の行動単位リセット
   const { pUnit, eUnit, build } = getLiveUnits(battle, player, data);
   const oldSpd = pUnit.spd;
@@ -2025,6 +2085,8 @@ function executeEnemyTurn(battle, player, data, opts = {}) {
   if (e.hp <= 0) { fireOnKillOrStatusIfDead(battle, player, data); return; }
 
   if (e.statuses.stun) {
+    // C-16：スタン中はバフ・ブレイク・転換構えの残り手番が減らない（行動を
+    // 飛ばすだけで持続は延命する）。現行仕様として明記し、変更は要確認。
     e.statuses.stun.turns -= 1;
     if (e.statuses.stun.turns <= 0) delete e.statuses.stun;
     pushLog(battle, `${e.name}はスタンして動けない！`, "good");
@@ -2236,12 +2298,17 @@ function executeEnemyTurn(battle, player, data, opts = {}) {
         }
 
         let absorbedAmt = 0;
+        // C-12：吸収で全量受けた場合は「当たらなかった」と誤表示しないための集計。
+        battle._jpAbsorbedTotal = (battle._jpAbsorbedTotal || 0);
         if (p.absorbShield > 0) {
           const absorbed = Math.min(p.absorbShield, dmgRef.value);
           absorbedAmt = absorbed;
           p.absorbShield -= absorbed;
           dmgRef.value -= absorbed;
-          if (absorbed > 0) pushLog(battle, `[${p.absorbShieldLabel || "吸収バリア"}] ${absorbed} 吸収。`, "good");
+          if (absorbed > 0) {
+            battle._jpAbsorbedTotal += absorbed;
+            pushLog(battle, `[${p.absorbShieldLabel || "吸収バリア"}] ${absorbed} 吸収。`, "good");
+          }
         }
 
         if (dmgRef.value > 0 || absorbedAmt > 0) p.actedDefensiveWindow = true;
@@ -2292,7 +2359,7 @@ function executeEnemyTurn(battle, player, data, opts = {}) {
           const wardBonus = (battle.player.buffs || []).reduce((s, b) => s + (b.statusResistBonus || 0), 0);
           const resist = (build.effects[resistKey] || 0) + wardBonus;
           let chance = calcStatusChance(hitIntent.inflict.baseRate, eUnit.tec, pUnit.tec, Math.min(0.8, resist));
-          if (jpJust) chance *= JUST_PARRY_CONFIG.justStatusRateMult; // JUST時は付与率半減
+          if (jpJust) chance *= JUST_PARRY_CONFIG.justStatusRateMult; // 現行は等倍（半減は撤去済み）
           if (Math.random() < chance) {
             p.statuses[hitIntent.inflict.status] = { turns: hitIntent.inflict.duration, dotHpRate: hitIntent.inflict.dotHpRate };
             if (hitIntent.inflict.status === "stun") p.attackStacks = 0; // 闘神の呼吸リセット
@@ -2304,8 +2371,12 @@ function executeEnemyTurn(battle, player, data, opts = {}) {
       }
 
       if (jpMiss && !jpCounterShown && p.hp > 0) {
-        pushLog(battle, `[早押し] 構えは崩れたが、攻撃は当たらなかった。`, "muted");
+        // C-12：吸収結界で全量吸収された攻撃は吸収として出す。
+        pushLog(battle, (battle._jpAbsorbedTotal || 0) > 0
+          ? `[早押し] 構えは崩れたが、攻撃は吸収結界に吸収された。`
+          : `[早押し] 構えは崩れたが、攻撃は当たらなかった。`, "muted");
       }
+      battle._jpAbsorbedTotal = 0;
 
       if (jpJust && p.hp > 0) {
         // JUST報酬：MP回復・装甲削り・必中軽反撃（1攻撃につき1回）。
@@ -2507,7 +2578,7 @@ function finalizeVictory(battle, player, expedition, data) {
   // v1.0.26 補助導線：章ボス15%（銀箱テーブル）／中ボス8%（木箱テーブル）で
   // 換金アイテム1枠を低確率ドロップする。
   if (e.isBoss) {
-    const isChapterBoss = typeof e.asset === "string" && e.asset.startsWith("boss_");
+    const isChapterBoss = Boolean(e.isChapterBoss); // B-28：明示フラグで判定
     if (Math.random() < (isChapterBoss ? 0.15 : 0.08)) {
       droppedMats.push(rollValuable(isChapterBoss ? "silver" : "wood"));
     }

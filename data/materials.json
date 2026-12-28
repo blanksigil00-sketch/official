@@ -758,7 +758,6 @@
     "sellPrice": 5000,
     "desc": "換金品。道具屋で5,000Gで売却できる（全章固定額面）。",
     "kind": "valuable",
-    "fixedSellPrice": true,
     "icon": "assets/items/valuable_gold_bar_single.webp"
   },
   {
@@ -768,7 +767,6 @@
     "sellPrice": 15000,
     "desc": "換金品。道具屋で15,000Gで売却できる（全章固定額面）。",
     "kind": "valuable",
-    "fixedSellPrice": true,
     "icon": "assets/items/valuable_gold_bar_small.webp"
   },
   {
@@ -778,7 +776,6 @@
     "sellPrice": 25000,
     "desc": "換金品。道具屋で25,000Gで売却できる（全章固定額面）。",
     "kind": "valuable",
-    "fixedSellPrice": true,
     "icon": "assets/items/valuable_gold_bar_small.webp"
   },
   {
@@ -788,7 +785,6 @@
     "sellPrice": 40000,
     "desc": "換金品。道具屋で40,000Gで売却できる（全章固定額面）。",
     "kind": "valuable",
-    "fixedSellPrice": true,
     "icon": "assets/items/valuable_gold_bar_bag.webp"
   },
   {
@@ -798,7 +794,6 @@
     "sellPrice": 50000,
     "desc": "換金品。道具屋で50,000Gで売却できる（全章固定額面）。",
     "kind": "valuable",
-    "fixedSellPrice": true,
     "icon": "assets/items/valuable_gold_bar_pile.webp"
   },
   {
@@ -808,7 +803,6 @@
     "sellPrice": 3000,
     "desc": "換金品。道具屋で3,000Gで売却できる（全章固定額面）。",
     "kind": "valuable",
-    "fixedSellPrice": true,
     "icon": "assets/items/valuable_silver_bar_single.webp"
   },
   {
@@ -818,7 +812,6 @@
     "sellPrice": 9000,
     "desc": "換金品。道具屋で9,000Gで売却できる（全章固定額面）。",
     "kind": "valuable",
-    "fixedSellPrice": true,
     "icon": "assets/items/valuable_silver_bar_small.webp"
   },
   {
@@ -828,7 +821,6 @@
     "sellPrice": 15000,
     "desc": "換金品。道具屋で15,000Gで売却できる（全章固定額面）。",
     "kind": "valuable",
-    "fixedSellPrice": true,
     "icon": "assets/items/valuable_silver_bar_small.webp"
   },
   {
@@ -838,7 +830,6 @@
     "sellPrice": 24000,
     "desc": "換金品。道具屋で24,000Gで売却できる（全章固定額面）。",
     "kind": "valuable",
-    "fixedSellPrice": true,
     "icon": "assets/items/valuable_silver_bar_bag.webp"
   },
   {
@@ -848,7 +839,6 @@
     "sellPrice": 30000,
     "desc": "換金品。道具屋で30,000Gで売却できる（全章固定額面）。",
     "kind": "valuable",
-    "fixedSellPrice": true,
     "icon": "assets/items/valuable_silver_bar_pile.webp"
   },
   {
@@ -858,7 +848,6 @@
     "sellPrice": 1500,
     "desc": "換金品。道具屋で1,500Gで売却できる（全章固定額面）。",
     "kind": "valuable",
-    "fixedSellPrice": true,
     "icon": "assets/items/valuable_gold_coin_single.webp"
   },
   {
@@ -868,7 +857,6 @@
     "sellPrice": 4500,
     "desc": "換金品。道具屋で4,500Gで売却できる（全章固定額面）。",
     "kind": "valuable",
-    "fixedSellPrice": true,
     "icon": "assets/items/valuable_gold_coin_small.webp"
   },
   {
@@ -878,7 +866,6 @@
     "sellPrice": 7500,
     "desc": "換金品。道具屋で7,500Gで売却できる（全章固定額面）。",
     "kind": "valuable",
-    "fixedSellPrice": true,
     "icon": "assets/items/valuable_gold_coin_small.webp"
   },
   {
@@ -888,7 +875,6 @@
     "sellPrice": 12000,
     "desc": "換金品。道具屋で12,000Gで売却できる（全章固定額面）。",
     "kind": "valuable",
-    "fixedSellPrice": true,
     "icon": "assets/items/valuable_gold_coin_bag.webp"
   },
   {
@@ -898,7 +884,6 @@
     "sellPrice": 15000,
     "desc": "換金品。道具屋で15,000Gで売却できる（全章固定額面）。",
     "kind": "valuable",
-    "fixedSellPrice": true,
     "icon": "assets/items/valuable_gold_coin_pile.webp"
   },
   {
@@ -908,7 +893,6 @@
     "sellPrice": 1000,
     "desc": "換金品。道具屋で1,000Gで売却できる（全章固定額面）。",
     "kind": "valuable",
-    "fixedSellPrice": true,
     "icon": "assets/items/valuable_silver_coin_single.webp"
   },
   {
@@ -918,7 +902,6 @@
     "sellPrice": 3000,
     "desc": "換金品。道具屋で3,000Gで売却できる（全章固定額面）。",
     "kind": "valuable",
-    "fixedSellPrice": true,
     "icon": "assets/items/valuable_silver_coin_small.webp"
   },
   {
@@ -928,7 +911,6 @@
     "sellPrice": 5000,
     "desc": "換金品。道具屋で5,000Gで売却できる（全章固定額面）。",
     "kind": "valuable",
-    "fixedSellPrice": true,
     "icon": "assets/items/valuable_silver_coin_small.webp"
   },
   {
@@ -938,7 +920,6 @@
     "sellPrice": 8000,
     "desc": "換金品。道具屋で8,000Gで売却できる（全章固定額面）。",
     "kind": "valuable",
-    "fixedSellPrice": true,
     "icon": "assets/items/valuable_silver_coin_bag.webp"
   },
   {
@@ -948,7 +929,6 @@
     "sellPrice": 10000,
     "desc": "換金品。道具屋で10,000Gで売却できる（全章固定額面）。",
     "kind": "valuable",
-    "fixedSellPrice": true,
     "icon": "assets/items/valuable_silver_coin_pile.webp"
   },
   {
@@ -958,7 +938,6 @@
     "sellPrice": 500,
     "desc": "換金品。道具屋で500Gで売却できる（全章固定額面）。",
     "kind": "valuable",
-    "fixedSellPrice": true,
     "icon": "assets/items/valuable_copper_coin_single.webp"
   },
   {
@@ -968,7 +947,6 @@
     "sellPrice": 1500,
     "desc": "換金品。道具屋で1,500Gで売却できる（全章固定額面）。",
     "kind": "valuable",
-    "fixedSellPrice": true,
     "icon": "assets/items/valuable_copper_coin_small.webp"
   },
   {
@@ -978,7 +956,6 @@
     "sellPrice": 2500,
     "desc": "換金品。道具屋で2,500Gで売却できる（全章固定額面）。",
     "kind": "valuable",
-    "fixedSellPrice": true,
     "icon": "assets/items/valuable_copper_coin_small.webp"
   },
   {
@@ -988,7 +965,6 @@
     "sellPrice": 4000,
     "desc": "換金品。道具屋で4,000Gで売却できる（全章固定額面）。",
     "kind": "valuable",
-    "fixedSellPrice": true,
     "icon": "assets/items/valuable_copper_coin_bag.webp"
   },
   {
@@ -998,7 +974,6 @@
     "sellPrice": 5000,
     "desc": "換金品。道具屋で5,000Gで売却できる（全章固定額面）。",
     "kind": "valuable",
-    "fixedSellPrice": true,
     "icon": "assets/items/valuable_copper_coin_pile.webp"
   }
 ]

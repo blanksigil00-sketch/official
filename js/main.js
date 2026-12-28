@@ -227,6 +227,8 @@ const app = {
   boardFilter: "all", // all | hunt | collect | deliver（v1.0.24 掲示板）
   dinerFilter: "all", // all | attack | defense | speed | drop（v1.0.24 食事処）
   pouchSelectedId: null, // ポーチ詳細選択中アイテム
+  pouchPrepFilter: "all", // all | heal | support | hinder（v1.0.35 探索タブのポーチ準備）
+  pouchPrepSelectedId: null, // v1.0.35 探索タブのポーチ準備で選択中アイテム
   battlePouchSelectedId: null, // v1.0.25 戦闘中ポーチ選択中アイテム
   milkaQuote: null, // v1.0.25 食事処ミルカの台詞（null=入店時）
   forgeKind: "weapon", // weapon | armor（v1.0.24 鍛冶屋1段目）
@@ -306,6 +308,8 @@ function resetUiState() {
   app.boardFilter = "all";
   app.dinerFilter = "all";
   app.pouchSelectedId = null;
+  app.pouchPrepFilter = "all";
+  app.pouchPrepSelectedId = null;
   app.battlePouchSelectedId = null;
   app.codexCategory = "enemies";
   app.codexQuery = "";
@@ -2025,6 +2029,17 @@ function handleAction(el) {
   }
   if (act === "pouch-select") {
     app.pouchSelectedId = el.dataset.id || null;
+    render(false);
+    return;
+  }
+  if (act === "set-pouch-prep-filter") {
+    app.pouchPrepFilter = ["all", "heal", "support", "hinder"].includes(el.dataset.filter)
+      ? el.dataset.filter : "all";
+    render(false);
+    return;
+  }
+  if (act === "pouch-prep-select") {
+    app.pouchPrepSelectedId = el.dataset.id || null;
     render(false);
     return;
   }

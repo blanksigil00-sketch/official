@@ -347,7 +347,7 @@ function renderDinerView(app, seg) {
 // ポーチ＆ボックスは装備タブへ移設（equipView が renderPouchBoxView を描画）、
 // 道具屋は街の5施設のひとつとしてここに置く。売買UIと出し入れUIは混ぜない。
 // --- ポーチ（出撃準備・売買なし） ---
-// v1.0.25：左はコンパクトな5列×10行グリッド（PC 1セル38px・gap 3px）、
+// v1.0.35：左は同種集約＋空き/ロック集約表示の拡大グリッド（PC 1セル56px）、
 // 右はボックス側アイテムの縦リスト（すべて／回復／補助／妨害タブ）、
 // 詳細は下部1〜2行の省スペース枠。素材・納品品は装備タブ[素材]へ分離した。
 export function renderPouchBoxView(app) {
@@ -363,29 +363,39 @@ export function renderPouchBoxView(app) {
     : null;
   const selectedItem = selectedId ? data.byId.consumables[selectedId] : null;
 
-  const cells = [];
+  // v1.0.35：同種アイテムは1セルに集約して残数バッジを出し、
+  // 空き枠・ロック枠は各1セルの集約表示にして空欄を削る。
+  // その分セルを拡大し、アイコンと残数を見やすくする。
+  const pouchStacks = [];
   for (const id of pouch) {
+    const stack = pouchStacks.find((x) => x.id === id);
+    if (stack) stack.count += 1;
+    else pouchStacks.push({ id, count: 1 });
+  }
+  const cells = pouchStacks.map(({ id, count }) => {
     const item = data.byId.consumables[id];
     const isSel = id === selectedId;
-    cells.push(`
+    return `
       <button type="button" class="v24-pouch-cell v25-pouch-cell v24-pouch-cell-item ${isSel ? "is-selected" : ""}"
         data-action="pouch-select" data-id="${esc(id)}" aria-pressed="${isSel ? "true" : "false"}"
-        title="${esc(item?.name || id)}">
+        title="${esc(item?.name || id)} ×${count}">
         ${renderItemSprite(item?.icon, id, "vs-icon v25-pouch-cell-icon", item?.name || id)}
-      </button>`);
-  }
-  for (let i = 0; i < Math.max(0, freeSlots); i++) {
+        <span class="v35-pouch-cell-count num">×${count}</span>
+      </button>`;
+  });
+  if (freeSlots > 0) {
     cells.push(`
-      <div class="v24-pouch-cell v25-pouch-cell v24-pouch-cell-empty" title="空き枠">
+      <div class="v24-pouch-cell v25-pouch-cell v24-pouch-cell-empty" title="空き枠 ${freeSlots}枠">
         <img class="v24-pouch-cell-bg" src="assets/ui/pouch_empty.webp" alt="" loading="lazy" onerror="this.remove()">
-        <span class="v24-pouch-cell-label">空き</span>
+        <span class="v24-pouch-cell-label">空き×${freeSlots}</span>
       </div>`);
   }
-  for (let i = 0; i < Math.max(0, MAX_POUCH_CAPACITY - cap); i++) {
+  const lockedSlots = Math.max(0, MAX_POUCH_CAPACITY - cap);
+  if (lockedSlots > 0) {
     cells.push(`
-      <div class="v24-pouch-cell v25-pouch-cell v24-pouch-cell-lock" title="ロック枠（道具屋で容量拡張）">
+      <div class="v24-pouch-cell v25-pouch-cell v24-pouch-cell-lock" title="ロック枠 ${lockedSlots}枠（道具屋で容量拡張）">
         <img class="v24-pouch-cell-bg" src="assets/ui/pouch_lock.webp" alt="" loading="lazy" onerror="this.remove()">
-        <span class="v24-pouch-cell-label">ロック</span>
+        <span class="v24-pouch-cell-label">ロック×${lockedSlots}</span>
       </div>`);
   }
 
@@ -461,7 +471,7 @@ export function renderPouchBoxView(app) {
         </div>
         <p class="muted" style="font-size:11px; margin:0 0 6px;">戦闘へ持ち込む分。手動編成と出撃時の構成を記憶し、[一括補充]でボックス在庫から目標個数まで戻せる。素材・納品品は[素材]タブへ。</p>
         <div class="v25-pouch-layout">
-          <div class="v25-pouch-grid" role="grid" aria-label="ポーチ（5列×10行）">${cells.join("")}</div>
+          <div class="v25-pouch-grid" role="grid" aria-label="ポーチ内アイテム">${cells.join("")}</div>
           <div class="v25-pouch-box">
             ${boxTabHtml}
             <div class="v25-pouch-box-list" data-scroll-key="pouch-box-list">${boxRows || `<p class="muted pb-empty">この分類の所持品がありません。</p>`}</div>

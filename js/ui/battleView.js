@@ -289,6 +289,74 @@ function renderExpeditionSelect(app) {
       }
     </div>`;
 
+
+  // v1.0.35：ポーチ準備はカテゴリタブ＋ミニグリッド＋選択詳細。
+  // アイテムが増えても表示は分類内だけに絞られ、縦に伸び続けない。
+  const prepFilter = ["all", "heal", "support", "hinder"].includes(app.pouchPrepFilter)
+    ? app.pouchPrepFilter : "all";
+  const prepItems = sortConsumables(data.consumables).map((c) => {
+    const cur = p.pouch.filter((id) => id === c.id).length;
+    const box = Math.max(0, (p.consumables[c.id] || 0) - cur);
+    const target = (p.pouchPreset || {})[c.id] || 0;
+    const shortage = Math.max(0, target - cur);
+    return { c, cur, box, target, shortage };
+  });
+  const prepVisible = prepItems.filter(({ c }) => prepFilter === "all" || c.category === prepFilter);
+  const prepSelected = prepVisible.find(({ c }) => c.id === app.pouchPrepSelectedId) || prepVisible[0] || null;
+  const prepShortageByFilter = (filter) => prepItems
+    .filter(({ c, shortage }) => shortage > 0 && (filter === "all" || c.category === filter))
+    .reduce((sum, x) => sum + x.shortage, 0);
+  const prepTabs = [["all", "すべて"], ["heal", "回復"], ["support", "補助"], ["hinder", "妨害"]]
+    .map(([v, label]) => {
+      const shortage = prepShortageByFilter(v);
+      return `<button type="button" class="seg-btn ${prepFilter === v ? "is-active" : ""}" data-action="set-pouch-prep-filter" data-filter="${v}" aria-pressed="${prepFilter === v}">${label}${shortage ? `<span class="pouch-prep-tab-shortage">不足${shortage}</span>` : ""}</button>`;
+    }).join("");
+  const prepCells = prepVisible.map(({ c, cur, box, shortage }) => {
+    const isSel = prepSelected?.c.id === c.id;
+    const stateCls = shortage > 0 && box < shortage ? "is-shortage" : cur > 0 ? "is-carried" : "";
+    return `
+      <button type="button" class="pouch-prep-cell ${stateCls} ${isSel ? "is-selected" : ""}"
+        data-action="pouch-prep-select" data-id="${esc(c.id)}" aria-pressed="${isSel}"
+        title="${esc(c.name)}：ポーチ ${cur}／箱 ${box}${shortage ? `／不足 ${shortage}` : ""}">
+        ${renderItemSprite(c.icon, c.id, "vs-icon pouch-prep-cell-icon", c.name)}
+        <span class="pouch-prep-cell-name">${esc(c.name)}</span>
+        <span class="pouch-prep-cell-counts num"><span class="is-pouch">持${cur}</span><span>箱${box}</span>${shortage ? `<span class="is-shortage">不足${shortage}</span>` : ""}</span>
+      </button>`;
+  }).join("");
+  let prepDetailHtml = `<span class="muted">この分類のアイテムがありません。</span>`;
+  if (prepSelected) {
+    const { c, cur, box, shortage } = prepSelected;
+    const limit = pouchItemLimit(c.id);
+    const limitRoom = Number.isFinite(limit) ? Math.max(0, limit - cur) : Infinity;
+    const maxIn = Math.max(0, Math.min(box, getPouchCapacity(p) - p.pouch.length, limitRoom));
+    prepDetailHtml = `
+      <span class="pouch-prep-detail-main">
+        ${renderItemSprite(c.icon, c.id, "vs-icon pouch-prep-detail-icon", c.name)}
+        <strong>${esc(c.name)}</strong>
+        <span class="num">ポーチ ${cur}／箱 ${box}${shortage ? `／<span class="pouch-prep-shortage-text">不足 ${shortage}</span>` : ""}</span>
+      </span>
+      <span class="pouch-prep-detail-btns">
+        <button type="button" class="btn is-sm" data-action="pouch-move-out" data-id="${esc(c.id)}" data-qty="1" ${cur ? "" : "disabled"} aria-label="${esc(c.name)}をポーチから戻す">－1</button>
+        <button type="button" class="btn is-sm" data-action="pouch-move-in" data-id="${esc(c.id)}" data-qty="1" ${maxIn >= 1 ? "" : "disabled"} aria-label="${esc(c.name)}をポーチへ入れる">＋1</button>
+        <button type="button" class="btn is-sm is-primary" data-action="pouch-move-in" data-id="${esc(c.id)}" data-qty="${maxIn}" ${maxIn >= 1 ? "" : "disabled"}>MAX</button>
+      </span>`;
+  }
+  const pouchPrepHtml = `
+    <div class="pouch-prep-bar">
+      <div class="pouch-prep-head">
+        <strong>ポーチ準備 <span class="num">${p.pouch.length} / ${getPouchCapacity(p)}</span></strong>
+        ${app.itemMsg ? `<span class="item-msg" role="status">${esc(app.itemMsg)}</span>` : ""}
+        <span class="pouch-prep-head-btns">
+          <button type="button" class="btn is-sm is-primary" data-action="pouch-restock">一括補充</button>
+          ${prepItems.some(({ box, shortage }) => shortage > box) ? '<button type="button" class="btn is-sm pouch-prep-shop-btn" data-action="goto-shop">道具屋へ</button>' : ""}
+          <button type="button" class="btn is-sm" data-action="goto-equip">装備・武具</button>
+        </span>
+      </div>
+      <div class="seg-bar pouch-prep-tabs" role="tablist" aria-label="ポーチ準備の分類">${prepTabs}</div>
+      <div class="pouch-prep-grid" role="grid" aria-label="ポーチ準備アイテム">${prepCells}</div>
+      <div class="pouch-prep-detail">${prepDetailHtml}</div>
+    </div>`;
+
   return `
     <div class="explore-layout">
       <div class="explore-meal">${mealPanel}</div>
@@ -301,18 +369,7 @@ function renderExpeditionSelect(app) {
       </div>
       <div class="explore-quests">${questPanel}</div>
     </div>
-    <div class="pouch-prep-bar" style="background:#141821;border:1px solid #334155;padding:8px 10px;margin-top:8px;width:100%;max-width:none;box-sizing:border-box;grid-column:1/-1">
-      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between">
-        <strong>ポーチ準備 <span class="num">${p.pouch.length} / ${getPouchCapacity(p)}</span></strong>
-        ${app.itemMsg ? `<span class="item-msg" role="status">${esc(app.itemMsg)}</span>` : ""}
-        <span><button type="button" class="btn is-sm is-primary" data-action="pouch-restock">一括補充</button>
-        ${data.consumables.some(c=>{const t=(p.pouchPreset||{})[c.id]||0; const cur=p.pouch.filter(id=>id===c.id).length; const box=(p.consumables[c.id]||0)-cur; return t>cur && box < t-cur;}) ? '<button type="button" class="btn is-sm" style="border-color:#b91c1c" data-action="goto-shop">道具屋へ</button>' : ''}
-        <button type="button" class="btn is-sm" data-action="goto-equip">装備・武具</button></span>
-      </div>
-      <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px">
-      ${data.consumables.map(c=>{const cur=p.pouch.filter(id=>id===c.id).length; const box=(p.consumables[c.id]||0)-cur; const target=(p.pouchPreset||{})[c.id]||0; return `<div style="background:#1b2332;border-left:2px solid ${cur?'#60a5fa':target>cur&&!box?'#b91c1c':'#334155'};padding:6px"><div style="display:flex;align-items:center;gap:5px">${renderItemSprite(c.icon, c.id, "vs-icon", c.name)}<span>${esc(c.name)}</span></div><div class="num" style="font-size:12px">ポーチ ${cur} ／ 箱 ${box}${target>cur?` ／ 不足 ${target-cur}`:''}</div><button type="button" class="btn is-sm" data-action="pouch-move-out" data-id="${c.id}" data-qty="1" ${cur?'':'disabled'} aria-label="${esc(c.name)}をポーチから戻す">-</button> <button type="button" class="btn is-sm" data-action="pouch-move-in" data-id="${c.id}" data-qty="1" ${box>0&&p.pouch.length<getPouchCapacity(p)&&cur<pouchItemLimit(c.id)?'':'disabled'} aria-label="${esc(c.name)}をポーチへ入れる">+</button></div>`;}).join("")}
-      </div>
-    </div>
+    ${pouchPrepHtml}
   `;
 }
 

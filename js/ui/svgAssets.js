@@ -1235,13 +1235,14 @@ export const STAGE_BG_GRADE = {
 };
 
 const _bgPreloaded = new Set();
+const _bgDecoded = new Set();
 let _bgRequestId = 0;
 export function preloadBattleBackground(src) {
   if (!src || _bgPreloaded.has(src) || typeof Image === "undefined") return;
   _bgPreloaded.add(src);
   const img = new Image();
   img.src = src;
-  img.decode?.().catch(() => {});
+  img.decode?.().then(() => _bgDecoded.add(src)).catch(() => {});
 }
 
 export function renderBattleBackground(mapId, enemy = null, opts = {}) {
@@ -1276,12 +1277,12 @@ export function renderBattleBackground(mapId, enemy = null, opts = {}) {
   // 背景と同じ src なら最初から不透明で即時描画する。
   const reqId = ++_bgRequestId;
   if (typeof window !== "undefined") window.__bsBgReq = reqId;
-  const alreadyShown = Boolean(src && typeof window !== "undefined" && window.__bsBgShownSrc === src);
+  const alreadyShown = Boolean(src && (_bgDecoded.has(src) || (typeof window !== "undefined" && window.__bsBgShownSrc === src)));
   const img = src
-    ? `<img class="battle-bg-img${alreadyShown ? " is-shown" : ""}" src="${src}" alt="" decoding="${alreadyShown ? "sync" : "async"}" data-req="${reqId}" data-src-key="${src}" style="opacity:${alreadyShown ? 1 : 0};filter:brightness(${brightness}) saturate(${saturate})"${fallbackSrc ? ` data-fb="${fallbackSrc}"` : ""} onload="const show=()=>{if(+this.dataset.req===window.__bsBgReq){window.__bsBgShownSrc=this.dataset.srcKey;this.style.opacity=1}};(this.decode?this.decode().catch(()=>{}):Promise.resolve()).finally(show)" onerror="if(this.dataset.fb){this.dataset.srcKey=this.dataset.fb;this.src=this.dataset.fb;this.removeAttribute('data-fb')}else{this.remove()}">`
+    ? `<img class="battle-bg-img${alreadyShown ? " is-shown" : ""}" src="${src}" alt="" decoding="${alreadyShown ? "sync" : "async"}" data-req="${reqId}" data-src-key="${src}" style="opacity:${alreadyShown ? 1 : 0};filter:brightness(${brightness}) saturate(${saturate})"${fallbackSrc ? ` data-fb="${fallbackSrc}"` : ""} onload="const show=()=>{if(+this.dataset.req===window.__bsBgReq){window.__bsBgShownSrc=this.dataset.srcKey;this.style.opacity=1}};(this.decode?this.decode().catch(()=>{}):Promise.resolve()).finally(show)" onerror="if(this.dataset.fb){this.dataset.srcKey=this.dataset.fb;this.src=this.dataset.fb;this.removeAttribute('data-fb')}else{if(this.previousElementSibling)this.previousElementSibling.style.visibility='visible';this.remove()}">`
     : "";
   return `<div class="battle-bg" data-asset="${id}" aria-hidden="true">`
-    + `<div class="battle-bg-svg">${BATTLE_BACKGROUNDS[id]}</div>`
+    + `<div class="battle-bg-svg"${src ? ' style="visibility:hidden"' : ""}>${BATTLE_BACKGROUNDS[id]}</div>`
     + img
     + `<div class="battle-bg-grade" style="background:radial-gradient(ellipse at 50% 42%, transparent 52%, rgba(4,6,12,${vignette}) 100%), linear-gradient(180deg, ${tint}, ${tint})"></div>`
     + bossOverlay

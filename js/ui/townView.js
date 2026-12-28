@@ -16,7 +16,7 @@ import {
 import { TRAINING_DEF_CHOICES, TRAINING_HP_PRESETS, TRAINING_MODES } from "../battle.js";
 import { esc, fmtStatsInline, formatDialogText, rarityLabel } from "./common.js";
 import { renderForgeView } from "./forgeView.js";
-import { renderItemSprite } from "./svgAssets.js";
+import { preloadBattleBackground, renderItemSprite } from "./svgAssets.js";
 
 // 街は5施設に再編する（すべて3文字表記）：
 //   鍛冶屋（旧工房）／道具屋（売買専用）／掲示板（旧ギルド）／食事処／訓練場（探索タブから移設）。
@@ -58,6 +58,7 @@ export function renderTownView(app) {
 
 // 訓練場（訓練木馬）：探索タブから移設。訓練終了時の復帰先もここ（街→訓練場）。
 function renderTrainingView(app, seg) {
+  preloadBattleBackground("assets/backgrounds/bg_training.webp"); // v1.0.23 開始時ちらつき対策
   const trainingMode = TRAINING_MODES[app.trainingMode] ? app.trainingMode : "normal";
   const trainingDef = TRAINING_DEF_CHOICES[app.trainingDefChoice] ? app.trainingDefChoice : "standard";
   const trainingHp = TRAINING_HP_PRESETS.includes(Number(app.trainingHpPreset)) ? Number(app.trainingHpPreset) : 100;

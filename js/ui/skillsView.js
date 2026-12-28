@@ -119,10 +119,6 @@ export function renderGrowthView(app) {
   return `
     <div class="growth-screen">
       <section class="panel growth-pane growth-stats-pane" data-scroll-key="growth-stats-pane">
-        <div class="panel-head">
-          <span class="num">能力振り分け　残りAP <strong class="c-warn">${freeAp}</strong>（振り済み${usedAp}／総量${totalAp}）</span>
-          ${hasUnconfirmed ? `<span class="tag is-warn">${inBattleGrowth ? "割り振り中（下の確定で反映）" : "未確定の変更あり"}</span>` : ""}${inBattleGrowth ? "" : `<button class="btn is-sm" data-action="open-help-growth">育成の説明</button><button class="btn is-sm ${hasUnconfirmed ? "is-primary" : ""}" data-action="growth-confirm">確定する</button><button class="btn is-sm is-danger" data-action="ap-reset" ${p.gold < 10000 ? "disabled" : ""}>リセット (10,000G)</button>`}
-        </div>
         <div class="growth-stat-list"><div class="growth-stat-row growth-stat-head" aria-hidden="true"><span>能力</span><span>振り分け</span><span>現在値</span><span style="text-align:right;">APを増減</span></div>${statRows}<div class="growth-portrait-radar"><figure class="growth-job-portrait"><img src="assets/jobs/${p.mainJobId}.webp" alt="" decoding="async" onerror="this.closest('figure').remove()"><figcaption>${esc(data.byId.skillLines[p.mainJobId]?.name || "")}</figcaption></figure><div class="growth-radar">${radarSvg(build.stats, 210)}</div></div></div>
         <div class="growth-metrics num">
           <span>物理軽減 <strong>${physMit}%</strong></span>
@@ -134,12 +130,14 @@ export function renderGrowthView(app) {
       </section>
 
       <section class="panel growth-pane growth-skills-pane" data-scroll-key="growth-skills-pane">
-        <div class="panel-head">
-          <span class="num">スキルライン　残りSP <strong class="c-warn">${freeSp}</strong>（投資済み${usedSp}／総量${totalSp}）</span>
-          ${inBattleGrowth ? "" : `<button class="btn is-sm is-danger" data-action="sp-reset" ${p.gold < 10000 ? "disabled" : ""}>SP全リセット (10,000G)</button>`}
-        </div>
         <div class="growth-line-list">${lineCards}</div>
       </section>
+      <div class="growth-alloc-bar">
+        <span class="num">能力振り分け　残りAP <strong class="c-warn">${freeAp}</strong>（振り済み${usedAp}／総量${totalAp}）</span>
+        ${!inBattleGrowth && hasUnconfirmed ? `<span class="tag is-warn">未確定の変更あり</span>` : ""}${inBattleGrowth ? "" : `<button class="btn is-sm" data-action="open-help-growth">育成の説明</button><button class="btn is-sm ${hasUnconfirmed ? "is-primary" : ""}" data-action="growth-confirm">確定する</button><button class="btn is-sm is-danger" data-action="ap-reset" ${p.gold < 10000 ? "disabled" : ""}>リセット (10,000G)</button>`}
+        <span class="num">スキルライン　残りSP <strong class="c-warn">${freeSp}</strong>（投資済み${usedSp}／総量${totalSp}）</span>
+        ${inBattleGrowth ? "" : `<button class="btn is-sm is-danger" data-action="sp-reset" ${p.gold < 10000 ? "disabled" : ""}>SP全リセット (10,000G)</button>`}
+      </div>
     </div>
   `;
 }

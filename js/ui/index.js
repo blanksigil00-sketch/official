@@ -197,11 +197,13 @@ export function renderApp(root, app) {
     equip: "assets/backgrounds/bg_tab_equip.webp",
     growth: "assets/backgrounds/bg_tab_growth.webp",
   };
-  const shellBg = !inBattle && TAB_BG[app.tab] ? TAB_BG[app.tab] : "assets/backgrounds/bg_main_menu.webp";
+  const shellBg = TAB_BG[app.tab] || "assets/backgrounds/bg_main_menu.webp";
+  // v1.0.23: ログを読み返している間は最下部へ跳ばない（底付近のときだけ追従）
+  const oldLogEl = root.querySelector(".battle-log");
+  const logStick = !oldLogEl || oldLogEl.scrollHeight - oldLogEl.scrollTop - oldLogEl.clientHeight < 40;
   commit(`
     <div class="app-shell ${inBattle ? "is-battle-shell" : ""} ${app.tab === "hunt" && !inBattle ? "is-explore-shell" : ""} ${!inBattle ? `is-${app.tab}-shell` : ""}">
-      <img class="main-menu-bg" src="${shellBg}" alt="" aria-hidden="true" decoding="async" onerror="this.remove()">
-      <div class="main-menu-shade" aria-hidden="true"></div>
+      ${inBattle ? "" : `<img class="main-menu-bg" src="${shellBg}" alt="" aria-hidden="true" decoding="async" onerror="this.remove()"><div class="main-menu-shade" aria-hidden="true"></div>`}
       <header class="top-header">
         <div class="header-left">
           <span class="header-brand"><span style="color:#f0f4f8">白紙</span><span style="color:#cbd5e1">の</span><span style="color:#c49a52">刻印</span></span>
@@ -243,7 +245,12 @@ export function renderApp(root, app) {
   `);
 
   const logEl = root.querySelector(".battle-log");
-  if (logEl) logEl.scrollTop = logEl.scrollHeight;
+  if (logEl && logStick) {
+    logEl.scrollTop = logEl.scrollHeight;
+    if (typeof requestAnimationFrame !== "undefined") {
+      requestAnimationFrame(() => { logEl.scrollTop = logEl.scrollHeight; });
+    }
+  }
 }
 
 function renderScenarioOverlay(app) {

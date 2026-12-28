@@ -2940,3 +2940,30 @@ body[data-theme="light"] .main-menu-shade { display: none; }
 /* v1.0.21 戦闘背景のちらつき・戦闘中割り振りのスクロール戻り修正 */
 .battle-bg-img.is-shown { transition: none; animation: none; }
 .growth-job-portrait img, .job-detail-portrait img { aspect-ratio: 1 / 1; height: auto; }
+
+/* v1.0.23 第1回：PC広幅最適化・ログ見切れ・割り振りバー下段化・背景再フェード停止
+   （追記のみ。スマホ用CSSは削除・変更していない） */
+.main-menu-bg { animation: none; }
+.narration-bar { height: auto; min-height: 34px; }
+.narration-text { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; line-height: 1.35; padding: 4px 0; }
+.battle-modal:has(.battle-log-modal) { overflow: hidden; display: flex; flex-direction: column; }
+.battle-log-modal { flex: 1 1 auto; min-height: 0; max-height: none; height: auto; }
+.battle-growth-body .growth-skills-pane, .battle-growth-body .growth-stats-pane { max-height: none; height: 100%; }
+.growth-screen { grid-template-rows: minmax(0, 1fr) auto; }
+.growth-alloc-bar { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 7px 10px; border: 1px solid var(--line-strong); background: var(--panel-bg); }
+@media (max-width: 767px) {
+  .growth-screen { grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) auto; }
+}
+@media (min-width: 1280px) {
+  .main-workspace { max-width: 1560px; padding: 10px; gap: 10px; }
+  .app-shell.is-battle-shell .main-workspace, .main-workspace.is-battle, .main-workspace.is-expedition { max-width: 1600px; }
+  .title-shell { max-width: 1240px; }
+  .job-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .notice-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .battle-growth-modal { width: min(1180px, 100%); }
+}
+@media (min-width: 1600px) {
+  .main-workspace { max-width: 1720px; }
+  .app-shell.is-battle-shell .main-workspace, .main-workspace.is-battle, .main-workspace.is-expedition { max-width: 1760px; }
+  .grid-3 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}

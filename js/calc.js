@@ -232,6 +232,8 @@ export function calcAttack(attacker, defender, skill, opts = {}) {
   if (defFx.allMitFlat) flatMit *= Math.max(0.15, 1 - defFx.allMitFlat);
   if (isPhys && defFx.physMitFlat) flatMit *= Math.max(0.25, 1 - defFx.physMitFlat);
   if (isMag && defFx.magMitFlat) flatMit *= Math.max(0.25, 1 - defFx.magMitFlat);
+  // 魔力拡散: 敵の魔法被ダメージ増加
+  if (isMag && defender.magicalTakenRate) flatMit *= 1 + defender.magicalTakenRate;
 
   // 敵固有の魔法耐性（9章ベリアル・10章アスモダイの magicResist）。
   // 純魔法ダメージのみ軽減し、物理・複合（hybrid）・真ダメージには無影響

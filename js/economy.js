@@ -1,6 +1,7 @@
 // v1.1.00 経済再スケール（案D＋案B）。
-// 収入（敵金・依頼金）は章スケールで圧縮し、支出（食事・消耗品）は
-// 「現在到達している章」で、強化費は装備tierでスケールさせる。
+// 収入（敵金・依頼金）は章スケールで圧縮し、強化費は装備tierでスケールさせる。
+// 道具屋の価格（消耗品の買値・売値、納品品・換金品の売却額）と食事価格は
+// v1.0.27 で全章固定にした（到達章で変動しない）。
 // 表示金額と実際の獲得・支払い額は、必ずこのモジュールの関数を通して一致させる。
 
 export const CHAPTER_GOLD_SCALE = [1, 0.7, 0.45, 0.32, 0.24, 0.18, 0.14, 0.11, 0.09, 0.07];
@@ -28,7 +29,7 @@ const CHAPTER_BOSS_IDS = [
   "mob_boss_nameless_king",
 ];
 
-// 現在到達している章（1〜10）。支出価格スケールの基準。
+// 現在到達している章（1〜10）。解禁判定等の基準（価格には使わない）。
 // 章ボス撃破で次章へ進んだものとみなし、踏破マップ数でも補完する（既得権を奪わない）。
 export function reachedChapter(player) {
   if (!player) return 1;
@@ -47,13 +48,12 @@ export function questChapter(quest) {
   return clampChapter(rank <= 3 ? 1 : rank - 2);
 }
 
-// 納品品の換金単価。章スケールの1.6倍まで（1章は等倍で頭打ち）。
-// v1.0.26 換金品（kind:"valuable" / fixedSellPrice）は章スケールを掛けず全章固定額面。
+// 納品品・換金品の売却単価。v1.0.27 で章スケールを廃止し、
+// 定義値 sellPrice のまま全章固定にした（換金品の固定額面も同じ扱い）。
+// act 引数は既存呼び出し互換のため残すが、価格には影響しない。
 export function deliverySellPrice(item, act) {
   if (!item) return 0;
-  if (item.kind === "valuable" || item.fixedSellPrice) return Math.max(1, Math.round(item.sellPrice || 0));
-  const mult = Math.min(1, chapterGoldScale(act) * 1.6);
-  return Math.max(1, Math.round((item.sellPrice || 0) * mult));
+  return Math.max(1, Math.round(item.sellPrice || 0));
 }
 
 // 依頼報酬金。章スケール適用後、反復納品は売却換算の1.5倍を上限にする
@@ -78,11 +78,11 @@ export function mealPrice(meal, player) {
   return Math.round(meal.price);
 }
 
-// 消耗品の買値：定義値 × (1 + 0.25×(到達章-1))。売値は買値の半額（切り捨て）。
+// 消耗品の買値：v1.0.27 で到達章スケールを廃止し、定義値のまま全章固定。
+// 売値は買値の半額（切り捨て）。player 引数は既存呼び出し互換のため残す。
 export function consumableBuyPrice(item, player) {
   if (!item) return 0;
-  const act = reachedChapter(player);
-  return Math.max(1, Math.round(item.price * (1 + 0.25 * (act - 1))));
+  return Math.max(1, Math.round(item.price));
 }
 
 export function consumableSellPriceFor(item, player) {

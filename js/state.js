@@ -674,7 +674,7 @@ export function buyConsumable(player, itemId, qty, data) {
   return { ok: true, qty: bought, cost: unitPrice * bought, item };
 }
 
-// 消耗品の売価：到達章スケール後の買値の半額（切り捨て）。
+// 消耗品の売価：買値（全章固定）の半額（切り捨て）。
 export function consumableSellPrice(item, player = null) {
   return consumableSellPriceFor(item, player);
 }

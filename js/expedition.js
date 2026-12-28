@@ -319,13 +319,13 @@ export function rollTreasureRank(rng = Math.random) {
 }
 
 // v1.0.26 換金アイテム封入抽選（定数テーブル）。
-// 種類（宝箱ランク別）→ 段階（単品30/少量30/束25/袋10/山5）の2段抽選。
+// 種類（宝箱ランク別）→ 段階（単品45/少量25/束17/袋10/山3、v1.0.28で変更）の2段抽選。
 export const VALUABLE_KIND_TABLE = {
   wood: [["copper_coin", 80], ["silver_coin", 20]],
   silver: [["copper_coin", 35], ["silver_coin", 45], ["gold_coin", 18], ["silver_bar", 2]],
   gold: [["silver_coin", 20], ["gold_coin", 40], ["silver_bar", 30], ["gold_bar", 10]],
 };
-export const VALUABLE_TIER_TABLE = [["single", 30], ["small", 30], ["bundle", 25], ["bag", 10], ["pile", 5]];
+export const VALUABLE_TIER_TABLE = [["single", 45], ["small", 25], ["bundle", 17], ["bag", 10], ["pile", 3]];
 
 export function rollValuable(rank = "wood", rng = Math.random) {
   const kind = pickWeightedPair(VALUABLE_KIND_TABLE[normalizeTreasureRank(rank)] || VALUABLE_KIND_TABLE.wood, rng);

@@ -503,7 +503,7 @@ export function renderMaterialsView(app) {
       <div class="panel-head"><span>素材・納品品・換金品</span><span class="num c-warn">所持金 ${p.gold}G</span></div>
       ${tabHtml}
       <div class="pb-list" data-scroll-key="materials-list">${rows || `<p class="muted pb-empty">表示できる所持品がありません。</p>`}</div>
-      <p class="muted" style="font-size:11px; margin:6px 0 0;">素材は鍛造用で売却不可。納品品・換金品の売却は道具屋[売る]へ（納品品は到達章での単価、換金品は全章固定額面）。</p>
+      <p class="muted" style="font-size:11px; margin:6px 0 0;">素材は鍛造用で売却不可。納品品・換金品の売却は道具屋[売る]へ（売却単価は全章固定）。</p>
     </div>`;
 }
 

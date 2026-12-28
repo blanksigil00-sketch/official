@@ -173,9 +173,9 @@ function renderEquipSlotModal(app, invByUid, curBuild) {
         <div class="btn-row" style="margin-top:6px;">
           ${isEquipped
             ? `<button class="btn is-sm" disabled>装備中</button>`
-            : `<button class="btn is-sm is-primary" data-action="equip-item" data-uid="${inst.uid}">装備する</button>`}
-          <button class="btn is-sm" data-action="toggle-lock-item" data-uid="${inst.uid}">${inst.locked ? "ロック解除" : "ロック"}</button>
-          ${!isEquipped && !inst.locked ? `<button class="btn is-sm is-danger" data-action="sell-equip" data-uid="${inst.uid}">売却(${res.sellPrice}G)</button>` : ""}
+            : `<button class="btn is-sm is-primary" data-action="equip-item" data-uid="${esc(inst.uid)}">装備する</button>`}
+          <button class="btn is-sm" data-action="toggle-lock-item" data-uid="${esc(inst.uid)}">${inst.locked ? "ロック解除" : "ロック"}</button>
+          ${!isEquipped && !inst.locked ? `<button class="btn is-sm is-danger" data-action="sell-equip" data-uid="${esc(inst.uid)}">売却(${res.sellPrice}G)</button>` : ""}
         </div>
       </div>`;
   }).join("");

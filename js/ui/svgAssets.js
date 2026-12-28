@@ -643,16 +643,25 @@ const SVG_LIBRARY = {
     </svg>`,
 };
 
+// D-04：属性へ埋め込む値はすべてエスケープする（セーブ由来の値が混ざっても壊れないように）。
+function escAttr(s) {
+  return String(s ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 export function renderVisualSlot(assetKey, extraClass = "") {
   const svg = SVG_LIBRARY[assetKey] || SVG_LIBRARY.blank_sigil;
-  return `<div class="visual-slot ${extraClass}" data-asset="${assetKey}">${svg}</div>`;
+  return `<div class="visual-slot ${escAttr(extraClass)}" data-asset="${escAttr(assetKey)}">${svg}</div>`;
 }
 
 // アイテム絵（WebPスプライト）。読み込めない場合は下のSVG表示がそのまま残る。
 export function renderItemSprite(iconPath, fallbackKey = "blank_sigil", extraClass = "vs-icon", alt = "") {
   if (!iconPath) return renderVisualSlot(fallbackKey, extraClass);
-  const safeAlt = String(alt || "").replace(/"/g, "&quot;");
-  return `<span class="item-sprite ${extraClass}">${renderVisualSlot(fallbackKey, "item-sprite-fallback")}<img src="${iconPath}" alt="${safeAlt}" loading="lazy" onerror="this.remove()"></span>`;
+  return `<span class="item-sprite ${escAttr(extraClass)}">${renderVisualSlot(fallbackKey, "item-sprite-fallback")}<img src="${escAttr(iconPath)}" alt="${escAttr(alt)}" loading="lazy" onerror="this.remove()"></span>`;
 }
 
 // ============================================================================

@@ -1,5 +1,5 @@
 import { radarSvg } from "./radar.js";
-import { SLOT_COUNT, loadAllSlots } from "../state.js";
+import { SLOT_COUNT, getCorruptSlotIndexes, loadAllSlots } from "../state.js";
 import {
   GROWTH_CONFIG,
   STAT_KEYS,
@@ -36,7 +36,8 @@ export function renderHomeScreen(app) {
 
 // セーブデータ選択画面：3スロットとセーブコード復元をここに集約する。
 export function renderSelectScreen(app) {
-  const slots = loadAllSlots();
+  const slots = loadAllSlots(app.data);
+  const corruptSlots = getCorruptSlotIndexes();
   const data = app.data;
   return `
     <div class="title-shell" data-scroll-key="title-shell">
@@ -56,9 +57,11 @@ export function renderSelectScreen(app) {
           ${Array.from({ length: SLOT_COUNT }, (_, idx) => {
             const s = slots[idx];
             if (!s) {
+              const corrupt = corruptSlots.includes(idx);
               return `
                 <div class="card">
-                  <div class="panel-head"><span>記録枠 ${idx + 1}</span><span class="muted">空き</span></div>
+                  <div class="panel-head"><span>記録枠 ${idx + 1}</span><span class="muted">${corrupt ? "破損" : "空き"}</span></div>
+                  ${corrupt ? `<p class="c-danger" style="font-size:12px;">この枠のデータが壊れているため読み込めませんでした。元のデータは退避済みで、他の記録枠には影響ありません。新規登録・復元でこの枠を使い直せます。</p>` : ""}
                   <p class="muted" style="font-size:12px;">刻印なき『白紙』を新たに登録し、第1幕（鉄と砲火の要塞）を開始します。</p>
                   <div class="btn-row">
                     <button class="btn is-primary" data-action="start-create" data-slot="${idx}">新規登録（キャラメイク）</button>

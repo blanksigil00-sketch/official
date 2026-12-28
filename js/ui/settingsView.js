@@ -103,6 +103,7 @@ export function renderSettingsView(app) {
         <textarea class="textarea" id="settings-save-code" readonly
                   placeholder="「出力する」でここにセーブコードが表示される。コピーが使えない環境では、ここを選んで手でコピーできる。">${esc(app.exportedCode || "")}</textarea>
         ${app.saveCopyMsg ? `<p class="c-hp settings-note">${esc(app.saveCopyMsg)}</p>` : ""}
+        ${app.saveNotice ? `<p class="c-danger settings-note">${esc(app.saveNotice)}</p>` : ""}
       </section>
 
 ${renderStoryReplay(app)}

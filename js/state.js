@@ -1,5 +1,5 @@
 import { ENHANCE_GOLD_COSTS, ENHANCE_MAX, EQUIP_SLOTS, STAT_KEYS, normalizeStartBonus } from "./growth.js";
-import { consumableBuyPrice, consumableSellPriceFor, deliverySellPrice, enhanceGoldCost, questRewardGold, reachedChapter } from "./economy.js";
+import { STORY_MAP_IDS, consumableBuyPrice, consumableSellPriceFor, deliverySellPrice, enhanceGoldCost, questRewardGold, reachedChapter } from "./economy.js";
 
 export const STORAGE_KEY = "blank_sigil_act1_slots_v2";
 export const SLOT_COUNT = 3;
@@ -130,70 +130,240 @@ export function createRandomDropEquipment(baseEq, tierBoost = 0, rng = Math.rand
   });
 }
 
+// --- セーブ入口の正規化ヘルパー（監査バッチ2：B-01/B-02系） ---
+// 壊れた値・型崩れを「丸めて受ける」方向で整え、NaNや例外を後段へ伝播させない。
+// 正常な既存セーブの値は変えない（整数・範囲内の値はそのまま通る）。
+export function isPlainObject(v) {
+  return Boolean(v) && typeof v === "object" && !Array.isArray(v);
+}
+
+// 数値／数値文字列だけを有限な整数へ丸める。それ以外（null・真偽値・配列・
+// オブジェクト・"abc"等）は fallback を返す。
+export function toFiniteInt(value, fallback, min = -Infinity, max = Infinity) {
+  if (typeof value !== "number" && typeof value !== "string") return fallback;
+  if (typeof value === "string" && value.trim() === "") return fallback;
+  const n = Math.floor(Number(value));
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, n));
+}
+
+// 内部IDとして安全な形か（属性埋め込み・キー汚染を防ぐ。D-04）。
+const SAFE_ID_RE = /^[A-Za-z0-9_-]{1,80}$/;
+export function isSafeId(id) {
+  return typeof id === "string" && SAFE_ID_RE.test(id);
+}
+
+function normalizeIdList(raw, { known = null, max = 1000 } = {}) {
+  if (!Array.isArray(raw)) return [];
+  const out = [];
+  const seen = new Set();
+  for (const id of raw) {
+    if (!isSafeId(id) || seen.has(id)) continue;
+    if (known && !known.has(id)) continue;
+    seen.add(id);
+    out.push(id);
+    if (out.length >= max) break;
+  }
+  return out;
+}
+
+// 個数マップ（消耗品・素材・撃破数等）：安全なIDキー＋正の整数だけを残す。
+// 0以下・小数・文字列の個数は切り捨て／除外し、在庫の小数化・NaN化を防ぐ。
+const MAX_COUNT = 999999;
+function normalizeCountMap(raw, { maxEntries = 2000 } = {}) {
+  const out = {};
+  if (!isPlainObject(raw)) return out;
+  for (const [id, qty] of Object.entries(raw)) {
+    if (!isSafeId(id)) continue;
+    const n = toFiniteInt(qty, 0, 0, MAX_COUNT);
+    if (n > 0) out[id] = n;
+    if (Object.keys(out).length >= maxEntries) break;
+  }
+  return out;
+}
+
 // v1.0.24 図鑑収集記録（敵=撃破、アイテム/装備/素材=取得）。
 // 取得箇所が多いため、現在所持・撃破済みからの自動同期で漏れを防ぐ。
 export function normalizeCodexSeen(raw) {
   const out = { enemies: [], consumables: [], equipments: [], materials: [] };
-  if (raw && typeof raw === "object") {
+  if (isPlainObject(raw)) {
     for (const k of Object.keys(out)) {
-      if (Array.isArray(raw[k])) out[k] = [...new Set(raw[k].filter((id) => typeof id === "string" && id))];
+      out[k] = normalizeIdList(raw[k], { max: 1000 });
     }
   }
   return out;
 }
 
 export function syncCodexSeen(p) {
-  if (!p || typeof p !== "object") return p;
+  if (!isPlainObject(p)) return p;
   p.codexSeen = normalizeCodexSeen(p.codexSeen);
   const add = (key, ids) => {
     const set = new Set(p.codexSeen[key]);
-    for (const id of ids) if (id) set.add(id);
-    p.codexSeen[key] = [...set];
+    for (const id of ids) if (isSafeId(id)) set.add(id);
+    p.codexSeen[key] = [...set].slice(0, 1000);
   };
-  add("enemies", Object.entries(p.defeatedEnemies || {}).filter(([, n]) => n > 0).map(([id]) => id));
-  add("consumables", Object.entries(p.consumables || {}).filter(([, n]) => n > 0).map(([id]) => id));
-  add("consumables", p.pouch || []);
-  add("materials", Object.entries(p.materials || {}).filter(([, n]) => n > 0).map(([id]) => id));
-  add("equipments", (p.inventory || []).map((it) => it?.baseId));
+  add("enemies", Object.entries(isPlainObject(p.defeatedEnemies) ? p.defeatedEnemies : {}).filter(([, n]) => Number(n) > 0).map(([id]) => id));
+  add("consumables", Object.entries(isPlainObject(p.consumables) ? p.consumables : {}).filter(([, n]) => Number(n) > 0).map(([id]) => id));
+  // B-11：ポーチに入っているだけ（所持0）の品は図鑑へ誤登録しない。
+  add("consumables", (Array.isArray(p.pouch) ? p.pouch : []).filter((id) => Number(p.consumables?.[id]) > 0));
+  add("materials", Object.entries(isPlainObject(p.materials) ? p.materials : {}).filter(([, n]) => Number(n) > 0).map(([id]) => id));
+  add("equipments", (Array.isArray(p.inventory) ? p.inventory : []).map((it) => it?.baseId));
   return p;
 }
 
+// 装備インスタンス1件の正規化（B-09/D-04）。
+// uidが不正な形・重複している場合は振り直し、数値フィールドを丸める。
+// 未知の追加フィールドは互換のため残す（既知フィールドだけ上書きする）。
+function normalizeInventoryItem(raw, seenUids) {
+  if (!isPlainObject(raw) || !isSafeId(raw.baseId)) return null;
+  let uid = isSafeId(raw.uid) ? raw.uid : generateUid("eq");
+  while (seenUids.has(uid)) uid = generateUid("eq");
+  seenUids.add(uid);
+  const slotRaw = raw.slot === "armor" ? "body" : raw.slot;
+  const bonusStats = {};
+  if (isPlainObject(raw.bonusStats)) {
+    for (const k of STAT_KEYS) {
+      const v = toFiniteInt(raw.bonusStats[k], 0, -9999, 99999);
+      if (v !== 0) bonusStats[k] = v;
+    }
+  }
+  const traits = [];
+  if (Array.isArray(raw.traits)) {
+    for (const t of raw.traits.slice(0, 8)) {
+      if (!isPlainObject(t) || !isSafeId(t.type)) continue;
+      const value = typeof t.value === "boolean" ? t.value : Number(t.value);
+      if (typeof value === "number" && !Number.isFinite(value)) continue;
+      const trait = { type: t.type, value };
+      if (typeof t.label === "string") trait.label = t.label.slice(0, 80);
+      if (typeof t.short === "string") trait.short = t.short.slice(0, 40);
+      traits.push(trait);
+    }
+  }
+  const item = {
+    ...raw,
+    uid,
+    baseId: raw.baseId,
+    name: typeof raw.name === "string" && raw.name ? raw.name.slice(0, 80) : raw.baseId,
+    slot: EQUIP_SLOTS.includes(slotRaw) ? slotRaw : null,
+    rarity: isSafeId(raw.rarity) ? raw.rarity : "common",
+    plus: toFiniteInt(raw.plus, 0, 0, 10),
+    enhanceLv: toFiniteInt(raw.enhanceLv, 0, 0, ENHANCE_MAX),
+    bonusStats,
+    traits,
+    locked: Boolean(raw.locked),
+    source: isSafeId(raw.source) ? raw.source : "craft",
+    createdAt: toFiniteInt(raw.createdAt, 0, 0, Number.MAX_SAFE_INTEGER),
+  };
+  // 売却額の細工（負値・文字列）は捨て、定義側の sellPrice を使わせる。
+  if (raw.sellPrice === undefined) delete item.sellPrice;
+  else item.sellPrice = toFiniteInt(raw.sellPrice, 0, 0, 999999999);
+  return item;
+}
+
 // Save migration: ensures old saves (3-slot equips.armor) migrate cleanly to 5-slot equips.body & pouch
-export function migratePlayerSave(raw) {
-  if (!raw || typeof raw !== "object") return raw;
+// 監査バッチ2（B-01/B-02系）：型崩れセーブでも例外・NaNを出さず、壊れた値だけを
+// 安全側へ丸める。data を渡すと実在ID（マップ・スキルライン）で剪定できる。
+// data 無しでも形の正規化は完結する（読込経路の互換のため任意引数）。
+export function migratePlayerSave(raw, data = null) {
+  if (!isPlainObject(raw)) return null;
   const p = { ...raw };
 
-  // Migrate 3-slot equips -> 5-slot equips
-  const oldEquips = p.equips || {};
-  p.equips = {
-    weapon: oldEquips.weapon || null,
-    head: oldEquips.head || null,
-    body: oldEquips.body || oldEquips.armor || null,
-    legs: oldEquips.legs || null,
-    accessory: oldEquips.accessory || null,
-  };
+  // --- 中核フィールド（B-02） ---
+  p.name = normalizePlayerName(p.name);
+  p.lv = toFiniteInt(p.lv, 1, 1, 999);
+  p.exp = toFiniteInt(p.exp, 0, 0, 999999999);
+  p.gold = toFiniteInt(p.gold, 0, 0, 999999999);
+  // bonusSp は現行では付与経路が無い（常に0）。水増し防止に上限を付ける。
+  p.bonusSp = toFiniteInt(p.bonusSp, 0, 0, 100);
+  p.updatedAt = toFiniteInt(p.updatedAt, 0, 0, Number.MAX_SAFE_INTEGER) || null;
+  p.mainJobId = isSafeId(p.mainJobId) ? p.mainJobId : null;
+  // B-08：サブ職は重複・主職重複を除き、現行仕様の2枠まで。dataがあれば実在ラインのみ。
+  {
+    const knownLines = data?.byId?.skillLines ? new Set(Object.keys(data.byId.skillLines)) : null;
+    p.subLineIds = normalizeIdList(p.subLineIds, { known: knownLines })
+      .filter((id) => id !== p.mainJobId)
+      .slice(0, 2);
+  }
+  // B-20：APは8項目のみ、SPは主職＋選択中サブ職のラインのみ（未知キーは自由SPへ戻す）。
+  p.allocAp = Object.fromEntries(
+    STAT_KEYS.map((k) => [k, toFiniteInt(isPlainObject(p.allocAp) ? p.allocAp[k] : 0, 0, 0, 100000)])
+  );
+  {
+    const allowedLines = new Set([p.mainJobId, ...p.subLineIds].filter(Boolean));
+    const lineSp = {};
+    if (isPlainObject(p.lineSp)) {
+      for (const [id, v] of Object.entries(p.lineSp)) {
+        if (!allowedLines.has(id)) continue;
+        lineSp[id] = toFiniteInt(v, 0, 0, 1000);
+      }
+    }
+    p.lineSp = lineSp;
+  }
+  p.bonusStartStats = normalizeStartBonus(isPlainObject(p.bonusStartStats) ? p.bonusStartStats : {}, p.mainJobId);
 
-  // Migrate inventory item slots ("armor" -> "body")
-  p.inventory = (p.inventory || []).map((it) => ({
-    ...it,
-    slot: it.slot === "armor" ? "body" : it.slot,
-  }));
+  // --- 装備（B-09） ---
+  const seenUids = new Set();
+  p.inventory = (Array.isArray(p.inventory) ? p.inventory.slice(0, 5000) : [])
+    .map((it) => normalizeInventoryItem(it, seenUids))
+    .filter(Boolean);
+  const invByUid = new Map(p.inventory.map((it) => [it.uid, it]));
+  // 装着は「実在し、部位が一致し、他部位と重複しない」ものだけ残す。
+  // 外れた装備はインベントリに残る（失わせない）。
+  const oldEquips = isPlainObject(p.equips) ? p.equips : {};
+  const equippedUids = new Set();
+  p.equips = {};
+  for (const slot of EQUIP_SLOTS) {
+    const uid = slot === "body" ? oldEquips.body || oldEquips.armor : oldEquips[slot];
+    const inst = isSafeId(uid) ? invByUid.get(uid) : null;
+    if (inst && inst.slot === slot && !equippedUids.has(uid)) {
+      p.equips[slot] = uid;
+      equippedUids.add(uid);
+    } else {
+      p.equips[slot] = null;
+    }
+  }
 
+  // --- 消耗品・ポーチ（B-10/B-11） ---
   // ポーチ枠：初期6枠＋pouchBonusSlots（拡張回数）で最大50枠まで段階拡張していく。
   // 既存セーブ（pouchBonusSlots未定義）は旧pouchCapacityから移行し容量を失わせない
   // （旧5枠→6枠、旧拡張済み容量は維持）。移行後は旧キーを参照しない。
   p.pouchBonusSlots = normalizePouchBonusSlots(p);
   delete p.pouchCapacity;
-  if (!Array.isArray(p.pouch)) {
-    p.pouch = ["con_potion", "con_potion", "con_flash_bomb"];
+  const consumablesMissing = p.consumables === undefined;
+  const pouchMissing = !Array.isArray(p.pouch);
+  if (consumablesMissing && pouchMissing) {
+    // 両方欠損した最古セーブへの救済（従来どおり回復薬3＋閃光玉1）。
+    p.consumables = { con_potion: 3, con_flash_bomb: 1 };
+  } else if (consumablesMissing) {
+    // ポーチだけ残っている旧セーブ：ポーチ内容の分だけ所持として復元する（無料付与なし）。
+    p.consumables = {};
+    for (const id of p.pouch) {
+      if (isSafeId(id)) p.consumables[id] = Math.min(MAX_COUNT, (p.consumables[id] || 0) + 1);
+    }
+  } else {
+    p.consumables = normalizeCountMap(p.consumables);
   }
-  p.pouch = p.pouch.slice(0, MAX_POUCH_CAPACITY);
-  // 容量より多く入っている不整合セーブは、アイテムを失わせず容量側を広げて受ける。
-  if (p.pouch.length > getPouchCapacity(p)) {
-    p.pouchBonusSlots = Math.min(
-      MAX_POUCH_CAPACITY - INITIAL_POUCH_CAPACITY,
-      p.pouch.length - INITIAL_POUCH_CAPACITY
-    );
+  if (pouchMissing) {
+    // B-11：所持している範囲でのみ初期ポーチを補充する（未所持品は入れない）。
+    const want = ["con_potion", "con_potion", "con_flash_bomb"];
+    const used = {};
+    p.pouch = want.filter((id) => {
+      used[id] = (used[id] || 0) + 1;
+      return used[id] <= (p.consumables[id] || 0);
+    });
+  }
+  // B-10：容量は pouchBonusSlots のみで決める。容量・所持数を超えた分は
+  // ポーチから外れてボックス在庫に戻る（consumables 合計は不変なので失われない）。
+  {
+    const capacity = getPouchCapacity(p);
+    const used = {};
+    const kept = [];
+    for (const id of p.pouch) {
+      if (!isSafeId(id) || kept.length >= capacity) continue;
+      used[id] = (used[id] || 0) + 1;
+      if (used[id] <= (p.consumables[id] || 0)) kept.push(id);
+    }
+    p.pouch = kept;
   }
   // 設計図（Tier2レシピ）：既存セーブは解禁済み扱い。新規キャラは未解禁で開始する
   // （createNewPlayer が明示的に false を入れるので、未定義のときだけ true にする）。
@@ -201,31 +371,56 @@ export function migratePlayerSave(raw) {
   // 踏破済みダンジョンID。旧セーブは空配列で初期化し、撃破記録からの
   // 自動補完は expedition.js の completeClearedMapsFromDefeated が担う
   // （STORY_MAP_ORDER を持つ側で補完するため、ここでは形だけ整える）。
-  p.clearedMaps = Array.isArray(p.clearedMaps)
-    ? [...new Set(p.clearedMaps.filter((id) => typeof id === "string" && id))]
-    : [];
+  // B-22：未知マップIDは数えない（dataがあればその実在ID、無ければ既知50本）。
+  {
+    const knownMaps = data?.maps ? new Set(data.maps.map((m) => m.id)) : new Set(STORY_MAP_IDS);
+    p.clearedMaps = normalizeIdList(p.clearedMaps, { known: knownMaps });
+  }
   // 装備マイセット5枠。旧セーブは空スロット5枠で初期化する。
   p.equipPresets = normalizeEquipPresets(p.equipPresets);
   // 食事処の注文（次回探索で自動適用）：旧セーブは注文なし扱い。
   // 献立IDの妥当性は expedition.js 側で判定する（不明IDは注文なしとして片付けられる）。
-  if (typeof p.nextMealId !== "string" || !p.nextMealId) p.nextMealId = null;
+  if (!isSafeId(p.nextMealId)) p.nextMealId = null;
   // 食事の支払い済み額（価格スケール導入前セーブは未定義→定義値で返金する）
-  if (p.nextMealPaidPrice == null || !Number.isFinite(Number(p.nextMealPaidPrice)) || Number(p.nextMealPaidPrice) < 0) p.nextMealPaidPrice = null;
-  else p.nextMealPaidPrice = Math.round(Number(p.nextMealPaidPrice));
-  if (!p.nextMealId) p.nextMealPaidPrice = null;
+  p.nextMealPaidPrice = p.nextMealId ? toFiniteInt(p.nextMealPaidPrice, null, 0, 999999999) : null;
 
-  if (!p.consumables) p.consumables = { con_potion: 3, con_flash_bomb: 1 };
   // 一括補充の目標ポーチ構成。既存セーブ（未定義）はロード時点のポーチ内容を
   // そのまま初期目標として自動生成する（所持品は一切動かさない）。
   p.pouchPreset = normalizePouchPreset(p.pouchPreset, p.pouch);
-  if (!p.materials) p.materials = {};
-  if (!p.quests || typeof p.quests !== "object") p.quests = { active: {}, completed: {} };
-  if (!p.quests.active || typeof p.quests.active !== "object") p.quests.active = {};
-  if (!p.quests.completed || typeof p.quests.completed !== "object") p.quests.completed = {};
-  if (!p.flags) p.flags = {};
-  if (!Array.isArray(p.readScenarios)) p.readScenarios = [];
-  if (!Array.isArray(p.visitedMaps)) p.visitedMaps = [];
-  if (!p.defeatedEnemies) p.defeatedEnemies = {};
+  p.materials = normalizeCountMap(p.materials);
+  // クエスト（B-15）：進捗エントリの形崩れを {progress:0以上の整数} へ正規化する。
+  {
+    const quests = isPlainObject(p.quests) ? p.quests : {};
+    const active = {};
+    if (isPlainObject(quests.active)) {
+      for (const [qid, entry] of Object.entries(quests.active)) {
+        if (!isSafeId(qid)) continue;
+        const src = isPlainObject(entry) ? entry : { progress: entry };
+        const normalized = { progress: toFiniteInt(src.progress, 0, 0, MAX_COUNT) };
+        const acceptedAt = toFiniteInt(src.acceptedAt, 0, 0, Number.MAX_SAFE_INTEGER);
+        if (acceptedAt) normalized.acceptedAt = acceptedAt;
+        active[qid] = normalized;
+      }
+    }
+    const completed = {};
+    if (isPlainObject(quests.completed)) {
+      for (const [qid, v] of Object.entries(quests.completed)) {
+        if (!isSafeId(qid)) continue;
+        const n = v === true ? 1 : toFiniteInt(v, 0, 0, MAX_COUNT);
+        if (n > 0) completed[qid] = n;
+      }
+    }
+    p.quests = { active, completed };
+  }
+  p.flags = {};
+  if (isPlainObject(raw.flags)) {
+    for (const [k, v] of Object.entries(raw.flags)) {
+      if (isSafeId(k) && v) p.flags[k] = true;
+    }
+  }
+  p.readScenarios = normalizeIdList(p.readScenarios);
+  p.visitedMaps = normalizeIdList(p.visitedMaps);
+  p.defeatedEnemies = normalizeCountMap(p.defeatedEnemies);
   // v1.0.24 図鑑の収集記録。旧セーブは撃破済み・現在所持から初期化する。
   p.codexSeen = normalizeCodexSeen(p.codexSeen);
   syncCodexSeen(p);
@@ -255,7 +450,7 @@ export function migratePlayerSave(raw) {
     }
     p.readScenarios = [...read];
   }
-  if (!p.settings || typeof p.settings !== "object") p.settings = {};
+  if (!isPlainObject(p.settings)) p.settings = {};
   if (![3, 5, 10].includes(Number(p.settings.expeditionCourse))) p.settings.expeditionCourse = 3;
   // AUTO廃止に伴い旧設定は破棄する（旧版で読み直しても既定値に戻るだけ）
   delete p.settings.autoBranchPolicy;
@@ -344,72 +539,284 @@ export function createNewPlayer({ name, mainJobId, subLineIds, bonusStartStats }
     visitedMaps: [],
     defeatedEnemies: {},
     updatedAt: Date.now(),
-  });
+  }, data);
 }
 
+// --- スロット読込・保存（監査バッチ2：B-01/B-03/B-04） ---
 // localStorage が使えない環境（file:// の一部ブラウザ、プライベートモード等）でも
 // セーブ失敗でゲームが止まらないよう、メモリ上のフォールバックを持つ。
-// セーブ形式・キー自体は従来どおり。
-let memorySlots = null;
+// セーブ形式・キー自体は従来どおり（3スロット配列のJSON）。
+// 破損データは退避キーへ生文字列のまま隔離し、正常スロットを巻き込まない。
+export const CORRUPT_BACKUP_KEY = `${STORAGE_KEY}_corrupt_backup`;
+let memorySlots = null; // 最後に保存（試行）したスロットの深いコピー
+let memoryOnlyMode = false; // localStorage へ書けない間はメモリ側を正とする
+let knownUpdatedAt = [null, null, null]; // このタブが最後に読んだ／書いた各スロットの updatedAt
+let corruptSlotIndexes = []; // 直近の読込で破損と判定したスロット（UI表示用）
 
-export function loadAllSlots() {
+function cloneJson(value) {
+  return value == null ? value : JSON.parse(JSON.stringify(value));
+}
+
+function storageGet(key) {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return memorySlots ?? [null, null, null];
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return memorySlots ?? [null, null, null];
-    return [0, 1, 2].map((i) => (parsed[i] ? migratePlayerSave(parsed[i]) : null));
+    return { ok: true, value: localStorage.getItem(key) };
   } catch {
-    return memorySlots ?? [null, null, null];
+    return { ok: false, value: null };
   }
 }
 
-function persistSlots(slots) {
-  memorySlots = slots;
+function storageSet(key, value) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(slots));
+    localStorage.setItem(key, value);
+    return true;
   } catch {
-    /* 保存できない環境ではメモリ上のスロットで続行する */
+    return false;
   }
 }
 
-export function saveSlot(slotIdx, player) {
+// 破損した生データを退避キーへ隔離する。同じ内容は上書きしない（最初の証拠を残す）。
+// 退避に成功したかどうかを返す（全体破損時の上書き可否判定に使う）。
+function quarantineCorrupt(rawText, slotIdx = null) {
+  if (typeof rawText !== "string" || !rawText) return true;
+  const existing = storageGet(CORRUPT_BACKUP_KEY);
+  if (existing.ok && existing.value) {
+    try {
+      const prev = JSON.parse(existing.value);
+      if (prev && prev.raw === rawText) return true;
+    } catch { /* 退避キー自体が壊れていれば書き直す */ }
+  }
+  // 容量を圧迫しすぎないよう上限を付ける（通常セーブはこの範囲に収まる）。
+  const payload = JSON.stringify({ at: Date.now(), slotIdx, raw: rawText.slice(0, 2000000) });
+  return storageSet(CORRUPT_BACKUP_KEY, payload);
+}
+
+// 保存済み生データをスロット単位で読む。1スロットの破損で全体を失敗させない。
+// 戻り値 entries は「書き戻し時にそのまま保持すべき生エントリ」（他スロットを
+// 正規化結果で上書きしないため）。topLevelCorrupt は配列として読めなかった場合。
+function readStoredSlots(data = null) {
+  const got = storageGet(STORAGE_KEY);
+  if (!got.ok) return { storageAvailable: false, entries: null, slots: null, topLevelCorrupt: false, raw: null };
+  if (!got.value) {
+    return { storageAvailable: true, entries: [null, null, null], slots: [null, null, null], topLevelCorrupt: false, raw: null };
+  }
+  let parsed;
+  try {
+    parsed = JSON.parse(got.value);
+  } catch {
+    quarantineCorrupt(got.value);
+    return { storageAvailable: true, entries: null, slots: [null, null, null], topLevelCorrupt: true, raw: got.value };
+  }
+  if (!Array.isArray(parsed)) {
+    quarantineCorrupt(got.value);
+    return { storageAvailable: true, entries: null, slots: [null, null, null], topLevelCorrupt: true, raw: got.value };
+  }
+  const entries = [0, 1, 2].map((i) => (parsed[i] === undefined ? null : parsed[i]));
+  const slots = entries.map((entry, i) => {
+    if (entry === null) return null;
+    try {
+      const migrated = migratePlayerSave(entry, data);
+      if (!migrated || !migrated.mainJobId) throw new Error("invalid slot");
+      return migrated;
+    } catch {
+      // 破損スロットだけ隔離し、他スロットは通常どおり読む（B-01）。
+      quarantineCorrupt(JSON.stringify(entry), i);
+      if (!corruptSlotIndexes.includes(i)) corruptSlotIndexes.push(i);
+      return null;
+    }
+  });
+  return { storageAvailable: true, entries, slots, topLevelCorrupt: false, raw: got.value };
+}
+
+export function getCorruptSlotIndexes() {
+  return [...corruptSlotIndexes];
+}
+
+export function loadAllSlots(data = null) {
+  if (memoryOnlyMode && memorySlots) {
+    return memorySlots.map((s) => cloneJson(s));
+  }
+  corruptSlotIndexes = [];
+  const stored = readStoredSlots(data);
+  if (!stored.storageAvailable) {
+    memoryOnlyMode = true;
+    return memorySlots ? memorySlots.map((s) => cloneJson(s)) : [null, null, null];
+  }
+  // このタブが把握している updatedAt を更新する（別タブ競合検知の基準、B-04）。
+  knownUpdatedAt = stored.slots.map((s) => (s && typeof s.updatedAt === "number" ? s.updatedAt : null));
+  return stored.slots;
+}
+
+function validSlotIdx(slotIdx) {
+  const i = Math.floor(Number(slotIdx));
+  return Number.isInteger(i) && i >= 0 && i < SLOT_COUNT ? i : -1;
+}
+
+// スロット配列を書き込む。成否を返す（B-03：無言で握り潰さない）。
+function persistSlots(entries) {
+  memorySlots = entries.map((e) => cloneJson(e));
+  const ok = storageSet(STORAGE_KEY, JSON.stringify(entries));
+  memoryOnlyMode = !ok;
+  return ok;
+}
+
+// 戻り値: { ok:true } / { ok:false, reason:"invalid"|"conflict"|"storage", ... }
+// 競合（別タブが先に保存した）場合は上書きせず conflict を返す。opts.force で強制上書き。
+export function saveSlot(slotIdx, player, opts = {}) {
+  const idx = validSlotIdx(slotIdx);
+  if (idx < 0 || !isPlainObject(player)) return { ok: false, reason: "invalid" };
   syncCodexSeen(player); // v1.0.24 図鑑収集記録を保存時に同期
-  const slots = loadAllSlots();
-  player.updatedAt = Date.now();
-  slots[slotIdx] = player;
-  persistSlots(slots);
+
+  let entries;
+  if (memoryOnlyMode && memorySlots) {
+    entries = memorySlots.map((e) => cloneJson(e));
+  } else {
+    const stored = readStoredSlots(opts.data || null);
+    if (!stored.storageAvailable) {
+      entries = memorySlots ? memorySlots.map((e) => cloneJson(e)) : [null, null, null];
+    } else if (stored.topLevelCorrupt) {
+      // 全体が読めない生データは、退避に成功した場合だけ上書きを許す（B-01）。
+      if (!quarantineCorrupt(stored.raw)) return { ok: false, reason: "storage" };
+      entries = [null, null, null];
+    } else {
+      entries = stored.entries;
+      // B-04：このタブが読んだ時点より新しい保存があれば、別タブの進行を消さない。
+      const storedUpdatedAt = stored.slots[idx]?.updatedAt;
+      if (
+        !opts.force &&
+        typeof storedUpdatedAt === "number" &&
+        typeof knownUpdatedAt[idx] === "number" &&
+        storedUpdatedAt > knownUpdatedAt[idx]
+      ) {
+        return { ok: false, reason: "conflict", storedUpdatedAt };
+      }
+    }
+  }
+  // 同一ミリ秒の保存でも別タブが検知できるよう、updatedAt は単調に増やす。
+  const prevKnown = typeof knownUpdatedAt[idx] === "number" ? knownUpdatedAt[idx] : 0;
+  player.updatedAt = Math.max(Date.now(), prevKnown + 1);
+  entries[idx] = cloneJson(player);
+  const ok = persistSlots(entries);
+  if (ok) {
+    knownUpdatedAt[idx] = player.updatedAt;
+    corruptSlotIndexes = corruptSlotIndexes.filter((i) => i !== idx);
+    return { ok: true, updatedAt: player.updatedAt };
+  }
+  return { ok: false, reason: "storage", updatedAt: player.updatedAt };
 }
 
-export function deleteSlot(slotIdx) {
-  const slots = loadAllSlots();
-  slots[slotIdx] = null;
-  persistSlots(slots);
+export function deleteSlot(slotIdx, opts = {}) {
+  const idx = validSlotIdx(slotIdx);
+  if (idx < 0) return { ok: false, reason: "invalid" };
+  let entries;
+  if (memoryOnlyMode && memorySlots) {
+    entries = memorySlots.map((e) => cloneJson(e));
+  } else {
+    const stored = readStoredSlots(opts.data || null);
+    if (!stored.storageAvailable) {
+      entries = memorySlots ? memorySlots.map((e) => cloneJson(e)) : [null, null, null];
+    } else if (stored.topLevelCorrupt) {
+      if (!quarantineCorrupt(stored.raw)) return { ok: false, reason: "storage" };
+      entries = [null, null, null];
+    } else {
+      entries = stored.entries;
+      const storedUpdatedAt = stored.slots[idx]?.updatedAt;
+      if (
+        !opts.force &&
+        typeof storedUpdatedAt === "number" &&
+        typeof knownUpdatedAt[idx] === "number" &&
+        storedUpdatedAt > knownUpdatedAt[idx]
+      ) {
+        return { ok: false, reason: "conflict", storedUpdatedAt };
+      }
+    }
+  }
+  entries[idx] = null;
+  const ok = persistSlots(entries);
+  if (ok) {
+    knownUpdatedAt[idx] = null;
+    corruptSlotIndexes = corruptSlotIndexes.filter((i) => i !== idx);
+    return { ok: true };
+  }
+  return { ok: false, reason: "storage" };
 }
 
-export function exportPlayerCode(player) {
-  const json = JSON.stringify(player);
-  const bytes = new TextEncoder().encode(json);
+// --- セーブコード（B-34：版数・チェックサム・サイズ上限） ---
+// 新形式は封筒 { __bsigil:1, v:1, len, sum, data } の base64。
+// 旧形式（プレイヤーJSONそのものの base64／生JSON）も引き続き読み込める。
+export const SAVE_CODE_MAX_LENGTH = 1000000;
+const SAVE_CODE_VERSION = 1;
+
+function saveCodeChecksum(text) {
+  // FNV-1a 32bit（改変防止ではなく、切り捨て・破損の検出用）。
+  const bytes = new TextEncoder().encode(text);
+  let hash = 0x811c9dc5;
+  for (const b of bytes) {
+    hash ^= b;
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+  }
+  return hash.toString(16).padStart(8, "0");
+}
+
+function encodeBase64Utf8(text) {
+  const bytes = new TextEncoder().encode(text);
   let bin = "";
   for (const b of bytes) bin += String.fromCharCode(b);
   return btoa(bin);
 }
 
-export function importPlayerCode(code) {
-  const trimmed = (code || "").trim();
-  if (!trimmed) throw new Error("データが空です");
-  let parsed;
-  if (trimmed.startsWith("{")) {
-    parsed = JSON.parse(trimmed);
-  } else {
-    const bin = atob(trimmed);
-    const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
-    parsed = JSON.parse(new TextDecoder().decode(bytes));
+function decodeBase64Utf8(code) {
+  const bin = atob(code);
+  const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+
+export function exportPlayerCode(player) {
+  if (!isPlainObject(player)) throw new Error("セーブデータがありません");
+  syncCodexSeen(player);
+  const dataJson = JSON.stringify(player);
+  const envelope = {
+    __bsigil: 1,
+    v: SAVE_CODE_VERSION,
+    len: dataJson.length,
+    sum: saveCodeChecksum(dataJson),
+    data: player,
+  };
+  const code = encodeBase64Utf8(JSON.stringify(envelope));
+  if (code.length > SAVE_CODE_MAX_LENGTH) {
+    throw new Error("セーブデータが大きすぎてコード化できません");
   }
-  if (!parsed || !parsed.mainJobId || !Array.isArray(parsed.subLineIds)) {
+  return code;
+}
+
+export function importPlayerCode(code, data = null) {
+  const trimmed = String(code || "").trim();
+  if (!trimmed) throw new Error("データが空です");
+  if (trimmed.length > SAVE_CODE_MAX_LENGTH) {
+    throw new Error("セーブコードが長すぎます（上限を超えています）");
+  }
+  let parsed;
+  try {
+    parsed = trimmed.startsWith("{") ? JSON.parse(trimmed) : JSON.parse(decodeBase64Utf8(trimmed));
+  } catch {
+    throw new Error("セーブコードを読み取れませんでした（コピーの欠け・改変がないか確認してください）");
+  }
+  let playerRaw = parsed;
+  if (isPlainObject(parsed) && parsed.__bsigil === 1) {
+    if (parsed.v !== SAVE_CODE_VERSION) {
+      throw new Error(`未対応のセーブコード版数です（v${parsed.v}）`);
+    }
+    const dataJson = JSON.stringify(parsed.data ?? null);
+    if (parsed.len !== dataJson.length || parsed.sum !== saveCodeChecksum(dataJson)) {
+      throw new Error("セーブコードが壊れています（チェックサム不一致）。コピーし直してください");
+    }
+    playerRaw = parsed.data;
+  }
+  if (!isPlainObject(playerRaw) || !isSafeId(playerRaw.mainJobId) || !Array.isArray(playerRaw.subLineIds)) {
     throw new Error("セーブデータの形式が不正です");
   }
-  return migratePlayerSave(parsed);
+  const migrated = migratePlayerSave(playerRaw, data);
+  if (!migrated || !migrated.mainJobId) throw new Error("セーブデータの形式が不正です");
+  return migrated;
 }
 
 // --- 装備マイセット（全身5部位を5枠まで保存して一括切替） ---
@@ -434,7 +841,7 @@ export function normalizeEquipPresets(raw) {
     const equips = { ...base.equips };
     for (const slot of EQUIP_SLOTS) {
       const uid = src.equips?.[slot];
-      equips[slot] = typeof uid === "string" && uid ? uid : null;
+      equips[slot] = isSafeId(uid) ? uid : null;
     }
     return {
       name: name || base.name,
@@ -562,14 +969,14 @@ export function normalizePouchPreset(raw, pouch) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
     const preset = {};
     for (const id of pouch || []) {
-      if (typeof id === "string" && id) preset[id] = (preset[id] || 0) + 1;
+      if (isSafeId(id)) preset[id] = (preset[id] || 0) + 1;
     }
     return preset;
   }
   const preset = {};
   for (const [id, qty] of Object.entries(raw)) {
     const n = Math.floor(Number(qty));
-    if (typeof id === "string" && id && n > 0) preset[id] = Math.min(n, MAX_POUCH_CAPACITY);
+    if (isSafeId(id) && n > 0) preset[id] = Math.min(n, MAX_POUCH_CAPACITY);
   }
   return preset;
 }
@@ -717,11 +1124,14 @@ export function sellEquipment(player, uid, data, opts = {}) {
 
 // --- Guild Quest Logic ---
 export function getQuestProgress(player, quest) {
-  const activeCount = Object.keys(player.quests.active || {}).length;
-  const isActive = quest.id in (player.quests.active || {});
-  const isCompleted = Boolean(player.quests.completed?.[quest.id]);
+  const active = isPlainObject(player.quests?.active) ? player.quests.active : {};
+  const activeCount = Object.keys(active).length;
+  const isActive = quest.id in active;
+  const isCompleted = Boolean(player.quests?.completed?.[quest.id]);
   // 受注後カウント統一：納品系も受注後の獲得分（progress）のみ数える
-  const current = isActive ? player.quests.active[quest.id].progress || 0 : 0;
+  // B-15：エントリ形崩れ（null・progress欠損）でも例外・停滞にならない。
+  const entry = isActive && isPlainObject(active[quest.id]) ? active[quest.id] : null;
+  const current = entry ? toFiniteInt(entry.progress, 0, 0, MAX_COUNT) : 0;
   const owned = quest.type === "deliver" ? player.materials?.[quest.targetId] || 0 : current;
   const ready = isActive && current >= quest.required && owned >= quest.required;
   const canAccept = !isActive && (quest.repeatable || !isCompleted) && activeCount < MAX_ACTIVE_QUESTS;
@@ -743,9 +1153,12 @@ export function abandonQuest(player, questId) {
 
 export function recordQuestKill(player, enemyId, data) {
   const updated = [];
-  for (const [qid, entry] of Object.entries(player.quests.active || {})) {
+  for (const [qid, rawEntry] of Object.entries(isPlainObject(player.quests?.active) ? player.quests.active : {})) {
     const q = data.byId.quests[qid];
     if (!q || q.type !== "hunt" || q.targetId !== enemyId) continue;
+    // B-15：形崩れエントリはその場で正規化してから数える。
+    const entry = isPlainObject(rawEntry) ? rawEntry : (player.quests.active[qid] = { progress: 0 });
+    entry.progress = toFiniteInt(entry.progress, 0, 0, MAX_COUNT);
     if (entry.progress < q.required) {
       entry.progress += 1;
       updated.push({ quest: q, progress: entry.progress, done: entry.progress >= q.required });
@@ -757,12 +1170,14 @@ export function recordQuestKill(player, enemyId, data) {
 // 納品系：受注後に確定獲得した分だけ加算（購入・既存所持は数えない）
 export function recordQuestDeliverGain(player, materials, data) {
   const updated = [];
-  for (const [qid, entry] of Object.entries(player.quests.active || {})) {
+  for (const [qid, rawEntry] of Object.entries(isPlainObject(player.quests?.active) ? player.quests.active : {})) {
     const q = data.byId.quests[qid];
     if (!q || q.type !== "deliver") continue;
-    const gain = materials?.[q.targetId] || 0;
+    const entry = isPlainObject(rawEntry) ? rawEntry : (player.quests.active[qid] = { progress: 0 });
+    entry.progress = toFiniteInt(entry.progress, 0, 0, MAX_COUNT);
+    const gain = toFiniteInt(materials?.[q.targetId], 0, 0, MAX_COUNT);
     if (gain > 0 && entry.progress < q.required) {
-      entry.progress = Math.min(q.required, (entry.progress || 0) + gain);
+      entry.progress = Math.min(q.required, entry.progress + gain);
       updated.push({ quest: q, progress: entry.progress, done: entry.progress >= q.required });
     }
   }
@@ -783,12 +1198,14 @@ export function recordQuestGather(player, materials, data) {
     }
   }
   const updated = [];
-  for (const [qid, entry] of Object.entries(player.quests.active || {})) {
+  for (const [qid, rawEntry] of Object.entries(isPlainObject(player.quests?.active) ? player.quests.active : {})) {
     const q = data.byId.quests[qid];
     if (!q || q.type !== "gather") continue;
+    const entry = isPlainObject(rawEntry) ? rawEntry : (player.quests.active[qid] = { progress: 0 });
+    entry.progress = toFiniteInt(entry.progress, 0, 0, MAX_COUNT);
     const gain = gains[q.targetId] || 0;
-    if (gain > 0 && (entry.progress || 0) < q.required) {
-      entry.progress = Math.min(q.required, (entry.progress || 0) + gain);
+    if (gain > 0 && entry.progress < q.required) {
+      entry.progress = Math.min(q.required, entry.progress + gain);
       updated.push({ quest: q, progress: entry.progress, done: entry.progress >= q.required });
     }
   }

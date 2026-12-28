@@ -358,7 +358,7 @@ function renderEnhanceView(app) {
           必要：<span class="num ${p.gold >= cost.gold ? "c-warn" : "c-danger"}">${cost.gold}G</span>（所持 ${p.gold}G）・
           <span class="num ${haveMat >= cost.materialQty ? "c-hp" : "c-danger"}">${esc(matName)} ${haveMat}/${cost.materialQty}</span>
         </div>
-        <button class="btn btn-forge-primary" data-action="enhance-equip" data-uid="${inst.uid}" ${canEnhance ? "" : "disabled"}>+${cost.nextLv}へ強化する</button>`
+        <button class="btn btn-forge-primary" data-action="enhance-equip" data-uid="${esc(inst.uid)}" ${canEnhance ? "" : "disabled"}>+${cost.nextLv}へ強化する</button>`
       : `<p class="c-hp" style="font-size:13px; font-weight:700;">強化上限（+5）に到達している。</p>`}
     `;
   }
@@ -369,7 +369,7 @@ function renderEnhanceView(app) {
       const isSel = inst.uid === selectedUid;
       return `
       <div class="card forge-recipe-card ${getEquipRarityClasses(res)} ${isSel ? "is-selected v24-forge-card-expanded" : ""}"
-           data-action="select-enhance-item" data-uid="${inst.uid}">
+           data-action="select-enhance-item" data-uid="${esc(inst.uid)}">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
           <span style="display:flex; align-items:center; gap:6px; min-width:0;">
             ${renderItemSprite(res.icon, `slot_${res.slot}`, "vs-icon", res.name)}

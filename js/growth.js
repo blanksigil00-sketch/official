@@ -58,24 +58,36 @@ export function calcTotalSp(lv, bonusSp = 0) {
   return GROWTH_CONFIG.initSp + (lv - 1) * GROWTH_CONFIG.spPerLv + milestones * GROWTH_CONFIG.spMilestoneBonus + (bonusSp || 0);
 }
 
+// B-20：負値・小数・NaNが混ざっても使用量が水増し／目減りしないよう、
+// 0以上の整数だけを集計する（移行時正規化と二重の入口防御）。
+function usedPoints(v) {
+  const n = Math.floor(Number(v));
+  return Number.isFinite(n) && n > 0 ? n : 0;
+}
+
 export function calcUsedAp(allocAp = {}) {
-  return STAT_KEYS.reduce((sum, k) => sum + (allocAp[k] || 0), 0);
+  if (!allocAp || typeof allocAp !== "object") return 0;
+  return STAT_KEYS.reduce((sum, k) => sum + usedPoints(allocAp[k]), 0);
 }
 
 export function calcUsedSp(lineSp = {}) {
-  return Object.values(lineSp).reduce((sum, v) => sum + (v || 0), 0);
+  if (!lineSp || typeof lineSp !== "object") return 0;
+  return Object.values(lineSp).reduce((sum, v) => sum + usedPoints(v), 0);
 }
 
 // 旧数値で振り済みの既存セーブでも残り表示がマイナスにならないようクランプする
 // （振り済み分を剥奪はしない。レベルが上がれば再び振れるようになる）
 export function calcFreeAp(player) {
   if (!player) return 0;
-  return Math.max(0, calcTotalAp(player.lv) - calcUsedAp(player.allocAp));
+  const lv = Math.max(1, Math.floor(Number(player.lv)) || 1);
+  return Math.max(0, calcTotalAp(lv) - calcUsedAp(player.allocAp));
 }
 
 export function calcFreeSp(player) {
   if (!player) return 0;
-  return Math.max(0, calcTotalSp(player.lv, player.bonusSp) - calcUsedSp(player.lineSp));
+  const lv = Math.max(1, Math.floor(Number(player.lv)) || 1);
+  const bonusSp = Math.max(0, Math.floor(Number(player.bonusSp)) || 0);
+  return Math.max(0, calcTotalSp(lv, bonusSp) - calcUsedSp(player.lineSp));
 }
 
 // --- キャラメイク初期ボーナス（合計5pt） ---
@@ -150,7 +162,8 @@ function addEffect(effects, key, value) {
 }
 
 export function collectLineUnlocks(player, data) {
-  const lineIds = [player.mainJobId, ...(player.subLineIds || [])].filter(Boolean);
+  // B-08：サブ職IDの重複・主職との重複でステータス／常在効果を二重加算しない。
+  const lineIds = [...new Set([player.mainJobId, ...(Array.isArray(player.subLineIds) ? player.subLineIds : [])].filter(Boolean))];
   const activeSkillIds = [];
   const triggerSkillIds = [];
   const lineStats = Object.fromEntries(STAT_KEYS.map((k) => [k, 0]));
@@ -159,7 +172,7 @@ export function collectLineUnlocks(player, data) {
   for (const lineId of lineIds) {
     const line = data.byId.skillLines[lineId];
     if (!line) continue;
-    const spent = player.lineSp?.[lineId] || 0;
+    const spent = usedPoints(player.lineSp?.[lineId]);
 
     if (line.baseBonus) {
       for (const [k, v] of Object.entries(line.baseBonus)) {
@@ -245,7 +258,8 @@ export function computePlayerBuild(player, data, options = {}) {
   const APTITUDE={job_sword_saint:["sword"],job_heavy_knight:["sword","spear"],job_sage:["staff"],job_assassin:["dagger"],job_gambler:["dagger","sword"],main_greatsword:["greatsword"],main_sniper:["crossbow"],main_monk:["fist"],main_dual_swords:["sword"],main_dragoon:["spear"]};
   let equippedWeaponType=null;
   let equipDef = 0; // 不惜身命: 装備分の防御は変換対象から除外する
-  const invByUid = Object.fromEntries((player.inventory || []).map((it) => [it.uid, it]));
+  const invByUid = Object.fromEntries((player.inventory || []).filter((it) => it && typeof it === "object").map((it) => [it.uid, it]));
+  const seenEquipUids = new Set();
   for (const slot of EQUIP_SLOTS) {
     let resolved = null;
     if (tempEquipPreview && tempEquipPreview.slot === slot) {
@@ -255,6 +269,13 @@ export function computePlayerBuild(player, data, options = {}) {
       if (uid) resolved = resolveEquipmentInstance(invByUid[uid], data);
     }
     if (!resolved) continue;
+    // B-09：同一UIDの複数スロット装着・部位不一致の装着は二重加算しない。
+    const resolvedSlot = resolved.slot === "armor" ? "body" : resolved.slot;
+    if (resolvedSlot !== slot) continue;
+    if (resolved.uid) {
+      if (seenEquipUids.has(resolved.uid)) continue;
+      seenEquipUids.add(resolved.uid);
+    }
     if (slot==="weapon") equippedWeaponType=resolved.weaponType;
     for (const [k, v] of Object.entries(resolved.stats || {})) {
       if (k in stats) stats[k] += v;
@@ -406,14 +427,16 @@ export function computePlayerBuild(player, data, options = {}) {
 // 実際に反映された増減量を返す。呼び出し側で即セーブする。
 export function allocateAp(player, stat, delta) {
   if (!player || !STAT_KEYS.includes(stat)) return 0;
-  if (!player.allocAp) player.allocAp = Object.fromEntries(STAT_KEYS.map((k) => [k, 0]));
-  const cur = player.allocAp[stat] || 0;
+  if (!player.allocAp || typeof player.allocAp !== "object") player.allocAp = Object.fromEntries(STAT_KEYS.map((k) => [k, 0]));
+  // B-20：小数・NaNのdeltaや負の現在値でポイントが水増ししないよう整数化する。
+  const cur = usedPoints(player.allocAp[stat]);
+  const step = Math.trunc(Number(delta));
   let applied = 0;
-  if (delta > 0) {
+  if (Number.isFinite(step) && step > 0) {
     const free = calcFreeAp(player);
-    applied = Math.max(0, Math.min(delta, free));
-  } else if (delta < 0) {
-    applied = -Math.min(-delta, cur);
+    applied = Math.max(0, Math.min(step, free));
+  } else if (Number.isFinite(step) && step < 0) {
+    applied = -Math.min(-step, cur);
   }
   player.allocAp[stat] = cur + applied;
   return applied;

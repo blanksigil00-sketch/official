@@ -367,7 +367,7 @@ export function renderPouchBoxView(app) {
     const isSel = id === selectedId;
     cells.push(`
       <button type="button" class="v24-pouch-cell v25-pouch-cell v24-pouch-cell-item ${isSel ? "is-selected" : ""}"
-        data-action="pouch-select" data-id="${id}" aria-pressed="${isSel ? "true" : "false"}"
+        data-action="pouch-select" data-id="${esc(id)}" aria-pressed="${isSel ? "true" : "false"}"
         title="${esc(item?.name || id)}">
         ${renderItemSprite(item?.icon, id, "vs-icon v25-pouch-cell-icon", item?.name || id)}
       </button>`);
@@ -685,7 +685,7 @@ export function renderShopView(app) {
         <span class="pb-name">${esc(name)}${inst.locked ? ` <span class="tag">ロック中</span>` : ""}<span class="muted pb-sub">${esc(SLOT_LABELS[res?.slot || inst.slot] || "")}${needConfirm ? "・売却時に確認あり" : ""}</span></span>
         <span class="num pb-count">${price}G</span>
         <span class="pb-btns">
-          <button class="btn is-sm is-danger" data-action="sell-equip" data-uid="${inst.uid}" ${inst.locked ? "disabled" : ""}>売る</button>
+          <button class="btn is-sm is-danger" data-action="sell-equip" data-uid="${esc(inst.uid)}" ${inst.locked ? "disabled" : ""}>売る</button>
         </span>
       </div>`;
       }).join("");

@@ -29,15 +29,34 @@ const CHAPTER_BOSS_IDS = [
   "mob_boss_nameless_king",
 ];
 
+// ストーリーマップID（data/maps.json の50本と一致。マップ追加時はここも足すこと）。
+// B-22：clearedMaps の件数判定で未知IDを数えないための既知ID集合。
+export const STORY_MAP_IDS = [
+  "exp_wasteland", "exp_supply_road", "exp_carapace_trench", "exp_fortress_outer", "exp_halphas_citadel",
+  "exp_salt_wharf", "exp_sunken_ship", "exp_salt_tower", "exp_fog_breakwater", "exp_undersea_engine",
+  "exp_spore_path", "exp_fallen_village", "exp_poison_swamp", "exp_mycelium_corridor", "exp_great_tree_heart",
+  "exp_caravan_road", "exp_buried_canal", "exp_glass_dunes", "exp_mirage_market", "exp_solar_temple",
+  "exp_frozen_gate", "exp_still_market", "exp_frozen_library", "exp_palace_corridor", "exp_frozen_throne",
+  "exp_lift_tower", "exp_wind_deck", "exp_engine_wing", "exp_cloud_battery", "exp_command_dome",
+  "exp_pit_village", "exp_mining_rail", "exp_lava_ferry", "exp_deep_altar", "exp_earth_core",
+  "exp_sleep_corridor", "exp_mirror_hall", "exp_inverted_town", "exp_dream_theater", "exp_blank_bedroom",
+  "exp_office_plaza", "exp_registry_archive", "exp_peel_workshop", "exp_judgment_hall", "exp_director_office",
+  "exp_name_corridor", "exp_accumulation_tower", "exp_return_hall", "exp_throne_stairs", "exp_blank_throne",
+];
+const STORY_MAP_ID_SET = new Set(STORY_MAP_IDS);
+
 // 現在到達している章（1〜10）。解禁判定等の基準（価格には使わない）。
 // 章ボス撃破で次章へ進んだものとみなし、踏破マップ数でも補完する（既得権を奪わない）。
+// B-22：踏破数は実在するストーリーマップID（重複除去済み）だけを数える。
 export function reachedChapter(player) {
   if (!player) return 1;
   let chapter = 1;
   CHAPTER_BOSS_IDS.forEach((bossId, i) => {
-    if ((player.defeatedEnemies?.[bossId] || 0) > 0) chapter = Math.max(chapter, i + 2);
+    if (Number(player.defeatedEnemies?.[bossId]) > 0) chapter = Math.max(chapter, i + 2);
   });
-  const cleared = Array.isArray(player.clearedMaps) ? player.clearedMaps.length : 0;
+  const cleared = Array.isArray(player.clearedMaps)
+    ? new Set(player.clearedMaps.filter((id) => STORY_MAP_ID_SET.has(id))).size
+    : 0;
   if (cleared > 0) chapter = Math.max(chapter, Math.floor(cleared / 5) + 1);
   return clampChapter(chapter);
 }

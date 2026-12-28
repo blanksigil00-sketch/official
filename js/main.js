@@ -43,6 +43,7 @@ import {
   saveEquipPreset,
   renamePlayer,
   saveSlot,
+  STORAGE_KEY,
 } from "./state.js";
 import {
   cancelMealOrder,
@@ -204,6 +205,8 @@ const app = {
   activeScenario: null,
   scenarioLineIdx: 0,
   exportedCode: "",
+  saveNotice: "", // 保存失敗・別タブ競合の警告（設定タブに表示）
+  saveWarned: false, // 保存失敗アラートは解消するまで1回だけ
   presetMsg: "",
   equipSubTab: "gear", // gear（武具・マイセット）| pouch（ポーチ）| materials（素材）
   exploreChapter: null, // 探索タブで前回選択した章（null=解放済み最新章）
@@ -235,10 +238,34 @@ const app = {
   },
 };
 
+// D-01：表示中のセーブコードが別キャラ／古い進行のものにならないよう初期化する。
+function resetSaveCodeState() {
+  app.exportedCode = "";
+  app.saveCopyMsg = "";
+}
+
 function persist() {
   // 訓練中はポーチ消費等がセーブへ漏れないよう保存しない（終了時に復元して保存）
   if (app.expedition?.isTraining) return;
-  if (app.player) saveSlot(app.slotIdx, app.player);
+  if (!app.player) return;
+  const result = saveSlot(app.slotIdx, app.player, { data: app.data });
+  if (result.ok) {
+    app.saveWarned = false;
+    if (app.saveNotice) app.saveNotice = "";
+    // 進行が進んだら、表示中のコードは古くなるので消す（コピー時は再生成する）。
+    if (app.exportedCode) resetSaveCodeState();
+    return;
+  }
+  // B-03/B-04：保存失敗・競合を無言で握り潰さない。警告は解消まで1回だけ出す。
+  if (result.reason === "conflict") {
+    app.saveNotice = "別のタブでこの記録が更新されたため、このタブの保存を止めました。タイトルへ戻って再開し直してください（このタブの進行はセーブコード出力で退避できます）。";
+  } else {
+    app.saveNotice = "セーブの保存に失敗しました（容量超過・プライベートモード等）。このままではリロードで巻き戻ります。設定タブからセーブコードを出力して退避してください。";
+  }
+  if (!app.saveWarned) {
+    app.saveWarned = true;
+    alert(app.saveNotice);
+  }
 }
 
 function enqueueScenarios(list) {
@@ -1043,7 +1070,8 @@ function handleAction(el) {
     return;
   }
   if (act === "copy-save-code") {
-    if (!app.exportedCode) app.exportedCode = exportPlayerCode(app.player);
+    // D-01：コピー時は必ず現在のプレイヤーから再生成する（古いコードを渡さない）。
+    app.exportedCode = exportPlayerCode(app.player);
     const code = app.exportedCode;
     const done = (msg) => {
       app.saveCopyMsg = msg;
@@ -1209,6 +1237,7 @@ function handleAction(el) {
   if (act === "back-title") {
     // 新規登録画面の「戻る」はセーブデータ選択画面へ
     if (app.screen === "create") {
+      resetSaveCodeState();
       app.screen = "select";
       render(false);
       return;
@@ -1216,6 +1245,7 @@ function handleAction(el) {
     // 訓練中は状態を復元して訓練終了として扱う（確認なし）
     if (app.expedition?.isTraining) {
       endTraining();
+      resetSaveCodeState();
       app.screen = "home";
       render(false);
       return;
@@ -1237,6 +1267,7 @@ function handleAction(el) {
     app.scenarioQueue = [];
     app.tutorial = null;
     persist(); // 現在のデータを即時保存してからホームへ（BGMはrender→syncBgmで街用へ）
+    resetSaveCodeState();
     app.screen = "home";
     render(false);
     return;
@@ -1275,9 +1306,12 @@ function handleAction(el) {
   }
   if (act === "load-slot") {
     const idx = Number(el.dataset.slot);
-    const slots = loadAllSlots();
+    const slots = loadAllSlots(app.data);
     if (!slots[idx]) return;
     cancelBattleSequence();
+    resetSaveCodeState();
+    app.saveNotice = "";
+    app.saveWarned = false;
     app.slotIdx = idx;
     app.player = slots[idx];
     // 旧セーブ補完：最終戦撃破済みダンジョンを clearedMaps へ登録する
@@ -1296,7 +1330,14 @@ function handleAction(el) {
   if (act === "delete-slot") {
     const idx = Number(el.dataset.slot);
     if (confirm(`記録枠 ${idx + 1} のセーブデータを削除しますか？`)) {
-      deleteSlot(idx);
+      const result = deleteSlot(idx, { data: app.data });
+      if (!result.ok) {
+        alert(result.reason === "conflict"
+          ? "別のタブでこの記録が更新されています。再読み込みしてから削除してください。"
+          : "削除の保存に失敗しました。");
+      } else if (idx === app.slotIdx) {
+        resetSaveCodeState();
+      }
       render(false);
     }
     return;
@@ -1305,8 +1346,8 @@ function handleAction(el) {
     const idx = Number(el.dataset.slot);
     const code = document.getElementById("title-import-code")?.value || "";
     try {
-      const imported = importPlayerCode(code);
-      const existing = loadAllSlots()[idx];
+      const imported = importPlayerCode(code, app.data);
+      const existing = loadAllSlots(app.data)[idx];
       if (
         existing &&
         !confirm(
@@ -1316,7 +1357,15 @@ function handleAction(el) {
         return;
       }
       completeClearedMapsFromDefeated(imported);
-      saveSlot(idx, imported);
+      const result = saveSlot(idx, imported, { data: app.data });
+      if (!result.ok) {
+        alert(result.reason === "conflict"
+          ? "別のタブでこの記録が更新されています。再読み込みしてから復元してください。"
+          : "復元データの保存に失敗しました（容量超過等）。");
+        render(false);
+        return;
+      }
+      resetSaveCodeState();
       alert(`記録枠 ${idx + 1} に復元しました。`);
       render(false);
     } catch (err) {
@@ -1354,6 +1403,9 @@ function handleAction(el) {
       { fillToFull: true }
     );
     app.player = createNewPlayer(app.createForm, app.data);
+    resetSaveCodeState();
+    app.saveNotice = "";
+    app.saveWarned = false;
     syncPlayerSettings();
     persist();
     app.screen = "play";
@@ -2320,6 +2372,17 @@ window.addEventListener("keydown", (e) => {
     if (tabMap[e.key]) { app.tab = tabMap[e.key]; render(false); }
   }
 });
+
+// B-04：別タブでセーブが更新されたら知らせる（このタブの保存は updatedAt 比較で止まる）。
+if (typeof window !== "undefined" && window.addEventListener) {
+  window.addEventListener("storage", (e) => {
+    if (e.key !== STORAGE_KEY || !app.data) return;
+    if (app.player && app.screen === "play") {
+      app.saveNotice = "別のタブでセーブデータが更新されました。このタブで続けると保存が競合します。タイトルへ戻って再開し直すのが安全です。";
+    }
+    render(false);
+  });
+}
 
 async function init() {
   initSoundOnFirstGesture();

@@ -41,7 +41,9 @@ export const GROWTH_CONFIG = {
 // 装備強化（+1〜+5）：1段ごとに基礎ステータス+12%
 export const ENHANCE_MAX = 5;
 export const ENHANCE_RATE_PER_LV = 0.12;
-export const ENHANCE_GOLD_COSTS = [200, 530, 1260, 2240, 3920]; // index=現在の強化段階
+// v1.0.33：経済の締め直しとして基礎コストを旧値の3倍にした。
+// 実際の支払額は economy.js の ENHANCE_TIER_MULTIPLIERS（装備tier倍率）を掛ける。
+export const ENHANCE_GOLD_COSTS = [600, 1590, 3780, 6720, 11760]; // index=現在の強化段階
 
 export function calcNeedExp(lv) {
   const raw = 35 + 15 * lv + 8 * lv * lv + 0.15 * lv * lv * lv;

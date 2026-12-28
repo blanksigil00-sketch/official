@@ -1,6 +1,6 @@
 // キャッシュ対策（v1.0.32）：JSONにも版数クエリを付ける。
 // リリースのたびに index.html の importmap と合わせて ?v= を新バージョンへ上げること。
-const DATA_VERSION = "1.0.32";
+const DATA_VERSION = "1.0.33";
 
 export async function loadGameData() {
   const files = [

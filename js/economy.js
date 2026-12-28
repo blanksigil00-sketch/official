@@ -124,10 +124,20 @@ export function consumableSellPriceFor(item) {
   return buy > 0 ? Math.max(1, Math.floor(buy / 2)) : 0;
 }
 
-// 強化費のtierスケール：×(0.6 + 0.2×tier)
+// 強化費のtier倍率（v1.0.33）：基礎コスト（growth.js、旧値の3倍）に掛ける。
+// 装備tierは0〜11。低tierは倍率を抑えて序盤の強化を安く保ち、
+// 高tierほど高くして終盤の余剰ゴールドの吸収先にする。
+// 旧式 ×(0.6 + 0.2×tier) はこのテーブルへ置き換えた（二重掛けなし）。
+export const ENHANCE_TIER_MULTIPLIERS = [
+  0.5, 0.65, 0.8, 0.95, 1.1, 1.25, 1.45, 1.65, 1.85, 2.05, 2.3, 2.55,
+];
+
 export function enhanceGoldCost(baseCost, tier) {
   const base = finitePrice(baseCost);
   if (base <= 0) return 0;
-  const t = Math.max(0, Math.floor(Number(tier) || 0));
-  return Math.max(1, Math.round(base * (0.6 + 0.2 * t)));
+  const t = Math.min(
+    ENHANCE_TIER_MULTIPLIERS.length - 1,
+    Math.max(0, Math.floor(Number(tier) || 0)),
+  );
+  return Math.max(1, Math.round(base * ENHANCE_TIER_MULTIPLIERS[t]));
 }

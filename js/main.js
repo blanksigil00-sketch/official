@@ -210,6 +210,15 @@ const app = {
   boxFilter: "consumable", // consumable | material | all
   shopMode: "buy", // buy | sell
   shopSellFilter: "consumable", // consumable | material | equip
+  shopBuyFilter: "all", // all | heal | support | hinder（v1.0.24 道具屋カテゴリ）
+  boardFilter: "all", // all | hunt | collect | deliver（v1.0.24 掲示板）
+  dinerFilter: "all", // all | attack | defense | speed | drop（v1.0.24 食事処）
+  pouchSelectedId: null, // v1.0.24 ポーチ詳細パネル選択中アイテム
+  forgeKind: "weapon", // weapon | armor（v1.0.24 鍛冶屋1段目）
+  forgeArmorSlotFilter: "head", // head | body | legs | accessory（v1.0.24 鍛冶屋2段目・防具）
+  codexCategory: "enemies", // enemies | consumables | equipments | materials（v1.0.24 図鑑）
+  codexQuery: "", // v1.0.24 図鑑検索
+  trainingDetailOpen: false, // v1.0.24 戦闘中「訓練詳細」モーダル
   itemMsg: "", // ポーチ＆ボックス／道具屋の1行フィードバック
   createForm: {
     name: "",
@@ -845,6 +854,15 @@ function endTraining() {
 function resetTraining() {
   if (!app.expedition?.isTraining || app.battleAnimating) return;
   cancelBattleSequence();
+  // v1.0.24 訓練詳細で変更した設定を適用する（app側→expedition側へ同期）
+  app.expedition.trainingMode = app.trainingMode;
+  app.expedition.trainingDefChoice = app.trainingDefChoice;
+  app.expedition.trainingHpPreset = app.trainingHpPreset;
+  if (app.trainingMode === "parry" && app.battleSpeed !== 1) {
+    if (app.trainingPrevSpeed == null) app.trainingPrevSpeed = app.battleSpeed;
+    app.battleSpeed = 1;
+    applyBattleSpeed();
+  }
   const fresh = resetTrainingSession(app.player, app.expedition, app.data);
   if (!fresh) return;
   app.expedition = fresh.expedition;
@@ -1387,19 +1405,19 @@ function handleAction(el) {
 
   // --- Expedition & Battle ---
   if (act === "set-training-mode") {
-    if (app.expedition) return;
+    if (app.expedition && !app.expedition.isTraining) return;
     app.trainingMode = el.dataset.mode;
     render(false);
     return;
   }
   if (act === "set-training-def") {
-    if (app.expedition) return;
+    if (app.expedition && !app.expedition.isTraining) return;
     app.trainingDefChoice = el.dataset.def;
     render(false);
     return;
   }
   if (act === "set-training-hp") {
-    if (app.expedition) return;
+    if (app.expedition && !app.expedition.isTraining) return;
     app.trainingHpPreset = Number(el.dataset.hp);
     render(false);
     return;
@@ -1409,6 +1427,21 @@ function handleAction(el) {
     return;
   }
   if (act === "training-reset") {
+    resetTraining();
+    return;
+  }
+  if (act === "open-training-detail") {
+    app.trainingDetailOpen = true;
+    render(false);
+    return;
+  }
+  if (act === "close-training-detail") {
+    app.trainingDetailOpen = false;
+    render(false);
+    return;
+  }
+  if (act === "training-detail-apply") {
+    app.trainingDetailOpen = false;
     resetTraining();
     return;
   }
@@ -1716,6 +1749,41 @@ function handleAction(el) {
     render(false);
     return;
   }
+  if (act === "set-shop-buy-filter") {
+    app.shopBuyFilter = el.dataset.filter || "all";
+    render(false);
+    return;
+  }
+  if (act === "set-board-filter") {
+    app.boardFilter = el.dataset.filter || "all";
+    render(false);
+    return;
+  }
+  if (act === "set-diner-filter") {
+    app.dinerFilter = el.dataset.filter || "all";
+    render(false);
+    return;
+  }
+  if (act === "pouch-select") {
+    app.pouchSelectedId = el.dataset.id || null;
+    render(false);
+    return;
+  }
+  if (act === "set-forge-kind") {
+    app.forgeKind = el.dataset.kind === "armor" ? "armor" : "weapon";
+    render(false);
+    return;
+  }
+  if (act === "set-forge-armor-slot") {
+    app.forgeArmorSlotFilter = el.dataset.slot || "head";
+    render(false);
+    return;
+  }
+  if (act === "set-codex-category") {
+    app.codexCategory = el.dataset.category || "enemies";
+    render(false);
+    return;
+  }
   if (act === "set-shop-sell-filter") {
     app.shopSellFilter = el.dataset.filter;
     render(false);
@@ -1827,9 +1895,9 @@ function handleAction(el) {
   }
   if (act === "ap-reset") {
     if (app.battleGrowthOpen) return;
-    if (app.player.gold < 5000) { alert("所持G不足（5,000G必要）"); return; }
-    if (!confirm(`5,000G を消費して、確定済みの能力振り分け（AP）とスキル習得（SP）をリセットしますか？（所持G: ${app.player.gold} → ${app.player.gold-5000}）`)) return;
-    app.player.gold -= 5000;
+    if (app.player.gold < 10000) { alert("所持G不足（10,000G必要）"); return; }
+    if (!confirm(`10,000G を消費して、確定済みの能力振り分け（AP）とスキル習得（SP）をリセットしますか？（所持G: ${app.player.gold} → ${app.player.gold-10000}）`)) return;
+    app.player.gold -= 10000;
     app.player.allocAp = Object.fromEntries(STAT_KEYS.map((k) => [k, 0])); app.player.lineSp = {}; app.growthSnapshot = null;
     persist();
     render(false);
@@ -1924,7 +1992,9 @@ function handleAction(el) {
   }
   if (act === "sp-reset") {
     if (app.battleGrowthOpen) return;
-    if (!confirm("SPの割り振りをすべてリセットしますか？（確定済み分も含みます）")) return;
+    if (app.player.gold < 10000) { alert("所持G不足（10,000G必要）"); return; }
+    if (!confirm(`10,000G を消費して、SPの割り振りをすべてリセットしますか？（確定済み分も含みます。所持G: ${app.player.gold} → ${app.player.gold-10000}）`)) return;
+    app.player.gold -= 10000;
     for (const k of Object.keys(app.player.lineSp)) app.player.lineSp[k] = 0;
     persist();
     render(false);
@@ -2017,6 +2087,11 @@ root.addEventListener("click", (e) => {
 });
 
 root.addEventListener("input", (e) => {
+  if (e.target.id === "codex-search") {
+    app.codexQuery = e.target.value;
+    render(false);
+    return;
+  }
   if (e.target.id === "create-name-input") {
     app.createForm.name = e.target.value;
     return;

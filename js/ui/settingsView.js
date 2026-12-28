@@ -1,7 +1,44 @@
 import { normalizeBattleSpeed } from "../calc.js";
 import { esc } from "./common.js";
 
-// 設定タブ：サウンド・プレイ／表示・キャラクター／セーブ管理・デバッグを集約する。
+const CHAPTER_NAMES = { 1: "鉄と砲火の要塞", 2: "霧雨の古戦場", 3: "腐食の廃都", 4: "紅蓮の狂宴場", 5: "白銀の刻印炉", 6: "凍てつく記録廊", 7: "黒鉄の英霊墓", 8: "黄金の秤宮", 9: "幾何学の門", 10: "白紙の玉座" };
+
+// ストーリー振り返り（v1.0.24で拠点タブのシナリオ記録アーカイブから移設。表示内容は従来どおり）。
+function renderStoryReplay(app) {
+  const data = app.data;
+  const readSet = new Set(app.player.readScenarios || []);
+  const scRows = [...new Set(data.scenarios.map((sc) => sc.chapter || 1))]
+    .sort((a, b) => a - b)
+    .map((chapter) => {
+      const rows = data.scenarios
+        .filter((sc) => (sc.chapter || 1) === chapter)
+        .map((sc) => {
+          const isRead = readSet.has(sc.id);
+          return `
+      <div class="card">
+        <div class="panel-head">
+          <span>${esc(sc.title)}</span>
+          <span class="tag ${isRead ? "is-hp" : ""}">${isRead ? "既読" : "未解放"}</span>
+        </div>
+        <div class="btn-row">
+          <button class="btn is-sm" data-action="replay-scenario" data-id="${sc.id}" ${isRead ? "" : "disabled"}>読み返す</button>
+        </div>
+      </div>`;
+        })
+        .join("");
+      const readCount = data.scenarios.filter((sc) => (sc.chapter || 1) === chapter && readSet.has(sc.id)).length;
+      const total = data.scenarios.filter((sc) => (sc.chapter || 1) === chapter).length;
+      return `<details ${readCount > 0 ? "open" : ""}><summary style="font-weight:700; cursor:pointer; padding:6px 2px;">第${chapter}章：${esc(CHAPTER_NAMES[chapter] || "")}（${readCount}/${total}）</summary>${rows}</details>`;
+    })
+    .join("");
+  return `
+      <section class="panel v24-story-replay">
+        <div class="panel-head"><span>ストーリー振り返り</span></div>
+        ${scRows}
+      </section>`;
+}
+
+// 設定タブ：サウンド・プレイ／表示・キャラクター／セーブ管理・ストーリー振り返り・デバッグを集約する。
 export function renderSettingsView(app) {
   const p = app.player;
   const snd = app.sound || { bgm: true, se: true, bgmVolume: 150, seVolume: 150 };
@@ -67,6 +104,8 @@ export function renderSettingsView(app) {
                   placeholder="「出力する」でここにセーブコードが表示される。コピーが使えない環境では、ここを選んで手でコピーできる。">${esc(app.exportedCode || "")}</textarea>
         ${app.saveCopyMsg ? `<p class="c-hp settings-note">${esc(app.saveCopyMsg)}</p>` : ""}
       </section>
+
+${renderStoryReplay(app)}
 
       <section class="panel">
         <div class="debug-corner" style="margin-top:0;">

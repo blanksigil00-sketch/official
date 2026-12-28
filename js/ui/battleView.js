@@ -6,6 +6,7 @@ import { esc, getSkillRoleClass, rarityLabel } from "./common.js";
 import { renderBattleBackground, renderItemSprite, renderVisualSlot } from "./svgAssets.js";
 import { renderEnemyVisual } from "./enemySvg.js";
 import { renderGrowthView } from "./skillsView.js";
+import { renderTrainingSettings } from "./townView.js";
 import { calcFreeAp, calcFreeSp } from "../growth.js";
 
 export function renderHuntView(app) {
@@ -356,6 +357,15 @@ export function renderTreasureChestSvg(golden = false, opened = false) {
   </svg>`;
 }
 
+// 宝箱の絵（v1.0.24）：通常＝銀（鉄）／黄金、開封前後で差し替え。
+// 画像が読み込めない場合は従来の手描きSVGへフォールバックする（SVGは残す）。
+// 木の宝箱（chest_wood_*）は現行の2段階（通常／黄金）に無いため使わない。
+export function renderTreasureChestImage(golden = false, opened = false) {
+  const src = `assets/facilities/chest_${golden ? "gold" : "silver"}_${opened ? "open" : "closed"}.webp`;
+  const label = golden ? "黄金の宝箱" : "鉄の宝箱";
+  return `<span class="v24-treasure-chest"><img class="v24-treasure-chest-img" src="${src}" alt="${label}" onerror="this.nextElementSibling.style.display='block';this.remove()"><span class="v24-treasure-chest-fallback" style="display:none;">${renderTreasureChestSvg(golden, opened)}</span></span>`;
+}
+
 function renderTreasureView(app) {
   const exp = app.expedition;
   const data = app.data;
@@ -390,7 +400,7 @@ function renderTreasureView(app) {
   return `
     <div class="panel exp-main-panel treasure-panel">
       <div class="panel-head"><span>宝箱を発見した — ${esc(step.label)}</span></div>
-      <div class="treasure-visual">${renderTreasureChestSvg(step.golden, step.opened)}</div>
+      <div class="treasure-visual">${renderTreasureChestImage(step.golden, step.opened)}</div>
       ${rewardHtml}
     </div>`;
 }
@@ -847,6 +857,16 @@ function renderCombatView(app) {
       <div class="battle-growth-body">${renderGrowthView(app)}</div>
       <div class="btn-row"><button class="btn" data-action="battle-growth-reset">やり直す</button><button class="btn is-primary" data-action="battle-growth-close">確定して戦闘へ戻る</button></div>
     </div></div>` : ""}
+    ${exp.isTraining && app.trainingDetailOpen ? `<div class="battle-modal-overlay v24-training-detail-overlay">
+      <div class="battle-modal v24-training-detail-modal" role="dialog" aria-modal="true" aria-label="訓練詳細">
+        <div class="panel-head"><span>訓練詳細</span><button class="btn is-sm" data-action="close-training-detail">閉じる</button></div>
+        <div class="v24-training-detail-body">${renderTrainingSettings(app)}</div>
+        <div class="btn-row v24-training-detail-actions">
+          <button class="btn is-primary" data-action="training-detail-apply">適用して計測リセット</button>
+          <button class="btn" data-action="close-training-detail">閉じる</button>
+        </div>
+      </div>
+    </div>` : ""}
   </div>`;
 }
 
@@ -882,6 +902,7 @@ function renderTrainingHud(app) {
       ${metrics}
       ${patternChips}
       <span class="training-hud-actions">
+        <button class="btn is-sm" data-action="open-training-detail">訓練詳細</button>
         <button class="btn is-sm" data-action="training-reset">計測リセット</button>
         <button class="btn is-sm is-danger" data-action="training-end">訓練終了</button>
       </span>

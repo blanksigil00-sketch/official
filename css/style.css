@@ -2967,3 +2967,74 @@ body[data-theme="light"] .main-menu-shade { display: none; }
   .app-shell.is-battle-shell .main-workspace, .main-workspace.is-battle, .main-workspace.is-expedition { max-width: 1760px; }
   .grid-3 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+/* v1.0.24 第2回：施設UI・ポーチ・鍛冶屋・図鑑（追記のみ、スマホ用CSS不変） */
+.v24-filter-tabs { flex-wrap: wrap; }
+.v24-empty-note { padding: 14px 10px; color: var(--ink-muted); font-size: 13px; }
+.v24-facility-img { height: 96px; width: auto; max-width: 42%; object-fit: contain; display: block; }
+.v24-diff-pct { font-size: 11px; color: var(--ink-muted); }
+.v24-diner-head { display: flex; align-items: flex-end; gap: 10px; }
+.v24-diner-milka { height: 120px; }
+.v24-diner-kamado { height: 96px; }
+.v24-diner-quote { flex: 1 1 auto; min-width: 0; }
+.v24-pouch-wrap { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 8px; }
+.v24-pouch-layout { display: flex; gap: 10px; align-items: flex-start; }
+.v24-pouch-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: repeat(10, minmax(0, 1fr)); gap: 4px; flex: 1 1 auto; min-width: 0; }
+.v24-pouch-cell { position: relative; border: 1px solid var(--line); background: rgba(16,12,9,0.45); min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 3px; overflow: hidden; text-align: center; }
+.v24-pouch-cell-item { cursor: pointer; color: inherit; font: inherit; }
+.v24-pouch-cell-item.is-selected { border-color: var(--accent-2); outline: 1px solid var(--accent-2); }
+.v24-pouch-cell-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.55; pointer-events: none; }
+.v24-pouch-cell-icon { width: 30px; height: 30px; object-fit: contain; position: relative; }
+.v24-pouch-cell-name { font-size: 10px; font-weight: 700; line-height: 1.15; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; position: relative; }
+.v24-pouch-cell-label { font-size: 10px; color: var(--ink-muted); position: relative; }
+.v24-pouch-detail { flex: 0 0 280px; border: 1px solid var(--line-strong); padding: 10px; background: var(--panel-bg); }
+.v24-pouch-detail-head { display: flex; align-items: center; gap: 8px; }
+.v24-pouch-detail-icon { width: 44px; height: 44px; object-fit: contain; }
+.v24-pouch-detail-name { font-weight: 800; font-size: 15px; }
+.v24-pouch-detail-desc { font-size: 12px; color: var(--ink-muted); }
+.v24-pouch-detail-counts { font-size: 12px; display: flex; flex-direction: column; gap: 2px; }
+.v24-pouch-detail-btns { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.v24-pouch-detail-empty { color: var(--ink-muted); font-size: 12px; }
+.v24-pouch-bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: start; }
+.v24-training-settings { display: flex; flex-direction: column; gap: 8px; }
+.v24-forge-banner { display: flex; align-items: flex-end; gap: 10px; }
+.v24-forge-banner-imgs { display: flex; align-items: flex-end; gap: 6px; }
+.v24-forge-bald { height: 120px; }
+.v24-forge-workbench { height: 96px; }
+.v24-forge-panel { grid-column: 1 / -1; }
+.v24-forge-filter-bar { display: flex; flex-direction: column; gap: 5px; }
+.v24-forge-kind-tabs, .v24-forge-sub-tabs { flex-wrap: wrap; }
+.v24-forge-sort-row { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.v24-forge-list { display: grid; grid-template-columns: 1fr; gap: 6px; }
+.v24-forge-card-expanded { border-color: var(--accent-2); }
+.v24-forge-expand { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 8px; }
+@media (min-width: 900px) {
+  .v24-forge-list { grid-template-columns: 1fr 1fr; }
+  .v24-forge-card-expanded { grid-column: 1 / -1; }
+}
+@media (max-width: 767px) {
+  .v24-pouch-layout { flex-direction: column; }
+  .v24-pouch-grid { width: 100%; }
+  .v24-pouch-detail { flex: 1 1 auto; width: 100%; box-sizing: border-box; }
+  .v24-pouch-bottom { grid-template-columns: 1fr; }
+  .v24-diner-milka, .v24-forge-bald { height: 84px; }
+  .v24-diner-kamado, .v24-forge-workbench { height: 68px; }
+}
+.v24-codex-tabs { display: flex; flex-wrap: wrap; gap: 5px; }
+.v24-codex-search-row { margin: 7px 0; }
+.v24-codex-search { width: 100%; box-sizing: border-box; }
+.v24-codex-body { display: flex; flex-direction: column; gap: 6px; }
+.v24-codex-card { display: flex; gap: 9px; align-items: center; }
+.v24-codex-card.is-unknown { opacity: 0.72; }
+.v24-codex-card-main { min-width: 0; flex: 1 1 auto; }
+.v24-codex-name { font-weight: 800; }
+.v24-codex-detail { font-size: 11.5px; color: var(--ink-muted); line-height: 1.45; }
+.v24-codex-icon { width: 42px; height: 42px; object-fit: contain; flex: 0 0 42px; }
+.v24-codex-glyph, .v24-codex-unknown-visual { width: 42px; height: 42px; flex: 0 0 42px; border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; font-weight: 800; color: var(--ink-muted); }
+.v24-codex-chapter-summary { font-weight: 800; cursor: pointer; padding: 6px 4px; }
+.v24-codex-hit-count, .v24-codex-empty { font-size: 12px; color: var(--ink-muted); padding: 6px 2px; }
+.v24-training-detail-modal { width: min(560px, 100%); }
+.v24-training-detail-body { margin: 8px 0; }
+.v24-training-detail-actions { justify-content: flex-end; gap: 6px; }
+.v24-treasure-chest { display: inline-block; }
+.v24-treasure-chest-img { width: min(220px, 60vw); height: auto; display: block; margin: 0 auto; }

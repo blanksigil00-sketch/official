@@ -9,6 +9,7 @@ export { mealPrice };
 export const MEAL_DEFS = [
   {
     id: "meal_stew",
+    category: "defense",
     name: "荒野の干し肉スープ",
     price: 600,
     desc: "探索中、最大HP+12%・全被ダメ-6%",
@@ -18,6 +19,7 @@ export const MEAL_DEFS = [
   },
   {
     id: "meal_grill",
+    category: "attack",
     name: "香辛料の鉄板焼き",
     price: 800,
     desc: "探索中、攻撃+10%・魔力+10%",
@@ -27,6 +29,7 @@ export const MEAL_DEFS = [
   },
   {
     id: "meal_tea",
+    category: "drop",
     name: "解体屋の強壮茶",
     price: 1000,
     desc: "探索中、ドロップ率+15%・行動MP回復+2",
@@ -36,6 +39,7 @@ export const MEAL_DEFS = [
   },
   {
     id: "meal_marrow_soup",
+    category: "defense",
     name: "解体屋の骨髄スープ",
     price: 900,
     desc: "探索中、防御+12%・物理被ダメ-5%",
@@ -45,6 +49,7 @@ export const MEAL_DEFS = [
   },
   {
     id: "meal_venison_skewers",
+    category: "speed",
     name: "鹿肉の串焼き",
     price: 900,
     desc: "探索中、素早さ+12%・回避率+4%",
@@ -54,6 +59,7 @@ export const MEAL_DEFS = [
   },
   {
     id: "meal_ash_bird",
+    category: "attack",
     name: "灰塩の焼き鳥",
     price: 700,
     desc: "探索中、会心率+6%・技+8%",
@@ -63,6 +69,7 @@ export const MEAL_DEFS = [
   },
   {
     id: "meal_mist_fish",
+    category: "attack",
     name: "霧雨の焼き魚",
     price: 1100,
     desc: "探索中、状態異常の付与率+12%・命中率+5%",
@@ -72,6 +79,7 @@ export const MEAL_DEFS = [
   },
   {
     id: "meal_smoked_meat",
+    category: "drop",
     name: "燻製肉の切り落とし",
     price: 1200,
     desc: "探索中、追加ドロップ抽選+10%",
@@ -81,6 +89,7 @@ export const MEAL_DEFS = [
   },
   {
     id: "meal_travel_rations",
+    category: "drop",
     name: "解体屋の携帯糧食",
     price: 500,
     desc: "敗北時、未確定戦利品の減少が半減ではなく25%減になる",
@@ -90,6 +99,7 @@ export const MEAL_DEFS = [
   },
   {
     id: "meal_ash_stew",
+    category: "defense",
     name: "灰の竈特製・肉シチュー",
     price: 4000,
     desc: "探索中、最大HP+15%・全被ダメ-8%・行動MP回復+2",

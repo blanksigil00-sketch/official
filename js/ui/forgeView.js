@@ -1,5 +1,4 @@
 import {
-  EQUIP_SLOTS,
   SLOT_LABELS,
   STAT_KEYS,
   STAT_LABELS,
@@ -8,38 +7,108 @@ import {
 } from "../growth.js";
 import { WEAPON_TYPES, canCraftEquip, esc, formatDialogText, getEquipRarity, getEquipRarityClasses, isBlueprintUnlocked, cleanTraitText, rarityLabel, weaponTypeLabel, weaponTypeOf } from "./common.js";
 import { BLUEPRINT_PRICE, getEnhanceCost } from "../state.js";
-import { renderItemSprite, renderVisualSlot } from "./svgAssets.js";
+import { renderItemSprite } from "./svgAssets.js";
+
+// v1.0.24 鍛冶屋2段階タブ：
+//   1段目 武器／防具（app.forgeKind: 'weapon' | 'armor'）
+//   2段目 武器→武器種（app.forgeWeaponTypeFilter、「すべて」なし）
+//         防具→頭/胴/脚/装飾（app.forgeArmorSlotFilter）
+// 鍛造・強化で同じ2段構成を共有する。旧 app.forgeSlotFilter /
+// app.forgeEnhanceCat は使わない（初期値の推定にだけ forgeSlotFilter を読む）。
+
+const ARMOR_SLOTS = ["head", "body", "legs", "accessory"];
+
+function forgeKindOf(app) {
+  if (app.forgeKind === "weapon" || app.forgeKind === "armor") return app.forgeKind;
+  return ARMOR_SLOTS.includes(app.forgeSlotFilter) ? "armor" : "weapon";
+}
+
+function forgeArmorSlotOf(app) {
+  if (ARMOR_SLOTS.includes(app.forgeArmorSlotFilter)) return app.forgeArmorSlotFilter;
+  if (ARMOR_SLOTS.includes(app.forgeSlotFilter)) return app.forgeSlotFilter;
+  return "head";
+}
+
+// 武器種の初期値・フォールバック：現在の状態値に対象があればそれ、
+// 無ければ対象（レシピ／所持）のある先頭の武器種。
+function resolveWeaponType(app, counts) {
+  const wanted = app.forgeWeaponTypeFilter;
+  if (wanted && wanted !== "all" && (counts[wanted] || 0) > 0) return wanted;
+  const first = WEAPON_TYPES.find((t) => (counts[t.id] || 0) > 0);
+  return first ? first.id : null;
+}
+
+// ステータス差分の%表記（現在値0はガードして「—」、差分0は「±0%」）。
+function diffPctLabel(diff, cur) {
+  if (!cur) return diff === 0 ? "±0%" : "—";
+  const v = (diff / cur) * 100;
+  return `${v > 0 ? "+" : ""}${v.toFixed(1)}%`;
+}
+
+function diffCellHtml(diff, cur) {
+  const cls = diff > 0 ? "c-hp" : diff < 0 ? "c-danger" : "muted";
+  const abs = diff > 0 ? `+${diff}` : `${diff}`;
+  return `<td class="num ${cls}">${abs} <span class="v24-diff-pct">(${diffPctLabel(diff, cur)})</span></td>`;
+}
+
+// 2段タブ共通部品。counts は表示対象（鍛造=レシピ、強化=所持）の件数。
+function renderForgeFilterBar({ kind, weaponType, armorSlot, weaponCounts, armorCounts, extraHtml = "" }) {
+  const visibleWeaponTypes = WEAPON_TYPES.filter((t) => (weaponCounts[t.id] || 0) > 0);
+  const secondRow = kind === "weapon"
+    ? `<div class="forge-weapon-type-tabs v24-forge-sub-tabs" role="tablist" aria-label="武器種">
+        ${visibleWeaponTypes.length
+          ? visibleWeaponTypes.map((t) =>
+              `<button class="forge-type-chip ${weaponType === t.id ? "is-active" : ""}" data-action="set-forge-weapon-type" data-weapon-type="${t.id}">${t.label}(${weaponCounts[t.id]})</button>`).join("")
+          : `<span class="muted v24-empty-note">対象の武器がありません。</span>`}
+      </div>`
+    : `<div class="btn-row v24-forge-sub-tabs" role="tablist" aria-label="防具部位">
+        ${ARMOR_SLOTS.map((sl) =>
+          `<button class="btn is-sm ${armorSlot === sl ? "is-primary" : ""}" data-action="set-forge-armor-slot" data-slot="${sl}">${SLOT_LABELS[sl]}(${armorCounts[sl] || 0})</button>`).join("")}
+      </div>`;
+  return `
+    <div class="forge-filter-bar v24-forge-filter-bar">
+      <div class="btn-row v24-forge-kind-tabs" role="tablist" aria-label="武器／防具">
+        <button class="btn is-sm ${kind === "weapon" ? "is-primary" : ""}" data-action="set-forge-kind" data-kind="weapon">武器</button>
+        <button class="btn is-sm ${kind === "armor" ? "is-primary" : ""}" data-action="set-forge-kind" data-kind="armor">防具</button>
+        ${extraHtml}
+      </div>
+      ${secondRow}
+    </div>`;
+}
 
 export function renderForgeView(app, townSegHtml) {
   const p = app.player;
   const data = app.data;
-  // 1段目：部位タブ（武器/頭/胴/脚/装飾）。旧「全部位」等の未知値は武器へ寄せる。
-  const slotFilter = EQUIP_SLOTS.includes(app.forgeSlotFilter) ? app.forgeSlotFilter : "weapon";
-  // 2段目：武器種サブタブ（武器選択時のみ）。"all" はすべて。
-  const weaponTypeFilter = app.forgeWeaponTypeFilter || "all";
-  const ownedIds = new Set((p.inventory||[]).map(it=>it.baseId)); const craftableEquips = data.equipments.filter((eq) => eq.craftable !== false && eq.recipe && !ownedIds.has(eq.id));
+  const kind = forgeKindOf(app);
+  const armorSlot = forgeArmorSlotOf(app);
+  const ownedIds = new Set((p.inventory || []).map((it) => it.baseId));
+  const craftableEquips = data.equipments.filter((eq) => eq.craftable !== false && eq.recipe && !ownedIds.has(eq.id));
 
-  // 武器種タブの件数は「表示対象レシピ」（作成可能のみトグル適用後）で数え、
-  // 1件以上ある武器種だけを動的に出す（0件カテゴリは隠す。武器を足せば自動出現）。
-  const weaponPool = craftableEquips.filter(
-    (eq) => eq.slot === "weapon" && (!app.forgeOnlyCraftable || canCraftEquip(eq, p))
-  );
-  const weaponTypeCounts = {};
-  for (const eq of weaponPool) {
-    const t = weaponTypeOf(eq);
-    weaponTypeCounts[t] = (weaponTypeCounts[t] || 0) + 1;
+  // タブ件数は「表示対象レシピ」（作成可能のみトグル適用後）で数える。
+  // 武器種は1件以上あるものだけを動的に出す（0件カテゴリは隠す）。
+  const countPool = craftableEquips.filter((eq) => !app.forgeOnlyCraftable || canCraftEquip(eq, p));
+  const weaponCounts = {};
+  const armorCounts = {};
+  for (const eq of countPool) {
+    if (eq.slot === "weapon") {
+      const t = weaponTypeOf(eq);
+      weaponCounts[t] = (weaponCounts[t] || 0) + 1;
+    } else if (ARMOR_SLOTS.includes(eq.slot)) {
+      armorCounts[eq.slot] = (armorCounts[eq.slot] || 0) + 1;
+    }
   }
-  const visibleWeaponTypes = WEAPON_TYPES.filter((t) => (weaponTypeCounts[t.id] || 0) > 0);
+  const weaponType = resolveWeaponType(app, weaponCounts);
+  const slotFilter = kind === "weapon" ? "weapon" : armorSlot;
 
   const filtered = craftableEquips.filter((eq) => {
     if (eq.slot !== slotFilter) return false;
-    if (slotFilter === "weapon" && weaponTypeFilter !== "all" && weaponTypeOf(eq) !== weaponTypeFilter) return false;
+    if (kind === "weapon" && weaponTypeOf(eq) !== weaponType) return false;
     if (app.forgeOnlyCraftable && !canCraftEquip(eq, p)) return false;
     return true;
   });
 
   // 選択中レシピが現在の絞り込みに含まれない場合は先頭レシピを自動選択する
-  // （詳細ペインが空・対象外にならない）。0件なら選択なし。
+  // （展開詳細が空・対象外にならない）。0件なら選択なし。
   const selectedEq = filtered.find((eq) => eq.id === app.forgeSelectedId) || filtered[0] || null;
 
   const invByUid = Object.fromEntries(p.inventory.map((it) => [it.uid, it]));
@@ -52,72 +121,22 @@ export function renderForgeView(app, townSegHtml) {
     : curBuild;
 
   const baldoQuote = app.baldoQuote || "「魔獣の甲殻を持ってこい。既製品じゃハルファスの砲撃は防げねえぞ」";
-
-  const filterBar = `
-    <div class="forge-filter-bar">
-      <div class="btn-row forge-slot-tabs">
-        ${EQUIP_SLOTS.map(
-          (sl) =>
-            `<button class="btn is-sm ${slotFilter === sl ? "is-primary" : ""}" data-action="set-forge-slot" data-slot="${sl}">${SLOT_LABELS[sl]}</button>`
-        ).join("")}
-        <button class="btn is-sm forge-craftable-toggle ${app.forgeOnlyCraftable ? "is-primary" : ""}" data-action="toggle-forge-filter" aria-pressed="${app.forgeOnlyCraftable ? "true" : "false"}">
-          作成可能のみ:${app.forgeOnlyCraftable ? "ON" : "OFF"}
-        </button>
-      </div>
-      ${slotFilter === "weapon" ? `
-      <div class="forge-weapon-type-tabs" role="tablist" aria-label="武器種">
-        <button class="forge-type-chip ${weaponTypeFilter === "all" ? "is-active" : ""}" data-action="set-forge-weapon-type" data-weapon-type="all">すべて(${weaponPool.length})</button>
-        ${visibleWeaponTypes
-          .map(
-            (t) =>
-              `<button class="forge-type-chip ${weaponTypeFilter === t.id ? "is-active" : ""}" data-action="set-forge-weapon-type" data-weapon-type="${t.id}">${t.label}(${weaponTypeCounts[t.id]})</button>`
-          )
-          .join("")}
-      </div>` : ""}
-    </div>
-  `;
-
   const blueprintUnlocked = isBlueprintUnlocked(p);
-  const recipeCards = filtered
-    .map((eq) => {
-      const locked = (eq.tier || 0) >= 2 && !blueprintUnlocked;
-      const ok = canCraftEquip(eq, p);
-      const ownedCount = p.inventory.filter((it) => it.baseId === eq.id).length;
-      const isSel = selectedEq && selectedEq.id === eq.id;
-      const rCls = getEquipRarityClasses(eq);
-      const matsBrief = eq.recipe.materials
-        .map((m) => {
-          const have = p.materials[m.itemId] || 0;
-          const name = data.byId.materials[m.itemId]?.name || m.itemId;
-          return `<span class="${have >= m.qty ? "c-hp" : "c-danger"} num">${esc(name)} ${have}/${m.qty}</span>`;
-        })
-        .join("・");
-      return `
-      <div class="card forge-recipe-card ${rCls} ${isSel ? "is-selected" : ""} ${ok ? "is-ready" : ""}"
-           data-action="select-forge-recipe" data-id="${eq.id}">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-          <div style="display:flex; align-items:center; gap:6px; min-width:0;">
-            ${renderItemSprite(eq.icon, `slot_${eq.slot}`, "vs-icon", eq.name)}
-            <div>
-              <span class="tag">階位${eq.tier}</span>
-              ${eq.slot === "weapon" ? `<span class="tag weapon-type-tag">[${weaponTypeLabel(eq)}]</span>` : ""}
-              <strong class="equip-title rarity-text-${getEquipRarity(eq)}">${esc(eq.name)}</strong>
-            </div>
-          </div>
-          <span class="num ${p.gold >= eq.recipe.gold ? "c-warn" : "c-danger"}" style="font-weight:700;">${eq.recipe.gold}G</span>
-        </div>
-        <div style="margin-top:5px;">
-          ${ownedCount > 0 ? `<span class="tag is-strong num">所持${ownedCount}</span>` : ""}
-          ${ok ? `<span class="tag is-hp">作成可</span>` : ""}
-          ${locked ? `<span class="tag is-danger">設計図未解禁</span>` : ""}
-          ${(eq.traits || []).map((t) => `<span class="tag is-mp">${esc(cleanTraitText(t.short || t.label))}</span>`).join("")}
-        </div>
-        <div style="font-size:11px; margin-top:4px;">${locked ? `<span class="c-danger">バルドの設計図（${BLUEPRINT_PRICE}G購入 or ギルド依頼報酬）で解禁</span>` : matsBrief}</div>
-      </div>`;
-    })
-    .join("");
 
-  let previewHtml = `<p class="muted">${filtered.length ? "左の一覧から鍛造レシピを選択してください。" : "条件に合うレシピがありません。"}</p>`;
+  const filterBar = renderForgeFilterBar({
+    kind,
+    weaponType,
+    armorSlot,
+    weaponCounts,
+    armorCounts,
+    extraHtml: `<button class="btn is-sm forge-craftable-toggle ${app.forgeOnlyCraftable ? "is-primary" : ""}" data-action="toggle-forge-filter" aria-pressed="${app.forgeOnlyCraftable ? "true" : "false"}">
+          作成可能のみ:${app.forgeOnlyCraftable ? "ON" : "OFF"}
+        </button>`,
+  });
+
+  // 選択行の展開詳細（旧・右詳細ベンチの内容を選択カード内へ移した）。
+  // 性能比較は現在装備との差分を絶対値＋%で出す（ビルド合計値ベース）。
+  let previewHtml = "";
   if (selectedEq) {
     const ok = canCraftEquip(selectedEq, p);
     const rarity = getEquipRarity(selectedEq);
@@ -131,7 +150,7 @@ export function renderForgeView(app, townSegHtml) {
           <td>${STAT_LABELS[k]}</td>
           <td class="num">${curV}</td>
           <td class="num">${nxtV}</td>
-          <td class="num ${diff > 0 ? "c-hp" : diff < 0 ? "c-danger" : "muted"}">${diff > 0 ? `+${diff}` : diff}</td>
+          ${diffCellHtml(diff, curV)}
         </tr>`;
     })
       .filter(Boolean)
@@ -169,7 +188,7 @@ export function renderForgeView(app, townSegHtml) {
       </div>
 
       <table class="data-table" style="margin-bottom:10px;">
-        <thead><tr><th>ステータス比較</th><th>現在</th><th>装備時</th><th>増減</th></tr></thead>
+        <thead><tr><th>ステータス比較（現装備比）</th><th>現在</th><th>装備時</th><th>増減</th></tr></thead>
         <tbody>${statDiffRows || `<tr><td colspan="4" class="muted">ステータス変化なし</td></tr>`}</tbody>
       </table>
 
@@ -186,11 +205,54 @@ export function renderForgeView(app, townSegHtml) {
     `;
   }
 
+  const recipeCards = filtered
+    .map((eq) => {
+      const locked = (eq.tier || 0) >= 2 && !blueprintUnlocked;
+      const ok = canCraftEquip(eq, p);
+      const ownedCount = p.inventory.filter((it) => it.baseId === eq.id).length;
+      const isSel = selectedEq && selectedEq.id === eq.id;
+      const rCls = getEquipRarityClasses(eq);
+      const matsBrief = eq.recipe.materials
+        .map((m) => {
+          const have = p.materials[m.itemId] || 0;
+          const name = data.byId.materials[m.itemId]?.name || m.itemId;
+          return `<span class="${have >= m.qty ? "c-hp" : "c-danger"} num">${esc(name)} ${have}/${m.qty}</span>`;
+        })
+        .join("・");
+      return `
+      <div class="card forge-recipe-card ${rCls} ${isSel ? "is-selected v24-forge-card-expanded" : ""} ${ok ? "is-ready" : ""}"
+           data-action="select-forge-recipe" data-id="${eq.id}">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div style="display:flex; align-items:center; gap:6px; min-width:0;">
+            ${renderItemSprite(eq.icon, `slot_${eq.slot}`, "vs-icon", eq.name)}
+            <div>
+              <span class="tag">階位${eq.tier}</span>
+              ${eq.slot === "weapon" ? `<span class="tag weapon-type-tag">[${weaponTypeLabel(eq)}]</span>` : ""}
+              <strong class="equip-title rarity-text-${getEquipRarity(eq)}">${esc(eq.name)}</strong>
+            </div>
+          </div>
+          <span class="num ${p.gold >= eq.recipe.gold ? "c-warn" : "c-danger"}" style="font-weight:700;">${eq.recipe.gold}G</span>
+        </div>
+        <div style="margin-top:5px;">
+          ${ownedCount > 0 ? `<span class="tag is-strong num">所持${ownedCount}</span>` : ""}
+          ${ok ? `<span class="tag is-hp">作成可</span>` : ""}
+          ${locked ? `<span class="tag is-danger">設計図未解禁</span>` : ""}
+          ${(eq.traits || []).map((t) => `<span class="tag is-mp">${esc(cleanTraitText(t.short || t.label))}</span>`).join("")}
+        </div>
+        <div style="font-size:11px; margin-top:4px;">${locked ? `<span class="c-danger">バルドの設計図（${BLUEPRINT_PRICE}G購入 or ギルド依頼報酬）で解禁</span>` : matsBrief}</div>
+        ${isSel ? `<div class="v24-forge-expand" id="forge-preview-bench">${previewHtml}</div>` : ""}
+      </div>`;
+    })
+    .join("");
+
   return `
     <div style="grid-column: 1 / -1;">
       ${townSegHtml}
-      <div class="panel forge-banner">
-        ${renderVisualSlot("forge_anvil", "vs-forge")}
+      <div class="panel forge-banner v24-forge-banner">
+        <div class="v24-forge-banner-imgs">
+          <img class="v24-facility-img v24-forge-bald" src="assets/facilities/blacksmith_bald.webp" alt="老鍛冶師バルド" loading="lazy" onerror="this.remove()">
+          <img class="v24-facility-img v24-forge-workbench" src="assets/facilities/forge_workbench.webp" alt="鍛冶台" loading="lazy" onerror="this.remove()">
+        </div>
         <div style="flex:1; min-width:200px;">
           <div class="tag is-forge">老鍛冶師バルドの工房</div>
           <div class="forge-quote">${esc(formatDialogText(baldoQuote, p))}</div>
@@ -213,17 +275,11 @@ export function renderForgeView(app, townSegHtml) {
     </div>
 
     ${app.forgeMode === "enhance" ? renderEnhanceView(app) : `
-    <div class="panel">
+    <div class="panel v24-forge-panel" style="grid-column: 1 / -1;">
       <div class="panel-head"><span>鍛造レシピ一覧</span><span class="num muted">${filtered.length}件</span></div>
       ${filterBar}
-      <div class="forge-recipe-list" data-scroll-key="forge-recipe-list">
-        ${recipeCards || `<p class="muted">条件に合うレシピがありません。</p>`}
-      </div>
-    </div>
-
-    <div>
-      <div class="panel ${selectedEq ? getEquipRarityClasses(selectedEq) : ""}" id="forge-preview-bench">
-        ${previewHtml}
+      <div class="forge-recipe-list v24-forge-list" data-scroll-key="forge-recipe-list">
+        ${recipeCards || `<p class="muted v24-empty-note">条件に合うレシピがありません。</p>`}
       </div>
     </div>
     `}
@@ -233,37 +289,47 @@ export function renderForgeView(app, townSegHtml) {
 function renderEnhanceView(app) {
   const p = app.player;
   const data = app.data;
-  const cat = app.forgeEnhanceCat || "all";
-  let items = p.inventory
+  const kind = forgeKindOf(app);
+  const armorSlot = forgeArmorSlotOf(app);
+  const equippedUids = new Set(Object.values(p.equips || {}).filter(Boolean));
+
+  const allItems = p.inventory
     .map((inst) => ({ inst, res: resolveEquipmentInstance(inst, data) }))
-    .filter(({ res }) => res)
-    .filter(({ res }) => cat==="all" || res.slot===cat || res.weaponType===cat);
+    .filter(({ res }) => res);
+
+  // タブ件数は所持装備で数える（鍛造側と同じ2段構成）。
+  const weaponCounts = {};
+  const armorCounts = {};
+  for (const { res } of allItems) {
+    if (res.slot === "weapon") {
+      const t = weaponTypeOf(res);
+      weaponCounts[t] = (weaponCounts[t] || 0) + 1;
+    } else if (ARMOR_SLOTS.includes(res.slot)) {
+      armorCounts[res.slot] = (armorCounts[res.slot] || 0) + 1;
+    }
+  }
+  const weaponType = resolveWeaponType(app, weaponCounts);
+
+  let items = allItems.filter(({ res }) =>
+    kind === "weapon"
+      ? res.slot === "weapon" && weaponTypeOf(res) === weaponType
+      : res.slot === armorSlot);
   const sort = app.forgeSort || "tier";
-  items.sort((a,b)=> sort==="name" ? a.res.name.localeCompare(b.res.name,"ja") : sort==="enhance" ? b.res.enhanceLv-a.res.enhanceLv : (b.res.tier||0)-(a.res.tier||0));
+  // 装備中を絞り込み内の最上位に固定し、その中で既存ソートを適用する。
+  items.sort((a, b) => {
+    const byEquipped = Number(equippedUids.has(b.inst.uid)) - Number(equippedUids.has(a.inst.uid));
+    if (byEquipped) return byEquipped;
+    return sort === "name" ? a.res.name.localeCompare(b.res.name, "ja")
+      : sort === "enhance" ? b.res.enhanceLv - a.res.enhanceLv
+      : (b.res.tier || 0) - (a.res.tier || 0);
+  });
   const selectedUid = app.forgeEnhanceUid && items.some(({ inst }) => inst.uid === app.forgeEnhanceUid)
     ? app.forgeEnhanceUid
     : items[0]?.inst.uid;
   const selected = items.find(({ inst }) => inst.uid === selectedUid) || null;
 
-  const listHtml = items
-    .map(({ inst, res }) => {
-      const equipped = Object.values(p.equips).includes(inst.uid);
-      return `
-      <div class="card forge-recipe-card ${getEquipRarityClasses(res)} ${inst.uid === selectedUid ? "is-selected" : ""}"
-           data-action="select-enhance-item" data-uid="${inst.uid}">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-          <span style="display:flex; align-items:center; gap:6px; min-width:0;">
-            ${renderItemSprite(res.icon, `slot_${res.slot}`, "vs-icon", res.name)}
-            <strong class="equip-title">${esc(res.name)}</strong>
-          </span>
-          <span class="num muted">${SLOT_LABELS[res.slot]}${equipped ? "・装備中" : ""}</span>
-        </div>
-        <div class="num" style="font-size:11px; margin-top:4px;">強化 +${res.enhanceLv}/5</div>
-      </div>`;
-    })
-    .join("");
-
-  let detailHtml = `<p class="muted">強化する装備を選択してください。</p>`;
+  // 選択行の展開詳細（旧・右詳細ベンチの内容を選択カード内へ移した）。
+  let detailHtml = "";
   if (selected) {
     const { inst, res } = selected;
     const cost = getEnhanceCost(inst, data);
@@ -275,10 +341,10 @@ function renderEnhanceView(app) {
       const cur = res.stats[k] || 0;
       const nxt = nextRes ? nextRes.stats[k] || 0 : cur;
       if (cur === 0 && nxt === 0) return "";
-      return `<tr><td>${STAT_LABELS[k]}</td><td class="num">${cur}</td><td class="num">${nxt}</td><td class="num ${nxt > cur ? "c-hp" : "muted"}">${nxt > cur ? `+${nxt - cur}` : "—"}</td></tr>`;
+      return `<tr><td>${STAT_LABELS[k]}</td><td class="num">${cur}</td><td class="num">${nxt}</td>${diffCellHtml(nxt - cur, cur)}</tr>`;
     }).filter(Boolean).join("");
     detailHtml = `
-      <div class="panel-head"><span>強化台 — ${SLOT_LABELS[res.slot]}</span><span class="tag is-strong num">+${res.enhanceLv} / +5</span></div>
+      <div class="panel-head"><span>強化台 — ${SLOT_LABELS[res.slot]}${equippedUids.has(inst.uid) ? ` <span class="tag is-hp">装備中</span>` : ""}</span><span class="tag is-strong num">+${res.enhanceLv} / +5</span></div>
       <div style="font-size:17px; font-weight:800; margin-bottom:4px;">${esc(res.name)}</div>
       <p class="muted" style="font-size:12px;">強化ごとに基礎ステータスが+12%伸びる（最大+5）。</p>
       <table class="data-table" style="margin-bottom:10px;">
@@ -295,14 +361,36 @@ function renderEnhanceView(app) {
     `;
   }
 
+  const listHtml = items
+    .map(({ inst, res }) => {
+      const equipped = equippedUids.has(inst.uid);
+      const isSel = inst.uid === selectedUid;
+      return `
+      <div class="card forge-recipe-card ${getEquipRarityClasses(res)} ${isSel ? "is-selected v24-forge-card-expanded" : ""}"
+           data-action="select-enhance-item" data-uid="${inst.uid}">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <span style="display:flex; align-items:center; gap:6px; min-width:0;">
+            ${renderItemSprite(res.icon, `slot_${res.slot}`, "vs-icon", res.name)}
+            <strong class="equip-title">${esc(res.name)}</strong>
+            ${equipped ? `<span class="tag is-hp">装備中</span>` : ""}
+          </span>
+          <span class="num muted">${SLOT_LABELS[res.slot]}</span>
+        </div>
+        <div class="num" style="font-size:11px; margin-top:4px;">強化 +${res.enhanceLv}/5</div>
+        ${isSel ? `<div class="v24-forge-expand" id="forge-enhance-bench">${detailHtml}</div>` : ""}
+      </div>`;
+    })
+    .join("");
+
+  const filterBar = renderForgeFilterBar({ kind, weaponType, armorSlot, weaponCounts, armorCounts });
+
   return `
-    <div class="panel">
+    <div class="panel v24-forge-panel" style="grid-column: 1 / -1;">
       <div class="panel-head"><span>所持装備一覧</span><span class="num muted">${items.length}点</span></div>
-      <div style="display:flex;flex-wrap:wrap;gap:4px;margin:6px 0">${[["all","すべて"],["weapon","武器"],["sword","剣"],["greatsword","大剣"],["dagger","短剣"],["staff","杖"],["crossbow","重弩"],["fist","拳具"],["head","頭"],["body","胴"],["legs","脚"],["accessory","装飾"]].map(([v,l])=>`<button class="btn is-sm ${cat===v?"is-primary":""}" data-action="set-forge-enhance-cat" data-cat="${v}">${l}</button>`).join("")}
-      ${[["tier","Tier順"],["name","名前順"],["enhance","強化値順"]].map(([v,l])=>`<button class="btn is-sm ${sort===v?"is-primary":""}" data-action="set-forge-sort" data-sort="${v}">${l}</button>`).join("")}</div>
-      <div class="forge-recipe-list" data-scroll-key="forge-recipe-list">${listHtml || `<p class="muted">所持装備がありません。</p>`}</div>
-    </div>
-    <div>
-      <div class="panel" id="forge-enhance-bench">${detailHtml}</div>
+      ${filterBar}
+      <div class="btn-row v24-forge-sort-row">
+        ${[["tier", "Tier順"], ["name", "名前順"], ["enhance", "強化値順"]].map(([v, l]) => `<button class="btn is-sm ${sort === v ? "is-primary" : ""}" data-action="set-forge-sort" data-sort="${v}">${l}</button>`).join("")}
+      </div>
+      <div class="forge-recipe-list v24-forge-list" data-scroll-key="forge-recipe-list">${listHtml || `<p class="muted v24-empty-note">この分類の所持装備がありません。</p>`}</div>
     </div>`;
 }

@@ -130,6 +130,34 @@ export function createRandomDropEquipment(baseEq, tierBoost = 0, rng = Math.rand
   });
 }
 
+// v1.0.24 図鑑収集記録（敵=撃破、アイテム/装備/素材=取得）。
+// 取得箇所が多いため、現在所持・撃破済みからの自動同期で漏れを防ぐ。
+export function normalizeCodexSeen(raw) {
+  const out = { enemies: [], consumables: [], equipments: [], materials: [] };
+  if (raw && typeof raw === "object") {
+    for (const k of Object.keys(out)) {
+      if (Array.isArray(raw[k])) out[k] = [...new Set(raw[k].filter((id) => typeof id === "string" && id))];
+    }
+  }
+  return out;
+}
+
+export function syncCodexSeen(p) {
+  if (!p || typeof p !== "object") return p;
+  p.codexSeen = normalizeCodexSeen(p.codexSeen);
+  const add = (key, ids) => {
+    const set = new Set(p.codexSeen[key]);
+    for (const id of ids) if (id) set.add(id);
+    p.codexSeen[key] = [...set];
+  };
+  add("enemies", Object.entries(p.defeatedEnemies || {}).filter(([, n]) => n > 0).map(([id]) => id));
+  add("consumables", Object.entries(p.consumables || {}).filter(([, n]) => n > 0).map(([id]) => id));
+  add("consumables", p.pouch || []);
+  add("materials", Object.entries(p.materials || {}).filter(([, n]) => n > 0).map(([id]) => id));
+  add("equipments", (p.inventory || []).map((it) => it?.baseId));
+  return p;
+}
+
 // Save migration: ensures old saves (3-slot equips.armor) migrate cleanly to 5-slot equips.body & pouch
 export function migratePlayerSave(raw) {
   if (!raw || typeof raw !== "object") return raw;
@@ -196,6 +224,9 @@ export function migratePlayerSave(raw) {
   if (!Array.isArray(p.readScenarios)) p.readScenarios = [];
   if (!Array.isArray(p.visitedMaps)) p.visitedMaps = [];
   if (!p.defeatedEnemies) p.defeatedEnemies = {};
+  // v1.0.24 図鑑の収集記録。旧セーブは撃破済み・現在所持から初期化する。
+  p.codexSeen = normalizeCodexSeen(p.codexSeen);
+  syncCodexSeen(p);
   // ストーリーB'案で追加した新規シーン3本の遅延発火防止：
   // すでに通過済みの章に属する新規シーンは、ロード時に既読化して
   // 再進入で突然流れないようにする（回想／シナリオ履歴からは閲覧可能）。
@@ -341,6 +372,7 @@ function persistSlots(slots) {
 }
 
 export function saveSlot(slotIdx, player) {
+  syncCodexSeen(player); // v1.0.24 図鑑収集記録を保存時に同期
   const slots = loadAllSlots();
   player.updatedAt = Date.now();
   slots[slotIdx] = player;

@@ -3,7 +3,7 @@
     "id": "con_potion",
     "name": "野戦回復薬",
     "shortName": "回復薬",
-    "price": 80,
+    "price": 250,
     "avWeight": 0.65,
     "effect": {
       "type": "healHpRate",
@@ -11,13 +11,14 @@
     },
     "description": "最大HPの45%を回復する。連戦の生命線。",
     "icon": "assets/items/consumable_01_healing_potion.webp",
-    "unlockChapter": 1
+    "unlockChapter": 1,
+    "category": "heal"
   },
   {
     "id": "con_mana_potion",
     "name": "凝縮マナ液",
     "shortName": "マナ液",
-    "price": 100,
+    "price": 300,
     "avWeight": 0.65,
     "effect": {
       "type": "healMpRate",
@@ -25,7 +26,8 @@
     },
     "description": "最大MPの40%を回復する。",
     "icon": "assets/items/consumable_02_mana_potion.webp",
-    "unlockChapter": 1
+    "unlockChapter": 1,
+    "category": "heal"
   },
   {
     "id": "con_antidote",
@@ -39,7 +41,8 @@
     },
     "description": "状態異常を全解除し、HPを15%回復する。",
     "icon": "assets/items/consumable_03_antidote_vial.webp",
-    "unlockChapter": 1
+    "unlockChapter": 1,
+    "category": "heal"
   },
   {
     "id": "con_flash_bomb",
@@ -53,8 +56,9 @@
       "armorBreak": 2
     },
     "description": "敵のタメ・強撃の予兆を崩し、装甲を-2削って次の行動を遅らせる。",
-    "icon": "assets/items/consumable_05_smoke_bomb.webp",
-    "unlockChapter": 1
+    "icon": "assets/items/consumable_18_flash_orb.webp",
+    "unlockChapter": 1,
+    "category": "hinder"
   },
   {
     "id": "con_armor_acid",
@@ -69,7 +73,8 @@
     },
     "description": "敵の鉄鋼装甲を-2削り、3手番の間、防御と魔力を20%低下させる。",
     "unlockChapter": 1,
-    "icon": "assets/items/consumable_08_acid_flask.webp"
+    "icon": "assets/items/consumable_08_acid_flask.webp",
+    "category": "hinder"
   },
   {
     "id": "con_power_dust",
@@ -84,7 +89,8 @@
     },
     "description": "3手番の間、自身の与ダメージを+25%強化する。",
     "icon": "assets/items/consumable_07_bandage_herb_pouch.webp",
-    "unlockChapter": 1
+    "unlockChapter": 1,
+    "category": "support"
   },
   {
     "id": "con_mega_potion",
@@ -99,7 +105,8 @@
     },
     "description": "最大HPの80%を回復し、状態異常を全解除する。ボス戦の切り札。",
     "icon": "assets/items/consumable_04_golden_elixir.webp",
-    "unlockChapter": 1
+    "unlockChapter": 1,
+    "category": "heal"
   },
   {
     "id": "con_heavy_breaker",
@@ -114,7 +121,8 @@
     },
     "description": "敵の鉄鋼装甲を-3削り、次の行動を大きく遅らせる。",
     "icon": "assets/items/consumable_06_throwing_knives.webp",
-    "unlockChapter": 1
+    "unlockChapter": 1,
+    "category": "hinder"
   },
   {
     "id": "con_regen_salve",
@@ -130,7 +138,8 @@
       "durationTurns": 4
     },
     "description": "4手番の間、自分の手番ごとに最大HPの10%を回復する（合計40%）。",
-    "icon": "assets/items/consumable_10_regen_salve.webp"
+    "icon": "assets/items/consumable_10_regen_salve.webp",
+    "category": "heal"
   },
   {
     "id": "con_ward_amulet",
@@ -146,7 +155,8 @@
       "durationTurns": 4
     },
     "description": "4手番の間、状態異常への耐性が+50%上がる（完全には防げない）。",
-    "icon": "assets/items/consumable_11_ward_amulet.webp"
+    "icon": "assets/items/consumable_11_ward_amulet.webp",
+    "category": "support"
   },
   {
     "id": "con_haste_oil",
@@ -160,7 +170,8 @@
       "type": "haste"
     },
     "description": "塗ると次の行動までの重さがとても軽くなり、すぐ動ける（小さいほど次に早く動ける）。",
-    "icon": "assets/items/consumable_13_haste_oil.webp"
+    "icon": "assets/items/consumable_13_haste_oil.webp",
+    "category": "support"
   },
   {
     "id": "con_dual_elixir",
@@ -176,7 +187,8 @@
       "mpRate": 0.35
     },
     "description": "最大HPの35%と最大MPの35%を同時に回復する。連戦・ボス戦用。",
-    "icon": "assets/items/consumable_09_dual_elixir.webp"
+    "icon": "assets/items/consumable_09_dual_elixir.webp",
+    "category": "heal"
   },
   {
     "id": "con_scavenge_oil",
@@ -192,7 +204,8 @@
       "battles": 3
     },
     "description": "この戦闘を含む3戦の間、素材ドロップ率が+18%上がる（他の上昇と合わせた上限あり）。",
-    "icon": "assets/items/consumable_15_scavenge_oil.webp"
+    "icon": "assets/items/consumable_15_scavenge_oil.webp",
+    "category": "support"
   },
   {
     "id": "con_blind_smoke",
@@ -208,7 +221,8 @@
       "durationTurns": 3
     },
     "description": "3手番の間、敵の命中率を20%低下させる（ダメージは与えない）。",
-    "icon": "assets/items/consumable_12_blind_smoke.webp"
+    "icon": "assets/items/consumable_12_blind_smoke.webp",
+    "category": "hinder"
   },
   {
     "id": "con_guard_powder",
@@ -224,6 +238,39 @@
       "durationTurns": 2
     },
     "description": "2手番の間、受けるダメージを30%軽減する（完全には防げない）。",
-    "icon": "assets/items/consumable_14_guard_powder.webp"
+    "icon": "assets/items/consumable_14_guard_powder.webp",
+    "category": "support"
+  },
+  {
+    "id": "con_emergency_potion",
+    "name": "緊急回復薬",
+    "shortName": "緊急薬",
+    "price": 160,
+    "avWeight": 0.65,
+    "category": "heal",
+    "effect": {
+      "type": "healHpRate",
+      "value": 0.15
+    },
+    "description": "最大HPの15%を回復する。安くて軽い、序盤の命綱。",
+    "icon": "assets/items/consumable_16_emergency_potion.webp",
+    "unlockChapter": 1
+  },
+  {
+    "id": "con_dual_trial_elixir",
+    "name": "双命の試験薬",
+    "shortName": "試験薬",
+    "price": 500,
+    "avWeight": 0.65,
+    "category": "heal",
+    "effect": {
+      "type": "healHpMpRate",
+      "hpRate": 0.2,
+      "mpRate": 0.2
+    },
+    "description": "最大HPの20%と最大MPの20%を同時に回復する。試作品ゆえ安い。",
+    "icon": "assets/items/consumable_17_dual_trial_potion.webp",
+    "unlockChapter": 3,
+    "unlockLabel": "2章クリアで解禁"
   }
 ]

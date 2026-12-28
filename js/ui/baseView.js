@@ -1,12 +1,21 @@
-import { esc } from "./common.js";
+import { cleanTraitText, esc, fmtStatsInline, rarityLabel, weaponTypeLabel } from "./common.js";
 import { isMapCleared, isMapUnlocked } from "../expedition.js";
-import { renderVisualSlot } from "./svgAssets.js";
+import { SLOT_LABELS } from "../growth.js";
+import { renderItemSprite } from "./svgAssets.js";
 import { renderEnemyVisual } from "./enemySvg.js";
+
+const CHAPTER_NAMES = { 1: "鉄と砲火の要塞", 2: "霧雨の古戦場", 3: "腐食の廃都", 4: "紅蓮の狂宴場", 5: "白銀の刻印炉", 6: "凍てつく記録廊", 7: "黒鉄の英霊墓", 8: "黄金の秤宮", 9: "幾何学の門", 10: "白紙の玉座" };
+
+const CODEX_CATEGORIES = [
+  { id: "enemies", label: "敵" },
+  { id: "consumables", label: "アイテム" },
+  { id: "equipments", label: "装備" },
+  { id: "materials", label: "素材" },
+];
 
 export function renderBaseView(app) {
   const p = app.player;
   const data = app.data;
-  const readSet = new Set(p.readScenarios || []);
   const CHAPTER_OBJECTIVES = [
     { bossId: "mob_boss_halphas", asset: "boss_halphas", chapter: 1, chapterName: "鉄と砲火の要塞", bossName: "工兵長・魔将『ハルファス』", desc: "ストーリーダンジョンを順に踏破し、素材でバルドの工房の耐爆・破甲装備を鍛造・強化して最深部へ挑め。" },
     { bossId: "mob_boss_forneus", asset: "boss_forneus", chapter: 2, chapterName: "霧雨の古戦場", bossName: "予見の軍師・魔将『エリゴス』", desc: "定石で戦う者は刃を合わせる前に詰まされる。サブスキル構成で軍師の予見を狂わせ、観戦台へ挑め。" },
@@ -42,59 +51,6 @@ export function renderBaseView(app) {
     })
     .join("");
 
-  const CHAPTER_NAMES = { 1: "鉄と砲火の要塞", 2: "霧雨の古戦場", 3: "腐食の廃都", 4: "紅蓮の狂宴場", 5: "白銀の刻印炉", 6: "凍てつく記録廊", 7: "黒鉄の英霊墓", 8: "黄金の秤宮", 9: "幾何学の門", 10: "白紙の玉座" };
-  const scRows = [...new Set(data.scenarios.map((sc) => sc.chapter || 1))]
-    .sort((a, b) => a - b)
-    .map((chapter) => {
-      const rows = data.scenarios
-        .filter((sc) => (sc.chapter || 1) === chapter)
-        .map((sc) => {
-          const isRead = readSet.has(sc.id);
-          return `
-      <div class="card">
-        <div class="panel-head">
-          <span>${esc(sc.title)}</span>
-          <span class="tag ${isRead ? "is-hp" : ""}">${isRead ? "既読" : "未解放"}</span>
-        </div>
-        <div class="btn-row">
-          <button class="btn is-sm" data-action="replay-scenario" data-id="${sc.id}" ${isRead ? "" : "disabled"}>読み返す</button>
-        </div>
-      </div>`;
-        })
-        .join("");
-      const readCount = data.scenarios.filter((sc) => (sc.chapter || 1) === chapter && readSet.has(sc.id)).length;
-      const total = data.scenarios.filter((sc) => (sc.chapter || 1) === chapter).length;
-      return `<details ${readCount > 0 ? "open" : ""}><summary style="font-weight:700; cursor:pointer; padding:6px 2px;">第${chapter}章：${esc(CHAPTER_NAMES[chapter] || "")}（${readCount}/${total}）</summary>${rows}</details>`;
-    })
-    .join("");
-
-
-  // モンスター図鑑：章ごとに折りたたみ、ドロップアイテムと基礎率を表示
-  const chapterOf = {};
-  for (const m of data.maps) {
-    const ch = Number(String(m.storyNo || "1-1").split("-")[0]) || 1;
-    for (const st of m.steps || []) for (const enc of st.encounters || []) chapterOf[enc.enemyId] ??= ch;
-  }
-  const codexRows = Array.from({ length: 10 }, (_, i) => i + 1).map((chapter) => {
-    const rows = data.enemies.filter((e) => chapterOf[e.id] === chapter).map((e) => {
-      const drops = (e.drops || []).map((d) => {
-        const mat = data.byId.materials[d.itemId];
-        return `${esc(mat?.name || d.itemId)} ${Math.round(d.baseRate * 100)}%`;
-      }).join(" / ") || "なし";
-      const kind = e.asset?.startsWith("boss_") || e.id === "mob_leon" ? "章ボス" : e.isBoss ? "中ボス" : "通常";
-      return `<div class="card" style="display:flex; gap:8px; align-items:center;">
-        ${renderEnemyVisual(e, "vs-sm")}
-        <div style="min-width:0;">
-          <div style="font-weight:700;">${esc(e.name)} <span class="tag">${kind}</span> <span class="num muted">Lv.${e.lv}</span></div>
-          <div class="muted" style="font-size:11px;">${esc(e.tag)}</div>
-          <div style="font-size:11px;">ドロップ: ${drops}</div>
-        </div>
-      </div>`;
-    }).join("");
-    const count = data.enemies.filter((e) => chapterOf[e.id] === chapter).length;
-    return `<details><summary style="font-weight:700; cursor:pointer; padding:6px 2px;">第${chapter}章：${esc(CHAPTER_NAMES[chapter] || "")}（${count}体）</summary>${rows}</details>`;
-  }).join("");
-
   return `
     <div class="grid-2">
       <div class="panel">
@@ -115,11 +71,160 @@ export function renderBaseView(app) {
       </div>
 
       <div class="panel">
-        <div class="panel-head"><span>モンスター図鑑（ドロップ表）</span></div>
-        ${codexRows}
-        <div class="panel-head" style="margin-top:12px;"><span>シナリオ記録アーカイブ</span></div>
-        ${scRows}
+        ${renderCodex(app)}
       </div>
     </div>
   `;
+}
+
+// 図鑑（v1.0.24）：敵／アイテム／装備／素材。収集済み判定は player.codexSeen が正で、
+// 描画時点の所持・撃破済みも合流させる（同期タイミングに依存しない表示にするため）。
+// 未収集は名前・絵・詳細を伏せ、検索にも一致させない。
+function renderCodex(app) {
+  const p = app.player;
+  const data = app.data;
+  const seen = {
+    enemies: new Set(p.codexSeen?.enemies || []),
+    consumables: new Set(p.codexSeen?.consumables || []),
+    equipments: new Set(p.codexSeen?.equipments || []),
+    materials: new Set(p.codexSeen?.materials || []),
+  };
+  for (const [id, n] of Object.entries(p.defeatedEnemies || {})) if (n > 0) seen.enemies.add(id);
+  for (const [id, qty] of Object.entries(p.consumables || {})) if (qty > 0) seen.consumables.add(id);
+  for (const id of p.pouch || []) seen.consumables.add(id);
+  for (const inst of p.inventory || []) if (inst?.baseId) seen.equipments.add(inst.baseId);
+  for (const [id, qty] of Object.entries(p.materials || {})) if (qty > 0) seen.materials.add(id);
+
+  const masters = {
+    enemies: data.enemies || [],
+    consumables: data.consumables || [],
+    equipments: data.equipments || [],
+    materials: data.materials || [],
+  };
+  const collectedOf = (cat) => masters[cat].filter((it) => seen[cat].has(it.id)).length;
+
+  const category = CODEX_CATEGORIES.some((c) => c.id === app.codexCategory) ? app.codexCategory : "enemies";
+  const query = String(app.codexQuery || "").trim().toLowerCase();
+
+  const tabs = CODEX_CATEGORIES.map((c) => `
+    <button type="button" class="btn is-sm v24-codex-tab ${c.id === category ? "is-primary is-active" : ""}"
+      data-action="set-codex-category" data-category="${c.id}" data-id="${c.id}"
+      aria-pressed="${c.id === category}">${c.label} <span class="num">${collectedOf(c.id)}/${masters[c.id].length}</span></button>`).join("");
+
+  const body = category === "enemies"
+    ? renderCodexEnemies(app, seen.enemies, query)
+    : renderCodexItems(app, category, masters[category], seen[category], query);
+
+  return `
+    <div class="panel-head"><span>図鑑</span><span class="tag num">収集 ${collectedOf(category)}/${masters[category].length}</span></div>
+    <div class="v24-codex-tabs" role="tablist" aria-label="図鑑カテゴリ">${tabs}</div>
+    <div class="v24-codex-search-row">
+      <input id="codex-search" class="input v24-codex-search" type="search" value="${esc(app.codexQuery || "")}"
+        placeholder="収集済みの名前で検索" autocomplete="off" aria-label="図鑑検索" />
+    </div>
+    <div class="v24-codex-body">${body}</div>`;
+}
+
+function codexMatches(query, ...texts) {
+  if (!query) return true;
+  return texts.some((t) => String(t || "").toLowerCase().includes(query));
+}
+
+function renderCodexUnknown(note) {
+  return `<div class="card v24-codex-card is-unknown">
+    <div class="v24-codex-unknown-visual" aria-hidden="true">？</div>
+    <div class="v24-codex-card-main">
+      <div class="v24-codex-name muted">？？？</div>
+      <div class="muted v24-codex-detail">${esc(note)}</div>
+    </div>
+  </div>`;
+}
+
+// 敵：従来のモンスター図鑑（章別折りたたみ・区分／Lv／ドロップ表）を維持し、
+// 未遭遇だけ伏せ字にする。検索中は章をまたいだ平坦な結果一覧にする。
+function renderCodexEnemies(app, seenSet, query) {
+  const data = app.data;
+  const chapterOf = {};
+  for (const m of data.maps) {
+    const ch = Number(String(m.storyNo || "1-1").split("-")[0]) || 1;
+    for (const st of m.steps || []) for (const enc of st.encounters || []) chapterOf[enc.enemyId] ??= ch;
+  }
+  const rowOf = (e) => {
+    if (!seenSet.has(e.id)) return renderCodexUnknown("未遭遇");
+    const drops = (e.drops || []).map((d) => {
+      const mat = data.byId.materials[d.itemId];
+      return `${esc(mat?.name || d.itemId)} ${Math.round(d.baseRate * 100)}%`;
+    }).join(" / ") || "なし";
+    const kind = e.asset?.startsWith("boss_") || e.id === "mob_leon" ? "章ボス" : e.isBoss ? "中ボス" : "通常";
+    return `<div class="card v24-codex-card">
+      ${renderEnemyVisual(e, "vs-sm")}
+      <div class="v24-codex-card-main">
+        <div class="v24-codex-name">${esc(e.name)} <span class="tag">${kind}</span> <span class="num muted">Lv.${e.lv}</span></div>
+        <div class="muted v24-codex-detail">${esc(e.tag)}</div>
+        <div class="v24-codex-detail">ドロップ: ${drops}</div>
+      </div>
+    </div>`;
+  };
+
+  if (query) {
+    const hits = data.enemies.filter((e) => seenSet.has(e.id) && codexMatches(query, e.name, e.tag));
+    return hits.length
+      ? `<div class="muted v24-codex-hit-count">該当 ${hits.length}件（未遭遇は検索対象外）</div>${hits.map(rowOf).join("")}`
+      : `<p class="muted v24-codex-empty">該当なし（未遭遇の敵は検索対象外）</p>`;
+  }
+
+  return Array.from({ length: 10 }, (_, i) => i + 1).map((chapter) => {
+    const list = data.enemies.filter((e) => chapterOf[e.id] === chapter);
+    const got = list.filter((e) => seenSet.has(e.id)).length;
+    return `<details class="v24-codex-chapter"><summary class="v24-codex-chapter-summary">第${chapter}章：${esc(CHAPTER_NAMES[chapter] || "")}（${got}/${list.length}体）</summary>${list.map(rowOf).join("")}</details>`;
+  }).join("");
+}
+
+function renderCodexItems(app, category, master, seenSet, query) {
+  const unknownNote = { consumables: "未取得", equipments: "未取得", materials: "未取得" }[category];
+  const searchTexts = (it) => category === "consumables"
+    ? [it.name, it.shortName, it.description]
+    : category === "equipments"
+      ? [it.name, SLOT_LABELS[it.slot], it.slot === "weapon" ? weaponTypeLabel(it) : "", it.flavor]
+      : [it.name, it.desc];
+
+  const rowOf = (it) => {
+    if (!seenSet.has(it.id)) return renderCodexUnknown(unknownNote);
+    if (category === "consumables") {
+      return `<div class="card v24-codex-card">
+        ${renderItemSprite(it.icon, it.id, "v24-codex-icon", it.name)}
+        <div class="v24-codex-card-main">
+          <div class="v24-codex-name">${esc(it.name)} <span class="num muted">${it.price}G</span>${(it.unlockChapter || 1) > 1 ? ` <span class="tag">${it.unlockChapter}章到達で解禁</span>` : ""}</div>
+          <div class="muted v24-codex-detail">${esc(it.description)}</div>
+        </div>
+      </div>`;
+    }
+    if (category === "equipments") {
+      const traits = (it.traits || []).map((t) => `<span class="tag is-mp">${esc(cleanTraitText(t.label || t.short))}</span>`).join("");
+      return `<div class="card v24-codex-card">
+        ${renderItemSprite(it.icon, `slot_${it.slot}`, "v24-codex-icon", it.name)}
+        <div class="v24-codex-card-main">
+          <div class="v24-codex-name">${esc(it.name)} <span class="tag rarity-tag-${esc(it.rarity || "common")}">${rarityLabel(it.rarity)}</span></div>
+          <div class="v24-codex-detail">${esc(SLOT_LABELS[it.slot] || it.slot)}${it.slot === "weapon" ? `・${esc(weaponTypeLabel(it))}` : ""}・Tier ${it.tier ?? 0}${fmtStatsInline(it.stats) ? `・${esc(fmtStatsInline(it.stats))}` : ""}</div>
+          ${traits ? `<div class="v24-codex-detail">${traits}</div>` : ""}
+          ${it.flavor ? `<div class="muted v24-codex-detail">${esc(it.flavor)}</div>` : ""}
+        </div>
+      </div>`;
+    }
+    return `<div class="card v24-codex-card">
+      <div class="v24-codex-glyph" aria-hidden="true">${esc(String(it.name || "？").charAt(0))}</div>
+      <div class="v24-codex-card-main">
+        <div class="v24-codex-name">${esc(it.name)} <span class="tag rarity-tag-${esc(it.rarity || "common")}">${rarityLabel(it.rarity)}</span> <span class="tag">${it.kind === "delivery" ? "納品品" : "鍛造素材"}</span></div>
+        <div class="muted v24-codex-detail">${esc(it.desc)}</div>
+      </div>
+    </div>`;
+  };
+
+  if (query) {
+    const hits = master.filter((it) => seenSet.has(it.id) && codexMatches(query, ...searchTexts(it)));
+    return hits.length
+      ? `<div class="muted v24-codex-hit-count">該当 ${hits.length}件（未取得は検索対象外）</div>${hits.map(rowOf).join("")}`
+      : `<p class="muted v24-codex-empty">該当なし（未取得は検索対象外）</p>`;
+  }
+  return master.map(rowOf).join("");
 }

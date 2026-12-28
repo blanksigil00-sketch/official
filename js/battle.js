@@ -719,18 +719,21 @@ function checkEnemyPhase2(battle) {
 //   main.js のジャストパリィ予兆フェーズの判定結果。敵のダメージ攻撃
 //   ステップでのみ意味を持つ。未指定（sim・自動テスト・2x/3x）は見送り扱い。
 export function advanceBattleStep(battle, player, expedition, data, opts = {}) {
-  if (battle.phase === "victory" || battle.phase === "defeat") {
+  // C-09: 自手番待ち中の二重呼び出しで手番開始処理を再実行しない。
+  // "animating" は main.js の演出ロック中でも敵ターンを進める正規経路のため許可する。
+  if (battle.phase !== "running" && battle.phase !== "animating") {
     return { actor: null, phase: battle.phase };
   }
   const { pUnit, eUnit } = getLiveUnits(battle, player, data);
   trainingRefillEnemy(battle);
   trainingProtectPlayer(battle);
-  if (battle.enemy.hp <= 0) {
-    finalizeVictory(battle, player, expedition, data);
-    return { actor: null, phase: battle.phase };
-  }
+  // C-01: 相打ち（両者HP0）は敗北を優先する（HP0のまま勝利同期しない）。
   if (battle.player.hp <= 0) {
     handlePlayerDefeat(battle, expedition);
+    return { actor: null, phase: battle.phase };
+  }
+  if (battle.enemy.hp <= 0) {
+    finalizeVictory(battle, player, expedition, data);
     return { actor: null, phase: battle.phase };
   }
 
@@ -746,6 +749,7 @@ export function advanceBattleStep(battle, player, expedition, data, opts = {}) {
     tickUnitStartTurn(battle, "player", player, data);
     if ((battle.player.stunTurns || 0) > 0) {
       battle.player.stunTurns -= 1;
+      battle.player.actedDefensiveWindow = false; // C-15: 硬直で自手番を失ったら迎撃条件も失効
       pushLog(battle, `${battle.player.name}は硬直して動けない！（残り${battle.player.stunTurns}ターン）`, "danger");
       emitVfx(battle, { type: "popup", target: "player", text: "硬直!", style: "danger" });
       const { build: stunBuild } = getLiveUnits(battle, player, data);
@@ -768,12 +772,12 @@ export function advanceBattleStep(battle, player, expedition, data, opts = {}) {
   updateDragonState(battle, player, data);
   trainingRefillEnemy(battle);
   trainingProtectPlayer(battle);
-  if (battle.enemy.hp <= 0) {
-    finalizeVictory(battle, player, expedition, data);
-    return { actor: "enemy", phase: battle.phase };
-  }
   if (battle.player.hp <= 0) {
     handlePlayerDefeat(battle, expedition);
+    return { actor: "enemy", phase: battle.phase };
+  }
+  if (battle.enemy.hp <= 0) {
+    finalizeVictory(battle, player, expedition, data);
     return { actor: "enemy", phase: battle.phase };
   }
   battle.phase = "running";
@@ -821,6 +825,11 @@ function updateDragonState(battle, player, data) {
   }
 }
 
+// C-06 持続の数え方（実効は従来どおり・表記側で合わせる）:
+// 状態異常の turns は継続ダメージの残り回数。封印と、混乱・剥離・忘却・風圧・重圧の
+// 付随効果（命中低下等）は手番開始時に turns が減ってから行動判定に入るため、
+// 付与直後の表示（例: 封印3）に対して実効は1手番短い（封印は自手番2回分）。
+// この数え方は取扱説明書（js/ui/index.js）にも明記する。
 function tickUnitStartTurn(battle, who, player, data) {
   if (who === "player") {
     const p = battle.player;
@@ -900,6 +909,7 @@ function tickBuffsAfterAction(unit, oldSpd, getNewSpd) {
     if (b.permanent) { kept.push(b); continue; } // 暴竜化等は戦闘終了まで減衰しない
     if (b.justApplied) {
       delete b.justApplied;
+      delete b.appliedByOpponent;
       kept.push(b);
       continue;
     }
@@ -915,12 +925,16 @@ function tickBuffsAfterAction(unit, oldSpd, getNewSpd) {
   }
 }
 
-function applyBuff(unit, buffDef) {
+// opts.appliedByOpponent: 相手の行動中に付けられたバフ/デバフ。
+// justApplied 免除により実効持続が durationTurns+1 手番になるため、
+// 表示側（battleView）が残り手番を実効に合わせて出すための印（C-05）。
+function applyBuff(unit, buffDef, opts = {}) {
   if (buffDef.stackable) {
     const cur = unit.buffs.find((b) => b.id === buffDef.id);
     if (cur) {
       cur.durationTurns = buffDef.durationTurns;
       cur.justApplied = true;
+      if (opts.appliedByOpponent) cur.appliedByOpponent = true;
       if (buffDef.atkRate) {
         // 攻撃低下は盾撃(-20%)・旧結界圧(-10%)同枠で合計を積み、最大-40%まで
         cur.atkRate = Math.max(-0.4, (cur.atkRate || 0) + buffDef.atkRate);
@@ -931,11 +945,11 @@ function applyBuff(unit, buffDef) {
       }
       return;
     }
-    unit.buffs.push({ ...buffDef, stacks: 1, justApplied: true });
+    unit.buffs.push({ ...buffDef, stacks: 1, justApplied: true, ...(opts.appliedByOpponent ? { appliedByOpponent: true } : {}) });
     return;
   }
   unit.buffs = unit.buffs.filter((b) => b.id !== buffDef.id);
-  unit.buffs.push({ ...buffDef, justApplied: true });
+  unit.buffs.push({ ...buffDef, justApplied: true, ...(opts.appliedByOpponent ? { appliedByOpponent: true } : {}) });
 }
 
 // スナイパー・先制照準（hook: onChargeStart）: 戦闘開始時と敵がタメ予兆に
@@ -1017,6 +1031,15 @@ function gainSunMoonCount(battle, which, label) {
   return true;
 }
 
+// C-14: 撃破経路（反撃・パリィ反撃・ジャストパリィ反撃・DoT等）でも
+// 「撃破または状態異常付与時」トリガーを発火させる共通入口。
+// 同一行動内の二重発火は maxPerAction（マナリチャージ）側で防ぐ。
+function fireOnKillOrStatusIfDead(battle, player, data) {
+  if (battle.enemy.hp <= 0 && battle.player.hp > 0) {
+    firePlayerTriggers("onKillOrStatus", battle, player, data);
+  }
+}
+
 function firePlayerTriggers(hook, battle, player, data, ctx = {}) {
   const { pUnit, eUnit, build } = getLiveUnits(battle, player, data);
   // maxPerAction は「1行動につき1回」。多段攻撃（敵2連撃・自連撃）で
@@ -1039,6 +1062,13 @@ function firePlayerTriggers(hook, battle, player, data, ctx = {}) {
     } else if (sk.maxPerAction && triggeredIds.has(sid)) continue;
     if (sk.maxPerBattle && (battle.player.usedPerBattleTriggers[sid] || 0) >= sk.maxPerBattle) continue;
 
+    // C-03: HP閾値系（自動応急処置・闘志燃焼）はダメージ適用後に判定する。
+    // 被弾前（incomingDamageRef あり）の呼び出しでは発火させず、適用後の
+    // ctx.postDamage 呼び出しでのみ閾値を見て発火する。逆に適用後の呼び出しでは
+    // 軽減・反撃系を再発火させない。
+    const isPostHpTrigger = Boolean(sk.requirePostHpRateBelow || sk.requireHpRateBelow);
+    if (hook === "onDamaged" && isPostHpTrigger && !ctx.postDamage) continue;
+    if (hook === "onDamaged" && ctx.postDamage && !isPostHpTrigger) continue;
     if (sk.requireHpRateBelow && battle.player.hp / battle.player.maxHp > sk.requireHpRateBelow) continue;
     if (sk.requirePostHpRateBelow && battle.player.hp / battle.player.maxHp > sk.requirePostHpRateBelow) continue;
     if (sk.requirePrevHpRateAbove && (ctx.prevHp || 0) / battle.player.maxHp < sk.requirePrevHpRateAbove) continue;
@@ -1094,7 +1124,7 @@ function firePlayerTriggers(hook, battle, player, data, ctx = {}) {
       emitVfx(battle, { type: "popup", target: "player", text: `+${heal}`, style: "heal" });
     }
     if (sk.grantSelfBuff) {
-      applyBuff(battle.player, sk.grantSelfBuff);
+      applyBuff(battle.player, sk.grantSelfBuff, { appliedByOpponent: hook === "onDamaged" });
       pushLog(battle, `[反応：${sk.name}] ${sk.grantSelfBuff.label} が発動！`, "highlight");
     }
     if (sk.selfAvReduceRate) {
@@ -1412,7 +1442,7 @@ export function executePlayerAction(battle, action, player, expedition, data, op
     } else if (fx.type === "shredArmorAndFragile") {
       if (fx.armorBreak) shredEnemyArmor(battle, fx.armorBreak + (action.amplify ? 1 : 0), item.name);
       const acidRate = action.amplify ? -0.30 : -0.20;
-      applyBuff(e, { id: "debuff_acid", label: `腐食${Math.round(acidRate * 100)}%`, durationTurns: (fx.durationTurns || 3) + (action.amplify ? 1 : 0), defRate: acidRate, magRate: acidRate });
+      applyBuff(e, { id: "debuff_acid", label: `腐食${Math.round(acidRate * 100)}%`, durationTurns: (fx.durationTurns || 3) + (action.amplify ? 1 : 0), defRate: acidRate, magRate: acidRate }, { appliedByOpponent: true });
       pushLog(battle, `[ポーチ:${item.name}] 敵の防御・魔力を${Math.round(-acidRate * 100)}%低下！`, "highlight");
       emitVfx(battle, { type: "hit", target: "enemy", flash: "cyan" });
       emitBossVoice(battle, "onStatus", "装甲腐食");
@@ -1437,7 +1467,7 @@ export function executePlayerAction(battle, action, player, expedition, data, op
     } else if (fx.type === "blindSmoke") {
       const down = action.amplify ? 0.25 : fx.accDown;
       const turns = fx.durationTurns + (action.amplify ? 1 : 0);
-      applyBuff(e, { id: "debuff_blind_smoke", label: `命中低下${Math.round(down * 100)}%`, durationTurns: turns, accDown: down });
+      applyBuff(e, { id: "debuff_blind_smoke", label: `命中低下${Math.round(down * 100)}%`, durationTurns: turns, accDown: down }, { appliedByOpponent: true });
       pushLog(battle, `[ポーチ:${item.name}] 敵の命中率を${Math.round(down * 100)}%低下させた！`, "highlight");
       emitVfx(battle, { type: "hit", target: "enemy", flash: "cyan" });
     } else if (fx.type === "haste") {
@@ -1468,7 +1498,15 @@ export function executePlayerAction(battle, action, player, expedition, data, op
 
     p.mp = Math.max(0, p.mp - chk.mpCost);
     p.lastMpSpent = chk.mpCost;
-    p.buffs = p.buffs.filter((b) => !b.nextFreeMp && !b.nextMpHalf);
+    // C-04: 次スキルMP権利はフラグだけを消費し、同じバフに同居する軽減等の
+    // 本体効果は残す。MP権利だけのバフ（聖域のMP半分枠）は消費で除去する。
+    p.buffs = p.buffs.filter((b) => {
+      if (!b.nextFreeMp && !b.nextMpHalf) return true;
+      delete b.nextFreeMp;
+      delete b.nextMpHalf;
+      const metaKeys = new Set(["id", "label", "durationTurns", "justApplied", "appliedByOpponent", "stacks", "description", "permanent"]);
+      return Object.keys(b).some((k) => !metaKeys.has(k));
+    });
 
     if (skill.hpCostMaxRate) {
       const hpCost = Math.round(p.maxHp * skill.hpCostMaxRate);
@@ -1514,7 +1552,7 @@ export function executePlayerAction(battle, action, player, expedition, data, op
       emitVfx(battle, { type: "shake" });
     }
     if (skill.enemyDebuff && (!skill.damageType || skill.damageType === "none") && e.hp > 0) {
-      applyBuff(e, skill.enemyDebuff);
+      applyBuff(e, skill.enemyDebuff, { appliedByOpponent: true });
       const applied = e.buffs.find((b) => b.id === skill.enemyDebuff.id);
       pushLog(battle, `[${skill.name}] ${e.name}に ${applied?.label || skill.enemyDebuff.label} を付与。`, "good");
       emitVfx(battle, { type: "popup", target: "enemy", text: applied?.label || skill.enemyDebuff.label, style: "danger" });
@@ -1818,7 +1856,7 @@ export function executePlayerAction(battle, action, player, expedition, data, op
           pushLog(battle, `[${skill.name}] 敵のタメ・強撃をキャンセルした！`, "highlight");
         }
         if (skill.enemyDebuff && e.hp > 0) {
-          applyBuff(e, skill.enemyDebuff);
+          applyBuff(e, skill.enemyDebuff, { appliedByOpponent: true });
           const applied = e.buffs.find((b) => b.id === skill.enemyDebuff.id);
           pushLog(battle, `${e.name}に ${applied?.label || skill.enemyDebuff.label} を付与。`, "good");
         }
@@ -1895,6 +1933,10 @@ export function executePlayerAction(battle, action, player, expedition, data, op
       }
     }
     if (sk?.damageType && sk.damageType !== "none") p.actedDefensiveWindow = false;
+    // C-15: 城壁返しの迎撃条件は「直前の敵ターン」限定。防御・パリィ構え以外の
+    // 自行動（回復・アイテム・非ダメージスキル等）を挟んだら失効させる。
+    // 防御・パリィ構え自体は次の敵ターンへ条件を持ち越すため残す。
+    if (!(action.type === "skill" && sk?.parryStance)) p.actedDefensiveWindow = false;
     // 不落の要塞（鉄壁70pt常在）: アクティブスキルを撃つたび防御+10（上限+100、戦闘中のみ）
     const perActive = build.effects.fortressDefPerActive || 0;
     if (perActive && p.hp > 0) {
@@ -1913,6 +1955,9 @@ export function executePlayerAction(battle, action, player, expedition, data, op
       pushLog(battle, `[不落の要塞] 防御+${perActive}（累積+${total}）。`, "good");
     }
   }
+
+  // C-15（続き）: スキル以外の自行動でも、防御以外は迎撃条件を失効させる。
+  if (action.type !== "guard" && action.type !== "skill") p.actedDefensiveWindow = false;
 
   const postBuild = computePlayerBuild(player, data, { buffs: p.buffs, meal: battle.meal, hpRate: p.hp / Math.max(1, p.maxHp) });
   if (postBuild.effects.turnEndMpRegenRate) {
@@ -1954,7 +1999,7 @@ export function executePlayerAction(battle, action, player, expedition, data, op
   }
 
   if (e.hp <= 0) {
-    firePlayerTriggers("onKillOrStatus", battle, player, data);
+    fireOnKillOrStatusIfDead(battle, player, data);
     finalizeVictory(battle, player, expedition, data);
     return;
   }
@@ -1977,7 +2022,7 @@ function executeEnemyTurn(battle, player, data, opts = {}) {
     recordTrainingParry(battle, opts.justParry, opts.justParryDiffMs ?? null);
   }
   tickUnitStartTurn(battle, "enemy", player, data);
-  if (e.hp <= 0) return;
+  if (e.hp <= 0) { fireOnKillOrStatusIfDead(battle, player, data); return; }
 
   if (e.statuses.stun) {
     e.statuses.stun.turns -= 1;
@@ -2062,7 +2107,7 @@ function executeEnemyTurn(battle, player, data, opts = {}) {
           calcTriggerChance(ps.gambleParryBaseRate, pUnit.luk, build.effects.triggerBonus || 0));
         if (Math.random() < rate) {
           parryHandled = true;
-          handleParrySuccess(battle, ps, intent, pUnit, eUnit, build, extraMult);
+          handleParrySuccess(battle, ps, intent, pUnit, eUnit, build, extraMult, player, data);
         } else {
           parryFailMult = ps.failDamageMult || 1.25;
           if (ps.failStunTurns) p.stunTurns = (p.stunTurns || 0) + ps.failStunTurns;
@@ -2070,7 +2115,7 @@ function executeEnemyTurn(battle, player, data, opts = {}) {
         }
       } else {
         parryHandled = true;
-        handleParrySuccess(battle, ps, intent, pUnit, eUnit, build, extraMult);
+        handleParrySuccess(battle, ps, intent, pUnit, eUnit, build, extraMult, player, data);
       }
     }
 
@@ -2099,7 +2144,8 @@ function executeEnemyTurn(battle, player, data, opts = {}) {
         pushLog(battle, `${e.name}の [${intent.name}] [2連撃] 障壁1枚では防ぎきれない！`, "warn");
       }
       for (let h = 0; h < hits; h++) {
-        if (p.hp <= 0) break;
+        // C-01: 反撃等で敵が倒れたら残り段は撃たない。
+        if (p.hp <= 0 || e.hp <= 0) break;
         const hitSpec = intent.hitSpecs?.[h] || null;
         const hitIntent = hitSpec
           ? { ...intent, ...hitSpec, hits: 1, inflict: hitSpec.inflict || null }
@@ -2231,7 +2277,14 @@ function executeEnemyTurn(battle, player, data, opts = {}) {
 
         if (p.hp <= 0) {
           const survived = firePlayerTriggers("onLethal", battle, player, data, { prevHp });
-          if (survived) break;
+          if (survived) {
+            // C-03: 致死を耐えた場合も、適用後HPで閾値系を判定してから打ち切る。
+            firePlayerTriggers("onDamaged", battle, player, data, { prevHp, postDamage: true });
+            break;
+          }
+        } else if (dmgRef.value > 0) {
+          // C-03: 自動応急処置・闘志燃焼はダメージ適用後のHPで判定・発火する。
+          firePlayerTriggers("onDamaged", battle, player, data, { prevHp, postDamage: true });
         }
 
         if (hitIntent.inflict && p.hp > 0) {
@@ -2302,6 +2355,9 @@ function executeEnemyTurn(battle, player, data, opts = {}) {
     }
   }
 
+  // C-14: 敵ターン中の反撃・ジャストパリィ反撃・パリィ反撃で倒した場合も発火。
+  fireOnKillOrStatusIfDead(battle, player, data);
+
   // Decrement break turns after enemy completes a turn (or recovers armor once break ends)
   if (e.breakTurns > 0) {
     e.breakTurns -= 1;
@@ -2326,7 +2382,7 @@ function executeEnemyTurn(battle, player, data, opts = {}) {
   e.av = calcActionValue(getEffectiveEnemyStats(e).spd, intent.avWeight || 1.0);
 }
 
-function handleParrySuccess(battle, ps, intent, pUnit, eUnit, build, extraMult) {
+function handleParrySuccess(battle, ps, intent, pUnit, eUnit, build, extraMult, player, data) {
   const p = battle.player;
   p.actedDefensiveWindow = true;
   const e = battle.enemy;
@@ -2379,13 +2435,28 @@ function handleParrySuccess(battle, ps, intent, pUnit, eUnit, build, extraMult) 
     p.av = Math.max(0, p.av * (1 - ps.selfAvReduceRate));
   }
   if (ps.inflict && e.hp > 0) {
-    e.statuses[ps.inflict.status] = { turns: ps.inflict.duration, dotHpRate: ps.inflict.dotHpRate };
+    // C-13: 状態異常付与は baseRate を calcStatusChance に通す（空蝉は基礎90%）。
+    // 貫通バフの defPenBonus は growth.js が effects.defPen へ集計し calc.js が
+    // 消費する現行経路が正（次撃消費型 nextAttackDefPen とは別枠）。実効は変えない。
+    const chance = calcStatusChance(ps.inflict.baseRate ?? 1.0, pUnit.tec, eUnit.tec,
+      e.statusRes[ps.inflict.status] || 0, build.effects.statusRateBonus || 0);
+    if (Math.random() < chance) {
+      e.statuses[ps.inflict.status] = { turns: ps.inflict.duration, dotHpRate: ps.inflict.dotHpRate };
+      pushLog(battle, `[${ps.skillName}] ${e.name}に [毒] を付与！`, "highlight");
+      emitBossVoice(battle, "onStatus", "状態異常");
+      firePlayerTriggers("onKillOrStatus", battle, player, data);
+    } else {
+      pushLog(battle, `[${ps.skillName}] ${e.name}は [毒] に抵抗した。`, "muted");
+    }
   }
-  if (ps.grantNextBuff) applyBuff(p, ps.grantNextBuff);
+  if (ps.grantNextBuff) applyBuff(p, ps.grantNextBuff, { appliedByOpponent: true });
 }
 
 function finalizeVictory(battle, player, expedition, data) {
   if (battle.isTraining) { trainingRefillEnemy(battle); battle.phase = "running"; return; }
+  // C-26: 報酬・撃破数・クエスト進捗の二重加算を防ぐ冪等ガード。
+  if (battle.result || battle._victoryFinalized) return;
+  battle._victoryFinalized = true;
   battle.player.buffs = battle.player.buffs.filter((b) => !b.permanent); // 暴竜化は戦闘終了で解除
   battle.phase = "victory";
   emitVfx(battle, { type: "enemy_defeat" });

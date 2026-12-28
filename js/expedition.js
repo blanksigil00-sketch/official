@@ -594,6 +594,8 @@ export function openTreasureStep(exp, data, rng = Math.random) {
 
 // Branch Node Actions
 export function executeBranchScavenge(exp, player, data) {
+  // B-06: 分岐は1回だけ。再実行で戦利品・クエスト進捗を二重加算しない。
+  if (!exp || exp.branchResult) return;
   const mapDef = data.byId.maps[exp.mapId];
   const pool = mapDef.scavengePool || [];
   const gainedMats = [];
@@ -622,6 +624,8 @@ export function executeBranchScavenge(exp, player, data) {
 }
 
 export function executeBranchCamp(exp, player, data) {
+  // B-06: 分岐は1回だけ。再実行で回復を二重適用しない。
+  if (!exp || exp.branchResult) return;
   const build = computePlayerBuild(player, data, { meal: exp.meal });
   exp.maxHp = build.stats.maxHp;
   exp.maxMp = build.stats.maxMp;
@@ -640,6 +644,8 @@ export function executeBranchCamp(exp, player, data) {
 
 // Confirm all pending loot on safe return or clear
 export function finalizeExpeditionSafe(exp, player, mode = "summary_clear", data = null) {
+  // B-06: 確定済み（summary系）探索の再確定で clearedMaps 登録や二重確定をしない。
+  if (!exp || String(exp.mode || "").startsWith("summary_")) return;
   // 踏破（最終戦まで完走）したら次ダンジョン解放のため記録する
   if (mode === "summary_clear") {
     if (!Array.isArray(player.clearedMaps)) player.clearedMaps = [];
@@ -676,6 +682,8 @@ export function finalizeExpeditionSafe(exp, player, mode = "summary_clear", data
 // Wipe penalty: forced return to base, lose 50% pending gold & materials, and 50% chance per unconfirmed equip.
 // 携帯糧食（defeatKeepRate 0.75）の探索中は減少が25%減になる。
 export function finalizeExpeditionDefeat(exp, player, data = null) {
+  // B-06: 確定済み（summary系）探索への敗北確定の二重適用を防ぐ。
+  if (!exp || String(exp.mode || "").startsWith("summary_")) return;
   const loot = exp.pendingLoot;
   const keepRate = exp.meal?.effects?.defeatKeepRate ?? 0.5;
   const keptGold = Math.floor(loot.gold * keepRate);

@@ -353,7 +353,7 @@
         "defPenBonus": 0.5
       }
     },
-    "description": "次の非必中攻撃を完全回避し、敵に猛毒＋次手番の貫通+50%(CT2)。"
+    "description": "次の非必中攻撃を完全回避し、基礎90%で敵に猛毒＋次の2手番の貫通+50%(CT2)。"
   },
   {
     "id": "sk_as_vital_strike",
@@ -557,7 +557,7 @@
       "durationTurns": 1,
       "dmgMultBonus": 0.3
     },
-    "description": "HP50%以下で被弾時、次手番の与ダメ+30%。"
+    "description": "被弾後にHP50%以下なら、次の2手番の与ダメ+30%。"
   },
   {
     "id": "sk_sub_full_swing",
@@ -775,7 +775,7 @@
       "defRate": -0.25,
       "magRate": -0.25
     },
-    "description": "3手番、敵のDEFとMAGを25%低下させる。 装甲-2。",
+    "description": "敵4手番、敵のDEFとMAGを25%低下させる。 装甲-2。",
     "armorBreak": 2
   },
   {
@@ -896,7 +896,7 @@
       "durationTurns": 2,
       "allMitFlat": 0.25
     },
-    "description": "HP60%回復＋2手番被ダメ25%軽減＋次のスキルMP消費半分。",
+    "description": "HP60%回復＋2手番被ダメ25%軽減＋2手番以内に使う次のスキルMP消費半分（軽減はスキル使用後も残る）。",
     "selfBuff2": {
       "id": "buff_sanctuary_mp",
       "label": "聖域 次のスキルMP半分",

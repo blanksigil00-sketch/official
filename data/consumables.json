@@ -249,7 +249,7 @@
       "armorBreak": 2,
       "durationTurns": 3
     },
-    "description": "敵の鉄鋼装甲を-2削り、3手番の間、防御と魔力を20%低下させる。",
+    "description": "敵の鉄鋼装甲を-2削り、敵4手番の間、防御と魔力を20%低下させる。",
     "unlockChapter": 1,
     "icon": "assets/items/consumable_08_acid_flask.webp",
     "category": "hinder",
@@ -285,7 +285,7 @@
       "accDown": 0.2,
       "durationTurns": 3
     },
-    "description": "3手番の間、敵の命中率を20%低下させる（ダメージは与えない）。",
+    "description": "敵4手番の間、敵の命中率を20%低下させる（ダメージは与えない）。",
     "icon": "assets/items/consumable_12_blind_smoke.webp",
     "category": "hinder",
     "sortOrder": 170

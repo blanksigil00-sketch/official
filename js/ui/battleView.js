@@ -573,7 +573,8 @@ function renderCombatView(app) {
     if (bf.permanent) pTags.push(`<span class="tag is-danger" title="${esc(bf.description || "戦闘終了まで継続")}">${esc(bf.label)}(継続)</span>`);
     else if (bf.consumeOnAttack) pTags.push(`<span class="tag is-warn">${esc(bf.label)}(次撃)</span>`);
     else if (bf.mpDrainPerTurn) pTags.push(`<span class="tag is-danger" title="${esc(bf.description || "")}">${esc(bf.label)}(MP-${bf.mpDrainPerTurn}/手番)</span>`);
-    else pTags.push(`<span class="tag is-hp">${esc(bf.label)}:${bf.durationTurns}</span>`);
+    // C-05: 相手行動中に付いたバフは実効が表示値+1手番のため残りを実効で出す
+    else pTags.push(`<span class="tag is-hp">${esc(bf.label)}:${bf.durationTurns + (bf.justApplied && bf.appliedByOpponent ? 1 : 0)}</span>`);
   }
   // 大剣士の陽/陰カウント（奥義未習得でも蓄積中は表示）と武闘家の累積
   if ((b.player.sunCount || 0) > 0 || (b.player.moonCount || 0) > 0) {
@@ -617,7 +618,8 @@ function renderCombatView(app) {
   if (b.enemy.phase2Active) eTags.push(`<span class="tag is-danger">第二形態：${esc(b.enemy.phase2?.label || "解放")}</span>`);
   if (b.enemy.guarding) eTags.push(`<span class="tag">防御中</span>`);
   if (b.enemy.chargeBonus > 0) eTags.push(`<span class="tag is-danger">タメ強化+${Math.round(b.enemy.chargeBonus * 100)}%</span>`);
-  for (const bf of b.enemy.buffs) eTags.push(`<span class="tag is-warn">${esc(bf.label)}${bf.atkRate ? "(相手2手番)" : `:${bf.durationTurns}`}</span>`);
+  // C-05: 敵デバフは付与直後の実効が durationTurns+1 敵手番（攻撃低下1→2手番等）
+  for (const bf of b.enemy.buffs) eTags.push(`<span class="tag is-warn">${esc(bf.label)}:${bf.durationTurns + (bf.justApplied && bf.appliedByOpponent ? 1 : 0)}</span>`);
   if (b.enemy.statuses.poison) eTags.push(`<span class="tag is-hp">${renderItemSprite("assets/items/icon_06_status_poison.webp", "blank_sigil", "vs-status", "毒")}毒:${b.enemy.statuses.poison.turns}</span>`);
   if (b.enemy.statuses.burn) eTags.push(`<span class="tag is-hp">${renderItemSprite("assets/items/icon_07_status_burn.webp", "blank_sigil", "vs-status", "灼熱")}灼熱:${b.enemy.statuses.burn.turns}</span>`);
   if (b.enemy.statuses.frost) eTags.push(`<span class="tag is-hp">${renderItemSprite("assets/items/icon_08_status_freeze.webp", "blank_sigil", "vs-status", "凍傷")}凍傷:${b.enemy.statuses.frost.turns}</span>`);

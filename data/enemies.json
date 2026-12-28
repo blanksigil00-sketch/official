@@ -5489,7 +5489,7 @@
         "name": "応急整備",
         "intent": "自己回復",
         "kind": "heal",
-        "healRate": 0.09,
+        "healHpRate": 0.05,
         "avWeight": 0.95,
         "weight": 28
       }
@@ -7026,7 +7026,7 @@
         "name": "煤けた祈り",
         "intent": "自己回復",
         "kind": "heal",
-        "healRate": 0.09,
+        "healHpRate": 0.05,
         "avWeight": 0.95,
         "weight": 32
       }
@@ -7768,7 +7768,7 @@
         "name": "鏡面の研磨",
         "intent": "自己回復",
         "kind": "heal",
-        "healRate": 0.09,
+        "healHpRate": 0.05,
         "avWeight": 0.95,
         "weight": 28
       }
@@ -8145,7 +8145,7 @@
         "name": "アンコール",
         "intent": "自己回復",
         "kind": "heal",
-        "healRate": 0.09,
+        "healHpRate": 0.05,
         "avWeight": 0.95,
         "weight": 30
       }
@@ -8908,7 +8908,7 @@
         "name": "頁の修復",
         "intent": "自己回復",
         "kind": "heal",
-        "healRate": 0.09,
+        "healHpRate": 0.05,
         "avWeight": 0.95,
         "weight": 30
       }
@@ -10087,7 +10087,7 @@
         "name": "調停による修復",
         "intent": "自己回復",
         "kind": "heal",
-        "healRate": 0.1,
+        "healHpRate": 0.05,
         "avWeight": 0.95,
         "weight": 50
       }
@@ -10267,7 +10267,7 @@
         "name": "調停の修復",
         "intent": "自己回復",
         "kind": "heal",
-        "healRate": 0.09,
+        "healHpRate": 0.05,
         "avWeight": 0.95,
         "weight": 30
       }
@@ -10667,7 +10667,7 @@
         "name": "玉座への祈り",
         "intent": "自己回復",
         "kind": "heal",
-        "healRate": 0.09,
+        "healHpRate": 0.05,
         "avWeight": 0.95,
         "weight": 28
       }
@@ -10814,7 +10814,7 @@
         "name": "集めた名前の加護",
         "intent": "自己回復",
         "kind": "heal",
-        "healRate": 0.06,
+        "healHpRate": 0.05,
         "avWeight": 0.95,
         "weight": 24
       },
@@ -10996,7 +10996,7 @@
         "name": "煤けた祈り",
         "intent": "自己回復",
         "kind": "heal",
-        "healRate": 0.09,
+        "healHpRate": 0.05,
         "avWeight": 0.95,
         "weight": 32
       }

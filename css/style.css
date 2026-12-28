@@ -1205,15 +1205,15 @@ html, body { height: 100dvh; overflow: hidden; }
   text-overflow: ellipsis;
 }
 .skill-deck-grid {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
+  /* v1.0.34：6枠1ページ（3列×2行）で表示高さを固定し、はみ出しを防ぐ */
+  flex: none;
+  height: 114px;
+  overflow: hidden;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-auto-rows: 54px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, 54px);
   align-content: start;
   gap: 6px;
-  padding-right: 2px;
 }
 .deck-empty { font-size: 12px; margin: 8px 2px; }
 .skill-deck-grid .cmd-btn { min-height: 0; height: 100%; padding: 5px 9px; overflow: hidden; }
@@ -1274,7 +1274,7 @@ html, body { height: 100dvh; overflow: hidden; }
   .narration-bar { height: 31px; }
   .intent-badge { bottom: 45px; }
   .player-status-strip { min-height: 30px; }
-  .skill-deck-grid { grid-auto-rows: 48px; }
+  .skill-deck-grid { height: 102px; grid-template-rows: repeat(2, 48px); }
   .cmd-basic { font-size: 12px; }
 }
 

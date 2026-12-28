@@ -78,7 +78,7 @@ export function renderSettingsView(app) {
             )
             .join("")}
         </div>
-        <p class="muted settings-note">2x／3xでは行動間の待ちと演出が短くなる。戦闘中は速度ボタンか [S] キーでも切り替えられる。設定は保存され、次回起動時も保持される。</p>
+        <p class="muted settings-note">2x／3xでは行動間の待ちと演出が短くなる。戦闘中は速度ボタンか [F] キーでも切り替えられる。設定は保存され、次回起動時も保持される。</p>
         <div class="settings-row">
           <span class="settings-row-label">1x時ジャストパリィ</span>
           <button class="btn is-sm ${app.justParryEnabled !== false ? "is-primary" : ""}" data-action="toggle-just-parry" data-enabled="1">ON</button>

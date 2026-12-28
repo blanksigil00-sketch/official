@@ -143,10 +143,15 @@ export function sortConsumables(list) {
     (Number(a?.sortOrder) || 9999) - (Number(b?.sortOrder) || 9999));
 }
 
-// D-13：戦闘スキルの表示とキーボード対応を同一リストで決める。
+// v1.0.34：戦闘スキルの表示とキーボード対応を同一リストで決める。
 // 錬金・増幅（amplifyItem）はポーチ詳細側で使うためスキルデッキに出さず、
 // 魔法瓶錬金術（flaskUse）は x1/x2/x3 の3ボタンへ展開する。
-// キーは 1〜6件目が Q〜Y、7〜12件目が 4〜9。13件目以降はキーなし（表示は [—]）。
+// キーは6枠1ページ（上段QWE／下段ASD）。6件を超える場合は
+// ←→キー／マウスホイール／前後ボタンでページ送りし、
+// keyLabelはページ内の位置で決まる。ZXCはスキルキーに使わない
+// （Zはジャストパリィ専用）。
+export const BATTLE_SKILL_KEYS = "qweasd";
+export const BATTLE_SKILL_PAGE_SIZE = 6;
 export function battleSkillEntries(build, data) {
   const skills = (build?.activeSkillIds || [])
     .map((id) => data?.byId?.skills?.[id])
@@ -176,6 +181,6 @@ export function battleSkillEntries(build, data) {
   }
   return entries.map((entry, i) => ({
     ...entry,
-    keyLabel: i < 6 ? "QWERTY"[i] : i < 12 ? String(i - 2) : "—",
+    keyLabel: BATTLE_SKILL_KEYS[i % BATTLE_SKILL_PAGE_SIZE].toUpperCase(),
   }));
 }

@@ -67,6 +67,7 @@ import {
   JUST_PARRY_CONFIG,
   advanceBattleStep,
   advanceUntilPlayerTurn,
+  canUseSkill,
   createBattle,
   createTrainingSession,
   executePlayerAction,
@@ -200,6 +201,7 @@ const app = {
   expedition: null,
   battle: null,
   showItemMenu: false,
+  battleSkillPage: 0, // v1.0.34 スキル6枠ページ制の現在ページ
   battleModal: null, // null | "log" | "analysis"
   battleAnimating: false,
   battleSeq: 0, // 非同期戦闘シーケンスの世代（撤退・画面遷移で無効化）
@@ -1062,6 +1064,7 @@ function runBattleAction(action) {
   app.battleAnimating = true;
   app.hoverAvWeight = 1.0;
   app.showItemMenu = false;
+  app.battleSkillPage = 0;
   app.battleModal = null;
 
   const fromLogIdx = app.battle.logs.length;
@@ -1778,6 +1781,17 @@ function handleAction(el) {
     render(false);
     return;
   }
+  if (act === "battle-skill-page") {
+    // v1.0.34：スキル6枠ページの前後送り（ボタン／←→／ホイール共通）。
+    if (!app.battle || app.battleAnimating || app.showItemMenu) return;
+    const build = computePlayerBuild(app.player, app.data, { meal: app.expedition?.meal });
+    const pageCount = Math.max(1, Math.ceil(battleSkillEntries(build, app.data).length / 6));
+    if (pageCount <= 1) return;
+    const dir = Number(el.dataset.dir) < 0 ? -1 : 1;
+    app.battleSkillPage = (((app.battleSkillPage || 0) + dir) % pageCount + pageCount) % pageCount;
+    render(false);
+    return;
+  }
   // --- Town (鍛冶屋 / 道具屋 / 掲示板 / 食事処 / 訓練場) ---
   if (act === "set-town-sub") {
     if (el.dataset.sub === "diner" && app.townSubTab !== "diner") app.milkaQuote = null;
@@ -2341,6 +2355,18 @@ root.addEventListener("pointerdown", (e) => {
   }
 });
 
+// v1.0.34：スキルデッキ上のマウスホイールで6枠ページを送る。
+let skillWheelAt = 0;
+root.addEventListener("wheel", (e) => {
+  if (!app.battle || app.battle.phase !== "waiting_player" || app.battleAnimating || app.showItemMenu) return;
+  if (!e.target.closest?.(".skill-deck")) return;
+  e.preventDefault();
+  const now = performance.now();
+  if (now - skillWheelAt < 160 || !e.deltaY) return;
+  skillWheelAt = now;
+  handleAction({ dataset: { action: "battle-skill-page", dir: e.deltaY > 0 ? "1" : "-1" } });
+}, { passive: false });
+
 // D-19：クリック可能カード（role="button"）を Enter / Space でも操作できるようにする。
 // カード内のボタンにフォーカスがある場合は二重発火させない。
 root.addEventListener("keydown", (e) => {
@@ -2468,7 +2494,15 @@ window.addEventListener("keydown", (e) => {
   // D-11：IME変換中（変換確定Enter含む）はどのキー処理も発火させない。
   // 図鑑検索のcomposition対策とは別に、名前変更等の誤爆をここで止める。
   if (e.isComposing || e.keyCode === 229) return;
-  const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  // v1.0.34：e.code優先で正規化する（テンキー・配列差・IME確定直後でも
+  // 1=攻撃等の数字／英字キーが拾えるようにする。1キー不発対策）。
+  const codeKey = /^Key([A-Z])$/.test(e.code || "")
+    ? e.code.slice(3).toLowerCase()
+    : /^(?:Digit|Numpad)([0-9])$/.test(e.code || "")
+      ? e.code.slice(-1)
+      : null;
+  const key = codeKey ?? (e.key.length === 1 ? e.key.toLowerCase() : e.key);
+  const digitKey = /^[0-9]$/.test(key) ? key : e.key;
 
   // D-02：モーダル表示中は背面へのキーボード操作を遮断し、Escで閉じる
   // （シナリオはEscでスキップ、戦闘中育成はEscで確定して閉じる）。
@@ -2503,18 +2537,18 @@ window.addEventListener("keydown", (e) => {
         handleAction({ dataset: { action: "tutorial-close" } });
       }
     } else if (app.helpOpen) {
-      if (e.key === "Escape") handleAction({ dataset: { action: "close-help" } });
+      if (e.key === "Escape" || e.key === "Backspace") handleAction({ dataset: { action: "close-help" } });
     } else if (app.trainingDetailOpen) {
-      if (e.key === "Escape") handleAction({ dataset: { action: "close-training-detail" } });
+      if (e.key === "Escape" || e.key === "Backspace") handleAction({ dataset: { action: "close-training-detail" } });
     } else if (app.battleModal) {
-      if (e.key === "Escape" || key === "x" ||
+      if (e.key === "Escape" || e.key === "Backspace" || key === "x" ||
           (app.battleModal === "log" && key === "l") ||
           (app.battleModal === "analysis" && key === "i")) {
         app.battleModal = null;
         render(false);
       }
     } else if (app.equipSlotModal) {
-      if (e.key === "Escape") {
+      if (e.key === "Escape" || e.key === "Backspace") {
         app.equipSlotModal = null;
         render(false);
       }
@@ -2558,8 +2592,8 @@ window.addEventListener("keydown", (e) => {
     if ([" ", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) e.preventDefault();
     if (performance.now() - (app.branchShownAt || 0) < 280) return;
     const acts = ["branch-scavenge", "branch-camp", "exp-retreat-safe"];
-    if (["1", "2", "3"].includes(e.key)) {
-      app.branchFocus = Number(e.key) - 1;
+    if (["1", "2", "3"].includes(digitKey)) {
+      app.branchFocus = Number(digitKey) - 1;
       handleAction({ dataset: { action: acts[app.branchFocus] } });
     } else if (e.key === "ArrowRight" || e.key === "ArrowDown") {
       app.branchFocus = ((app.branchFocus || 0) + 1) % 3; render(false);
@@ -2586,7 +2620,15 @@ window.addEventListener("keydown", (e) => {
       }
       return;
     }
-    if (key === "f" || key === "s") { setBattleSpeed((normalizeBattleSpeed(app.battleSpeed) % 3) + 1); return; }
+    // v1.0.34：Sはスキル中段キーになったため速度切替はFのみ。
+    if (key === "f") { setBattleSpeed((normalizeBattleSpeed(app.battleSpeed) % 3) + 1); return; }
+    if (e.key === "Backspace") {
+      // v1.0.34：サブ状態から1つ戻る（アイテム選択→通常コマンド）。
+      e.preventDefault();
+      if (app.showItemMenu) { app.showItemMenu = false; render(false); }
+      else if (app.battleSkillPage > 0) { app.battleSkillPage = 0; render(false); }
+      return;
+    }
     if (key === "l") { app.battleModal = "log"; render(false); return; }
     if (key === "i") { app.battleModal = "analysis"; render(false); return; }
     if (key === "m") { handleAction({ dataset: { action: "toggle-mute" } }); return; }
@@ -2605,11 +2647,12 @@ window.addEventListener("keydown", (e) => {
     }
     if (key === "k" && app.expedition?.isTraining) { handleAction({ dataset: { action: "training-reset" } }); return; }
     if (app.showItemMenu) {
-      if (e.key === "3" || e.key === "Escape" || key === "x") { app.showItemMenu = false; render(false); return; }
-      // v1.0.25：数字キーは固定順の選択のみ（誤爆回避）。Enter/Zで使用、Aで錬金・増幅。
-      // D-13：表示側（sortConsumables順）と同一の並びで番号を対応させる。
+      // v1.0.34：アイテム選択モード中は1〜9がアイテム選択専用。
+      // 攻撃（1）・防御（2）・スキル（QWE/ASD）は無効化し誤爆を防ぐ。
+      // 戻るのはBackspace（上）／Escape／X。3は3番目のアイテム選択。
+      if (e.key === "Escape" || key === "x") { app.showItemMenu = false; render(false); return; }
       const items = sortConsumables(app.data.consumables || []).map((c) => c.id).filter((id) => app.expedition.pouch.includes(id));
-      const idx = "123456789".indexOf(e.key);
+      const idx = "123456789".indexOf(digitKey);
       if (idx >= 0 && items[idx]) {
         app.battlePouchSelectedId = items[idx];
         render(false);
@@ -2630,21 +2673,22 @@ window.addEventListener("keydown", (e) => {
       }
       return;
     }
-    if (e.key === "1") runBattleAction({ type: "basic" });
-    else if (e.key === "2") runBattleAction({ type: "guard" });
-    else if (e.key === "3") { app.showItemMenu = true; render(false); }
-    else {
-      // D-13：表示と同一のスキル一覧（錬金・増幅除外・魔法瓶展開済み）で
-      // Q〜Y＝1〜6件目、4〜9＝7〜12件目に対応させる。
-      const skillIdx = "qwerty".indexOf(key) >= 0
-        ? "qwerty".indexOf(key)
-        : "456789".indexOf(e.key) >= 0
-          ? "456789".indexOf(e.key) + 6
-          : -1;
-      if (skillIdx >= 0) {
+    if (digitKey === "1") runBattleAction({ type: "basic" });
+    else if (digitKey === "2") runBattleAction({ type: "guard" });
+    else if (digitKey === "3") { app.showItemMenu = true; render(false); }
+    else if (e.key === "Tab" || e.key === "ArrowRight" || e.key === "ArrowLeft") {
+      // v1.0.34：スキル6枠ページ送り（→/Tab=次、←=前。表示・バッジと同一ページ）。
+      handleAction({ dataset: { action: "battle-skill-page", dir: e.key === "ArrowLeft" ? "-1" : "1" } });
+    } else {
+      // v1.0.34：スキルは6枠1ページ（上段QWE／下段ASD）。ZXCは使わず
+      // Zはジャストパリィ専用。MP不足・CT中はキーでも発動しない。
+      const pos = "qweasd".indexOf(key);
+      if (pos >= 0) {
         const build = computePlayerBuild(app.player, app.data, { meal: app.expedition?.meal });
-        const entry = battleSkillEntries(build, app.data)[skillIdx];
-        if (entry) {
+        const entries = battleSkillEntries(build, app.data);
+        const page = Math.min(app.battleSkillPage || 0, Math.max(0, Math.ceil(entries.length / 6) - 1));
+        const entry = entries[page * 6 + pos];
+        if (entry && canUseSkill(entry.skill, app.battle, app.player, app.data, { flaskCount: entry.flaskCount || 1 }).ok) {
           runBattleAction({
             type: "skill",
             skillId: entry.skill.id,
@@ -2660,7 +2704,7 @@ window.addEventListener("keydown", (e) => {
     // D-05：数字キーのタブ切替も通常のswitch-tab処理を通す
     // （育成未確定確認・ジャストパリィ取消・モーダル初期化・鍛冶屋入口初期化）。
     const tabMap = { "1": "hunt", "2": "town", "3": "equip", "4": "growth", "5": "base", "6": "settings" };
-    if (tabMap[e.key]) handleAction({ dataset: { action: "switch-tab", tab: tabMap[e.key] } });
+    if (tabMap[digitKey]) handleAction({ dataset: { action: "switch-tab", tab: tabMap[digitKey] } });
   }
 });
 

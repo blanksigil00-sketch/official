@@ -79,10 +79,10 @@ function renderStepsHtml(exp) {
   return renderProgressHtml(exp);
 }
 
-// 戦闘速度トグル（1x→2x→3x→1x）。[S]キーでも切替できる。
+// 戦闘速度トグル（1x→2x→3x→1x）。[F]キーでも切替できる（Sはスキルキー）。
 export function renderSpeedButton(app, extraClass = "") {
   const speed = normalizeBattleSpeed(app.battleSpeed);
-  return `<button class="btn speed-btn ${extraClass}" data-action="cycle-battle-speed" title="戦闘速度を切り替える [S]"><span class="speed-label">速度: ${speed}x</span><span class="cmd-sub">[S] 1x / 2x / 3x</span></button>`;
+  return `<button class="btn speed-btn ${extraClass}" data-action="cycle-battle-speed" title="戦闘速度を切り替える [F]"><span class="speed-label">速度: ${speed}x</span><span class="cmd-sub">[F] 1x / 2x / 3x</span></button>`;
 }
 
 function renderLootBadge(exp, data) {
@@ -166,7 +166,7 @@ function renderExpeditionSelect(app) {
             `<button class="btn is-sm ${normalizeBattleSpeed(app.battleSpeed) === n ? "is-primary" : ""}" data-action="set-battle-speed" data-speed="${n}">${n}x</button>`
         )
         .join("")}
-      <span class="muted" style="font-size:11px;">戦闘中は [S] キーでも切替。1xでは着弾に合わせるジャストパリィが有効、2x/3xは周回モード</span>
+      <span class="muted" style="font-size:11px;">戦闘中は [F] キーでも切替。1xでは着弾に合わせるジャストパリィが有効、2x/3xは周回モード</span>
     </div>`;
 
   // ダンジョン一覧は1〜2行のコンパクト行。タップでその場に展開し、
@@ -671,9 +671,13 @@ function renderCombatView(app) {
         </div>
       </div>`;
   } else {
-    // D-13：表示・キーバッジ・キー処理で同一のスキル一覧を使う
-    // （錬金・増幅除外、魔法瓶x1/x2/x3展開、Q〜Y・4〜9の割当まで共通）。
-    const skillEntries = battleSkillEntries(build, data);
+    // v1.0.34：表示・キーバッジ・キー処理で同一のスキル一覧を使う
+    // （錬金・増幅除外、魔法瓶x1/x2/x3展開、QWE/ASDの6枠割当）。
+    // 6件超はページ送りし、表示も現在ページの6件だけ出す（高さ固定）。
+    const allSkillEntries = battleSkillEntries(build, data);
+    const skillPageCount = Math.max(1, Math.ceil(allSkillEntries.length / 6));
+    const skillPage = Math.min(app.battleSkillPage || 0, skillPageCount - 1);
+    const skillEntries = allSkillEntries.slice(skillPage * 6, skillPage * 6 + 6);
 
     const air = b.player.airborne;
     const rightBlock = air
@@ -727,7 +731,7 @@ function renderCombatView(app) {
             </div>` : "";
           return `
         <div class="skill-deck-head">
-          <span>携行ポーチ（残 ${exp.pouch.length} 個）</span>
+          <span>携行ポーチ（残 ${exp.pouch.length} 個）<span class="key-badge"> 1〜9選択／Enter使用／Backspace戻る</span></span>
           <button class="btn is-sm" data-action="toggle-item-menu" ${locked ? "disabled" : ""}>スキルへ戻る</button>
         </div>
         ${exp.pouch.length === 0
@@ -736,7 +740,7 @@ function renderCombatView(app) {
         })()
       : `
         <div class="skill-deck-head">
-          <span>アクティブスキル</span>
+          <span>アクティブスキル<span class="key-badge"> QWE/ASD</span>${skillPageCount > 1 ? ` <button type="button" class="btn is-sm" data-action="battle-skill-page" data-dir="-1" ${locked ? "disabled" : ""}>←</button> ${skillPage + 1}/${skillPageCount} <button type="button" class="btn is-sm" data-action="battle-skill-page" data-dir="1" ${locked ? "disabled" : ""}>→</button>` : ""}</span>
           ${curBonus ? `<span class="bonus-chip" title="${esc(curBonus.desc)}">恩恵：${esc(curBonus.label)}</span>` : `<span class="muted num">${b.turnCount}手目</span>`}
         </div>
         ${
@@ -771,10 +775,10 @@ function renderCombatView(app) {
     deckBody = `
       <div class="command-deck">
         <div class="basic-commands">
-          <button class="btn cmd-basic role-phys" data-action="battle-basic" data-hover-av="1.0" ${locked ? "disabled" : ""}>
+          <button class="btn cmd-basic role-phys" data-action="battle-basic" data-hover-av="1.0" ${locked || app.showItemMenu ? "disabled" : ""}>
             <span>[1] 通常攻撃</span><span class="cmd-sub">${build.effects.armorBreakBonus ? `破甲+${build.effects.armorBreakBonus}` : "MP消費なし"}</span>
           </button>
-          <button class="btn cmd-basic role-guard" data-action="battle-guard" data-hover-av="0.85" ${locked ? "disabled" : ""}>
+          <button class="btn cmd-basic role-guard" data-action="battle-guard" data-hover-av="0.85" ${locked || app.showItemMenu ? "disabled" : ""}>
             <span>[2] 防御・待機</span><span class="cmd-sub">被ダメ-30%</span>
           </button>
           <button class="btn cmd-basic role-heal ${app.showItemMenu ? "is-primary" : ""}" data-action="toggle-item-menu" ${locked ? "disabled" : ""}>

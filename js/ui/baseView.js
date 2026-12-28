@@ -218,9 +218,9 @@ function renderCodexItems(app, category, master, seenSet, query) {
       </div>`;
     }
     return `<div class="card v24-codex-card">
-      <div class="v24-codex-glyph" aria-hidden="true">${esc(String(it.name || "？").charAt(0))}</div>
+      ${it.icon ? renderItemSprite(it.icon, it.id, "v24-codex-icon", it.name) : `<div class="v24-codex-glyph" aria-hidden="true">${esc(String(it.name || "？").charAt(0))}</div>`}
       <div class="v24-codex-card-main">
-        <div class="v24-codex-name">${esc(it.name)} <span class="tag rarity-tag-${esc(it.rarity || "common")}">${rarityLabel(it.rarity)}</span> <span class="tag">${it.kind === "delivery" ? "納品品" : "鍛造素材"}</span></div>
+        <div class="v24-codex-name">${esc(it.name)} <span class="tag rarity-tag-${esc(it.rarity || "common")}">${rarityLabel(it.rarity)}</span> <span class="tag">${it.kind === "delivery" ? "納品品" : it.kind === "valuable" ? "換金品" : "鍛造素材"}</span>${it.kind === "valuable" ? ` <span class="num muted">売値 ${(it.sellPrice || 0).toLocaleString("ja-JP")}G</span>` : ""}</div>
         <div class="muted v24-codex-detail">${esc(it.desc)}</div>
       </div>
     </div>`;

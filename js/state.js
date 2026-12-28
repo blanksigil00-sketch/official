@@ -876,16 +876,34 @@ export function enhanceEquipment(player, uid, data) {
   return { ok: true, enhanceLv: inst.enhanceLv, cost };
 }
 
-// 納品アイテム（kind:"delivery"）のみ換金できる。クラフト素材は売却不可。
+// 納品品（kind:"delivery"）と換金品（kind:"valuable"、v1.0.26）のみ換金できる。
+// クラフト素材（kind:"material"）は売却不可のガードを維持する。
 export function sellDeliveryItem(player, itemId, qty, data) {
   const item = data.byId.materials[itemId];
-  if (!item || item.kind !== "delivery") return { ok: false, msg: "このアイテムは売却できません" };
+  if (!item || (item.kind !== "delivery" && item.kind !== "valuable")) return { ok: false, msg: "このアイテムは売却できません" };
   const sellQty = Math.min(Math.max(0, Math.floor(qty) || 0), player.materials[itemId] || 0);
   if (sellQty <= 0) return { ok: false, msg: "所持していません" };
   player.materials[itemId] -= sellQty;
   const gained = deliverySellPrice(item, reachedChapter(player)) * sellQty;
   player.gold += gained;
   return { ok: true, qty: sellQty, gold: gained };
+}
+
+// v1.0.26 換金品をまとめて売る（納品品・クラフト素材には触れない）。
+export function sellAllValuables(player, data) {
+  let qty = 0;
+  let gold = 0;
+  for (const item of data.materials || []) {
+    if (item.kind !== "valuable") continue;
+    const n = player.materials[item.id] || 0;
+    if (n <= 0) continue;
+    player.materials[item.id] = 0;
+    qty += n;
+    gold += deliverySellPrice(item, reachedChapter(player)) * n;
+  }
+  if (qty <= 0) return { ok: false, msg: "換金品を所持していません" };
+  player.gold += gold;
+  return { ok: true, qty, gold };
 }
 
 // --- Scenario Receiver & Trigger Matcher ---

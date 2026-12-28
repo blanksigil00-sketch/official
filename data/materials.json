@@ -750,5 +750,255 @@
     "rarity": "epic",
     "sellPrice": 2400,
     "desc": "アスモダイが描いた世界の設計図。最終踏破の証として高値で買い取られる。"
+  },
+  {
+    "id": "val_gold_bar_single",
+    "name": "金塊",
+    "rarity": "epic",
+    "sellPrice": 5000,
+    "desc": "換金品。道具屋で5,000Gで売却できる（全章固定額面）。",
+    "kind": "valuable",
+    "fixedSellPrice": true,
+    "icon": "assets/items/valuable_gold_bar_single.webp"
+  },
+  {
+    "id": "val_gold_bar_small",
+    "name": "金塊（少量）",
+    "rarity": "epic",
+    "sellPrice": 15000,
+    "desc": "換金品。道具屋で15,000Gで売却できる（全章固定額面）。",
+    "kind": "valuable",
+    "fixedSellPrice": true,
+    "icon": "assets/items/valuable_gold_bar_small.webp"
+  },
+  {
+    "id": "val_gold_bar_bundle",
+    "name": "金塊（束）",
+    "rarity": "epic",
+    "sellPrice": 25000,
+    "desc": "換金品。道具屋で25,000Gで売却できる（全章固定額面）。",
+    "kind": "valuable",
+    "fixedSellPrice": true,
+    "icon": "assets/items/valuable_gold_bar_small.webp"
+  },
+  {
+    "id": "val_gold_bar_bag",
+    "name": "金塊（袋）",
+    "rarity": "epic",
+    "sellPrice": 40000,
+    "desc": "換金品。道具屋で40,000Gで売却できる（全章固定額面）。",
+    "kind": "valuable",
+    "fixedSellPrice": true,
+    "icon": "assets/items/valuable_gold_bar_bag.webp"
+  },
+  {
+    "id": "val_gold_bar_pile",
+    "name": "金塊（山）",
+    "rarity": "epic",
+    "sellPrice": 50000,
+    "desc": "換金品。道具屋で50,000Gで売却できる（全章固定額面）。",
+    "kind": "valuable",
+    "fixedSellPrice": true,
+    "icon": "assets/items/valuable_gold_bar_pile.webp"
+  },
+  {
+    "id": "val_silver_bar_single",
+    "name": "銀塊",
+    "rarity": "rare",
+    "sellPrice": 3000,
+    "desc": "換金品。道具屋で3,000Gで売却できる（全章固定額面）。",
+    "kind": "valuable",
+    "fixedSellPrice": true,
+    "icon": "assets/items/valuable_silver_bar_single.webp"
+  },
+  {
+    "id": "val_silver_bar_small",
+    "name": "銀塊（少量）",
+    "rarity": "rare",
+    "sellPrice": 9000,
+    "desc": "換金品。道具屋で9,000Gで売却できる（全章固定額面）。",
+    "kind": "valuable",
+    "fixedSellPrice": true,
+    "icon": "assets/items/valuable_silver_bar_small.webp"
+  },
+  {
+    "id": "val_silver_bar_bundle",
+    "name": "銀塊（束）",
+    "rarity": "rare",
+    "sellPrice": 15000,
+    "desc": "換金品。道具屋で15,000Gで売却できる（全章固定額面）。",
+    "kind": "valuable",
+    "fixedSellPrice": true,
+    "icon": "assets/items/valuable_silver_bar_small.webp"
+  },
+  {
+    "id": "val_silver_bar_bag",
+    "name": "銀塊（袋）",
+    "rarity": "rare",
+    "sellPrice": 24000,
+    "desc": "換金品。道具屋で24,000Gで売却できる（全章固定額面）。",
+    "kind": "valuable",
+    "fixedSellPrice": true,
+    "icon": "assets/items/valuable_silver_bar_bag.webp"
+  },
+  {
+    "id": "val_silver_bar_pile",
+    "name": "銀塊（山）",
+    "rarity": "rare",
+    "sellPrice": 30000,
+    "desc": "換金品。道具屋で30,000Gで売却できる（全章固定額面）。",
+    "kind": "valuable",
+    "fixedSellPrice": true,
+    "icon": "assets/items/valuable_silver_bar_pile.webp"
+  },
+  {
+    "id": "val_gold_coin_single",
+    "name": "金貨",
+    "rarity": "rare",
+    "sellPrice": 1500,
+    "desc": "換金品。道具屋で1,500Gで売却できる（全章固定額面）。",
+    "kind": "valuable",
+    "fixedSellPrice": true,
+    "icon": "assets/items/valuable_gold_coin_single.webp"
+  },
+  {
+    "id": "val_gold_coin_small",
+    "name": "金貨（少量）",
+    "rarity": "rare",
+    "sellPrice": 4500,
+    "desc": "換金品。道具屋で4,500Gで売却できる（全章固定額面）。",
+    "kind": "valuable",
+    "fixedSellPrice": true,
+    "icon": "assets/items/valuable_gold_coin_small.webp"
+  },
+  {
+    "id": "val_gold_coin_bundle",
+    "name": "金貨（束）",
+    "rarity": "rare",
+    "sellPrice": 7500,
+    "desc": "換金品。道具屋で7,500Gで売却できる（全章固定額面）。",
+    "kind": "valuable",
+    "fixedSellPrice": true,
+    "icon": "assets/items/valuable_gold_coin_small.webp"
+  },
+  {
+    "id": "val_gold_coin_bag",
+    "name": "金貨（袋）",
+    "rarity": "rare",
+    "sellPrice": 12000,
+    "desc": "換金品。道具屋で12,000Gで売却できる（全章固定額面）。",
+    "kind": "valuable",
+    "fixedSellPrice": true,
+    "icon": "assets/items/valuable_gold_coin_bag.webp"
+  },
+  {
+    "id": "val_gold_coin_pile",
+    "name": "金貨（山）",
+    "rarity": "rare",
+    "sellPrice": 15000,
+    "desc": "換金品。道具屋で15,000Gで売却できる（全章固定額面）。",
+    "kind": "valuable",
+    "fixedSellPrice": true,
+    "icon": "assets/items/valuable_gold_coin_pile.webp"
+  },
+  {
+    "id": "val_silver_coin_single",
+    "name": "銀貨",
+    "rarity": "common",
+    "sellPrice": 1000,
+    "desc": "換金品。道具屋で1,000Gで売却できる（全章固定額面）。",
+    "kind": "valuable",
+    "fixedSellPrice": true,
+    "icon": "assets/items/valuable_silver_coin_single.webp"
+  },
+  {
+    "id": "val_silver_coin_small",
+    "name": "銀貨（少量）",
+    "rarity": "common",
+    "sellPrice": 3000,
+    "desc": "換金品。道具屋で3,000Gで売却できる（全章固定額面）。",
+    "kind": "valuable",
+    "fixedSellPrice": true,
+    "icon": "assets/items/valuable_silver_coin_small.webp"
+  },
+  {
+    "id": "val_silver_coin_bundle",
+    "name": "銀貨（束）",
+    "rarity": "common",
+    "sellPrice": 5000,
+    "desc": "換金品。道具屋で5,000Gで売却できる（全章固定額面）。",
+    "kind": "valuable",
+    "fixedSellPrice": true,
+    "icon": "assets/items/valuable_silver_coin_small.webp"
+  },
+  {
+    "id": "val_silver_coin_bag",
+    "name": "銀貨（袋）",
+    "rarity": "common",
+    "sellPrice": 8000,
+    "desc": "換金品。道具屋で8,000Gで売却できる（全章固定額面）。",
+    "kind": "valuable",
+    "fixedSellPrice": true,
+    "icon": "assets/items/valuable_silver_coin_bag.webp"
+  },
+  {
+    "id": "val_silver_coin_pile",
+    "name": "銀貨（山）",
+    "rarity": "common",
+    "sellPrice": 10000,
+    "desc": "換金品。道具屋で10,000Gで売却できる（全章固定額面）。",
+    "kind": "valuable",
+    "fixedSellPrice": true,
+    "icon": "assets/items/valuable_silver_coin_pile.webp"
+  },
+  {
+    "id": "val_copper_coin_single",
+    "name": "銅貨",
+    "rarity": "common",
+    "sellPrice": 500,
+    "desc": "換金品。道具屋で500Gで売却できる（全章固定額面）。",
+    "kind": "valuable",
+    "fixedSellPrice": true,
+    "icon": "assets/items/valuable_copper_coin_single.webp"
+  },
+  {
+    "id": "val_copper_coin_small",
+    "name": "銅貨（少量）",
+    "rarity": "common",
+    "sellPrice": 1500,
+    "desc": "換金品。道具屋で1,500Gで売却できる（全章固定額面）。",
+    "kind": "valuable",
+    "fixedSellPrice": true,
+    "icon": "assets/items/valuable_copper_coin_small.webp"
+  },
+  {
+    "id": "val_copper_coin_bundle",
+    "name": "銅貨（束）",
+    "rarity": "common",
+    "sellPrice": 2500,
+    "desc": "換金品。道具屋で2,500Gで売却できる（全章固定額面）。",
+    "kind": "valuable",
+    "fixedSellPrice": true,
+    "icon": "assets/items/valuable_copper_coin_small.webp"
+  },
+  {
+    "id": "val_copper_coin_bag",
+    "name": "銅貨（袋）",
+    "rarity": "common",
+    "sellPrice": 4000,
+    "desc": "換金品。道具屋で4,000Gで売却できる（全章固定額面）。",
+    "kind": "valuable",
+    "fixedSellPrice": true,
+    "icon": "assets/items/valuable_copper_coin_bag.webp"
+  },
+  {
+    "id": "val_copper_coin_pile",
+    "name": "銅貨（山）",
+    "rarity": "common",
+    "sellPrice": 5000,
+    "desc": "換金品。道具屋で5,000Gで売却できる（全章固定額面）。",
+    "kind": "valuable",
+    "fixedSellPrice": true,
+    "icon": "assets/items/valuable_copper_coin_pile.webp"
   }
 ]

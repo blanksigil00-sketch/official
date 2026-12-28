@@ -293,7 +293,45 @@ function cleanStepLabel(label) {
 // 宝箱の出現抽選：最終戦以外の各戦闘後に抽選し、1探索に最大1個まで差し込む。
 // 出現率（少なくとも1個）は 3戦 約21%／5戦 約22%／10戦 約24%。
 export const TREASURE_ROLL_RATE = { 3: 0.11, 5: 0.06, 10: 0.03 };
-export const TREASURE_GOLDEN_RATE = 0.2;
+export const TREASURE_GOLDEN_RATE = 0.2; // 旧2段階の名残（互換用に残置）
+
+// v1.0.26 宝箱3段階：ランク抽選 金10%／銀25%／木65%。
+export const TREASURE_RANK_RATES = [["gold", 10], ["silver", 25], ["wood", 65]];
+export const TREASURE_RANK_LABELS = { gold: "黄金の宝箱", silver: "銀の宝箱", wood: "木の宝箱" };
+const TREASURE_RANK_DESCS = {
+  gold: "幾何学の紋様が刻まれた黄金の宝箱が、瓦礫の陰に静かに鎮座している。",
+  silver: "銀の金具で補強された宝箱が、崩れた資材の陰に埋もれている。",
+  wood: "古びた木の宝箱が、瓦礫の陰にひっそりと置かれている。",
+};
+
+// 旧ステップ互換：golden:true -> gold、false -> silver。rank があれば優先。
+export function normalizeTreasureRank(stepOrRank) {
+  if (typeof stepOrRank === "string" && TREASURE_RANK_LABELS[stepOrRank]) return stepOrRank;
+  if (stepOrRank && typeof stepOrRank === "object") {
+    if (TREASURE_RANK_LABELS[stepOrRank.rank]) return stepOrRank.rank;
+    return stepOrRank.golden ? "gold" : "silver";
+  }
+  return stepOrRank ? "gold" : "silver";
+}
+
+export function rollTreasureRank(rng = Math.random) {
+  return pickWeightedPair(TREASURE_RANK_RATES, rng);
+}
+
+// v1.0.26 換金アイテム封入抽選（定数テーブル）。
+// 種類（宝箱ランク別）→ 段階（単品30/少量30/束25/袋10/山5）の2段抽選。
+export const VALUABLE_KIND_TABLE = {
+  wood: [["copper_coin", 80], ["silver_coin", 20]],
+  silver: [["copper_coin", 35], ["silver_coin", 45], ["gold_coin", 18], ["silver_bar", 2]],
+  gold: [["silver_coin", 20], ["gold_coin", 40], ["silver_bar", 30], ["gold_bar", 10]],
+};
+export const VALUABLE_TIER_TABLE = [["single", 30], ["small", 30], ["bundle", 25], ["bag", 10], ["pile", 5]];
+
+export function rollValuable(rank = "wood", rng = Math.random) {
+  const kind = pickWeightedPair(VALUABLE_KIND_TABLE[normalizeTreasureRank(rank)] || VALUABLE_KIND_TABLE.wood, rng);
+  const tier = pickWeightedPair(VALUABLE_TIER_TABLE, rng);
+  return `val_${kind}_${tier}`;
+}
 
 // 元マップの戦闘テンプレートから、選択コース分のステップ列を生成する。
 // 最終戦は常に従来の中ボス／ボス。10戦コースは5戦目が中間強敵になる。
@@ -341,14 +379,13 @@ export function buildExpeditionSteps(mapDef, course = 3, rng = Math.random) {
     // 宝箱：道中の戦闘勝利後に見つかる想定で、戦闘ステップの直後へ差し込む
     if (!isFinal && !treasureInserted && rng() < (TREASURE_ROLL_RATE[totalBattles] ?? 0.06)) {
       treasureInserted = true;
-      const golden = rng() < TREASURE_GOLDEN_RATE;
+      const rank = rollTreasureRank(rng);
       steps.push({
         type: "treasure",
-        label: golden ? "黄金の宝箱" : "鉄の宝箱",
-        desc: golden
-          ? "幾何学の紋様が刻まれた黄金の宝箱が、瓦礫の陰に静かに鎮座している。"
-          : "錆びた鉄の宝箱が、崩れた資材の陰に埋もれている。",
-        golden,
+        label: TREASURE_RANK_LABELS[rank],
+        desc: TREASURE_RANK_DESCS[rank],
+        rank,
+        golden: rank === "gold",
         opened: false,
         reward: null,
         afterBattle: battleNo,
@@ -506,19 +543,25 @@ function chapterItemPools(exp, data) {
   const pools = { common: [], rare: [], epic: [] };
   for (const id of ids) {
     const item = data.byId.materials[id];
-    if (item) pools[item.rarity || "common"]?.push(id);
+    if (item && item.kind !== "valuable") pools[item.rarity || "common"]?.push(id);
   }
   return pools;
 }
 
-export function rollTreasureReward(exp, data, golden = false, rng = Math.random) {
-  const act = Math.min(10, Math.max(1, exp.act || data.byId.maps[exp.mapId]?.act || 1));
-  const gold = Math.round(TREASURE_GOLD_BASE[act - 1] * 0.6 * (0.8 + rng() * 0.6) * (golden ? 2.2 : 1));
+export function rollTreasureReward(exp, data, rankOrGolden = "silver", rng = Math.random) {
+  const rank = normalizeTreasureRank(rankOrGolden);
+  // v1.0.26 直接ゴールドは排出しない。代わりに換金アイテムを必ず1枠
+  // （金箱のみ30%で追加1枠）。素材・消耗品は 金＞銀＞木 の階段。
+  const gold = 0;
   const pools = chapterItemPools(exp, data);
-  const rarityWeights = golden
-    ? [["common", 30], ["rare", 50], ["epic", 20]]
-    : [["common", 70], ["rare", 25], ["epic", 5]];
-  const itemCount = golden ? 2 + (rng() < 0.5 ? 1 : 0) : 1 + Math.floor(rng() * 3);
+  const rarityWeights = {
+    wood: [["common", 85], ["rare", 14], ["epic", 1]],
+    silver: [["common", 70], ["rare", 25], ["epic", 5]],
+    gold: [["common", 30], ["rare", 50], ["epic", 20]],
+  }[rank];
+  const itemCount = rank === "gold" ? 2 + (rng() < 0.5 ? 1 : 0)
+    : rank === "silver" ? 1 + Math.floor(rng() * 3)
+    : 1 + (rng() < 0.5 ? 1 : 0);
   const materials = [];
   for (let i = 0; i < itemCount; i++) {
     let rarity = pickWeightedPair(rarityWeights, rng);
@@ -527,23 +570,25 @@ export function rollTreasureReward(exp, data, golden = false, rng = Math.random)
     materials.push(pools[rarity][Math.floor(rng() * pools[rarity].length)]);
   }
   const consumables = [];
-  if (golden) {
+  if (rank === "gold") {
     consumables.push(pickWeightedPair(TREASURE_CONSUMABLES_GOLDEN, rng));
     if (rng() < 0.5) consumables.push(pickWeightedPair(TREASURE_CONSUMABLES_GOLDEN, rng));
-  } else if (rng() < 0.6) {
+  } else if (rng() < (rank === "silver" ? 0.6 : 0.4)) {
     consumables.push(pickWeightedPair(TREASURE_CONSUMABLES_IRON, rng));
   }
-  return { gold, materials, consumables, golden: Boolean(golden) };
+  const valuables = [rollValuable(rank, rng)];
+  if (rank === "gold" && rng() < 0.3) valuables.push(rollValuable(rank, rng));
+  return { gold, materials, consumables, valuables, rank, golden: rank === "gold" };
 }
 
 // 宝箱を開封し、報酬をすべて未確定戦利品バッグへ入れる（帰還・踏破で確定）。
 export function openTreasureStep(exp, data, rng = Math.random) {
   const step = exp?.steps?.[exp.stepIdx];
   if (!step || step.type !== "treasure" || step.opened) return null;
-  const reward = rollTreasureReward(exp, data, step.golden, rng);
+  const reward = rollTreasureReward(exp, data, step, rng);
   step.opened = true;
   step.reward = reward;
-  addPendingLoot(exp, reward);
+  addPendingLoot(exp, { gold: reward.gold, materials: [...reward.materials, ...reward.valuables], consumables: reward.consumables });
   return reward;
 }
 
@@ -560,6 +605,8 @@ export function executeBranchScavenge(exp, player, data) {
     }
   }
 
+  // v1.0.26 補助導線：採取のレア枠として4%で換金アイテム（木箱テーブル）1枠。
+  if (Math.random() < 0.04) gainedMats.push(rollValuable("wood"));
   // 採取は素材・納品品のみ（装備ドロップは撤去）
   addPendingLoot(exp, { materials: gainedMats });
   // v1.0.25 採取クエストは採取した時点で進捗を加算する（未確定戦利品の

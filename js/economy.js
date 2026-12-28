@@ -48,8 +48,10 @@ export function questChapter(quest) {
 }
 
 // 納品品の換金単価。章スケールの1.6倍まで（1章は等倍で頭打ち）。
+// v1.0.26 換金品（kind:"valuable" / fixedSellPrice）は章スケールを掛けず全章固定額面。
 export function deliverySellPrice(item, act) {
   if (!item) return 0;
+  if (item.kind === "valuable" || item.fixedSellPrice) return Math.max(1, Math.round(item.sellPrice || 0));
   const mult = Math.min(1, chapterGoldScale(act) * 1.6);
   return Math.max(1, Math.round((item.sellPrice || 0) * mult));
 }

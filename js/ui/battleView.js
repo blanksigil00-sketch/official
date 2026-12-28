@@ -265,21 +265,6 @@ function renderExpeditionSelect(app) {
       <div class="btn-row"><button class="btn is-sm is-primary" data-action="meal-edit">食事処へ</button></div>
     </div>`;
 
-  const pouchCounts = {};
-  for (const id of p.pouch) pouchCounts[id] = (pouchCounts[id] || 0) + 1;
-  const pouchChips = Object.entries(pouchCounts)
-    .map(([id, qty]) => {
-      const c = data.byId.consumables[id];
-      return `<span class="pouch-chip" title="${esc(c?.name || id)}">${renderItemSprite(c?.icon, id, "vs-icon", c?.name || id)}<span>${esc(c?.shortName || id)}×${qty}</span></span>`;
-    })
-    .join("");
-  const pouchBar = `
-    <div class="pouch-slim-bar">
-      <span class="pouch-slim-label num">携行ポーチ [${p.pouch.length}/${getPouchCapacity(p)}]</span>
-      <span class="pouch-slim-chips">${pouchChips || `<span class="muted">空</span>`}</span>
-      <button class="btn is-sm" data-action="pouch-edit">編成へ</button>
-    </div>`;
-
   // 受注中のギルド依頼（小型）：1件1〜2行、最大高さ＋枠内スクロール。
   const readyCount = activeQuests.filter((q) => getQuestProgress(p, q).ready).length;
   const questPanel = `
@@ -310,7 +295,6 @@ function renderExpeditionSelect(app) {
       <div class="panel explore-main">
         <div class="panel-head"><span>連戦探索への出撃（HP・MP・ポーチ引継ぎ）</span></div>
         ${courseBar}
-        ${pouchBar}
         ${chapterTabs}
         ${chapterHead}
         ${mapsHtml}
@@ -331,11 +315,24 @@ function renderExpeditionSelect(app) {
   `;
 }
 
-// 宝箱のカラーSVG（鉄／黄金、開封後は蓋が開いて中身が光る）
-export function renderTreasureChestSvg(golden = false, opened = false) {
-  const body = golden ? "#b8860b" : "#5a4632";
-  const bodyDark = golden ? "#8a6508" : "#3e2f21";
-  const trim = golden ? "#f0d47a" : "#8a8f98";
+// 宝箱のカラーSVG（木／銀／黄金、開封後は蓋が開いて中身が光る）。
+// 引数はランク文字列。旧 golden 真偽値も受ける（true->gold / false->silver）。
+export function treasureRankOf(rankOrGolden) {
+  if (rankOrGolden === "gold" || rankOrGolden === "silver" || rankOrGolden === "wood") return rankOrGolden;
+  if (rankOrGolden && typeof rankOrGolden === "object") {
+    if (["gold", "silver", "wood"].includes(rankOrGolden.rank)) return rankOrGolden.rank;
+    return rankOrGolden.golden ? "gold" : "silver";
+  }
+  return rankOrGolden ? "gold" : "silver";
+}
+const TREASURE_RANK_LABEL = { gold: "黄金の宝箱", silver: "銀の宝箱", wood: "木の宝箱" };
+
+export function renderTreasureChestSvg(rankOrGolden = "silver", opened = false) {
+  const rank = treasureRankOf(rankOrGolden);
+  const golden = rank === "gold";
+  const body = golden ? "#b8860b" : rank === "silver" ? "#6b7280" : "#5a4632";
+  const bodyDark = golden ? "#8a6508" : rank === "silver" ? "#4b5563" : "#3e2f21";
+  const trim = golden ? "#f0d47a" : rank === "silver" ? "#c7ccd4" : "#8a8f98";
   const glow = opened
     ? `<ellipse cx="60" cy="46" rx="34" ry="10" fill="${golden ? "#ffe9a8" : "#d8e6f0"}" opacity="0.85"/>
        <circle cx="42" cy="40" r="4" fill="#fff3c4"/><circle cx="60" cy="34" r="5" fill="#ffe9a8"/><circle cx="78" cy="40" r="4" fill="#fff3c4"/>`
@@ -345,7 +342,7 @@ export function renderTreasureChestSvg(golden = false, opened = false) {
     : `<path d="M20 52 Q20 24 60 24 Q100 24 100 52 Z" fill="${body}" stroke="${trim}" stroke-width="3"/>
        <rect x="55" y="24" width="10" height="28" fill="${trim}"/>`;
   return `
-  <svg class="treasure-chest-svg" viewBox="0 0 120 96" role="img" aria-label="${golden ? "黄金の宝箱" : "鉄の宝箱"}">
+  <svg class="treasure-chest-svg" viewBox="0 0 120 96" role="img" aria-label="${TREASURE_RANK_LABEL[rank]}">
     ${glow}
     ${lid}
     <rect x="20" y="50" width="80" height="36" rx="4" fill="${bodyDark}" stroke="${trim}" stroke-width="3"/>
@@ -357,13 +354,13 @@ export function renderTreasureChestSvg(golden = false, opened = false) {
   </svg>`;
 }
 
-// 宝箱の絵（v1.0.24）：通常＝銀（鉄）／黄金、開封前後で差し替え。
+// 宝箱の絵（v1.0.26）：金／銀／木の3段階、開封前後で差し替え。
 // 画像が読み込めない場合は従来の手描きSVGへフォールバックする（SVGは残す）。
-// 木の宝箱（chest_wood_*）は現行の2段階（通常／黄金）に無いため使わない。
-export function renderTreasureChestImage(golden = false, opened = false) {
-  const src = `assets/facilities/chest_${golden ? "gold" : "silver"}_${opened ? "open" : "closed"}.webp`;
-  const label = golden ? "黄金の宝箱" : "鉄の宝箱";
-  return `<span class="v24-treasure-chest"><img class="v24-treasure-chest-img" src="${src}" alt="${label}" onerror="this.nextElementSibling.style.display='block';this.remove()"><span class="v24-treasure-chest-fallback" style="display:none;">${renderTreasureChestSvg(golden, opened)}</span></span>`;
+export function renderTreasureChestImage(rankOrGolden = "silver", opened = false) {
+  const rank = treasureRankOf(rankOrGolden);
+  const src = `assets/facilities/chest_${rank}_${opened ? "open" : "closed"}.webp`;
+  const label = TREASURE_RANK_LABEL[rank];
+  return `<span class="v24-treasure-chest"><img class="v24-treasure-chest-img" src="${src}" alt="${label}" onerror="this.nextElementSibling.style.display='block';this.remove()"><span class="v24-treasure-chest-fallback" style="display:none;">${renderTreasureChestSvg(rank, opened)}</span></span>`;
 }
 
 function renderTreasureView(app) {
@@ -374,7 +371,8 @@ function renderTreasureView(app) {
   const rewardHtml = reward
     ? `
       <div class="treasure-reward">
-        <div class="num c-warn" style="font-weight:700;">ゴールド +${reward.gold}G</div>
+        ${reward.gold > 0 ? `<div class="num c-warn" style="font-weight:700;">ゴールド +${reward.gold}G</div>` : ""}
+        ${(reward.valuables || []).length ? `<div style="margin-top:6px;">換金品: ${reward.valuables.map((id) => { const v = data.byId.materials[id]; return `<span class="tag is-warn">${esc(v?.name || id)}（売値 ${(v?.sellPrice || 0).toLocaleString("ja-JP")}G）</span>`; }).join("")}</div>` : ""}
         <div style="margin-top:6px;">素材・納品品: ${
           reward.materials.length
             ? reward.materials.map((id) => `<span class="tag is-hp">${esc(data.byId.materials[id]?.name || id)}</span>`).join("")
@@ -400,7 +398,7 @@ function renderTreasureView(app) {
   return `
     <div class="panel exp-main-panel treasure-panel">
       <div class="panel-head"><span>宝箱を発見した — ${esc(step.label)}</span></div>
-      <div class="treasure-visual">${renderTreasureChestImage(step.golden, step.opened)}</div>
+      <div class="treasure-visual">${renderTreasureChestImage(step, step.opened)}</div>
       ${rewardHtml}
     </div>`;
 }

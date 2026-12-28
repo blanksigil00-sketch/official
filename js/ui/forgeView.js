@@ -107,9 +107,9 @@ export function renderForgeView(app, townSegHtml) {
     return true;
   });
 
-  // 選択中レシピが現在の絞り込みに含まれない場合は先頭レシピを自動選択する
-  // （展開詳細が空・対象外にならない）。0件なら選択なし。
-  const selectedEq = filtered.find((eq) => eq.id === app.forgeSelectedId) || filtered[0] || null;
+  // v1.0.26 初期状態・フィルタ切替時は未選択（先頭を自動選択しない）。
+  // 行クリックで forgeSelectedId が入ったときだけ詳細を展開する。
+  const selectedEq = filtered.find((eq) => eq.id === app.forgeSelectedId) || null;
 
   const invByUid = Object.fromEntries(p.inventory.map((it) => [it.uid, it]));
   const currentEquippedUid = selectedEq ? p.equips[selectedEq.slot] : null;
@@ -278,6 +278,7 @@ export function renderForgeView(app, townSegHtml) {
     <div class="panel v24-forge-panel" style="grid-column: 1 / -1;">
       <div class="panel-head"><span>鍛造レシピ一覧</span><span class="num muted">${filtered.length}件</span></div>
       ${filterBar}
+      ${!selectedEq && filtered.length ? `<p class="muted v24-empty-note">一覧から装備を選択してください。</p>` : ""}
       <div class="forge-recipe-list v24-forge-list" data-scroll-key="forge-recipe-list">
         ${recipeCards || `<p class="muted v24-empty-note">条件に合うレシピがありません。</p>`}
       </div>
@@ -323,9 +324,10 @@ function renderEnhanceView(app) {
       : sort === "enhance" ? b.res.enhanceLv - a.res.enhanceLv
       : (b.res.tier || 0) - (a.res.tier || 0);
   });
+  // v1.0.26 初期状態・フィルタ切替時は未選択（先頭を自動選択しない）。
   const selectedUid = app.forgeEnhanceUid && items.some(({ inst }) => inst.uid === app.forgeEnhanceUid)
     ? app.forgeEnhanceUid
-    : items[0]?.inst.uid;
+    : null;
   const selected = items.find(({ inst }) => inst.uid === selectedUid) || null;
 
   // 選択行の展開詳細（旧・右詳細ベンチの内容を選択カード内へ移した）。
@@ -391,6 +393,7 @@ function renderEnhanceView(app) {
       <div class="btn-row v24-forge-sort-row">
         ${[["tier", "Tier順"], ["name", "名前順"], ["enhance", "強化値順"]].map(([v, l]) => `<button class="btn is-sm ${sort === v ? "is-primary" : ""}" data-action="set-forge-sort" data-sort="${v}">${l}</button>`).join("")}
       </div>
+      ${!selected && items.length ? `<p class="muted v24-empty-note">一覧から装備を選択してください。</p>` : ""}
       <div class="forge-recipe-list v24-forge-list" data-scroll-key="forge-recipe-list">${listHtml || `<p class="muted v24-empty-note">この分類の所持装備がありません。</p>`}</div>
     </div>`;
 }

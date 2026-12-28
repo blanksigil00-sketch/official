@@ -13,7 +13,7 @@ import {
 } from "./calc.js";
 import { computePlayerBuild, gainExp } from "./growth.js";
 import { checkPendingScenarios, recordQuestKill } from "./state.js";
-import { addPendingLoot } from "./expedition.js";
+import { addPendingLoot, rollValuable } from "./expedition.js";
 import { chapterGoldScale } from "./economy.js";
 
 // ============================================================================
@@ -2431,6 +2431,15 @@ function finalizeVictory(battle, player, expedition, data) {
   if (Math.random() < extraChance) {
     extraTriggered = true;
     rollDrops(true);
+  }
+
+  // v1.0.26 補助導線：章ボス15%（銀箱テーブル）／中ボス8%（木箱テーブル）で
+  // 換金アイテム1枠を低確率ドロップする。
+  if (e.isBoss) {
+    const isChapterBoss = typeof e.asset === "string" && e.asset.startsWith("boss_");
+    if (Math.random() < (isChapterBoss ? 0.15 : 0.08)) {
+      droppedMats.push(rollValuable(isChapterBoss ? "silver" : "wood"));
+    }
   }
 
   // 装備ドロップは全マップ撤去（装備は素材で鍛造＋強化する）

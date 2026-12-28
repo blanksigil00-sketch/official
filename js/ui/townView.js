@@ -477,8 +477,8 @@ export function renderPouchBoxView(app) {
 export function renderMaterialsView(app) {
   const p = app.player;
   const data = app.data;
-  const filter = ["all", "material", "delivery"].includes(app.materialFilter) ? app.materialFilter : "all";
-  const tabs = [["all", "すべて"], ["material", "素材"], ["delivery", "納品品"]];
+  const filter = ["all", "material", "delivery", "valuable"].includes(app.materialFilter) ? app.materialFilter : "all";
+  const tabs = [["all", "すべて"], ["material", "素材"], ["delivery", "納品品"], ["valuable", "換金品"]];
   const tabHtml = `
     <div class="seg-bar v24-filter-tabs" role="tablist" aria-label="素材の分類">
       ${tabs.map(([v, label]) => `<button class="seg-btn ${filter === v ? "is-active" : ""}" data-action="set-material-filter" data-filter="${v}">${label}</button>`).join("")}
@@ -486,23 +486,24 @@ export function renderMaterialsView(app) {
   const owned = data.materials.filter((m) => (p.materials[m.id] || 0) > 0 && (filter === "all" || m.kind === filter));
   const rows = owned.map((m) => {
     const n = p.materials[m.id] || 0;
-    const sell = m.kind === "delivery"
-      ? `${deliverySellPrice(m, reachedChapter(p))}G`
+    const sell = m.kind === "delivery" || m.kind === "valuable"
+      ? `${deliverySellPrice(m, reachedChapter(p)).toLocaleString("ja-JP")}G`
       : `売却不可（基準 ${m.sellPrice ?? 0}G）`;
     return `
       <div class="pb-row v25-material-row" title="${esc(m.desc || "")}">
+        ${m.icon ? renderItemSprite(m.icon, m.id, "vs-icon", m.name) : ""}
         <span class="pb-name">${esc(m.name)} <span class="tag rarity-tag-${m.rarity}">${rarityLabel(m.rarity)}</span><span class="muted pb-sub">${esc(m.desc || "")}</span></span>
-        <span class="tag">${m.kind === "delivery" ? "納品品" : "素材"}</span>
+        <span class="tag">${m.kind === "delivery" ? "納品品" : m.kind === "valuable" ? "換金品" : "素材"}</span>
         <span class="num pb-count">所持 ${n}</span>
         <span class="num pb-count">${sell}</span>
       </div>`;
   }).join("");
   return `
     <div class="panel" style="grid-column: 1 / -1;">
-      <div class="panel-head"><span>素材・納品品</span><span class="num c-warn">所持金 ${p.gold}G</span></div>
+      <div class="panel-head"><span>素材・納品品・換金品</span><span class="num c-warn">所持金 ${p.gold}G</span></div>
       ${tabHtml}
       <div class="pb-list" data-scroll-key="materials-list">${rows || `<p class="muted pb-empty">表示できる所持品がありません。</p>`}</div>
-      <p class="muted" style="font-size:11px; margin:6px 0 0;">素材は鍛造用で売却不可。納品品の売却は道具屋[売る]へ（表示は現在の到達章での単価）。</p>
+      <p class="muted" style="font-size:11px; margin:6px 0 0;">素材は鍛造用で売却不可。納品品・換金品の売却は道具屋[売る]へ（納品品は到達章での単価、換金品は全章固定額面）。</p>
     </div>`;
 }
 
@@ -619,8 +620,32 @@ export function renderShopView(app) {
       </div>`;
       }).join("");
   } else if (filter === "material") {
-    rows = data.materials
-      .filter((m) => (p.materials[m.id] || 0) > 0)
+    // v1.0.26 換金品は別枠（固定額面）＋まとめて売る導線。納品品・素材は従来どおり。
+    const ownedValuables = data.materials.filter((m) => m.kind === "valuable" && (p.materials[m.id] || 0) > 0);
+    const valuableTotal = ownedValuables.reduce((sum, m) => sum + deliverySellPrice(m, reachedChapter(p)) * (p.materials[m.id] || 0), 0);
+    const valuableRows = ownedValuables.map((m) => {
+      const n = p.materials[m.id] || 0;
+      return `
+      <div class="pb-row shop-row">
+        ${renderItemSprite(m.icon, m.id, "vs-icon", m.name)}
+        <span class="pb-name">${esc(m.name)} <span class="tag rarity-tag-${m.rarity}">${rarityLabel(m.rarity)}</span><span class="muted pb-sub">換金品（全章固定額面）</span></span>
+        <span class="num pb-count">${deliverySellPrice(m, reachedChapter(p)).toLocaleString("ja-JP")}G</span>
+        <span class="num pb-count">${n}</span>
+        <span class="pb-btns">
+          <button class="btn is-sm" data-action="sell-delivery" data-id="${m.id}" data-qty="1">1個</button>
+          <button class="btn is-sm" data-action="sell-delivery" data-id="${m.id}" data-qty="${Math.min(5, n)}" ${n >= 5 ? "" : "disabled"}>5個</button>
+          <button class="btn is-sm is-danger" data-action="sell-delivery" data-id="${m.id}" data-qty="${n}">すべて</button>
+        </span>
+      </div>`;
+    }).join("");
+    const valuableSection = ownedValuables.length ? `
+      <div class="pb-row shop-row">
+        <span class="pb-name"><strong>換金品</strong><span class="muted pb-sub">宝箱などで入手。額面どおり全章固定で売却できる</span></span>
+        <span class="num pb-count">合計 ${valuableTotal.toLocaleString("ja-JP")}G</span>
+        <span class="pb-btns"><button class="btn is-sm is-primary" data-action="sell-valuables-all">換金品をまとめて売る</button></span>
+      </div>${valuableRows}` : "";
+    rows = valuableSection + data.materials
+      .filter((m) => m.kind !== "valuable" && (p.materials[m.id] || 0) > 0)
       .map((m) => {
         const n = p.materials[m.id] || 0;
         if (m.kind !== "delivery") {

@@ -25,6 +25,7 @@ import {
   getPouchUpgradeCost,
   pouchExpansionNeedsConfirm,
   enhanceEquipment,
+  sellAllValuables,
   sellDeliveryItem,
   checkPendingScenarios,
   claimQuestReward,
@@ -1071,7 +1072,7 @@ function handleAction(el) {
     render(false);
     return;
   }
-  if (act === "set-forge-enhance-cat") { app.forgeEnhanceCat = el.dataset.cat; render(false); return; }
+  if (act === "set-forge-enhance-cat") { app.forgeEnhanceCat = el.dataset.cat; app.forgeEnhanceUid = null; render(false); return; }
   if (act === "set-forge-sort") { app.forgeSort = el.dataset.sort; render(false); return; }
   if (act === "goto-equip") { app.tab = "equip"; render(); return; }
   if (act === "goto-board") {
@@ -1579,12 +1580,14 @@ function handleAction(el) {
   if (act === "set-town-sub") {
     if (el.dataset.sub === "diner" && app.townSubTab !== "diner") app.milkaQuote = null;
     app.townSubTab = el.dataset.sub;
-    if (app.townSubTab === "forge") app.baldoQuote = BALDO_QUOTES.enter;
+    if (app.townSubTab === "forge") { app.baldoQuote = BALDO_QUOTES.enter; app.forgeSelectedId = null; app.forgeEnhanceUid = null; }
     render(false);
     return;
   }
   if (act === "set-forge-mode") {
     app.forgeMode = el.dataset.mode === "enhance" ? "enhance" : "craft";
+    app.forgeSelectedId = null;
+    app.forgeEnhanceUid = null;
     render(false);
     return;
   }
@@ -1645,6 +1648,13 @@ function handleAction(el) {
     render(false);
     return;
   }
+  if (act === "sell-valuables-all") {
+    const res = sellAllValuables(app.player, app.data);
+    app.itemMsg = res.ok ? `換金品 ×${res.qty} をまとめて売却（+${res.gold}G）` : res.msg;
+    persist();
+    render(false);
+    return;
+  }
   if (act === "meal-order") {
     if (app.expedition) return;
     const res = orderMeal(app.player, el.dataset.meal);
@@ -1665,16 +1675,21 @@ function handleAction(el) {
   }
   if (act === "set-forge-slot") {
     app.forgeSlotFilter = el.dataset.slot;
+    app.forgeSelectedId = null;
+    app.forgeEnhanceUid = null;
     render(false);
     return;
   }
   if (act === "set-forge-weapon-type") {
     app.forgeWeaponTypeFilter = el.dataset.weaponType || "all";
+    app.forgeSelectedId = null;
+    app.forgeEnhanceUid = null;
     render(false);
     return;
   }
   if (act === "toggle-forge-filter") {
     app.forgeOnlyCraftable = !app.forgeOnlyCraftable;
+    app.forgeSelectedId = null;
     render(false);
     return;
   }
@@ -1788,11 +1803,15 @@ function handleAction(el) {
   }
   if (act === "set-forge-kind") {
     app.forgeKind = el.dataset.kind === "armor" ? "armor" : "weapon";
+    app.forgeSelectedId = null;
+    app.forgeEnhanceUid = null;
     render(false);
     return;
   }
   if (act === "set-forge-armor-slot") {
     app.forgeArmorSlotFilter = el.dataset.slot || "head";
+    app.forgeSelectedId = null;
+    app.forgeEnhanceUid = null;
     render(false);
     return;
   }

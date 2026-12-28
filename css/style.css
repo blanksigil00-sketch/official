@@ -1833,16 +1833,7 @@ body[data-theme="light"] .bonus-stat-row { background: rgba(255,250,240,0.65); }
 .settings-note { font-size: 11px; margin: 5px 0 0; }
 .settings-screen .textarea { margin-top: 6px; min-height: 64px; }
 
-/* ポーチ超コンパクト化：探索出撃画面の1行スリムバー（約36px） */
-.pouch-slim-bar {
-  display: flex; align-items: center; gap: 8px; height: 36px; min-height: 36px;
-  padding: 2px 8px; margin: 6px 0; overflow: hidden; white-space: nowrap;
-  border: 1px solid var(--line-strong); border-radius: 2px; background: var(--card-bg);
-  box-shadow: inset 0 0 0 1px rgba(0,0,0,0.35);
-}
-.pouch-slim-label { font-weight: 800; flex: none; }
-.pouch-slim-chips { display: flex; align-items: center; gap: 5px; flex: 1; min-width: 0; overflow: hidden; }
-.pouch-slim-bar .btn { flex: none; min-height: 26px; padding: 1px 9px; }
+/* v1.0.26 探索出撃画面の上部ポーチバー（pouch-slim-bar）は削除済み */
 .pouch-chip { padding: 1px 7px; font-size: 11px; }
 
 /* 道具屋ポーチ枠：高さ36〜40pxの1行スロット */
@@ -1924,8 +1915,6 @@ img, svg { max-width: 100%; }
   .seg-btn { min-height: 44px; }
   .debug-toggle { min-height: 36px; padding: 4px 10px; }
   .stage-tool-btn { min-height: 40px; }
-  .pouch-slim-bar { height: auto; min-height: 44px; }
-  .pouch-slim-bar .btn { min-height: 40px; }
   .pouch-slot { height: auto; min-height: 44px; max-height: none; }
   .pouch-remove-btn { min-width: 40px; min-height: 40px; }
   .settings-slider { min-height: 40px; }

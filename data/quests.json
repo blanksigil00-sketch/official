@@ -50,6 +50,23 @@
     }
   },
   {
+    "id": "q_r01_hound_repeat",
+    "rank": 1,
+    "icon": "enemy_hound",
+    "title": "【反復】回廊の猟犬間引き",
+    "description": "荒野の鉄鋼回廊に出没する「廃鉄の猟犬」を3体解体せよ。何度でも受注できる討伐依頼。",
+    "type": "hunt",
+    "targetId": "mob_scrap_hound",
+    "required": 3,
+    "repeatable": true,
+    "rewards": {
+      "gold": 180,
+      "consumables": {
+        "con_emergency_potion": 2
+      }
+    }
+  },
+  {
     "id": "q_04_drone_sweep",
     "rank": 2,
     "icon": "enemy_drone",
@@ -115,6 +132,40 @@
     "repeatable": true,
     "rewards": {
       "gold": 340
+    }
+  },
+  {
+    "id": "q_g01_scrap_iron",
+    "rank": 2,
+    "icon": "forge",
+    "title": "廃鉄片の採取",
+    "description": "探索中の採取で「廃鉄片」を4個集めよ。討伐ドロップや既存所持は数えず、採取で得た分だけが進捗になる。集めた素材はそのまま残る。",
+    "type": "gather",
+    "targetId": "mat_scrap_iron",
+    "required": 4,
+    "repeatable": true,
+    "rewards": {
+      "gold": 220,
+      "consumables": {
+        "con_emergency_potion": 2
+      }
+    }
+  },
+  {
+    "id": "q_g02_carapace_shard",
+    "rank": 2,
+    "icon": "enemy_beetle",
+    "title": "重甲殻の欠片の採取",
+    "description": "探索中の採取で「重甲殻の欠片」を3個集めよ。採取で得た分だけが進捗になり、集めた素材はそのまま残る。",
+    "type": "gather",
+    "targetId": "mat_carapace_shard",
+    "required": 3,
+    "repeatable": true,
+    "rewards": {
+      "gold": 300,
+      "consumables": {
+        "con_flash_bomb": 1
+      }
     }
   },
   {
@@ -270,6 +321,57 @@
     }
   },
   {
+    "id": "q_r02_fog_wanderer_repeat",
+    "rank": 4,
+    "icon": "enemy_fog_wanderer",
+    "title": "【反復】霧雨の徘徊者間引き",
+    "description": "雨煙る塹壕跡に出没する「霧雨の徘徊者」を3体解体せよ。何度でも受注できる討伐依頼。",
+    "type": "hunt",
+    "targetId": "mob_fog_wanderer",
+    "required": 3,
+    "repeatable": true,
+    "rewards": {
+      "gold": 650,
+      "consumables": {
+        "con_flash_bomb": 1
+      }
+    }
+  },
+  {
+    "id": "q_g03_salt_shell",
+    "rank": 4,
+    "icon": "forge",
+    "title": "霧雨の鉄片の採取",
+    "description": "探索中の採取で「霧雨の鉄片」を4個集めよ。採取で得た分だけが進捗になり、集めた素材はそのまま残る。",
+    "type": "gather",
+    "targetId": "mat_salt_shell",
+    "required": 4,
+    "repeatable": true,
+    "rewards": {
+      "gold": 650,
+      "consumables": {
+        "con_antidote": 1
+      }
+    }
+  },
+  {
+    "id": "q_g04_brass_valve",
+    "rank": 4,
+    "icon": "forge",
+    "title": "真鍮の軍配の採取",
+    "description": "探索中の採取で「真鍮の軍配」を3個集めよ。採取で得た分だけが進捗になり、集めた素材はそのまま残る。",
+    "type": "gather",
+    "targetId": "mat_brass_valve",
+    "required": 3,
+    "repeatable": true,
+    "rewards": {
+      "gold": 800,
+      "consumables": {
+        "con_mana_potion": 2
+      }
+    }
+  },
+  {
     "id": "q_17_spore_beast",
     "rank": 5,
     "icon": "enemy_spore_beast",
@@ -352,6 +454,57 @@
         "con_heavy_breaker": 2
       },
       "flag": "cleared_act3_buer"
+    }
+  },
+  {
+    "id": "q_r03_spore_beast_repeat",
+    "rank": 5,
+    "icon": "enemy_spore_beast",
+    "title": "【反復】腐食獣の間引き",
+    "description": "検疫の外壁に出没する「腐食獣」を3体解体せよ。何度でも受注できる討伐依頼。",
+    "type": "hunt",
+    "targetId": "mob_spore_beast",
+    "required": 3,
+    "repeatable": true,
+    "rewards": {
+      "gold": 900,
+      "consumables": {
+        "con_antidote": 1
+      }
+    }
+  },
+  {
+    "id": "q_g05_poison_cap",
+    "rank": 5,
+    "icon": "forge",
+    "title": "腐食薬の傘の採取",
+    "description": "探索中の採取で「腐食薬の傘」を4個集めよ。採取で得た分だけが進捗になり、集めた素材はそのまま残る。",
+    "type": "gather",
+    "targetId": "mat_poison_cap",
+    "required": 4,
+    "repeatable": true,
+    "rewards": {
+      "gold": 900,
+      "consumables": {
+        "con_antidote": 2
+      }
+    }
+  },
+  {
+    "id": "q_g06_mycelium_fiber",
+    "rank": 5,
+    "icon": "forge",
+    "title": "焼却炉の繊維の採取",
+    "description": "探索中の採取で「焼却炉の繊維」を3個集めよ。採取で得た分だけが進捗になり、集めた素材はそのまま残る。",
+    "type": "gather",
+    "targetId": "mat_mycelium_fiber",
+    "required": 3,
+    "repeatable": true,
+    "rewards": {
+      "gold": 1100,
+      "consumables": {
+        "con_regen_salve": 1
+      }
     }
   },
   {
@@ -440,6 +593,57 @@
     }
   },
   {
+    "id": "q_r04_sand_beast_repeat",
+    "rank": 6,
+    "icon": "enemy_sand_beast",
+    "title": "【反復】闘技場の獣の間引き",
+    "description": "血錆の闘技外縁に出没する「闘技場の獣」を3体解体せよ。何度でも受注できる討伐依頼。",
+    "type": "hunt",
+    "targetId": "mob_sand_beast",
+    "required": 3,
+    "repeatable": true,
+    "rewards": {
+      "gold": 1200,
+      "consumables": {
+        "con_antidote": 1
+      }
+    }
+  },
+  {
+    "id": "q_g07_heat_glass",
+    "rank": 6,
+    "icon": "forge",
+    "title": "血錆ガラスの採取",
+    "description": "探索中の採取で「血錆ガラス」を4個集めよ。採取で得た分だけが進捗になり、集めた素材はそのまま残る。",
+    "type": "gather",
+    "targetId": "mat_heat_glass",
+    "required": 4,
+    "repeatable": true,
+    "rewards": {
+      "gold": 1300,
+      "consumables": {
+        "con_power_dust": 1
+      }
+    }
+  },
+  {
+    "id": "q_g08_mirage_sand",
+    "rank": 6,
+    "icon": "forge",
+    "title": "血錆の砂の採取",
+    "description": "探索中の採取で「血錆の砂」を3個集めよ。採取で得た分だけが進捗になり、集めた素材はそのまま残る。",
+    "type": "gather",
+    "targetId": "mat_mirage_sand",
+    "required": 3,
+    "repeatable": true,
+    "rewards": {
+      "gold": 1600,
+      "consumables": {
+        "con_flash_bomb": 2
+      }
+    }
+  },
+  {
     "id": "q_27_frost_scout",
     "rank": 7,
     "icon": "enemy_frost_scout",
@@ -522,6 +726,57 @@
         "con_heavy_breaker": 2
       },
       "flag": "cleared_act5_gremory"
+    }
+  },
+  {
+    "id": "q_r05_frost_scout_repeat",
+    "rank": 7,
+    "icon": "enemy_frost_scout",
+    "title": "【反復】採掘斥候の間引き",
+    "description": "採掘の縦坑に出没する「採掘斥候」を3体解体せよ。何度でも受注できる討伐依頼。",
+    "type": "hunt",
+    "targetId": "mob_frost_scout",
+    "required": 3,
+    "repeatable": true,
+    "rewards": {
+      "gold": 1800,
+      "consumables": {
+        "con_flash_bomb": 1
+      }
+    }
+  },
+  {
+    "id": "q_g09_frost_pillar",
+    "rank": 7,
+    "icon": "forge",
+    "title": "白銀の鋳柱の採取",
+    "description": "探索中の採取で「白銀の鋳柱」を4個集めよ。採取で得た分だけが進捗になり、集めた素材はそのまま残る。",
+    "type": "gather",
+    "targetId": "mat_frost_pillar",
+    "required": 4,
+    "repeatable": true,
+    "rewards": {
+      "gold": 2000,
+      "consumables": {
+        "con_mana_potion": 2
+      }
+    }
+  },
+  {
+    "id": "q_g10_memory_plate",
+    "rank": 7,
+    "icon": "forge",
+    "title": "破損した記憶板の採取",
+    "description": "探索中の採取で「破損した記憶板」を3個集めよ。採取で得た分だけが進捗になり、集めた素材はそのまま残る。",
+    "type": "gather",
+    "targetId": "mat_memory_plate",
+    "required": 3,
+    "repeatable": true,
+    "rewards": {
+      "gold": 2400,
+      "consumables": {
+        "con_power_dust": 1
+      }
     }
   },
   {

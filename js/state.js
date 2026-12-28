@@ -219,7 +219,9 @@ export function migratePlayerSave(raw) {
   // そのまま初期目標として自動生成する（所持品は一切動かさない）。
   p.pouchPreset = normalizePouchPreset(p.pouchPreset, p.pouch);
   if (!p.materials) p.materials = {};
-  if (!p.quests) p.quests = { active: {}, completed: {} };
+  if (!p.quests || typeof p.quests !== "object") p.quests = { active: {}, completed: {} };
+  if (!p.quests.active || typeof p.quests.active !== "object") p.quests.active = {};
+  if (!p.quests.completed || typeof p.quests.completed !== "object") p.quests.completed = {};
   if (!p.flags) p.flags = {};
   if (!Array.isArray(p.readScenarios)) p.readScenarios = [];
   if (!Array.isArray(p.visitedMaps)) p.visitedMaps = [];
@@ -760,6 +762,32 @@ export function recordQuestDeliverGain(player, materials, data) {
     if (!q || q.type !== "deliver") continue;
     const gain = materials?.[q.targetId] || 0;
     if (gain > 0 && entry.progress < q.required) {
+      entry.progress = Math.min(q.required, (entry.progress || 0) + gain);
+      updated.push({ quest: q, progress: entry.progress, done: entry.progress >= q.required });
+    }
+  }
+  return updated;
+}
+
+// 採取系（v1.0.25）：探索中の採取イベントで得た分だけ加算する。
+// materials は {素材ID: 個数} でも素材ID配列でも受け付ける。討伐ドロップ・
+// 宝箱・既存所持はここを通らないため数えない。報酬受取時も素材は消費しない。
+export function recordQuestGather(player, materials, data) {
+  const gains = {};
+  if (Array.isArray(materials)) {
+    for (const id of materials) if (id) gains[id] = (gains[id] || 0) + 1;
+  } else if (materials && typeof materials === "object") {
+    for (const [id, qty] of Object.entries(materials)) {
+      const n = Math.floor(Number(qty) || 0);
+      if (n > 0) gains[id] = n;
+    }
+  }
+  const updated = [];
+  for (const [qid, entry] of Object.entries(player.quests.active || {})) {
+    const q = data.byId.quests[qid];
+    if (!q || q.type !== "gather") continue;
+    const gain = gains[q.targetId] || 0;
+    if (gain > 0 && (entry.progress || 0) < q.required) {
       entry.progress = Math.min(q.required, (entry.progress || 0) + gain);
       updated.push({ quest: q, progress: entry.progress, done: entry.progress >= q.required });
     }

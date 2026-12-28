@@ -1,4 +1,4 @@
-import { cleanTraitText, esc, fmtStatsInline, rarityLabel, weaponTypeLabel } from "./common.js";
+import { cleanTraitText, esc, fmtStatsInline, rarityLabel, sortConsumables, weaponTypeLabel } from "./common.js";
 import { isMapCleared, isMapUnlocked } from "../expedition.js";
 import { SLOT_LABELS } from "../growth.js";
 import { renderItemSprite } from "./svgAssets.js";
@@ -80,7 +80,7 @@ export function renderBaseView(app) {
 // 図鑑（v1.0.24）：敵／アイテム／装備／素材。収集済み判定は player.codexSeen が正で、
 // 描画時点の所持・撃破済みも合流させる（同期タイミングに依存しない表示にするため）。
 // 未収集は名前・絵・詳細を伏せ、検索にも一致させない。
-function renderCodex(app) {
+function codexState(app) {
   const p = app.player;
   const data = app.data;
   const seen = {
@@ -94,27 +94,33 @@ function renderCodex(app) {
   for (const id of p.pouch || []) seen.consumables.add(id);
   for (const inst of p.inventory || []) if (inst?.baseId) seen.equipments.add(inst.baseId);
   for (const [id, qty] of Object.entries(p.materials || {})) if (qty > 0) seen.materials.add(id);
-
   const masters = {
     enemies: data.enemies || [],
-    consumables: data.consumables || [],
+    consumables: sortConsumables(data.consumables || []),
     equipments: data.equipments || [],
     materials: data.materials || [],
   };
-  const collectedOf = (cat) => masters[cat].filter((it) => seen[cat].has(it.id)).length;
-
   const category = CODEX_CATEGORIES.some((c) => c.id === app.codexCategory) ? app.codexCategory : "enemies";
   const query = String(app.codexQuery || "").trim().toLowerCase();
+  return { seen, masters, category, query };
+}
 
+// 図鑑の結果リストだけを描画する（v1.0.25 IME対策：検索入力時は
+// 画面全体を再描画せず、この部分だけを差し替えてフォーカスを守る）。
+export function renderCodexBody(app) {
+  const { seen, masters, category, query } = codexState(app);
+  return category === "enemies"
+    ? renderCodexEnemies(app, seen.enemies, query)
+    : renderCodexItems(app, category, masters[category], seen[category], query);
+}
+
+function renderCodex(app) {
+  const { seen, masters, category } = codexState(app);
+  const collectedOf = (cat) => masters[cat].filter((it) => seen[cat].has(it.id)).length;
   const tabs = CODEX_CATEGORIES.map((c) => `
     <button type="button" class="btn is-sm v24-codex-tab ${c.id === category ? "is-primary is-active" : ""}"
       data-action="set-codex-category" data-category="${c.id}" data-id="${c.id}"
       aria-pressed="${c.id === category}">${c.label} <span class="num">${collectedOf(c.id)}/${masters[c.id].length}</span></button>`).join("");
-
-  const body = category === "enemies"
-    ? renderCodexEnemies(app, seen.enemies, query)
-    : renderCodexItems(app, category, masters[category], seen[category], query);
-
   return `
     <div class="panel-head"><span>図鑑</span><span class="tag num">収集 ${collectedOf(category)}/${masters[category].length}</span></div>
     <div class="v24-codex-tabs" role="tablist" aria-label="図鑑カテゴリ">${tabs}</div>
@@ -122,7 +128,7 @@ function renderCodex(app) {
       <input id="codex-search" class="input v24-codex-search" type="search" value="${esc(app.codexQuery || "")}"
         placeholder="収集済みの名前で検索" autocomplete="off" aria-label="図鑑検索" />
     </div>
-    <div class="v24-codex-body">${body}</div>`;
+    <div class="v24-codex-body" id="codex-body">${renderCodexBody(app)}</div>`;
 }
 
 function codexMatches(query, ...texts) {

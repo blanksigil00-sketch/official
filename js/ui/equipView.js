@@ -6,24 +6,27 @@ import {
   resolveEquipmentInstance,
 } from "../growth.js";
 import { EQUIP_PRESET_NAME_MAX, getPouchCapacity, normalizeEquipPresets } from "../state.js";
-import { renderPouchBoxView } from "./townView.js";
+import { renderMaterialsView, renderPouchBoxView } from "./townView.js";
 import { WEAPON_TYPES, esc, fmtStatsInline, getEquipRarity, getEquipRarityClasses, isDropEquip, cleanTraitText, rarityLabel, weaponTypeLabel, weaponTypeOf } from "./common.js";
 import { renderItemSprite, renderVisualSlot } from "./svgAssets.js";
 
-// 装備画面：[武具・マイセット] と [ポーチ・ボックス] の2サブ切替。
-// 出撃前の身支度（武具・マイセット・ポーチ編成・一括補充）をこのタブで完結させる。
-// ポーチ＆ボックス統合画面自体は townView の renderPouchBoxView をそのまま移設使用する。
+// 装備画面：[武具・マイセット]／[ポーチ]／[素材] の3サブ切替（v1.0.25）。
+// 素材・納品品はポーチ画面から分離し、[素材]タブで確認する。
 export function renderBuildView(app) {
-  const sub = app.equipSubTab === "pouch" ? "pouch" : "gear";
+  const sub = ["gear", "pouch", "materials"].includes(app.equipSubTab) ? app.equipSubTab : "gear";
   const p = app.player;
   const seg = `
     <div class="seg-bar seg-bar-equip-sub">
       <button class="seg-btn ${sub === "gear" ? "is-active" : ""}" data-action="set-equip-sub" data-sub="gear">武具・マイセット</button>
-      <button class="seg-btn ${sub === "pouch" ? "is-active" : ""}" data-action="set-equip-sub" data-sub="pouch">ポーチ・ボックス <span class="num">ポーチ ${(p.pouch || []).length}/${getPouchCapacity(p)}</span></button>
+      <button class="seg-btn ${sub === "pouch" ? "is-active" : ""}" data-action="set-equip-sub" data-sub="pouch">ポーチ <span class="num">${(p.pouch || []).length}/${getPouchCapacity(p)}</span></button>
+      <button class="seg-btn ${sub === "materials" ? "is-active" : ""}" data-action="set-equip-sub" data-sub="materials">素材</button>
     </div>`;
   if (sub === "pouch") {
     const msgHtml = app.itemMsg ? `<p class="item-msg" role="status">${esc(app.itemMsg)}</p>` : "";
     return `<div style="grid-column: 1 / -1;">${seg}${msgHtml}</div>${renderPouchBoxView(app)}`;
+  }
+  if (sub === "materials") {
+    return `<div style="grid-column: 1 / -1;">${seg}</div>${renderMaterialsView(app)}`;
   }
   return `<div style="grid-column: 1 / -1;">${seg}</div>${renderPaperdollSubView(app)}`;
 }

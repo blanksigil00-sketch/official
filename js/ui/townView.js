@@ -14,7 +14,7 @@ import {
   pouchItemLimit,
 } from "../state.js";
 import { TRAINING_DEF_CHOICES, TRAINING_HP_PRESETS, TRAINING_MODES } from "../battle.js";
-import { esc, fmtStatsInline, formatDialogText, rarityLabel } from "./common.js";
+import { esc, fmtStatsInline, formatDialogText, rarityLabel, sortConsumables } from "./common.js";
 import { renderForgeView } from "./forgeView.js";
 import { preloadBattleBackground, renderItemSprite } from "./svgAssets.js";
 
@@ -212,7 +212,7 @@ function renderGuildBoardView(app, seg) {
         </div>
         <div class="notice-title-row">${questTypeBadge(q.type)}<div class="notice-title">${esc(q.title)}</div></div>
         <p class="notice-desc">${esc(formatDialogText(q.description, p))}</p>
-        <p class="muted" style="font-size:10px; margin:0 0 4px;">※受注後の討伐／獲得分からカウント${q.type === "deliver" && st.isActive ? `（所持 ${st.owned} / 必要 ${st.required}）` : ""}</p>
+        <p class="muted" style="font-size:10px; margin:0 0 4px;">※${q.type === "gather" ? "受注後の採取分だけカウント（素材は残る）" : "受注後の討伐／獲得分からカウント"}${q.type === "deliver" && st.isActive ? `（所持 ${st.owned} / 必要 ${st.required}）` : ""}</p>
 
         <div style="font-size:11px; display:flex; justify-content:space-between;" class="num">
           <span>${st.isActive ? "進行状況" : st.isCompleted ? `達成済(${p.quests.completed[q.id]}回)` : "未受注"}</span>
@@ -258,11 +258,20 @@ function renderGuildBoardView(app, seg) {
         <div class="notice-grid">
           ${cards || `<p class="muted v24-empty-note">${boardFilter === "collect" ? "採取依頼は現在ありません。" : "この種別の依頼は現在ありません。"}</p>`}
         </div>
-        <p class="muted" style="font-size:11px; margin:8px 0 0;">ポーチ編成は装備タブの[ポーチ・ボックス]、売買は道具屋へ。</p>
+        <p class="muted" style="font-size:11px; margin:8px 0 0;">ポーチ編成は装備タブの[ポーチ]、素材・納品品は装備タブの[素材]、売買は道具屋へ。</p>
       </div>
     </div>
   `;
 }
+
+// ミルカの台詞（v1.0.25）：落ち着いた優しいお姉さんトーンで統一する。
+// 食事処で表示されるミルカの台詞はこの3種のみ（他ファイルに台詞なしを確認済み）。
+export const MILKA_QUOTES = {
+  enter: "「おかえり、{{name}}。無理はしてない？ 出る前に、ちゃんと温かいもの食べていきなさい」——竈番のミルカ",
+  ordered: "「はい、用意しておくね。次の探索に出たら効くから、気をつけて行ってらっしゃい」——竈番のミルカ",
+  changed: "「いいよ、こっちで下げておくね。お代はそのまま返すから、別のものがよければ言って」——竈番のミルカ",
+  cancelled: "「いいよ、こっちで下げておくね。お代はそのまま返すから、別のものがよければ言って」——竈番のミルカ",
+};
 
 // 食事処「灰の竈」：注文時に支払い、次回探索の開始時に自動で適用されて消費される。
 // 出発前なら取消（全額返金）・変更（旧注文を返金して新規注文）ができる。
@@ -319,7 +328,7 @@ function renderDinerView(app, seg) {
         <div class="panel-head"><span>食事処「灰の竈」</span><span class="num c-warn">所持金 ${p.gold}G</span></div>
         <div class="v24-diner-head">
           <img class="v24-facility-img v24-diner-milka" src="assets/facilities/cook_milka.webp" alt="竈番のミルカ" loading="lazy" onerror="this.remove()">
-          <p class="v24-diner-quote">${esc(formatDialogText("「いらっしゃい、{{name}}。出る前に腹を満たしていきな。代金は注文のときに貰うよ」——竈番のミルカ", p))}</p>
+          <p class="v24-diner-quote">${esc(formatDialogText(app.milkaQuote || MILKA_QUOTES.enter, p))}</p>
           <img class="v24-facility-img v24-diner-kamado" src="assets/facilities/eatery_kamado.webp" alt="灰の竈" loading="lazy" onerror="this.remove()">
         </div>
         ${orderedHtml}
@@ -335,159 +344,166 @@ function renderDinerView(app, seg) {
 // ポーチ＆ボックス（出撃準備）と道具屋（売買専用）は役割分離を維持する。
 // ポーチ＆ボックスは装備タブへ移設（equipView が renderPouchBoxView を描画）、
 // 道具屋は街の5施設のひとつとしてここに置く。売買UIと出し入れUIは混ぜない。
-// --- ポーチ＆ボックス（出撃準備・売買なし） ---
-// v1.0.24：左は5列×10行=50セル固定グリッド（実アイテム／空き枠／ロック枠）、
-// 右は選択中アイテムの詳細パネル。ボックス一覧と所持装備表は下段。
+// --- ポーチ（出撃準備・売買なし） ---
+// v1.0.25：左はコンパクトな5列×10行グリッド（PC 1セル38px・gap 3px）、
+// 右はボックス側アイテムの縦リスト（すべて／回復／補助／妨害タブ）、
+// 詳細は下部1〜2行の省スペース枠。素材・納品品は装備タブ[素材]へ分離した。
 export function renderPouchBoxView(app) {
   const p = app.player;
   const data = app.data;
   const cap = getPouchCapacity(p);
   const pouch = p.pouch || [];
-  const filter = ["consumable", "material", "all"].includes(app.boxFilter) ? app.boxFilter : "consumable";
   const freeSlots = cap - pouch.length;
+  const boxFilter = ["all", "heal", "support", "hinder"].includes(app.pouchBoxFilter) ? app.pouchBoxFilter : "all";
 
-  // 選択中アイテム。ポーチから全部戻した後も詳細は残し、入れ直せるようにする。
   const selectedId = app.pouchSelectedId && data.byId.consumables[app.pouchSelectedId]
     ? app.pouchSelectedId
     : null;
   const selectedItem = selectedId ? data.byId.consumables[selectedId] : null;
 
-  // 50セル固定：pouch配列順の実アイテム（重複は別セル）→ 空き枠（容量−現在数）
-  // → ロック枠（50−容量）。容量が50未満でもグリッドの形は変わらない。
   const cells = [];
   for (const id of pouch) {
     const item = data.byId.consumables[id];
     const isSel = id === selectedId;
     cells.push(`
-      <button type="button" class="v24-pouch-cell v24-pouch-cell-item ${isSel ? "is-selected" : ""}"
+      <button type="button" class="v24-pouch-cell v25-pouch-cell v24-pouch-cell-item ${isSel ? "is-selected" : ""}"
         data-action="pouch-select" data-id="${id}" aria-pressed="${isSel ? "true" : "false"}"
         title="${esc(item?.name || id)}">
-        ${renderItemSprite(item?.icon, id, "vs-icon v24-pouch-cell-icon", item?.name || id)}
-        <span class="v24-pouch-cell-name">${esc(item?.shortName || item?.name || id)}</span>
+        ${renderItemSprite(item?.icon, id, "vs-icon v25-pouch-cell-icon", item?.name || id)}
       </button>`);
   }
   for (let i = 0; i < Math.max(0, freeSlots); i++) {
     cells.push(`
-      <div class="v24-pouch-cell v24-pouch-cell-empty" title="空き枠">
+      <div class="v24-pouch-cell v25-pouch-cell v24-pouch-cell-empty" title="空き枠">
         <img class="v24-pouch-cell-bg" src="assets/ui/pouch_empty.webp" alt="" loading="lazy" onerror="this.remove()">
         <span class="v24-pouch-cell-label">空き</span>
       </div>`);
   }
   for (let i = 0; i < Math.max(0, MAX_POUCH_CAPACITY - cap); i++) {
     cells.push(`
-      <div class="v24-pouch-cell v24-pouch-cell-lock" title="ロック枠（道具屋で容量拡張）">
+      <div class="v24-pouch-cell v25-pouch-cell v24-pouch-cell-lock" title="ロック枠（道具屋で容量拡張）">
         <img class="v24-pouch-cell-bg" src="assets/ui/pouch_lock.webp" alt="" loading="lazy" onerror="this.remove()">
         <span class="v24-pouch-cell-label">ロック</span>
       </div>`);
   }
 
-  // 容量拡張の購入は道具屋[買う]へ一本化した。ここは導線のみ（売買UIを混ぜない）。
   const nextCost = getPouchUpgradeCost(cap);
   const expandHtml = nextCost !== null
     ? `<div class="btn-row" style="margin-top:6px;"><button class="btn is-sm" data-action="goto-shop">ポーチ容量拡張は道具屋へ（現在${cap}枠 / 最大${MAX_POUCH_CAPACITY}枠・次は${nextCost.toLocaleString("ja-JP")}G）</button></div>`
     : `<p class="c-hp" style="font-size:11px; margin:6px 0 0;">ポーチ容量は最大（${MAX_POUCH_CAPACITY}枠）です。</p>`;
 
-  // 右側詳細パネル：選択中アイテムの名前・アイコン・説明・効果・個数と出し入れ。
+  // 右縦リスト：所持している消耗品（ポーチ分含む）を固定順で表示。
+  const boxTabs = [["all", "すべて"], ["heal", "回復"], ["support", "補助"], ["hinder", "妨害"]];
+  const boxTabHtml = `
+    <div class="seg-bar v25-pouch-box-tabs" role="tablist" aria-label="ボックスの分類">
+      ${boxTabs.map(([v, label]) => `<button class="seg-btn ${boxFilter === v ? "is-active" : ""}" data-action="set-pouch-box-filter" data-filter="${v}">${label}</button>`).join("")}
+    </div>`;
+  const boxRows = sortConsumables(data.consumables)
+    .filter((c) => (p.consumables[c.id] || 0) > 0 && (boxFilter === "all" || c.category === boxFilter))
+    .map((c) => {
+      const box = boxCount(p, c.id);
+      const inPouch = countInPouch(p, c.id);
+      const limit = pouchItemLimit(c.id);
+      const limitRoom = Number.isFinite(limit) ? Math.max(0, limit - inPouch) : Infinity;
+      const maxIn = Math.max(0, Math.min(box, freeSlots, limitRoom));
+      const isSel = c.id === selectedId;
+      return `
+      <div class="v25-pouch-box-row ${isSel ? "is-selected" : ""}" title="${esc(c.description)}">
+        <button type="button" class="v25-pouch-box-main" data-action="pouch-select" data-id="${c.id}" aria-pressed="${isSel}">
+          ${renderItemSprite(c.icon, c.id, "vs-icon v25-pouch-box-icon", c.name)}
+          <span class="v25-pouch-box-name">${esc(c.name)}</span>
+          <span class="num v25-pouch-box-count">箱 ${box}／ポーチ ${inPouch}</span>
+        </button>
+        <span class="pb-btns">
+          <button class="btn is-sm" data-action="pouch-move-in" data-id="${c.id}" data-qty="1" ${maxIn >= 1 ? "" : "disabled"}>+1</button>
+          <button class="btn is-sm is-primary" data-action="pouch-move-in" data-id="${c.id}" data-qty="${maxIn}" ${maxIn >= 1 ? "" : "disabled"}>MAX</button>
+        </span>
+      </div>`;
+    }).join("");
+
+  // 下部詳細：選択中のみ、1〜2行＋出し入れボタンで縦幅を圧迫しない。
   let detailHtml;
   if (selectedItem) {
     const inPouch = countInPouch(p, selectedId);
     const box = boxCount(p, selectedId);
     const limit = pouchItemLimit(selectedId);
-    const limitLabel = Number.isFinite(limit) ? `${limit}個` : "上限なし（枠の範囲）";
+    const limitLabel = Number.isFinite(limit) ? `${limit}個` : "上限なし";
     const limitRoom = Number.isFinite(limit) ? Math.max(0, limit - inPouch) : Infinity;
     const maxIn = Math.max(0, Math.min(box, freeSlots, limitRoom));
     detailHtml = `
-      <div class="v24-pouch-detail-head">
-        ${renderItemSprite(selectedItem.icon, selectedId, "vs-icon v24-pouch-detail-icon", selectedItem.name)}
-        <strong class="v24-pouch-detail-name">${esc(selectedItem.name)}</strong>
+      <div class="v25-pouch-detail-line">
+        ${renderItemSprite(selectedItem.icon, selectedId, "vs-icon v25-pouch-detail-icon", selectedItem.name)}
+        <strong>${esc(selectedItem.name)}</strong>
+        <span class="v25-pouch-detail-desc">${esc(selectedItem.description || "")}</span>
+        <span class="num muted">ポーチ ${inPouch}／箱 ${box}／上限 ${limitLabel}</span>
       </div>
-      <p class="v24-pouch-detail-desc">${esc(selectedItem.description || "")}</p>
-      <div class="v24-pouch-detail-counts num">
-        <span>ポーチ内 ${inPouch}個</span>
-        <span>ボックス在庫 ${box}個</span>
-        <span>持ち込み上限 ${limitLabel}</span>
-      </div>
-      <div class="btn-row v24-pouch-detail-btns">
+      <div class="btn-row v25-pouch-detail-btns">
         <button class="btn is-sm" data-action="pouch-move-in" data-id="${selectedId}" data-qty="1" ${maxIn >= 1 ? "" : "disabled"}>ポーチへ +1</button>
         <button class="btn is-sm is-primary" data-action="pouch-move-in" data-id="${selectedId}" data-qty="${maxIn}" ${maxIn >= 1 ? "" : "disabled"}>ポーチへ MAX</button>
         <button class="btn is-sm" data-action="pouch-move-out" data-id="${selectedId}" data-qty="1" ${inPouch >= 1 ? "" : "disabled"}>ボックスへ -1</button>
         <button class="btn is-sm" data-action="pouch-move-out" data-id="${selectedId}" data-qty="${inPouch}" ${inPouch >= 1 ? "" : "disabled"}>全部戻す</button>
       </div>`;
   } else {
-    detailHtml = `<p class="muted v24-pouch-detail-empty">左のグリッドでアイテムを選ぶと、ここに詳細と出し入れボタンが出る。ボックスから入れる場合は下の一覧の [+1] / [MAX] でもよい。</p>`;
+    detailHtml = `<p class="muted v25-pouch-detail-empty">グリッドか右のリストでアイテムを選ぶと、ここに詳細と出し入れボタンが出るよ。</p>`;
   }
-
-  const pouchPanel = `
-    <div class="panel pb-panel v24-pouch-panel">
-      <div class="panel-head">
-        <span>ポーチ ${pouch.length} / ${cap}枠</span>
-        <span class="pb-head-btns">
-          <button class="btn is-sm is-primary" data-action="pouch-restock">一括補充</button>
-          <button class="btn is-sm" data-action="pouch-clear" ${pouch.length ? "" : "disabled"}>全戻し</button>
-        </span>
-      </div>
-      <p class="muted" style="font-size:11px; margin:0 0 6px;">戦闘へ持ち込む分。手動編成と出撃時の構成を記憶し、[一括補充]でボックス在庫から目標個数まで戻せる。</p>
-      <div class="v24-pouch-layout">
-        <div class="v24-pouch-grid" role="grid" aria-label="ポーチ（5列×10行）">${cells.join("")}</div>
-        <div class="v24-pouch-detail">${detailHtml}</div>
-      </div>
-      ${expandHtml}
-    </div>`;
-
-  // 下段：ボックス。フィルタで消耗品／素材／すべて。
-  const filterSeg = `
-    <div class="seg-bar seg-bar-box-filter">
-      <button class="seg-btn ${filter === "consumable" ? "is-active" : ""}" data-action="set-box-filter" data-filter="consumable">消耗品</button>
-      <button class="seg-btn ${filter === "material" ? "is-active" : ""}" data-action="set-box-filter" data-filter="material">素材</button>
-      <button class="seg-btn ${filter === "all" ? "is-active" : ""}" data-action="set-box-filter" data-filter="all">すべて</button>
-    </div>`;
-
-  const consumableRows = data.consumables
-    .filter((c) => (p.consumables[c.id] || 0) > 0)
-    .map((c) => {
-      const box = boxCount(p, c.id);
-      const inPouch = countInPouch(p, c.id);
-      const canAdd = freeSlots > 0 && box > 0;
-      return `
-      <div class="pb-row" title="${esc(c.description)}">
-        ${renderItemSprite(c.icon, c.id, "vs-icon", c.name)}
-        <span class="pb-name">${esc(c.name)}<span class="muted pb-sub">ポーチ ${inPouch} / 計 ${p.consumables[c.id] || 0}</span></span>
-        <span class="num pb-count">ボックス ${box}</span>
-        <span class="pb-btns">
-          <button class="btn is-sm" data-action="pouch-move-in" data-id="${c.id}" data-qty="1" ${canAdd ? "" : "disabled"}>+1</button>
-          <button class="btn is-sm is-primary" data-action="pouch-move-in" data-id="${c.id}" data-qty="${Math.min(box, freeSlots)}" ${canAdd ? "" : "disabled"}>MAX</button>
-        </span>
-      </div>`;
-    }).join("");
-
-  const ownedMats = data.materials.filter((m) => (p.materials[m.id] || 0) > 0);
-  const materialRows = ownedMats.map((m) => `
-      <div class="pb-row" title="${esc(m.desc || "")}">
-        <span class="pb-name">${esc(m.name)} <span class="tag rarity-tag-${m.rarity}">${rarityLabel(m.rarity)}</span><span class="muted pb-sub">${m.kind === "delivery" ? "納品品" : "鍛造素材"}</span></span>
-        <span class="num pb-count">${p.materials[m.id] || 0}</span>
-        <span class="tag">素材</span>
-      </div>`).join("");
-
-  let boxRows = "";
-  if (filter === "consumable") boxRows = consumableRows;
-  else if (filter === "material") boxRows = materialRows;
-  else boxRows = consumableRows + materialRows;
-  if (!boxRows) boxRows = `<p class="muted pb-empty">表示できる所持品がありません。</p>`;
-
-  const boxPanel = `
-    <div class="panel pb-panel">
-      <div class="panel-head"><span>アイテムボックス</span><span class="num c-warn">所持金 ${p.gold}G</span></div>
-      ${filterSeg}
-      <div class="pb-list" data-scroll-key="box-list">${boxRows}</div>
-      <p class="muted" style="font-size:11px; margin:6px 0 0;">素材はポーチへ入れられない（鍛造・納品・換金用）。売買は道具屋へ。</p>
-    </div>`;
 
   return `
     <div class="v24-pouch-wrap">
-      ${pouchPanel}
-      <div class="v24-pouch-bottom">${boxPanel}${renderEquipmentPanel(app)}</div>
+      <div class="panel pb-panel v24-pouch-panel">
+        <div class="panel-head">
+          <span>ポーチ ${pouch.length} / ${cap}枠</span>
+          <span class="pb-head-btns">
+            <button class="btn is-sm is-primary" data-action="pouch-restock">一括補充</button>
+            <button class="btn is-sm" data-action="pouch-clear" ${pouch.length ? "" : "disabled"}>全戻し</button>
+          </span>
+        </div>
+        <p class="muted" style="font-size:11px; margin:0 0 6px;">戦闘へ持ち込む分。手動編成と出撃時の構成を記憶し、[一括補充]でボックス在庫から目標個数まで戻せる。素材・納品品は[素材]タブへ。</p>
+        <div class="v25-pouch-layout">
+          <div class="v25-pouch-grid" role="grid" aria-label="ポーチ（5列×10行）">${cells.join("")}</div>
+          <div class="v25-pouch-box">
+            ${boxTabHtml}
+            <div class="v25-pouch-box-list" data-scroll-key="pouch-box-list">${boxRows || `<p class="muted pb-empty">この分類の所持品がありません。</p>`}</div>
+          </div>
+        </div>
+        <div class="v25-pouch-detail">${detailHtml}</div>
+        ${expandHtml}
+      </div>
+      ${renderEquipmentPanel(app)}
     </div>
   `;
+}
+
+// --- 素材・納品品（装備タブ[素材]、v1.0.25でポーチ画面から分離） ---
+export function renderMaterialsView(app) {
+  const p = app.player;
+  const data = app.data;
+  const filter = ["all", "material", "delivery"].includes(app.materialFilter) ? app.materialFilter : "all";
+  const tabs = [["all", "すべて"], ["material", "素材"], ["delivery", "納品品"]];
+  const tabHtml = `
+    <div class="seg-bar v24-filter-tabs" role="tablist" aria-label="素材の分類">
+      ${tabs.map(([v, label]) => `<button class="seg-btn ${filter === v ? "is-active" : ""}" data-action="set-material-filter" data-filter="${v}">${label}</button>`).join("")}
+    </div>`;
+  const owned = data.materials.filter((m) => (p.materials[m.id] || 0) > 0 && (filter === "all" || m.kind === filter));
+  const rows = owned.map((m) => {
+    const n = p.materials[m.id] || 0;
+    const sell = m.kind === "delivery"
+      ? `${deliverySellPrice(m, reachedChapter(p))}G`
+      : `売却不可（基準 ${m.sellPrice ?? 0}G）`;
+    return `
+      <div class="pb-row v25-material-row" title="${esc(m.desc || "")}">
+        <span class="pb-name">${esc(m.name)} <span class="tag rarity-tag-${m.rarity}">${rarityLabel(m.rarity)}</span><span class="muted pb-sub">${esc(m.desc || "")}</span></span>
+        <span class="tag">${m.kind === "delivery" ? "納品品" : "素材"}</span>
+        <span class="num pb-count">所持 ${n}</span>
+        <span class="num pb-count">${sell}</span>
+      </div>`;
+  }).join("");
+  return `
+    <div class="panel" style="grid-column: 1 / -1;">
+      <div class="panel-head"><span>素材・納品品</span><span class="num c-warn">所持金 ${p.gold}G</span></div>
+      ${tabHtml}
+      <div class="pb-list" data-scroll-key="materials-list">${rows || `<p class="muted pb-empty">表示できる所持品がありません。</p>`}</div>
+      <p class="muted" style="font-size:11px; margin:6px 0 0;">素材は鍛造用で売却不可。納品品の売却は道具屋[売る]へ（表示は現在の到達章での単価）。</p>
+    </div>`;
 }
 
 // --- 道具屋（売買専用・ポーチ出し入れなし） ---
@@ -536,7 +552,7 @@ export function renderShopView(app) {
     <div class="seg-bar v24-filter-tabs" role="tablist" aria-label="消耗品の分類">
       ${shopBuyTabs.map(([v, label]) => `<button class="seg-btn ${shopBuyFilter === v ? "is-active" : ""}" data-action="set-shop-buy-filter" data-filter="${v}">${label}</button>`).join("")}
     </div>`;
-    const visibleConsumables = data.consumables.filter((c) => shopBuyFilter === "all" || c.category === shopBuyFilter);
+    const visibleConsumables = sortConsumables(data.consumables).filter((c) => shopBuyFilter === "all" || c.category === shopBuyFilter);
     const itemRows = visibleConsumables.map((c) => {
       const total = p.consumables[c.id] || 0;
       const box = boxCount(p, c.id);
@@ -570,7 +586,7 @@ export function renderShopView(app) {
         <div class="pb-list">${expandRow}</div>
         ${shopBuyTabHtml}
         <div class="pb-list">${itemRows || `<p class="muted v24-empty-note">この分類の品は現在ありません。</p>`}</div>
-        <p class="muted" style="font-size:11px; margin:6px 0 0;">購入品はすべてアイテムボックスへ格納される。出撃準備は装備タブの[ポーチ・ボックス]の[一括補充]で。</p>
+        <p class="muted" style="font-size:11px; margin:6px 0 0;">購入品はすべてアイテムボックスへ格納される。出撃準備は装備タブの[ポーチ]の[一括補充]で。</p>
       </div>`;
   }
 
@@ -585,7 +601,7 @@ export function renderShopView(app) {
   let rows = "";
   if (filter === "consumable") {
     // 売却対象はボックス在庫のみ。ポーチ分は一覧の対象数に含めない。
-    rows = data.consumables
+    rows = sortConsumables(data.consumables)
       .filter((c) => boxCount(p, c.id) > 0)
       .map((c) => {
         const box = boxCount(p, c.id);

@@ -134,3 +134,10 @@ export function cleanTraitText(text) {
     .replace(/^TRG/, "反応")
     .replace(/\/\//g, "・");
 }
+
+// v1.0.25 消耗品の固定表示順（回復→補助→妨害）。consumables.json の
+// 配列順と sortOrder を正とし、道具屋・ポーチ・図鑑・戦闘ポーチで共通化する。
+export function sortConsumables(list) {
+  return [...(list || [])].sort((a, b) =>
+    (Number(a?.sortOrder) || 9999) - (Number(b?.sortOrder) || 9999));
+}

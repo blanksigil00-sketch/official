@@ -1,5 +1,5 @@
 import { computePlayerBuild } from "./growth.js";
-import { recordQuestDeliverGain, sanitizePouch } from "./state.js";
+import { recordQuestDeliverGain, recordQuestGather, sanitizePouch } from "./state.js";
 import { mealPrice } from "./economy.js";
 
 export { mealPrice };
@@ -562,9 +562,13 @@ export function executeBranchScavenge(exp, player, data) {
 
   // 採取は素材・納品品のみ（装備ドロップは撤去）
   addPendingLoot(exp, { materials: gainedMats });
+  // v1.0.25 採取クエストは採取した時点で進捗を加算する（未確定戦利品の
+  // 確定・敗北時の減少とは切り離し、指示どおり採取イベントで数える）。
+  const questUpdates = data ? recordQuestGather(player, gainedMats, data) : [];
   exp.branchResult = {
     kind: "scavenge",
     gainedMats,
+    questUpdates,
     gainedEquip: null,
     text: `崩れた資材から素材・納品品を ${gainedMats.length} 個回収した。`,
   };

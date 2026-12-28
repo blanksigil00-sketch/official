@@ -85,6 +85,8 @@ import {
 import { renderApp } from "./ui/index.js";
 import { isBlueprintUnlocked } from "./ui/common.js";
 import { renderTimelineCells } from "./ui/battleView.js";
+import { renderCodexBody } from "./ui/baseView.js";
+import { MILKA_QUOTES } from "./ui/townView.js";
 
 const root = document.getElementById("app");
 
@@ -202,18 +204,21 @@ const app = {
   scenarioLineIdx: 0,
   exportedCode: "",
   presetMsg: "",
-  equipSubTab: "gear", // gear（武具・マイセット）| pouch（ポーチ・ボックス）
+  equipSubTab: "gear", // gear（武具・マイセット）| pouch（ポーチ）| materials（素材）
   exploreChapter: null, // 探索タブで前回選択した章（null=解放済み最新章）
   exploreSelectedMapId: null, // 探索2段階UIで展開中のダンジョンID（null=未展開）
   equipSlotModal: null, // 装備スロット選択モーダルの部位（null=閉）
   equipWeaponTypeFilter: "all", // 装備モーダル（武器）の武器種フィルタ
-  boxFilter: "consumable", // consumable | material | all
+  pouchBoxFilter: "all", // all | heal | support | hinder（v1.0.25 ポーチ右リスト）
+  materialFilter: "all", // all | material | delivery（v1.0.25 素材タブ）
   shopMode: "buy", // buy | sell
   shopSellFilter: "consumable", // consumable | material | equip
   shopBuyFilter: "all", // all | heal | support | hinder（v1.0.24 道具屋カテゴリ）
   boardFilter: "all", // all | hunt | collect | deliver（v1.0.24 掲示板）
   dinerFilter: "all", // all | attack | defense | speed | drop（v1.0.24 食事処）
-  pouchSelectedId: null, // v1.0.24 ポーチ詳細パネル選択中アイテム
+  pouchSelectedId: null, // ポーチ詳細選択中アイテム
+  battlePouchSelectedId: null, // v1.0.25 戦闘中ポーチ選択中アイテム
+  milkaQuote: null, // v1.0.25 食事処ミルカの台詞（null=入店時）
   forgeKind: "weapon", // weapon | armor（v1.0.24 鍛冶屋1段目）
   forgeArmorSlotFilter: "head", // head | body | legs | accessory（v1.0.24 鍛冶屋2段目・防具）
   codexCategory: "enemies", // enemies | consumables | equipments | materials（v1.0.24 図鑑）
@@ -267,7 +272,7 @@ function checkFirstReturnTutorial() {
   maybeShowTutorial(
     "tut_first_return",
     "帰還したら",
-    "「おう、{{name}}、よく戻った。持ち帰った素材で鍛冶屋の装備を鍛造・強化し、装備タブのポーチ・ボックスで一括補充してから次へ挑みな。納品品の換金は道具屋、依頼は掲示板だ。腹ごしらえは食事処『灰の竈』で注文しておけ」"
+    "「おう、{{name}}、よく戻った。持ち帰った素材で鍛冶屋の装備を鍛造・強化し、装備タブのポーチで一括補充してから次へ挑みな。納品品の換金は道具屋、依頼は掲示板だ。腹ごしらえは食事処『灰の竈』で注文しておけ」"
   );
 }
 
@@ -1059,7 +1064,7 @@ function handleAction(el) {
     return;
   }
   if (act === "pouch-edit") {
-    // ポーチ編成は装備タブ→ポーチ・ボックス（探索の[編成へ]・道具屋の[ポーチ編成へ]共通）
+    // ポーチ編成は装備タブ→ポーチ（探索の[編成へ]・道具屋の[ポーチ編成へ]共通）
     if (app.expedition) return;
     app.tab = "equip";
     app.equipSubTab = "pouch";
@@ -1086,7 +1091,7 @@ function handleAction(el) {
     return;
   }
   if (act === "set-equip-sub") {
-    app.equipSubTab = el.dataset.sub === "pouch" ? "pouch" : "gear";
+    app.equipSubTab = ["gear", "pouch", "materials"].includes(el.dataset.sub) ? el.dataset.sub : "gear";
     app.equipSlotModal = null;
     render(false);
     return;
@@ -1555,6 +1560,11 @@ function handleAction(el) {
     app.showItemMenu = false;
     return runBattleAction({ type: "skill", skillId: "sk_al_amplify", pouchIndex: Number(el.dataset.index) });
   }
+  if (act === "battle-pouch-select") {
+    app.battlePouchSelectedId = el.dataset.id || null;
+    render(false);
+    return;
+  }
   if (act === "battle-pouch-item") {
     app.showItemMenu = false;
     return runBattleAction({ type: "pouch_item", pouchIndex: Number(el.dataset.index) });
@@ -1567,6 +1577,7 @@ function handleAction(el) {
   }
   // --- Town (鍛冶屋 / 道具屋 / 掲示板 / 食事処 / 訓練場) ---
   if (act === "set-town-sub") {
+    if (el.dataset.sub === "diner" && app.townSubTab !== "diner") app.milkaQuote = null;
     app.townSubTab = el.dataset.sub;
     if (app.townSubTab === "forge") app.baldoQuote = BALDO_QUOTES.enter;
     render(false);
@@ -1638,7 +1649,7 @@ function handleAction(el) {
     if (app.expedition) return;
     const res = orderMeal(app.player, el.dataset.meal);
     if (!res.ok) alert(res.msg);
-    else playSe("meal");
+    else { playSe("meal"); app.milkaQuote = res.changed ? MILKA_QUOTES.changed : MILKA_QUOTES.ordered; }
     persist();
     render(false);
     return;
@@ -1647,6 +1658,7 @@ function handleAction(el) {
     if (app.expedition) return;
     const res = cancelMealOrder(app.player);
     if (!res.ok) alert(res.msg);
+    else app.milkaQuote = MILKA_QUOTES.cancelled;
     persist();
     render(false);
     return;
@@ -1738,8 +1750,13 @@ function handleAction(el) {
     return;
   }
   // --- ポーチ＆ボックス / 道具屋 ---
-  if (act === "set-box-filter") {
-    app.boxFilter = el.dataset.filter;
+  if (act === "set-pouch-box-filter") {
+    app.pouchBoxFilter = el.dataset.filter || "all";
+    render(false);
+    return;
+  }
+  if (act === "set-material-filter") {
+    app.materialFilter = el.dataset.filter || "all";
     render(false);
     return;
   }
@@ -2086,10 +2103,27 @@ root.addEventListener("click", (e) => {
   handleAction(target);
 });
 
+// 図鑑検索（v1.0.25）：変換中は更新せず、確定後も結果リストだけを
+// 差し替える。input要素自体は触らないためフォーカス・カーソルが落ちない。
+let codexComposing = false;
+function updateCodexResultsOnly(value) {
+  app.codexQuery = value;
+  const body = document.getElementById("codex-body");
+  if (body && app.player && app.data) body.innerHTML = renderCodexBody(app);
+}
+root.addEventListener("compositionstart", (e) => {
+  if (e.target.id === "codex-search") codexComposing = true;
+});
+root.addEventListener("compositionend", (e) => {
+  if (e.target.id === "codex-search") {
+    codexComposing = false;
+    updateCodexResultsOnly(e.target.value);
+  }
+});
 root.addEventListener("input", (e) => {
   if (e.target.id === "codex-search") {
-    app.codexQuery = e.target.value;
-    render(false);
+    if (codexComposing || e.isComposing || e.keyCode === 229) return;
+    updateCodexResultsOnly(e.target.value);
     return;
   }
   if (e.target.id === "create-name-input") {
@@ -2224,11 +2258,26 @@ window.addEventListener("keydown", (e) => {
     if (key === "k" && app.expedition?.isTraining) { handleAction({ dataset: { action: "training-reset" } }); return; }
     if (app.showItemMenu) {
       if (e.key === "3" || e.key === "Escape" || key === "x") { app.showItemMenu = false; render(false); return; }
-      const items = [...new Set(app.expedition.pouch)];
+      // v1.0.25：数字キーは固定順の選択のみ（誤爆回避）。Enter/Zで使用、Aで錬金・増幅。
+      const items = (app.data.consumables || []).map((c) => c.id).filter((id) => app.expedition.pouch.includes(id));
       const idx = "123456789".indexOf(e.key);
       if (idx >= 0 && items[idx]) {
-        const pouchIndex = app.expedition.pouch.indexOf(items[idx]);
+        app.battlePouchSelectedId = items[idx];
+        render(false);
+        return;
+      }
+      const selectedId = items.includes(app.battlePouchSelectedId) ? app.battlePouchSelectedId : items[0];
+      if (!selectedId) return;
+      const pouchIndex = app.expedition.pouch.indexOf(selectedId);
+      if (e.key === "Enter" || key === "z") {
+        app.showItemMenu = false;
         runBattleAction({ type: "pouch_item", pouchIndex });
+      } else if (key === "a" && selectedId !== "con_mega_potion") {
+        const build = computePlayerBuild(app.player, app.data, { meal: app.expedition?.meal });
+        if (build.activeSkillIds.includes("sk_al_amplify")) {
+          app.showItemMenu = false;
+          runBattleAction({ type: "skill", skillId: "sk_al_amplify", pouchIndex });
+        }
       }
       return;
     }

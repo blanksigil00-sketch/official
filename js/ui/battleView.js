@@ -2,7 +2,7 @@ import { calcDropRate, normalizeBattleSpeed } from "../calc.js";
 import { JUST_PARRY_CONFIG, TRAINING_PARRY_PATTERNS, canUseSkill, getLiveUnits, getTimelinePreview } from "../battle.js";
 import { COURSE_DEFS, STORY_MAP_ORDER, getOrderedMeal, getPendingLootCount, isMapCleared, isMapUnlocked, normalizeCourse } from "../expedition.js";
 import { MAX_ACTIVE_QUESTS, getPouchCapacity, getQuestProgress } from "../state.js";
-import { esc, getSkillRoleClass, rarityLabel } from "./common.js";
+import { esc, getSkillRoleClass, rarityLabel, sortConsumables } from "./common.js";
 import { renderBattleBackground, renderItemSprite, renderVisualSlot } from "./svgAssets.js";
 import { renderEnemyVisual } from "./enemySvg.js";
 import { renderGrowthView } from "./skillsView.js";
@@ -424,6 +424,11 @@ function renderBranchNodeView(app) {
             : ""
         }
         ${
+          res.questUpdates?.length
+            ? `<div style="margin-bottom:8px;">${res.questUpdates.map((qu) => `<span class="tag is-hp">[依頼進行] ${esc(qu.quest.title)} (${qu.progress}/${qu.quest.required})</span>`).join("")}</div>`
+            : ""
+        }
+        ${
           res.gainedEquip
             ? `<div class="card is-drop rarity-${esc(res.gainedEquip.rarity || "rare")}">
                  <span class="drop-badge">戦利品</span>
@@ -687,37 +692,46 @@ function renderCombatView(app) {
             <span class="cmd-sub num">追加MP 8${(b.player.cooldowns.sk_dr_meteor || 0) > 0 ? ` / CT:${b.player.cooldowns.sk_dr_meteor}` : ""}</span></button>` : ""}
         </div>`
       : app.showItemMenu
-      ? `
+      ? (() => {
+          // v1.0.25 戦闘中ポーチ：携行中の残数アイテムだけをミニグリッド表示。
+          // セル選択では使用せず、下部詳細で「使用／錬金・増幅」を選ぶ（誤爆回避）。
+          const grouped = sortConsumables(data.consumables)
+            .map((c) => ({ c, idx: exp.pouch.indexOf(c.id), qty: exp.pouch.filter((id) => id === c.id).length }))
+            .filter((x) => x.qty > 0);
+          const selected = grouped.find((x) => x.c.id === app.battlePouchSelectedId) || grouped[0] || null;
+          const hasAmplify = build.activeSkillIds.includes("sk_al_amplify");
+          const canAmplify = Boolean(selected && hasAmplify && selected.c.id !== "con_mega_potion" &&
+            canUseSkill(data.byId.skills.sk_al_amplify, b, p, data, { itemId: selected.c.id }).ok);
+          const cells = grouped.map(({ c, idx, qty }, i) => `
+            <button type="button" class="v25-battle-pouch-cell ${selected?.c.id === c.id ? "is-selected" : ""}"
+              data-action="battle-pouch-select" data-id="${c.id}" data-index="${idx}" data-hover-av="${c.avWeight}"
+              title="${esc(c.name)}：${esc(c.description)}（行動の重さ ${Number(c.avWeight || 0.65).toFixed(2)}）"
+              aria-pressed="${selected?.c.id === c.id}" ${locked ? "disabled" : ""}>
+              ${renderItemSprite(c.icon, c.id, "vs-icon v25-battle-pouch-icon", c.name)}
+              <span class="v25-battle-pouch-badge num">×${qty}</span>
+              <span class="v25-battle-pouch-key num">${i + 1}</span>
+            </button>`).join("");
+          const detail = selected ? `
+            <div class="v25-battle-pouch-detail">
+              <span class="v25-battle-pouch-detail-main"><strong>${esc(selected.c.name)} ×${selected.qty}</strong>
+                <span>${esc(selected.c.description)}</span>
+                <span class="num muted">行動の重さ ${Number(selected.c.avWeight || 0.65).toFixed(2)}</span></span>
+              <span class="v25-battle-pouch-actions">
+                <button class="btn is-sm is-primary" data-action="battle-pouch-item" data-index="${selected.idx}" data-hover-av="${selected.c.avWeight}" ${locked ? "disabled" : ""}>使用</button>
+                ${hasAmplify ? `<button class="btn is-sm" data-action="battle-amplify-item" data-index="${selected.idx}" data-hover-av="0.72"
+                  title="錬金・増幅：${esc(selected.c.name)}を1.6倍で発動（MP6・魔法瓶+1）${selected.c.id === "con_mega_potion" ? "。特効回復薬は対象外" : ""}"
+                  ${locked || !canAmplify ? "disabled" : ""}>錬金・増幅${selected.c.id === "con_mega_potion" ? "（対象外）" : ""}</button>` : ""}
+              </span>
+            </div>` : "";
+          return `
         <div class="skill-deck-head">
           <span>携行ポーチ（残 ${exp.pouch.length} 個）</span>
           <button class="btn is-sm" data-action="toggle-item-menu" ${locked ? "disabled" : ""}>スキルへ戻る</button>
         </div>
-        ${
-          exp.pouch.length === 0
-            ? `<p class="muted deck-empty">ポーチに残っているアイテムがありません。</p>`
-            : `<div class="skill-deck-grid pouch-deck-grid">
-                ${[...new Map(exp.pouch.map((itemId, idx) => [itemId, idx])).entries()]
-                  .map(([itemId, idx]) => {
-                    const c = data.byId.consumables[itemId];
-                    if (!c) return "";
-                    // 容量最大50枠でも1画面に収まるよう種類ごとに集約（押すと1個消費）
-                    const qty = exp.pouch.filter((id) => id === itemId).length;
-                    const canAmplify = build.activeSkillIds.includes("sk_al_amplify") && c.id !== "con_mega_potion" &&
-                      canUseSkill(data.byId.skills.sk_al_amplify, b, p, data, { itemId: c.id }).ok;
-                    return `
-                    <button class="btn cmd-btn role-heal" data-action="battle-pouch-item" data-index="${idx}" data-hover-av="${c.avWeight}" title="${esc(c.description)}" ${locked ? "disabled" : ""}>
-                      <span class="cmd-name">${renderItemSprite(c.icon, c.id, "vs-icon", c.name)}<span>${esc(c.name)} ×${qty}</span></span>
-                      <span class="cmd-sub num">行動の重さ ${Number(c.avWeight || 0.65).toFixed(2)}</span>
-                    </button>
-                    ${build.activeSkillIds.includes("sk_al_amplify") ? `
-                    <button class="btn cmd-btn role-magic" data-action="battle-amplify-item" data-index="${idx}" data-hover-av="0.72" title="錬金・増幅：${esc(c.name)}を1.6倍で発動（MP6・魔法瓶+1）${c.id === "con_mega_potion" ? "。特効回復薬は対象外" : ""}" ${locked || !canAmplify ? "disabled" : ""}>
-                      <span class="cmd-name"><span>錬金・増幅 ${esc(c.name)}</span></span>
-                      <span class="cmd-sub num">MP 6 / AV 0.72${c.id === "con_mega_potion" ? " / 対象外" : ""}</span>
-                    </button>` : ""}`;
-                  })
-                  .join("")}
-              </div>`
-        }`
+        ${exp.pouch.length === 0
+          ? `<p class="muted deck-empty">ポーチに残っているアイテムがありません。</p>`
+          : `<div class="v25-battle-pouch-grid" role="grid" aria-label="携行ポーチ">${cells}</div>${detail}`}`;
+        })()
       : `
         <div class="skill-deck-head">
           <span>アクティブスキル</span>

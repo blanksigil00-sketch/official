@@ -63,9 +63,14 @@ export const ELEMENT_LABELS = Object.fromEntries(ELEMENT_DEFS.map((e) => [e.id, 
 export function elementMultiplier(element, defender) {
   if (!element || !defender) return 1.0;
   const boss = Boolean(defender.isBoss);
-  if (defender.elementWeak === element) return boss ? 1.2 : 1.4;
-  if (defender.elementResist === element) return boss ? 0.85 : 0.7;
-  return 1.0;
+  const weakMult = boss ? 1.2 : 1.4;
+  if (defender.elementCollapse) return weakMult; // 属性崩壊：全耐性を弱点化
+  let mult = 1.0;
+  if (defender.elementWeak === element) mult = weakMult;
+  else if (defender.elementResist === element) mult = boss ? 0.85 : 0.7;
+  // 属性浸透・百鬼封印：耐性低下分だけ倍率が戻る（弱点倍率が上限）
+  if (defender.elementResistDown) mult = Math.min(weakMult, mult + defender.elementResistDown);
+  return mult;
 }
 
 export const clamp = (min, max, v) => Math.max(min, Math.min(max, v));

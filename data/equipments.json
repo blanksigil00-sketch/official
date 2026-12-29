@@ -7589,5 +7589,899 @@
     "rarity": "epic",
     "icon": "assets/items/eq_w_grimoire_08.webp",
     "flavor": "詠唱の手番を支える頁の束。"
+  },
+  {
+    "id": "eq_off_shield_t1",
+    "name": "要塞の鉄盾",
+    "slot": "offhand",
+    "offhandKind": "shield",
+    "tier": 1,
+    "rarity": "common",
+    "craftable": true,
+    "targetArchetype": "重騎士・盾",
+    "sellPrice": 99,
+    "stats": {
+      "def": 11,
+      "maxHp": 16
+    },
+    "traits": [
+      {
+        "type": "heavyMitFlat",
+        "value": 0.04,
+        "label": "強撃軽減4%",
+        "short": "耐爆4%"
+      }
+    ],
+    "recipe": {
+      "gold": 180,
+      "materials": [
+        {
+          "itemId": "mat_scrap_iron",
+          "qty": 4
+        },
+        {
+          "itemId": "mat_carapace_shard",
+          "qty": 3
+        }
+      ]
+    },
+    "icon": "assets/items/eq_off_shield_t1.webp",
+    "flavor": "左手に持つための品。"
+  },
+  {
+    "id": "eq_off_shield_t3",
+    "name": "塹壕の盾",
+    "slot": "offhand",
+    "offhandKind": "shield",
+    "tier": 3,
+    "rarity": "common",
+    "craftable": true,
+    "targetArchetype": "重騎士・盾",
+    "sellPrice": 286,
+    "stats": {
+      "def": 26,
+      "maxHp": 37
+    },
+    "traits": [
+      {
+        "type": "heavyMitFlat",
+        "value": 0.06,
+        "label": "強撃軽減6%",
+        "short": "耐爆6%"
+      }
+    ],
+    "recipe": {
+      "gold": 520,
+      "materials": [
+        {
+          "itemId": "mat_salt_shell",
+          "qty": 4
+        },
+        {
+          "itemId": "mat_brass_valve",
+          "qty": 2
+        }
+      ]
+    },
+    "icon": "assets/items/eq_off_shield_t3.webp",
+    "flavor": "左手に持つための品。"
+  },
+  {
+    "id": "eq_off_shield_t5",
+    "name": "闘技場の大盾",
+    "slot": "offhand",
+    "offhandKind": "shield",
+    "tier": 5,
+    "rarity": "rare",
+    "craftable": true,
+    "targetArchetype": "重騎士・盾",
+    "sellPrice": 539,
+    "stats": {
+      "def": 42,
+      "maxHp": 59
+    },
+    "traits": [
+      {
+        "type": "heavyMitFlat",
+        "value": 0.08,
+        "label": "強撃軽減8%",
+        "short": "耐爆8%"
+      }
+    ],
+    "recipe": {
+      "gold": 980,
+      "materials": [
+        {
+          "itemId": "mat_solar_shard",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_heat_glass",
+          "qty": 4
+        }
+      ]
+    },
+    "icon": "assets/items/eq_off_shield_t5.webp",
+    "flavor": "左手に持つための品。"
+  },
+  {
+    "id": "eq_off_shield_t7",
+    "name": "氷晶の盾",
+    "slot": "offhand",
+    "offhandKind": "shield",
+    "tier": 7,
+    "rarity": "rare",
+    "craftable": true,
+    "targetArchetype": "重騎士・盾",
+    "sellPrice": 814,
+    "stats": {
+      "def": 59,
+      "maxHp": 83
+    },
+    "traits": [
+      {
+        "type": "heavyMitFlat",
+        "value": 0.1,
+        "label": "強撃軽減10%",
+        "short": "耐爆10%"
+      }
+    ],
+    "recipe": {
+      "gold": 1480,
+      "materials": [
+        {
+          "itemId": "mat_float_stone",
+          "qty": 4
+        },
+        {
+          "itemId": "mat_pressure_valve",
+          "qty": 2
+        }
+      ]
+    },
+    "icon": "assets/items/eq_off_shield_t7.webp",
+    "flavor": "左手に持つための品。"
+  },
+  {
+    "id": "eq_off_shield_t9",
+    "name": "秤宮の盾",
+    "slot": "offhand",
+    "offhandKind": "shield",
+    "tier": 9,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "重騎士・盾",
+    "sellPrice": 1127,
+    "stats": {
+      "def": 77,
+      "maxHp": 109
+    },
+    "traits": [
+      {
+        "type": "heavyMitFlat",
+        "value": 0.11,
+        "label": "強撃軽減11%",
+        "short": "耐爆11%"
+      }
+    ],
+    "recipe": {
+      "gold": 2050,
+      "materials": [
+        {
+          "itemId": "mat_dream_glass",
+          "qty": 4
+        },
+        {
+          "itemId": "mat_mirror_shard",
+          "qty": 3
+        }
+      ]
+    },
+    "icon": "assets/items/eq_off_shield_t9.webp",
+    "flavor": "左手に持つための品。"
+  },
+  {
+    "id": "eq_off_shield_t11",
+    "name": "無銘の盾",
+    "slot": "offhand",
+    "offhandKind": "shield",
+    "tier": 11,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "重騎士・盾",
+    "sellPrice": 1485,
+    "stats": {
+      "def": 98,
+      "maxHp": 141
+    },
+    "traits": [
+      {
+        "type": "heavyMitFlat",
+        "value": 0.13,
+        "label": "強撃軽減13%",
+        "short": "耐爆13%"
+      }
+    ],
+    "recipe": {
+      "gold": 2700,
+      "materials": [
+        {
+          "itemId": "mat_throne_shard",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_accumulation_crystal",
+          "qty": 3
+        }
+      ]
+    },
+    "icon": "assets/items/eq_off_shield_t11.webp",
+    "flavor": "左手に持つための品。"
+  },
+  {
+    "id": "eq_off_jugu_t1",
+    "name": "辺境の呪札",
+    "slot": "offhand",
+    "offhandKind": "jugu",
+    "tier": 1,
+    "rarity": "common",
+    "craftable": true,
+    "targetArchetype": "陰陽師・呪具",
+    "sellPrice": 93,
+    "stats": {
+      "mag": 7,
+      "tec": 6,
+      "luk": 4
+    },
+    "traits": [
+      {
+        "type": "statusRateBonus",
+        "value": 0.04,
+        "label": "状態異常付与+4%",
+        "short": "付与+4%"
+      }
+    ],
+    "recipe": {
+      "gold": 170,
+      "materials": [
+        {
+          "itemId": "mat_scrap_iron",
+          "qty": 2
+        },
+        {
+          "itemId": "mat_aether_coil",
+          "qty": 2
+        }
+      ]
+    },
+    "icon": "assets/items/eq_off_jugu_t1.webp",
+    "flavor": "左手に持つための品。"
+  },
+  {
+    "id": "eq_off_jugu_t3",
+    "name": "霧雨の呪具",
+    "slot": "offhand",
+    "offhandKind": "jugu",
+    "tier": 3,
+    "rarity": "common",
+    "craftable": true,
+    "targetArchetype": "陰陽師・呪具",
+    "sellPrice": 275,
+    "stats": {
+      "mag": 17,
+      "tec": 13,
+      "luk": 8
+    },
+    "traits": [
+      {
+        "type": "statusRateBonus",
+        "value": 0.06,
+        "label": "状態異常付与+6%",
+        "short": "付与+6%"
+      }
+    ],
+    "recipe": {
+      "gold": 500,
+      "materials": [
+        {
+          "itemId": "mat_foghorn_core",
+          "qty": 2
+        },
+        {
+          "itemId": "mat_tide_tentacle",
+          "qty": 3
+        }
+      ]
+    },
+    "icon": "assets/items/eq_off_jugu_t3.webp",
+    "flavor": "左手に持つための品。"
+  },
+  {
+    "id": "eq_off_jugu_t5",
+    "name": "狂宴の呪具",
+    "slot": "offhand",
+    "offhandKind": "jugu",
+    "tier": 5,
+    "rarity": "rare",
+    "craftable": true,
+    "targetArchetype": "陰陽師・呪具",
+    "sellPrice": 517,
+    "stats": {
+      "mag": 28,
+      "tec": 20,
+      "luk": 13
+    },
+    "traits": [
+      {
+        "type": "statusRateBonus",
+        "value": 0.07,
+        "label": "状態異常付与+7%",
+        "short": "付与+7%"
+      }
+    ],
+    "recipe": {
+      "gold": 940,
+      "materials": [
+        {
+          "itemId": "mat_caravan_bell",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_solar_shard",
+          "qty": 2
+        }
+      ]
+    },
+    "icon": "assets/items/eq_off_jugu_t5.webp",
+    "flavor": "左手に持つための品。"
+  },
+  {
+    "id": "eq_off_jugu_t7",
+    "name": "氷晶の呪具",
+    "slot": "offhand",
+    "offhandKind": "jugu",
+    "tier": 7,
+    "rarity": "rare",
+    "craftable": true,
+    "targetArchetype": "陰陽師・呪具",
+    "sellPrice": 781,
+    "stats": {
+      "mag": 41,
+      "tec": 27,
+      "luk": 17
+    },
+    "traits": [
+      {
+        "type": "statusRateBonus",
+        "value": 0.08,
+        "label": "状態異常付与+8%",
+        "short": "付与+8%"
+      }
+    ],
+    "recipe": {
+      "gold": 1420,
+      "materials": [
+        {
+          "itemId": "mat_float_stone",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_wind_feather",
+          "qty": 3
+        }
+      ]
+    },
+    "icon": "assets/items/eq_off_jugu_t7.webp",
+    "flavor": "左手に持つための品。"
+  },
+  {
+    "id": "eq_off_jugu_t9",
+    "name": "秤宮の呪具",
+    "slot": "offhand",
+    "offhandKind": "jugu",
+    "tier": 9,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "陰陽師・呪具",
+    "sellPrice": 1089,
+    "stats": {
+      "mag": 53,
+      "tec": 34,
+      "luk": 21
+    },
+    "traits": [
+      {
+        "type": "statusRateBonus",
+        "value": 0.1,
+        "label": "状態異常付与+10%",
+        "short": "付与+10%"
+      }
+    ],
+    "recipe": {
+      "gold": 1980,
+      "materials": [
+        {
+          "itemId": "mat_sleep_thread",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_dream_glass",
+          "qty": 3
+        }
+      ]
+    },
+    "icon": "assets/items/eq_off_jugu_t9.webp",
+    "flavor": "左手に持つための品。"
+  },
+  {
+    "id": "eq_off_jugu_t11",
+    "name": "白紙の呪具",
+    "slot": "offhand",
+    "offhandKind": "jugu",
+    "tier": 11,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "陰陽師・呪具",
+    "sellPrice": 1430,
+    "stats": {
+      "mag": 69,
+      "tec": 42,
+      "luk": 27
+    },
+    "traits": [
+      {
+        "type": "statusRateBonus",
+        "value": 0.11,
+        "label": "状態異常付与+11%",
+        "short": "付与+11%"
+      }
+    ],
+    "recipe": {
+      "gold": 2600,
+      "materials": [
+        {
+          "itemId": "mat_return_page",
+          "qty": 4
+        },
+        {
+          "itemId": "mat_throne_shard",
+          "qty": 2
+        }
+      ]
+    },
+    "icon": "assets/items/eq_off_jugu_t11.webp",
+    "flavor": "左手に持つための品。"
+  },
+  {
+    "id": "eq_off_ring_t0",
+    "name": "廃鉄の指輪",
+    "slot": "offhand",
+    "offhandKind": "ring",
+    "tier": 0,
+    "rarity": "common",
+    "craftable": true,
+    "targetArchetype": "全職・火力",
+    "sellPrice": 33,
+    "stats": {
+      "atk": 4,
+      "tec": 3
+    },
+    "traits": [],
+    "recipe": {
+      "gold": 60,
+      "materials": [
+        {
+          "itemId": "mat_scrap_iron",
+          "qty": 3
+        }
+      ]
+    },
+    "icon": "assets/items/eq_off_ring_t0.webp",
+    "flavor": "左手に持つための品。"
+  },
+  {
+    "id": "eq_off_bracelet_t1",
+    "name": "解体屋の腕輪",
+    "slot": "offhand",
+    "offhandKind": "bracelet",
+    "tier": 1,
+    "rarity": "common",
+    "craftable": true,
+    "targetArchetype": "全職・会心",
+    "sellPrice": 88,
+    "stats": {
+      "tec": 8,
+      "luk": 6
+    },
+    "traits": [
+      {
+        "type": "critBonus",
+        "value": 0.02,
+        "label": "会心率+2%",
+        "short": "会心+2%"
+      }
+    ],
+    "recipe": {
+      "gold": 160,
+      "materials": [
+        {
+          "itemId": "mat_hound_fang",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_scrap_iron",
+          "qty": 2
+        }
+      ]
+    },
+    "icon": "assets/items/eq_off_bracelet_t1.webp",
+    "flavor": "左手に持つための品。"
+  },
+  {
+    "id": "eq_off_ring_t2",
+    "name": "甲殻核の指輪",
+    "slot": "offhand",
+    "offhandKind": "ring",
+    "tier": 2,
+    "rarity": "common",
+    "craftable": true,
+    "targetArchetype": "全職・魔力",
+    "sellPrice": 165,
+    "stats": {
+      "mag": 11,
+      "tec": 7
+    },
+    "traits": [],
+    "recipe": {
+      "gold": 300,
+      "materials": [
+        {
+          "itemId": "mat_carapace_shard",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_aether_coil",
+          "qty": 2
+        }
+      ]
+    },
+    "icon": "assets/items/eq_off_ring_t2.webp",
+    "flavor": "左手に持つための品。"
+  },
+  {
+    "id": "eq_off_bracelet_t3",
+    "name": "霧雨の腕輪",
+    "slot": "offhand",
+    "offhandKind": "bracelet",
+    "tier": 3,
+    "rarity": "common",
+    "craftable": true,
+    "targetArchetype": "全職・速さ",
+    "sellPrice": 264,
+    "stats": {
+      "spd": 14,
+      "tec": 10
+    },
+    "traits": [
+      {
+        "type": "evadeFlat",
+        "value": 0.02,
+        "label": "回避+2%",
+        "short": "回避+2%"
+      }
+    ],
+    "recipe": {
+      "gold": 480,
+      "materials": [
+        {
+          "itemId": "mat_salt_shell",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_tide_tentacle",
+          "qty": 2
+        }
+      ]
+    },
+    "icon": "assets/items/eq_off_bracelet_t3.webp",
+    "flavor": "左手に持つための品。"
+  },
+  {
+    "id": "eq_off_ring_t4",
+    "name": "薬液核の指輪",
+    "slot": "offhand",
+    "offhandKind": "ring",
+    "tier": 4,
+    "rarity": "common",
+    "craftable": true,
+    "targetArchetype": "全職・魔力",
+    "sellPrice": 385,
+    "stats": {
+      "mag": 21,
+      "luk": 11
+    },
+    "traits": [
+      {
+        "type": "statusRateBonus",
+        "value": 0.06,
+        "label": "状態異常付与+6%",
+        "short": "付与+6%"
+      }
+    ],
+    "recipe": {
+      "gold": 700,
+      "materials": [
+        {
+          "itemId": "mat_sap_core",
+          "qty": 2
+        },
+        {
+          "itemId": "mat_parasite_shell",
+          "qty": 3
+        }
+      ]
+    },
+    "icon": "assets/items/eq_off_ring_t4.webp",
+    "flavor": "左手に持つための品。"
+  },
+  {
+    "id": "eq_off_bracelet_t5",
+    "name": "闘技場の腕輪",
+    "slot": "offhand",
+    "offhandKind": "bracelet",
+    "tier": 5,
+    "rarity": "rare",
+    "craftable": true,
+    "targetArchetype": "全職・会心",
+    "sellPrice": 506,
+    "stats": {
+      "atk": 21,
+      "luk": 13
+    },
+    "traits": [
+      {
+        "type": "critBonus",
+        "value": 0.04,
+        "label": "会心率+4%",
+        "short": "会心+4%"
+      }
+    ],
+    "recipe": {
+      "gold": 920,
+      "materials": [
+        {
+          "itemId": "mat_heat_glass",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_caravan_bell",
+          "qty": 2
+        }
+      ]
+    },
+    "icon": "assets/items/eq_off_bracelet_t5.webp",
+    "flavor": "左手に持つための品。"
+  },
+  {
+    "id": "eq_off_ring_t6",
+    "name": "白銀の指輪",
+    "slot": "offhand",
+    "offhandKind": "ring",
+    "tier": 6,
+    "rarity": "rare",
+    "craftable": true,
+    "targetArchetype": "全職・魔力",
+    "sellPrice": 649,
+    "stats": {
+      "mag": 32,
+      "tec": 17
+    },
+    "traits": [],
+    "recipe": {
+      "gold": 1180,
+      "materials": [
+        {
+          "itemId": "mat_frost_pillar",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_frozen_ink",
+          "qty": 2
+        }
+      ]
+    },
+    "icon": "assets/items/eq_off_ring_t6.webp",
+    "flavor": "左手に持つための品。"
+  },
+  {
+    "id": "eq_off_bracelet_t7",
+    "name": "氷晶の腕輪",
+    "slot": "offhand",
+    "offhandKind": "bracelet",
+    "tier": 7,
+    "rarity": "rare",
+    "craftable": true,
+    "targetArchetype": "全職・速さ",
+    "sellPrice": 797,
+    "stats": {
+      "spd": 29,
+      "tec": 20
+    },
+    "traits": [
+      {
+        "type": "evadeFlat",
+        "value": 0.03,
+        "label": "回避+3%",
+        "short": "回避+3%"
+      }
+    ],
+    "recipe": {
+      "gold": 1450,
+      "materials": [
+        {
+          "itemId": "mat_float_stone",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_pressure_valve",
+          "qty": 3
+        }
+      ]
+    },
+    "icon": "assets/items/eq_off_bracelet_t7.webp",
+    "flavor": "左手に持つための品。"
+  },
+  {
+    "id": "eq_off_ring_t8",
+    "name": "英霊の指輪",
+    "slot": "offhand",
+    "offhandKind": "ring",
+    "tier": 8,
+    "rarity": "rare",
+    "craftable": true,
+    "targetArchetype": "全職・会心",
+    "sellPrice": 962,
+    "stats": {
+      "atk": 35,
+      "tec": 20
+    },
+    "traits": [
+      {
+        "type": "critBonus",
+        "value": 0.04,
+        "label": "会心率+4%",
+        "short": "会心+4%"
+      }
+    ],
+    "recipe": {
+      "gold": 1750,
+      "materials": [
+        {
+          "itemId": "mat_deep_ore",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_geothermal_crystal",
+          "qty": 2
+        }
+      ]
+    },
+    "icon": "assets/items/eq_off_ring_t8.webp",
+    "flavor": "左手に持つための品。"
+  },
+  {
+    "id": "eq_off_bracelet_t9",
+    "name": "秤宮の腕輪",
+    "slot": "offhand",
+    "offhandKind": "bracelet",
+    "tier": 9,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "全職・会心",
+    "sellPrice": 1127,
+    "stats": {
+      "luk": 25,
+      "tec": 22
+    },
+    "traits": [
+      {
+        "type": "critBonus",
+        "value": 0.05,
+        "label": "会心率+5%",
+        "short": "会心+5%"
+      }
+    ],
+    "recipe": {
+      "gold": 2050,
+      "materials": [
+        {
+          "itemId": "mat_mirror_shard",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_sleep_thread",
+          "qty": 2
+        }
+      ]
+    },
+    "icon": "assets/items/eq_off_bracelet_t9.webp",
+    "flavor": "左手に持つための品。"
+  },
+  {
+    "id": "eq_off_ring_t10",
+    "name": "律法の指輪",
+    "slot": "offhand",
+    "offhandKind": "ring",
+    "tier": 10,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "全職・魔力",
+    "sellPrice": 1309,
+    "stats": {
+      "mag": 50,
+      "tec": 25
+    },
+    "traits": [
+      {
+        "type": "mpCostReduce",
+        "value": 0.04,
+        "label": "MP消費-4%",
+        "short": "MP効率4%"
+      }
+    ],
+    "recipe": {
+      "gold": 2380,
+      "materials": [
+        {
+          "itemId": "mat_registry_page",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_judgment_ink",
+          "qty": 2
+        }
+      ]
+    },
+    "icon": "assets/items/eq_off_ring_t10.webp",
+    "flavor": "左手に持つための品。"
+  },
+  {
+    "id": "eq_off_bracelet_t11",
+    "name": "真名断ちの腕輪",
+    "slot": "offhand",
+    "offhandKind": "bracelet",
+    "tier": 11,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "全職・火力",
+    "sellPrice": 1512,
+    "stats": {
+      "atk": 24,
+      "mag": 24,
+      "tec": 20
+    },
+    "traits": [
+      {
+        "type": "critBonus",
+        "value": 0.06,
+        "label": "会心率+6%",
+        "short": "会心+6%"
+      }
+    ],
+    "recipe": {
+      "gold": 2750,
+      "materials": [
+        {
+          "itemId": "mat_throne_shard",
+          "qty": 2
+        },
+        {
+          "itemId": "mat_accumulation_crystal",
+          "qty": 2
+        }
+      ]
+    },
+    "icon": "assets/items/eq_off_bracelet_t11.webp",
+    "flavor": "左手に持つための品。"
   }
 ]

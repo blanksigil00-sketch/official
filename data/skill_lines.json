@@ -88,7 +88,7 @@
     "id": "job_heavy_knight",
     "category": "main",
     "name": "重騎士",
-    "role": "物理鉄壁・防御固定迎撃・防御変換",
+    "role": "受けて衝撃を溜めて押し潰す",
     "maxSp": 100,
     "baseBonus": {
       "maxHp": 22,
@@ -113,10 +113,11 @@
       {
         "reqSp": 20,
         "kind": "passive",
-        "label": "不動の重装甲 （物理軽減12%・反撃+15%）",
+        "label": "不動の重装甲 （物理軽減12%・反撃+15%・衝撃蓄積+25%）",
         "effects": {
           "physMitFlat": 0.12,
-          "counterMultBonus": 0.15
+          "counterMultBonus": 0.15,
+          "shockGainBonus": 0.25
         }
       },
       {
@@ -136,7 +137,7 @@
       {
         "reqSp": 46,
         "kind": "active",
-        "skillId": "sk_hk_iron_wall"
+        "skillId": "sk_hk_shock_release"
       },
       {
         "reqSp": 58,
@@ -518,7 +519,7 @@
     "id": "main_sniper",
     "category": "main",
     "name": "スナイパー",
-    "role": "照準・確定会心・対装甲精密射撃",
+    "role": "照準を溜めて貫く精密射撃",
     "maxSp": 100,
     "baseBonus": {
       "tec": 8,
@@ -544,10 +545,11 @@
       {
         "reqSp": 20,
         "kind": "passive",
-        "label": "鷹の目 （会心ダメージ+20%・物理命中+10%）",
+        "label": "鷹の目 （会心ダメージ+20%・物理命中+10%・照準がある間、防御貫通+10%）",
         "effects": {
           "critDmgBonus": 0.2,
-          "physAccBonus": 0.1
+          "physAccBonus": 0.1,
+          "aimDefPen": 0.1
         }
       },
       {
@@ -574,12 +576,15 @@
       {
         "reqSp": 58,
         "kind": "stat",
-        "label": "技+18 / 攻撃+14 / 運+10 / HP+12",
+        "label": "技+18 / 攻撃+14 / 運+10 / HP+12 / 照準上限+1",
         "stats": {
           "tec": 18,
           "atk": 14,
           "luk": 10,
           "maxHp": 12
+        },
+        "effects": {
+          "aimCapBonus": 1
         }
       },
       {
@@ -590,9 +595,10 @@
       {
         "reqSp": 86,
         "kind": "passive",
-        "label": "零距離の静寂 （装甲による物理軽減を半分無視）",
+        "label": "零距離の静寂 （装甲軽減を半分無視、照準3段以上で完全無視）",
         "effects": {
-          "armorMitIgnoreRate": 0.5
+          "armorMitIgnoreRate": 0.5,
+          "aimArmorIgnore": true
         }
       },
       {
@@ -2903,5 +2909,214 @@
         "skillId": "sk_mg_apocalypse"
       }
     ]
+  },
+  {
+    "id": "sub_element",
+    "category": "sub",
+    "name": "属性術",
+    "role": "弱点を突く属性魔法",
+    "maxSp": 70,
+    "nodes": [
+      {
+        "reqSp": 5,
+        "kind": "stat",
+        "label": "魔力+5 / 技+5",
+        "stats": {
+          "mag": 5,
+          "tec": 5
+        }
+      },
+      {
+        "reqSp": 12,
+        "kind": "active",
+        "skillId": "sk_sub_element_bolt"
+      },
+      {
+        "reqSp": 20,
+        "kind": "passive",
+        "label": "弱点看破 （弱点命中でMP+3・弱点威力+10%）",
+        "effects": {
+          "weakMpRecover": 3,
+          "weakDmgBonus": 0.1
+        }
+      },
+      {
+        "reqSp": 28,
+        "kind": "stat",
+        "label": "魔力+8 / 技+8",
+        "stats": {
+          "mag": 8,
+          "tec": 8
+        }
+      },
+      {
+        "reqSp": 38,
+        "kind": "passive",
+        "label": "属性浸透 （弱点命中時、敵の属性耐性を2手番低下）",
+        "effects": {
+          "elementPenetration": 0.1
+        }
+      },
+      {
+        "reqSp": 48,
+        "kind": "active",
+        "skillId": "sk_sub_tri_element"
+      },
+      {
+        "reqSp": 60,
+        "kind": "stat",
+        "label": "魔力+12 / 技+10 / MP+15",
+        "stats": {
+          "mag": 12,
+          "tec": 10,
+          "maxMp": 15
+        }
+      },
+      {
+        "reqSp": 70,
+        "kind": "active",
+        "skillId": "sk_sub_element_collapse"
+      }
+    ],
+    "shortDesc": "弱点を突く属性魔法"
+  },
+  {
+    "id": "sub_amp",
+    "category": "sub",
+    "name": "魔力増幅",
+    "role": "消費MPで魔法威力を伸ばす",
+    "maxSp": 70,
+    "nodes": [
+      {
+        "reqSp": 5,
+        "kind": "stat",
+        "label": "魔力+6 / MP+15",
+        "stats": {
+          "mag": 6,
+          "maxMp": 15
+        }
+      },
+      {
+        "reqSp": 12,
+        "kind": "active",
+        "skillId": "sk_sub_amp_bolt"
+      },
+      {
+        "reqSp": 20,
+        "kind": "passive",
+        "label": "魔力圧 （消費MP10以上の魔法威力+10%、20以上で+20%）",
+        "effects": {
+          "magicAmpByMp": true
+        }
+      },
+      {
+        "reqSp": 28,
+        "kind": "stat",
+        "label": "魔力+9 / MP+20",
+        "stats": {
+          "mag": 9,
+          "maxMp": 20
+        }
+      },
+      {
+        "reqSp": 38,
+        "kind": "passive",
+        "label": "魔力過負荷 （魔法の消費MPが150%になる代わりに威力+25%）",
+        "effects": {
+          "overcharge": true
+        }
+      },
+      {
+        "reqSp": 48,
+        "kind": "active",
+        "skillId": "sk_sub_amp_burst"
+      },
+      {
+        "reqSp": 60,
+        "kind": "stat",
+        "label": "魔力+13 / 技+8 / MP+20",
+        "stats": {
+          "mag": 13,
+          "tec": 8,
+          "maxMp": 20
+        }
+      },
+      {
+        "reqSp": 70,
+        "kind": "active",
+        "skillId": "sk_sub_magic_release"
+      }
+    ],
+    "shortDesc": "消費MPで魔法威力を伸ばす"
+  },
+  {
+    "id": "sub_talisman",
+    "category": "sub",
+    "name": "呪符術",
+    "role": "札で遅延・束縛を配る",
+    "maxSp": 70,
+    "nodes": [
+      {
+        "reqSp": 5,
+        "kind": "stat",
+        "label": "技+6 / 魔力+4",
+        "stats": {
+          "tec": 6,
+          "mag": 4
+        }
+      },
+      {
+        "reqSp": 12,
+        "kind": "active",
+        "skillId": "sk_sub_seal_talisman"
+      },
+      {
+        "reqSp": 20,
+        "kind": "passive",
+        "label": "符の心得 （札技の威力+15%・状態異常付与率+10%）",
+        "effects": {
+          "talismanDmgBonus": 0.15,
+          "statusRateBonus": 0.1
+        }
+      },
+      {
+        "reqSp": 28,
+        "kind": "stat",
+        "label": "技+9 / 魔力+7",
+        "stats": {
+          "tec": 9,
+          "mag": 7
+        }
+      },
+      {
+        "reqSp": 38,
+        "kind": "passive",
+        "label": "重ね符 （札技を重ねるたび威力+10%、最大+30%）",
+        "effects": {
+          "talismanStack": true
+        }
+      },
+      {
+        "reqSp": 48,
+        "kind": "active",
+        "skillId": "sk_sub_bind_talisman"
+      },
+      {
+        "reqSp": 60,
+        "kind": "stat",
+        "label": "技+12 / 魔力+10 / 速+6",
+        "stats": {
+          "tec": 12,
+          "mag": 10,
+          "spd": 6
+        }
+      },
+      {
+        "reqSp": 70,
+        "kind": "active",
+        "skillId": "sk_sub_hundred_seal"
+      }
+    ],
+    "shortDesc": "札で遅延・束縛を配る"
   }
 ]

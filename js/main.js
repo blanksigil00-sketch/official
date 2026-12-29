@@ -38,6 +38,8 @@ import {
   loadAllSlots,
   markScenarioRead,
   applyEquipPreset,
+  changeMainJob,
+  changeSubLine,
   clearEquipPreset,
   renameEquipPreset,
   saveEquipPreset,
@@ -2304,7 +2306,7 @@ function handleAction(el) {
   }
   if (act === "preset-save" || act === "preset-apply" || act === "preset-rename" || act === "preset-clear") {
     const idx = Number(el.dataset.index);
-    const slotLabels = { weapon: "武器", head: "頭", body: "胴", legs: "脚", accessory: "装飾" };
+    const slotLabels = { weapon: "武器", offhand: "オフハンド", head: "頭", body: "胴", legs: "脚", accessory: "装飾" };
     // D-24：保存済みマイセットの上書き・消去は確認する（未保存枠への保存は確認なし）。
     const existingPreset = normalizeEquipPresets(app.player.equipPresets)[idx];
     if (act === "preset-save" && existingPreset?.saved &&
@@ -2348,7 +2350,9 @@ function handleAction(el) {
   if (act === "equip-item") {
     const inst = app.player.inventory.find((x) => x.uid === el.dataset.uid);
     if (!inst) return;
-    const slot = inst.slot === "armor" ? "body" : inst.slot;
+    const slot = el.dataset.slot || (inst.slot === "armor" ? "body" : inst.slot);
+    // 同じ装備を武器とオフハンドへ二重装着しない
+    for (const k of Object.keys(app.player.equips)) if (k !== slot && app.player.equips[k] === inst.uid) app.player.equips[k] = null;
     app.player.equips[slot] = inst.uid;
     app.equipSlotModal = null; // 1タップ換装で自動で閉じる
     playSe("equip");
@@ -2413,6 +2417,30 @@ function handleAction(el) {
     app.player.gold -= 10000;
     for (const k of Object.keys(app.player.lineSp)) app.player.lineSp[k] = 0;
     persist();
+    render(false);
+    return;
+  }
+
+  if (act === "change-main-job") {
+    const sel = document.getElementById("change-main-job");
+    const line = app.data.byId.skillLines[sel?.value];
+    if (!line || line.id === app.player.mainJobId) return;
+    if (!confirm(`主職を「${line.name}」へ変更しますか？（100,000G、現在の主職SPは全返却）`)) return;
+    const res = changeMainJob(app.player, line.id, app.data);
+    app.jobChangeMsg = res.ok ? `主職を「${line.name}」へ変更した。SP${res.refunded}が戻ったので育成タブで振り直そう。` : res.msg;
+    if (res.ok) persist();
+    render(false);
+    return;
+  }
+  if (act === "change-sub-line") {
+    const idx = Number(el.dataset.index);
+    const sel = document.getElementById(`change-sub-${idx}`);
+    const line = app.data.byId.skillLines[sel?.value];
+    if (!line || app.player.subLineIds[idx] === line.id) return;
+    if (!confirm(`サブ${idx + 1}を「${line.name}」へ変更しますか？（50,000G、現在のサブSPは全返却）`)) return;
+    const res = changeSubLine(app.player, idx, line.id, app.data);
+    app.jobChangeMsg = res.ok ? `サブ${idx + 1}を「${line.name}」へ変更した。SP${res.refunded}が戻ったので育成タブで振り直そう。` : res.msg;
+    if (res.ok) persist();
     render(false);
     return;
   }

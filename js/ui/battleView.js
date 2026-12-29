@@ -977,6 +977,9 @@ function renderCombatView(app) {
         ${b.player.swordSeal ? `<span class="element-history">剣印 ${elementChip(b.player.swordSeal.element)}${b.player.swordSeal.lockTurns > 0 ? `<span class="tag">切替不可 残${b.player.swordSeal.lockTurns}手番</span>` : ""}</span>` : ""}
         ${(b.player.talismans || []).length ? `<span class="element-history">札 ${b.player.talismans.length}/10 ${b.player.talismans.map((el) => elementChip(el)).join("")}${b.player.talismanBuffTurns > 0 ? `<span class="tag is-mp">起爆後バフ残${b.player.talismanBuffTurns}手番</span>` : ""}</span>` : ""}
         ${b.player.chant ? `<span class="element-history"><span class="tag is-mp">詠唱中 ${esc(b.player.chant.name)} 残${b.player.chant.turnsLeft}手番</span></span>` : ""}
+        ${p.mainJobId === "main_sniper" ? `<span class="element-history">照準 ${"●".repeat(b.player.aimStacks || 0)}${"○".repeat(Math.max(0, 3 + (build.effects.aimCapBonus || 0) - (b.player.aimStacks || 0)))} <span class="num">${b.player.aimStacks || 0}/${3 + (build.effects.aimCapBonus || 0)}</span></span>` : ""}
+        ${p.mainJobId === "job_heavy_knight" ? `<span class="element-history">衝撃 <span class="num">${Math.floor(b.player.shock || 0)}/100</span><span class="bar-track" style="display:inline-block;width:72px;vertical-align:middle;"><span class="bar-fill" style="display:block;width:${Math.min(100, b.player.shock || 0)}%"></span></span></span>` : ""}
+        ${b.enemy.elementCollapseTurns > 0 ? `<span class="element-history"><span class="tag is-danger">属性崩壊 残${b.enemy.elementCollapseTurns}手番</span></span>` : ""}
         ${(b.player.elementHistory || []).length || b.player.nextMagicBonus > 0 ? `<span class="element-history">属性履歴 ${(b.player.elementHistory || []).map((el) => elementChip(el)).join("")}${b.player.nextMagicBonus > 0 ? `<span class="tag is-mp">次魔法${Math.round((1 + b.player.nextMagicBonus) * 100)}%</span>` : ""}</span>` : ""}
       </div>
       ${deckBody}

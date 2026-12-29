@@ -2,6 +2,7 @@ import {
   SLOT_LABELS,
   STAT_KEYS,
   STAT_LABELS,
+  canEquipOffhand,
   computePlayerBuild,
   resolveEquipmentInstance,
 } from "../growth.js";
@@ -34,7 +35,7 @@ export const renderEquipView = renderBuildView;
 
 // [武具・マイセット]：ステータス要約 → 現在装備スロット5枠 → マイセット5枠（最下段）。
 // 常設の全所持装備一覧は廃止し、スロットタップで該当部位だけの選択モーダルを開く。
-const EQUIP_SLOT_ORDER = ["weapon", "head", "body", "legs", "accessory"];
+const EQUIP_SLOT_ORDER = ["weapon", "offhand", "head", "body", "legs", "accessory"];
 
 function renderPaperdollSubView(app) {
   const p = app.player;
@@ -52,7 +53,10 @@ function renderPaperdollSubView(app) {
     const badges = res
       ? (res.traits || []).slice(0, 2).map((t) => `<span class="tag is-mp">${esc(cleanTraitText(t.short || t.label))}</span>`).join("")
       : "";
-    const statText = res ? fmtStatsInline(res.stats) : "";
+    const shownStats = res && slotKey === "offhand" && res.slot === "weapon"
+      ? Object.fromEntries(Object.entries(res.stats).map(([k, v]) => [k, Math.round(v * 0.3)]))
+      : res?.stats;
+    const statText = res ? fmtStatsInline(shownStats) : "";
     return `
       <button type="button" class="equip-slot-row ${res ? `is-filled ${rarityCls}` : "is-empty"}"
            data-action="open-equip-slot" data-slot="${slotKey}" aria-haspopup="dialog">
@@ -128,7 +132,9 @@ function renderEquipSlotModal(app, invByUid, curBuild) {
   const currentRes = currentUid ? resolveEquipmentInstance(invByUid[currentUid], data) : null;
   const allCandidates = p.inventory
     .map((inst) => ({ inst, res: resolveEquipmentInstance(inst, data) }))
-    .filter(({ res }) => res && res.slot === slot);
+    .filter(({ inst, res }) => res && (slot === "offhand"
+      ? canEquipOffhand(p.mainJobId, res) && inst.uid !== p.equips.weapon
+      : res.slot === slot));
 
   // 武器スロットのみ weaponType フィルタチップ（所持がある種別だけ）
   let typeChips = "";
@@ -167,13 +173,13 @@ function renderEquipSlotModal(app, invByUid, curBuild) {
           </span>
           <span class="num muted">${isEquipped ? "[装備中]" : `${res.sellPrice}G`}</span>
         </div>
-        <div class="num" style="font-size:12px;">性能: ${esc(fmtStatsInline(res.stats) || "—")}</div>
+        <div class="num" style="font-size:12px;">性能: ${esc(fmtStatsInline(slot === "offhand" && res.slot === "weapon" ? Object.fromEntries(Object.entries(res.stats).map(([k, v]) => [k, Math.round(v * 0.3)])) : res.stats) || "—")}${slot === "offhand" && res.slot === "weapon" ? "（左手30%反映）" : ""}</div>
         ${(res.traits || []).length ? `<div style="margin-top:4px;">${res.traits.map((t) => `<span class="tag is-mp">${esc(cleanTraitText(t.label))}</span>`).join("")}</div>` : ""}
         ${!isEquipped ? `<div class="num" style="font-size:11px; margin-top:4px;">差分: ${diffHtml || "ステータス差なし"}</div>` : ""}
         <div class="btn-row" style="margin-top:6px;">
           ${isEquipped
             ? `<button class="btn is-sm" disabled>装備中</button>`
-            : `<button class="btn is-sm is-primary" data-action="equip-item" data-uid="${esc(inst.uid)}">装備する</button>`}
+            : `<button class="btn is-sm is-primary" data-action="equip-item" data-uid="${esc(inst.uid)}" data-slot="${slot}">装備する</button>`}
           <button class="btn is-sm" data-action="toggle-lock-item" data-uid="${esc(inst.uid)}">${inst.locked ? "ロック解除" : "ロック"}</button>
           ${!isEquipped && !inst.locked ? `<button class="btn is-sm is-danger" data-action="sell-equip" data-uid="${esc(inst.uid)}">売却(${res.sellPrice}G)</button>` : ""}
         </div>
@@ -205,7 +211,7 @@ function renderEquipPresets(app, invByUid) {
   const p = app.player;
   const data = app.data;
   const presets = normalizeEquipPresets(p.equipPresets);
-  const slotKeys = ["weapon", "head", "body", "legs", "accessory"];
+  const slotKeys = ["weapon", "offhand", "head", "body", "legs", "accessory"];
   const rows = presets
     .map((preset, idx) => {
       const names = slotKeys.map((slot) => {
@@ -237,7 +243,7 @@ function renderEquipPresets(app, invByUid) {
     <div class="panel preset-panel">
       <div class="panel-head">
         <span>装備マイセット（1〜5）</span>
-        <span class="muted" style="font-size:11px;">全身5部位を一括切替。名前は${EQUIP_PRESET_NAME_MAX}文字まで</span>
+        <span class="muted" style="font-size:11px;">全身6部位を一括切替。名前は${EQUIP_PRESET_NAME_MAX}文字まで</span>
       </div>
       ${rows}
       ${app.presetMsg ? `<p class="preset-msg" role="status">${esc(app.presetMsg)}</p>` : ""}

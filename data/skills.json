@@ -116,7 +116,7 @@
       "baseRate": 0.3,
       "duration": 1
     },
-    "description": "防御依存打撃。敵を35遅延し、確率でスタン付与。相手の攻撃-20%（相手の2手番まで、重複で最大-40%）。 装甲-1。",
+    "description": "防御依存打撃。敵を遅延し、確率でスタン付与。相手の攻撃-20%（重複で最大-40%）。衝撃30を消費すると遅延とスタン率が上がる。装甲-1。",
     "armorBreak": 1,
     "enemyDebuff": {
       "id": "debuff_atk_down",
@@ -125,7 +125,8 @@
       "atkRate": -0.2,
       "stackable": true,
       "maxStacks": 2
-    }
+    },
+    "shockCost": 30
   },
   {
     "id": "sk_knight_rampart_return",
@@ -141,9 +142,10 @@
     "armorBreak": 1,
     "defFixedDamage": 1.1,
     "defensiveWindowMult": 1.4,
-    "description": "敵の元の攻撃値の110%ダメージ＋装甲-1。防御・装甲・敵の攻撃低下では減らない。直前の敵手番に被弾または防御・パリィしていれば威力140%＋MP4回復。",
+    "description": "敵の元の攻撃値の110%ダメージ＋装甲-1。衝撃40を消費すると威力が上がる。直前の敵手番に被弾または防御・パリィしていれば威力140%＋MP4回復。",
     "ignoreArmorMit": true,
-    "mpRecoverOnDefensive": 4
+    "mpRecoverOnDefensive": 4,
+    "shockCost": 40
   },
   {
     "id": "sk_hk_jguard",
@@ -231,7 +233,8 @@
       "duration": 1
     },
     "armorBreak": 1,
-    "description": "攻撃80%の重い斬撃を3〜6回繰り出す。1回ごとに確率20%でスタン付与。装甲-1（合計）。"
+    "description": "攻撃80%の重い斬撃を3〜6回繰り出す。衝撃50を消費すると回数の下限が上がる。1回ごとに確率20%でスタン付与。装甲-1（合計）。",
+    "shockCost": 50
   },
   {
     "id": "sk_hk_aegis_fort",
@@ -1597,7 +1600,8 @@
     "sureHit": true,
     "defPen": 0.2,
     "critBonus": 0.15,
-    "description": "必中・防御20%貫通・会心率+15%の精密射撃。"
+    "description": "必中・防御20%貫通・会心率+15%。照準を消費し、1段ごとに威力+20%・防御貫通+15%。3段以上で確定会心＋敵を遅延し、予兆中なら中断する（1戦闘3回まで）。",
+    "aimConsume": true
   },
   {
     "id": "sk_snp_lock_on",
@@ -1606,21 +1610,14 @@
     "damageType": "none",
     "mpCost": 4,
     "avWeight": 0.45,
-    "selfBuff": {
-      "id": "buff_sniper_lockon",
-      "label": "ロックオン",
-      "durationTurns": 99,
-      "consumeOnAttack": true,
-      "guaranteedCrit": true,
-      "nextAttackDefPen": 0.35
-    },
-    "description": "次の攻撃1回が確定会心＋防御貫通+35%（攻撃実行で消費）。使用直後の次手番まで全被ダメージ-25%。",
+    "description": "照準+2を即時得る。使用直後の次手番まで全被ダメージ-25%。",
     "selfBuff2": {
       "id": "buff_sniper_evasion",
       "label": "回避姿勢",
       "durationTurns": 1,
       "allMitFlat": 0.25
-    }
+    },
+    "aimGain": 2
   },
   {
     "id": "sk_snp_armor_piercer",
@@ -1637,7 +1634,9 @@
     "sureHit": true,
     "armorBreak": 2,
     "cancelCharge": true,
-    "description": "必中の徹甲弾。装甲-2＋敵のタメ予兆を即解除。 装甲-2。"
+    "description": "必中の徹甲弾。装甲-2＋敵のタメ予兆を即解除。照準を消費し、段数分だけ装甲破壊が深くなる（3段で装甲-5）。",
+    "aimConsume": true,
+    "aimArmorBreak": true
   },
   {
     "id": "sk_snp_reactive_aim",
@@ -1646,14 +1645,8 @@
     "hook": "onChargeStart",
     "maxPerAction": 1,
     "baseRate": 1.0,
-    "grantNextAttackBuff": {
-      "id": "buff_sniper_aim",
-      "label": "先制照準",
-      "durationTurns": 99,
-      "consumeOnAttack": true,
-      "nextAttackDmgBonus": 0.25
-    },
-    "description": "戦闘開始時と敵がタメ予兆に入った瞬間、次の攻撃1回の与ダメ+25%（攻撃実行で消費）。"
+    "description": "戦闘開始時と敵がタメ予兆に入った瞬間、照準+1。",
+    "aimGain": 1
   },
   {
     "id": "sk_snp_final_shot",
@@ -1673,7 +1666,8 @@
     "condMult": 1.35,
     "condMultHpRate": 0.5,
     "condMultOnBreak": true,
-    "description": "必中・防御50%貫通の奥義（再使用まで2手番）。敵HP50%以下またはブレイク中は最終ダメージの135%。"
+    "description": "必中・防御50%貫通の奥義（再使用まで2手番）。照準を全消費し、1段ごとに威力+20%・防御貫通+15%。敵HP50%以下またはブレイク中は最終ダメージの135%。",
+    "aimConsume": true
   },
   {
     "id": "sk_mnk_palm_combo",
@@ -2520,5 +2514,178 @@
     "defPen": 0.5,
     "sureHit": true,
     "description": "2手番詠唱して魔法400%・必中・防御貫通50%。詠唱中は被ダメージ+25%、被弾ごとに20%で中断。"
+  },
+  {
+    "id": "sk_sub_element_bolt",
+    "name": "属性弾",
+    "type": "active",
+    "damageType": "magical",
+    "mpCost": 7,
+    "avWeight": 0.9,
+    "scaling": {
+      "mag": 1.0
+    },
+    "mult": 1.0,
+    "elementSelectable": true,
+    "selectableElements": [
+      "fire",
+      "water",
+      "thunder"
+    ],
+    "weakBonusMult": 1.25,
+    "description": "炎・水・雷から選ぶ魔法100%。弱点を突くと威力125%。物理ではないため剣印追撃は乗らない。"
+  },
+  {
+    "id": "sk_sub_tri_element",
+    "name": "三属性連弾",
+    "type": "active",
+    "damageType": "magical",
+    "mpCost": 15,
+    "avWeight": 1.1,
+    "scaling": {
+      "mag": 1.0
+    },
+    "mult": 0.55,
+    "hits": 3,
+    "elementHits": [
+      "fire",
+      "water",
+      "thunder"
+    ],
+    "weakHitBonusMult": 1.5,
+    "description": "炎・水・雷の魔法3連撃（各55%）。弱点を突いた段は威力150%。"
+  },
+  {
+    "id": "sk_sub_element_collapse",
+    "name": "属性崩壊",
+    "type": "active",
+    "damageType": "magical",
+    "mpCost": 22,
+    "avWeight": 1.2,
+    "scaling": {
+      "mag": 1.0
+    },
+    "mult": 2.2,
+    "elementSelectable": true,
+    "elementCollapse": true,
+    "maxUsesPerBattle": 1,
+    "description": "属性を選んで魔法220%。5手番、敵の全属性耐性が弱点化する。1戦闘1回。"
+  },
+  {
+    "id": "sk_sub_amp_bolt",
+    "name": "増幅弾",
+    "type": "active",
+    "damageType": "magical",
+    "mpCost": 12,
+    "avWeight": 0.95,
+    "scaling": {
+      "mag": 1.0
+    },
+    "mult": 1.3,
+    "ampTag": true,
+    "description": "魔法130%。魔力圧・魔力過負荷・魔力解放の増幅が乗る（合計上限180%）。"
+  },
+  {
+    "id": "sk_sub_amp_burst",
+    "name": "増幅爆発",
+    "type": "active",
+    "damageType": "magical",
+    "mpCost": 20,
+    "avWeight": 1.1,
+    "scaling": {
+      "mag": 1.0
+    },
+    "mult": 2.0,
+    "ampTag": true,
+    "ampBurst": true,
+    "description": "魔法200%。直前に使った魔法の消費MPが多いほど威力が上がる（消費MP1につき+2%、最大+60%）。"
+  },
+  {
+    "id": "sk_sub_magic_release",
+    "name": "魔力解放",
+    "type": "active",
+    "damageType": "none",
+    "mpCost": 30,
+    "avWeight": 0.8,
+    "maxUsesPerBattle": 1,
+    "selfBuff": {
+      "id": "buff_magic_release",
+      "label": "魔力解放",
+      "durationTurns": 3,
+      "ampReleaseMult": 1.4,
+      "mpCostMult": 2.0
+    },
+    "description": "3手番、魔法威力140%・消費MP2倍。増幅の合計上限は180%。1戦闘1回。"
+  },
+  {
+    "id": "sk_sub_seal_talisman",
+    "name": "封印符",
+    "type": "active",
+    "damageType": "magical",
+    "mpCost": 7,
+    "avWeight": 0.9,
+    "scaling": {
+      "mag": 0.9,
+      "tec": 0.2
+    },
+    "mult": 0.8,
+    "element": "dark",
+    "delay": 20,
+    "talismanTag": true,
+    "description": "闇魔法80%＋敵を遅延。札ストックは増えない。"
+  },
+  {
+    "id": "sk_sub_bind_talisman",
+    "name": "束縛符",
+    "type": "active",
+    "damageType": "magical",
+    "mpCost": 13,
+    "avWeight": 1.05,
+    "scaling": {
+      "mag": 1.0
+    },
+    "mult": 1.1,
+    "element": "dark",
+    "talismanTag": true,
+    "inflict": {
+      "status": "stun",
+      "baseRate": 0.5,
+      "duration": 1
+    },
+    "description": "闇魔法110%＋確率でスタン付与。"
+  },
+  {
+    "id": "sk_sub_hundred_seal",
+    "name": "百鬼封印",
+    "type": "active",
+    "damageType": "magical",
+    "mpCost": 24,
+    "avWeight": 1.25,
+    "scaling": {
+      "mag": 1.0
+    },
+    "mult": 3.0,
+    "element": "dark",
+    "talismanTag": true,
+    "delay": 40,
+    "elementResistDown": 0.3,
+    "maxUsesPerBattle": 1,
+    "description": "闇魔法300%＋敵の全属性耐性を3手番低下＋大きく遅延。1戦闘1回。"
+  },
+  {
+    "id": "sk_hk_shock_release",
+    "name": "衝撃解放",
+    "type": "active",
+    "damageType": "physical",
+    "mpCost": 8,
+    "avWeight": 1.1,
+    "scaling": {
+      "def": 0.9,
+      "atk": 0.4
+    },
+    "mult": 1.2,
+    "shockRelease": true,
+    "armorBreak": 1,
+    "description": "溜まった衝撃を全部放つ。衝撃が多いほど威力・遅延・スタン率が上がる。装甲-1。"
   }
 ]

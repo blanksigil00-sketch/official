@@ -1,4 +1,4 @@
-import { ENHANCE_GOLD_COSTS, ENHANCE_MAX, EQUIP_SLOTS, STAT_KEYS, normalizeStartBonus } from "./growth.js";
+import { ENHANCE_GOLD_COSTS, ENHANCE_MAX, EQUIP_SLOTS, STAT_KEYS, canEquipOffhand, normalizeStartBonus } from "./growth.js";
 import { STORY_MAP_IDS, consumableBuyPrice, consumableSellPriceFor, deliverySellPrice, enhanceGoldCost, questRewardGold, reachedChapter } from "./economy.js";
 
 export const STORAGE_KEY = "blank_sigil_act1_slots_v2";
@@ -1439,4 +1439,40 @@ export function markScenarioRead(player, scenarioId) {
   if (!player.readScenarios.includes(scenarioId)) {
     player.readScenarios.push(scenarioId);
   }
+}
+
+// 主職／サブ変更（v1.1第3段階）：変更時はそのラインのSPを全返却する。
+export const MAIN_JOB_CHANGE_COST = 100000;
+export const SUB_LINE_CHANGE_COST = 50000;
+export function changeMainJob(player, newJobId, data) {
+  const line = data?.byId?.skillLines?.[newJobId];
+  if (!line || line.category !== "main") return { ok: false, msg: "主職が見つかりません" };
+  if (player.mainJobId === newJobId) return { ok: false, msg: "すでにその主職です" };
+  if ((player.gold || 0) < MAIN_JOB_CHANGE_COST) return { ok: false, msg: `所持G不足（${MAIN_JOB_CHANGE_COST.toLocaleString("ja-JP")}G必要）` };
+  player.gold -= MAIN_JOB_CHANGE_COST;
+  const refunded = Math.max(0, Math.floor(player.lineSp?.[player.mainJobId] || 0));
+  if (player.mainJobId) player.lineSp[player.mainJobId] = 0;
+  player.mainJobId = newJobId;
+  // オフハンドが新しい主職で持てないものなら外す（消さない）
+  const offUid = player.equips?.offhand;
+  if (offUid) {
+    const inst = (player.inventory || []).find((x) => x.uid === offUid);
+    const base = data.byId.equipments[inst?.baseId];
+    const ok = base && canEquipOffhand(newJobId, base);
+    if (!ok) player.equips.offhand = null;
+  }
+  return { ok: true, refunded, cost: MAIN_JOB_CHANGE_COST };
+}
+export function changeSubLine(player, index, newLineId, data) {
+  const line = data?.byId?.skillLines?.[newLineId];
+  if (!line || line.category !== "sub") return { ok: false, msg: "サブが見つかりません" };
+  if (!Array.isArray(player.subLineIds) || index < 0 || index >= player.subLineIds.length) return { ok: false, msg: "サブ枠が不正です" };
+  if (player.subLineIds.includes(newLineId)) return { ok: false, msg: "すでに選んでいるサブです" };
+  if ((player.gold || 0) < SUB_LINE_CHANGE_COST) return { ok: false, msg: `所持G不足（${SUB_LINE_CHANGE_COST.toLocaleString("ja-JP")}G必要）` };
+  player.gold -= SUB_LINE_CHANGE_COST;
+  const oldId = player.subLineIds[index];
+  const refunded = Math.max(0, Math.floor(player.lineSp?.[oldId] || 0));
+  if (oldId) player.lineSp[oldId] = 0;
+  player.subLineIds[index] = newLineId;
+  return { ok: true, refunded, cost: SUB_LINE_CHANGE_COST };
 }

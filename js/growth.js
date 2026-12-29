@@ -1,9 +1,10 @@
 export const STAT_KEYS = ["maxHp", "maxMp", "atk", "mag", "def", "spd", "tec", "luk"];
 
-export const EQUIP_SLOTS = ["weapon", "head", "body", "legs", "accessory"];
+export const EQUIP_SLOTS = ["weapon", "offhand", "head", "body", "legs", "accessory"];
 
 export const SLOT_LABELS = {
   weapon: "武器",
+  offhand: "オフハンド",
   head: "頭",
   body: "胴",
   legs: "脚",
@@ -212,6 +213,22 @@ export function collectLineUnlocks(player, data) {
   return { activeSkillIds, triggerSkillIds, lineStats, effects };
 }
 
+// オフハンド最小形（v1.1第3段階）：持てるものは職で決まる。
+export const OFFHAND_WEAPON_TYPES = {
+  main_dual_swords: ["sword"], job_assassin: ["dagger"],
+  main_mage: ["grimoire"], main_onmyoji: ["ritual"],
+};
+export function canEquipOffhand(mainJobId, eq) {
+  if (!eq) return false;
+  if (eq.slot === "offhand") {
+    if (eq.offhandKind === "shield") return mainJobId === "job_heavy_knight";
+    if (eq.offhandKind === "jugu") return mainJobId === "main_onmyoji";
+    return true; // 指輪・腕輪は全職共通
+  }
+  if (eq.slot === "weapon") return (OFFHAND_WEAPON_TYPES[mainJobId] || []).includes(eq.weaponType);
+  return false;
+}
+
 export function resolveEquipmentInstance(inst, data) {
   if (!inst) return null;
   const base = data.byId.equipments[inst.baseId];
@@ -267,7 +284,7 @@ export function computePlayerBuild(player, data, options = {}) {
   const seenEquipUids = new Set();
   for (const slot of EQUIP_SLOTS) {
     let resolved = null;
-    if (tempEquipPreview && tempEquipPreview.slot === slot) {
+    if (tempEquipPreview && (tempEquipPreview.slot === slot || (slot === "offhand" && tempEquipPreview.slot === "weapon" && tempEquipPreview._previewOffhand))) {
       resolved = tempEquipPreview;
     } else {
       const uid = equipsMap[slot];
@@ -276,15 +293,19 @@ export function computePlayerBuild(player, data, options = {}) {
     if (!resolved) continue;
     // B-09：同一UIDの複数スロット装着・部位不一致の装着は二重加算しない。
     const resolvedSlot = resolved.slot === "armor" ? "body" : resolved.slot;
-    if (resolvedSlot !== slot) continue;
+    const isOffhandWeapon = slot === "offhand" && resolvedSlot === "weapon";
+    if (resolvedSlot !== slot && !isOffhandWeapon) continue;
+    if (slot === "offhand" && !canEquipOffhand(player.mainJobId, resolved)) continue;
     if (resolved.uid) {
       if (seenEquipUids.has(resolved.uid)) continue;
       seenEquipUids.add(resolved.uid);
     }
     if (slot==="weapon") equippedWeaponType=resolved.weaponType;
+    const statRate = isOffhandWeapon ? 0.3 : 1.0; // 左手武器は全ステータス30%反映
     for (const [k, v] of Object.entries(resolved.stats || {})) {
-      if (k in stats) stats[k] += v;
-      if (k === "def") equipDef += v;
+      const val = Math.round(v * statRate);
+      if (k in stats) stats[k] += val;
+      if (k === "def") equipDef += val;
     }
     for (const tr of resolved.traits || []) {
       addEffect(effects, tr.type, tr.value);

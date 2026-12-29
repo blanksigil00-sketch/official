@@ -486,6 +486,11 @@ export function createBattle(player, expedition, enemyId, data, opts = {}) {
       talismanBonusElement: null, // 直近に貼った札の属性（魔法+20%）
       talismanBuffTurns: 0, // 五芒星陣起爆後バフ残り手番
       chant: null, // 魔術師: {turnsTotal, turnsLeft, mult, name, defPen}
+      aimStacks: 0, // スナイパー: 照準（上限3、58ptで4）
+      aimInterruptsUsed: 0, // 照準3段以上の予兆中断は1戦闘3回まで
+      shock: 0, // 重騎士: 衝撃（上限100）
+      talismanStackCount: 0, // 呪符術・重ね符
+      lastMagicMpSpent: 0, // 魔力増幅・増幅爆発用
     },
     enemy: {
       id: "enemy",
@@ -529,6 +534,8 @@ export function createBattle(player, expedition, enemyId, data, opts = {}) {
       buffs: [],
       statuses: {},
       chargeBonus: 0,
+      elementCollapseTurns: 0, // 属性崩壊（全耐性を弱点化）
+      elementResistDown: 0, elementResistDownTurns: 0,
       guarding: false,
       nextIntent: null,
     },
@@ -596,6 +603,7 @@ export function getLiveUnits(battle, player, data) {
   // 剥離中は狙いと足場が崩れ、忘却中は名乗りを奪われ命中が下がる
   if (battle.player.statuses?.peel) build.effects.accBonus = (build.effects.accBonus || 0) - 0.1;
   if (battle.player.statuses?.oblivion) build.effects.accBonus = (build.effects.accBonus || 0) - 0.08;
+  if (build.effects.aimDefPen && (battle.player.aimStacks || 0) > 0) build.effects.defPen = (build.effects.defPen || 0) + build.effects.aimDefPen;
   const p = battle.player;
   p.maxHp = build.stats.maxHp;
   p.maxMp = build.stats.maxMp;
@@ -629,6 +637,8 @@ export function getLiveUnits(battle, player, data) {
     isBoss: Boolean(battle.enemy.isBoss),
     elementWeak: battle.enemy.elementWeak || null,
     elementResist: battle.enemy.elementResist || null,
+    elementCollapse: (battle.enemy.elementCollapseTurns || 0) > 0,
+    elementResistDown: (battle.enemy.elementResistDownTurns || 0) > 0 ? (battle.enemy.elementResistDown || 0) : 0,
   };
   return { pUnit, eUnit, build };
 }
@@ -661,7 +671,13 @@ export function getActualMpCost(skill, battle, effects) {
   const jumpReduce = skill.jump ? (effects.jumpMpCostReduce || 0) : 0;
   const currentBonus = battle.bonusQueue[battle.turnCount];
   if (currentBonus && currentBonus.id === "free_mp") return 0;
-  const base = skill.mpCost || 0;
+  let base = skill.mpCost || 0;
+  // 魔力増幅：魔力過負荷（消費150%）と魔力解放（消費2倍）は魔法のみ
+  if (skill.damageType === "magical") {
+    if (effects.overcharge) base = Math.ceil(base * 1.5);
+    const rel = (battle.player.buffs || []).find((b) => b.mpCostMult);
+    if (rel) base = Math.ceil(base * rel.mpCostMult);
+  }
   const rateExtra = skill.mpCostCurRate ? Math.floor(battle.player.mp * skill.mpCostCurRate) : 0;
   const raw = base + rateExtra;
   const reduce = clamp(0, 0.5, effects.mpCostReduce || 0);
@@ -1017,13 +1033,29 @@ function applyBuff(unit, buffDef, opts = {}) {
 
 // スナイパー・先制照準（hook: onChargeStart）: 戦闘開始時と敵がタメ予兆に
 // 入った瞬間に、次撃与ダメ+25%の1回消費バフを付与する（重複は上書き）。
+function aimCap(build) { return 3 + (build?.effects?.aimCapBonus || 0); }
+function gainAim(battle, build, amount, reason) {
+  const p = battle.player;
+  const before = p.aimStacks || 0;
+  p.aimStacks = Math.min(aimCap(build), before + amount);
+  if (p.aimStacks > before) {
+    pushLog(battle, `[照準] ${reason}——照準 ${p.aimStacks}/${aimCap(build)}。`, "highlight");
+    emitVfx(battle, { type: "popup", target: "player", text: `照準 ${p.aimStacks}`, style: "shield" });
+  }
+}
+function gainShock(battle, build, damage) {
+  const p = battle.player;
+  if (!damage || damage <= 0) return;
+  const gain = damage * 0.1 * (1 + (build?.effects?.shockGainBonus || 0));
+  p.shock = Math.min(100, (p.shock || 0) + gain);
+}
+// スナイパー・先制照準（hook: onChargeStart）: 戦闘開始時と敵がタメ予兆に
+// 入った瞬間に照準+1。
 function grantReactiveAim(battle, build, data, reason) {
   for (const sid of build?.triggerSkillIds || []) {
     const sk = data.byId.skills[sid];
-    if (!sk || sk.hook !== "onChargeStart" || !sk.grantNextAttackBuff) continue;
-    applyBuff(battle.player, sk.grantNextAttackBuff);
-    pushLog(battle, `[反応：${sk.name}] ${reason}を捉えた。次の攻撃の与ダメージ+25%。`, "highlight");
-    emitVfx(battle, { type: "popup", target: "player", text: "先制照準", style: "shield" });
+    if (!sk || sk.hook !== "onChargeStart" || !sk.aimGain) continue;
+    gainAim(battle, build, sk.aimGain, `${reason}を捉えた`);
   }
 }
 
@@ -1400,6 +1432,10 @@ export function executePlayerAction(battle, action, player, expedition, data, op
     if (!chk.ok) return;
     p.mp = Math.max(0, p.mp - chk.mpCost);
     p.lastMpSpent = chk.mpCost;
+    if (skill.maxUsesPerBattle && !skill.assassinUltimate && !skill.philosopherStone && !skill.requireSunMoon) {
+      p.usedBattleSkills[skill.id] = (p.usedBattleSkills[skill.id] || 0) + 1;
+    }
+    if (skill.aimGain) gainAim(battle, build, skill.aimGain, skill.name);
     action = { type: "pouch_item", pouchIndex: action.pouchIndex, amplify: true };
   }
   if (action.type === "airborne") {
@@ -1886,21 +1922,42 @@ export function executePlayerAction(battle, action, player, expedition, data, op
     }
     if (skill.damageType && skill.damageType !== "none" && !skill.chantApocalypse && !chantReleased) {
       // 重剣撃: 3〜6回のランダム多段
+      const shockMinHits = skill.randomHits && shockRate > 0
+        ? Math.round(skill.randomHits.min + (skill.randomHits.max - skill.randomHits.min) * shockRate)
+        : skill.randomHits?.min;
       const hits = skill.randomHits
-        ? skill.randomHits.min + Math.floor(Math.random() * (skill.randomHits.max - skill.randomHits.min + 1))
+        ? shockMinHits + Math.floor(Math.random() * (skill.randomHits.max - shockMinHits + 1))
         : skill.hits || 1;
       let anyHit = false;
       let allCrit = true;
       let totalSkillDamage = 0;
 
       const liveNow = getLiveUnits(battle, player, data);
+      // スナイパー・照準消費 / 重騎士・衝撃消費（主職技のみ。サブ技には乗せない）
+      let aimUsed = 0;
+      if (skill.aimConsume) {
+        aimUsed = p.aimStacks || 0;
+        p.aimStacks = 0;
+        if (aimUsed > 0) pushLog(battle, `[照準] 照準${aimUsed}段を消費した。`, "highlight");
+      }
+      let shockRate = 0;
+      if (skill.shockRelease) {
+        shockRate = Math.min(1, (p.shock || 0) / 100);
+        pushLog(battle, `[衝撃解放] 衝撃${Math.floor(p.shock || 0)}を全部放つ！`, "highlight");
+        p.shock = 0;
+      } else if (skill.shockCost) {
+        const spent = Math.min(p.shock || 0, skill.shockCost);
+        shockRate = skill.shockCost ? spent / skill.shockCost : 0;
+        p.shock = Math.max(0, (p.shock || 0) - spent);
+        if (spent > 0) pushLog(battle, `[衝撃] 衝撃${Math.floor(spent)}を消費（残り${Math.floor(p.shock)}）。`, "highlight");
+      }
       const hasStatus = Object.keys(e.statuses).length > 0;
       const nextBuff = consumeNextAttackBuffs(battle);
       let effSkill = nextBuff.defPenBonus
         ? { ...skill, defPen: (skill.defPen || 0) + nextBuff.defPenBonus }
         : skill;
       if (skill.elementSelectable) {
-        const allowed = skill.talismanElements || Object.keys(ELEMENT_LABELS);
+        const allowed = skill.selectableElements || skill.talismanElements || Object.keys(ELEMENT_LABELS);
         const chosen = allowed.includes(action.element) ? action.element : allowed[0];
         effSkill = { ...effSkill, element: chosen };
       }
@@ -1930,6 +1987,33 @@ export function executePlayerAction(battle, action, player, expedition, data, op
       }
       if (skill.talismanDetonate && p.talismanBuffTurns > 0) effSkill = { ...effSkill, mult: (effSkill.mult ?? 1.0) * 1.3 };
       if (skill.talismanAll) effSkill = { ...effSkill, mult: (effSkill.mult ?? 1.0) * (1 + 0.15 * (p.talismans || []).length) };
+      if (aimUsed > 0) {
+        effSkill = { ...effSkill, mult: (effSkill.mult ?? 1.0) * (1 + 0.2 * aimUsed), defPen: (effSkill.defPen || 0) + 0.15 * aimUsed };
+        if (aimUsed >= 3 && build.effects.aimArmorIgnore) effSkill = { ...effSkill, ignoreArmorMit: true };
+      }
+      if (shockRate > 0) {
+        const shockBonus = skill.shockRelease ? 1.2 * shockRate : 0.35 * shockRate;
+        effSkill = { ...effSkill, mult: (effSkill.mult ?? 1.0) * (1 + shockBonus) };
+      }
+      // 魔力増幅：魔力圧・魔力過負荷・魔力解放は掛け算、合計上限180%
+      if (skill.damageType === "magical") {
+        let ampMult = 1.0;
+        if (build.effects.magicAmpByMp) ampMult *= chk.mpCost >= 20 ? 1.2 : chk.mpCost >= 10 ? 1.1 : 1.0;
+        if (build.effects.overcharge) ampMult *= 1.25;
+        const relBuff = p.buffs.find((b) => b.ampReleaseMult);
+        if (relBuff) ampMult *= relBuff.ampReleaseMult;
+        ampMult = Math.min(1.8, ampMult);
+        if (ampMult > 1) extraMult *= ampMult;
+        if (skill.ampBurst) extraMult *= 1 + Math.min(0.6, (p.lastMagicMpSpent || 0) * 0.02);
+      }
+      if (skill.talismanTag) {
+        extraMult *= 1 + (build.effects.talismanDmgBonus || 0);
+        if (build.effects.talismanStack) extraMult *= 1 + Math.min(0.3, (p.talismanStackCount || 0) * 0.1);
+      }
+      if (effSkill.element && e.elementWeak === effSkill.element && build.effects.weakDmgBonus) extraMult *= 1 + build.effects.weakDmgBonus;
+      if (skill.weakBonusMult && effSkill.element && e.elementWeak === effSkill.element) {
+        effSkill = { ...effSkill, mult: (effSkill.mult ?? 1.0) * skill.weakBonusMult };
+      }
       const defensiveWindowActive = Boolean(skill.defensiveWindowMult && p.actedDefensiveWindow);
       if (defensiveWindowActive) { extraMult *= skill.defensiveWindowMult; if (skill.mpRecoverOnDefensive) { p.mp = Math.min(p.maxMp, p.mp + skill.mpRecoverOnDefensive); pushLog(battle, `[${skill.name}] MPが ${skill.mpRecoverOnDefensive} 回復。`, "good"); } }
       if (e.guarding) extraMult *= 0.65;
@@ -1937,7 +2021,7 @@ export function executePlayerAction(battle, action, player, expedition, data, op
         if (skill.statusBonusMult) extraMult *= skill.statusBonusMult;
         if (liveNow.build.effects.statusTargetDmgMult) extraMult *= 1 + liveNow.build.effects.statusTargetDmgMult;
       }
-      let forceCrit = activeBonus?.id === "crit" || nextBuff.forceCrit;
+      let forceCrit = activeBonus?.id === "crit" || nextBuff.forceCrit || aimUsed >= 3;
       if (skill.executeHpRate && e.hp / e.maxHp <= skill.executeHpRate) {
         extraMult *= skill.executeMult || 2.0;
         forceCrit = true;
@@ -1945,7 +2029,9 @@ export function executePlayerAction(battle, action, player, expedition, data, op
 
       for (let h = 0; h < hits; h++) {
         if (e.hp <= 0) break;
-        const res = calcAttack(liveNow.pUnit, liveNow.eUnit, effSkill, {
+        const hitSkill = skill.elementHits ? { ...effSkill, element: skill.elementHits[h % skill.elementHits.length],
+          mult: (effSkill.mult ?? 1.0) * (skill.weakHitBonusMult && e.elementWeak === skill.elementHits[h % skill.elementHits.length] ? skill.weakHitBonusMult : 1) } : effSkill;
+        const res = calcAttack(liveNow.pUnit, liveNow.eUnit, hitSkill, {
           atkEffects: liveNow.build.effects,
           forceCrit,
           extraMult,
@@ -2009,6 +2095,35 @@ export function executePlayerAction(battle, action, player, expedition, data, op
       }
 
       if (anyHit) {
+        if (skill.elementCollapse) {
+          e.elementCollapseTurns = 5;
+          pushLog(battle, `[属性崩壊] 5手番、敵の全属性耐性が弱点化した！`, "highlight");
+        }
+        if (skill.elementResistDown) {
+          e.elementResistDown = Math.max(e.elementResistDown || 0, skill.elementResistDown);
+          e.elementResistDownTurns = 3;
+          pushLog(battle, `[${skill.name}] 敵の全属性耐性が3手番低下した。`, "highlight");
+        }
+        if (effSkill.element && e.elementWeak === effSkill.element) {
+          if (build.effects.weakMpRecover) p.mp = Math.min(p.maxMp, p.mp + build.effects.weakMpRecover);
+          if (build.effects.elementPenetration && e.hp > 0) {
+            e.elementResistDown = Math.min(0.3, (e.elementResistDown || 0) + build.effects.elementPenetration);
+            e.elementResistDownTurns = Math.max(e.elementResistDownTurns || 0, 2);
+          }
+        }
+        if (skill.talismanTag && build.effects.talismanStack) p.talismanStackCount = Math.min(3, (p.talismanStackCount || 0) + 1);
+        if (aimUsed >= 3 && e.hp > 0) {
+          const d = Math.round(calcActionValue(getEffectiveEnemyStats(e).spd, 0.3) * (1 - e.delayRes));
+          e.av += d;
+          pushLog(battle, `[照準] 敵の次の行動を遅らせた（行動の重さ+30%）。`, "highlight");
+          if ((e.chargeBonus > 0 || e.nextIntent?.kind === "charge") && (p.aimInterruptsUsed || 0) < 3) {
+            e.chargeBonus = 0;
+            e.nextIntent = e.skills[0];
+            p.aimInterruptsUsed = (p.aimInterruptsUsed || 0) + 1;
+            p.aimStacks = Math.min(aimCap(build), (p.aimStacks || 0) + 1);
+            pushLog(battle, `[照準] 予兆を中断した！（${p.aimInterruptsUsed}/3回・照準1段が戻る）`, "highlight");
+          }
+        }
         if (skill.talismanGain && effSkill.element) {
           const prev = p.talismans[p.talismans.length - 1];
           let gain = 1;
@@ -2054,7 +2169,7 @@ export function executePlayerAction(battle, action, player, expedition, data, op
         }
         // Armor shredding from skill.armorBreak, defPen skill, or armorBreakBonus trait
         const isPhysOrHybrid = skill.damageType === "physical" || skill.damageType === "hybrid";
-        const baseShred = skill.armorBreak || (skill.defPen > 0 && isPhysOrHybrid ? 1 : 0);
+        const baseShred = (skill.armorBreak || (skill.defPen > 0 && isPhysOrHybrid ? 1 : 0)) + (skill.aimArmorBreak ? aimUsed : 0);
         const traitShred = isPhysOrHybrid ? (liveNow.build.effects.armorBreakBonus || 0) : 0;
         const totalShred = baseShred + traitShred;
         if (totalShred > 0 && e.hp > 0) {
@@ -2108,11 +2223,20 @@ export function executePlayerAction(battle, action, player, expedition, data, op
           checkEnemyPhase2(battle);
         }
         if (skill.delay && e.hp > 0) {
-          const delayBase = skill.delay * (skill.delayShieldMult && p.hitShield > 0 ? skill.delayShieldMult : 1);
+          const delayBase = skill.delay * (skill.delayShieldMult && p.hitShield > 0 ? skill.delayShieldMult : 1) * (1 + 0.5 * shockRate);
           const d = Math.round(delayBase * (skill.delayIgnoreRes ? 1 : (1 - e.delayRes)));
           e.av += d;
           pushLog(battle, `敵の行動を AV+${d} 遅延させた。`, "good");
           emitBossVoice(battle, "onStatus", "駆動遅延");
+        }
+        if (skill.shockRelease && e.hp > 0) {
+          const d = Math.round((20 + 60 * shockRate) * (1 - e.delayRes));
+          e.av += d;
+          pushLog(battle, `[衝撃解放] 敵の行動を遅延させた。`, "highlight");
+          if (Math.random() < 0.2 + 0.5 * shockRate) {
+            e.statuses.stun = { turns: 1, dotHpRate: 0 };
+            pushLog(battle, `[衝撃解放] スタンを付与！`, "highlight");
+          }
         }
         if (skill.cancelCharge && e.hp > 0 && (e.chargeBonus > 0 || e.nextIntent?.kind === "charge" || e.nextIntent?.isHeavy)) {
           e.chargeBonus = 0;
@@ -2196,6 +2320,7 @@ export function executePlayerAction(battle, action, player, expedition, data, op
         });
       }
     }
+    if (sk?.damageType === "magical") p.lastMagicMpSpent = p.lastMpSpent;
     if (sk?.damageType && sk.damageType !== "none") p.actedDefensiveWindow = false;
     // C-15: 城壁返しの迎撃条件は「直前の敵ターン」限定。防御・パリィ構え以外の
     // 自行動（回復・アイテム・非ダメージスキル等）を挟んだら失効させる。
@@ -2536,6 +2661,7 @@ function executeEnemyTurn(battle, player, data, opts = {}) {
             dmgRef.value = Math.max(1, Math.round(dmgRef.value * chantMult));
           }
           p.hp = Math.max(0, p.hp - dmgRef.value);
+          gainShock(battle, build, dmgRef.value);
           if (p.chant && dmgRef.value > 0 && p.hp > 0) {
             const interruptRate = build.effects.chantCompression ? 0.1 : 0.2;
             if (Math.random() < interruptRate) {
@@ -2665,6 +2791,15 @@ function executeEnemyTurn(battle, player, data, opts = {}) {
   if (p.convertStance) {
     p.convertStance.turns -= 1;
     if (p.convertStance.turns <= 0) { p.convertStance = null; pushLog(battle, "[錬金転換] 構えが解けた。", "muted"); }
+  }
+  // スナイパー：敵が行動するたび照準+1、予兆（タメ）で+2
+  if (player.mainJobId === "main_sniper" && e.hp > 0 && p.hp > 0) {
+    gainAim(battle, build, intent.kind === "charge" ? 2 : 1, intent.kind === "charge" ? "敵の予兆を見た" : "敵の動きを読んだ");
+  }
+  if (e.elementCollapseTurns > 0) e.elementCollapseTurns -= 1;
+  if (e.elementResistDownTurns > 0) {
+    e.elementResistDownTurns -= 1;
+    if (e.elementResistDownTurns <= 0) e.elementResistDown = 0;
   }
   tickBuffsAfterAction(e);
   e.nextIntent = chooseNextEnemyIntent(e, forcedNextId, battle);

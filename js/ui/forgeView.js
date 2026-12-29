@@ -16,7 +16,7 @@ import { renderItemSprite } from "./svgAssets.js";
 // 鍛造・強化で同じ2段構成を共有する。旧 app.forgeSlotFilter /
 // app.forgeEnhanceCat は使わない（初期値の推定にだけ forgeSlotFilter を読む）。
 
-const ARMOR_SLOTS = ["head", "body", "legs", "accessory"];
+const ARMOR_SLOTS = ["offhand", "head", "body", "legs", "accessory"];
 
 function forgeKindOf(app) {
   if (app.forgeKind === "weapon" || app.forgeKind === "armor") return app.forgeKind;

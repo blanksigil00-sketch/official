@@ -10,6 +10,7 @@ const CODEX_CATEGORIES = [
   { id: "enemies", label: "敵" },
   { id: "consumables", label: "アイテム" },
   { id: "equipments", label: "装備" },
+  { id: "offhand", label: "オフハンド" },
   { id: "materials", label: "素材" },
 ];
 
@@ -73,6 +74,21 @@ export function renderBaseView(app) {
           </div>
         </div>
 
+        <div class="panel-head" style="margin-top:12px;"><span>主職／サブ変更</span><span class="num muted">所持金 ${p.gold.toLocaleString("ja-JP")}G</span></div>
+        <div class="card">
+          <div style="font-size:12px;" class="muted">変更すると、そのラインに振ったSPは全て戻ります。育成タブで振り直してください。</div>
+          <div class="btn-row" style="margin-top:6px; align-items:center;">
+            <select id="change-main-job" class="input" aria-label="変更先の主職">${data.skillLines.filter((l) => l.category === "main").map((l) => `<option value="${l.id}" ${l.id === p.mainJobId ? "selected" : ""}>${esc(l.name)}</option>`).join("")}</select>
+            <button class="btn is-sm" data-action="change-main-job">主職変更 100,000G</button>
+          </div>
+          ${(p.subLineIds || []).map((sid, i) => `
+          <div class="btn-row" style="margin-top:6px; align-items:center;">
+            <select id="change-sub-${i}" class="input" aria-label="変更先のサブ${i + 1}">${data.skillLines.filter((l) => l.category === "sub").map((l) => `<option value="${l.id}" ${l.id === sid ? "selected" : ""}>${esc(l.name)}</option>`).join("")}</select>
+            <button class="btn is-sm" data-action="change-sub-line" data-index="${i}">サブ${i + 1}変更 50,000G</button>
+          </div>`).join("")}
+          ${app.jobChangeMsg ? `<p class="item-msg" role="status">${esc(app.jobChangeMsg)}</p>` : ""}
+        </div>
+
         <div class="panel-head" style="margin-top:12px;"><span>探索ルート一覧（ストーリー）</span><button class="btn is-sm" data-action="open-help">手引き</button></div>
         ${mapSummary}
       </div>
@@ -94,17 +110,19 @@ function codexState(app) {
     enemies: new Set(p.codexSeen?.enemies || []),
     consumables: new Set(p.codexSeen?.consumables || []),
     equipments: new Set(p.codexSeen?.equipments || []),
+    offhand: new Set(p.codexSeen?.equipments || []),
     materials: new Set(p.codexSeen?.materials || []),
   };
   for (const [id, n] of Object.entries(p.defeatedEnemies || {})) if (n > 0) seen.enemies.add(id);
   for (const [id, qty] of Object.entries(p.consumables || {})) if (qty > 0) seen.consumables.add(id);
   for (const id of p.pouch || []) seen.consumables.add(id);
-  for (const inst of p.inventory || []) if (inst?.baseId) seen.equipments.add(inst.baseId);
+  for (const inst of p.inventory || []) if (inst?.baseId) { seen.equipments.add(inst.baseId); seen.offhand.add(inst.baseId); }
   for (const [id, qty] of Object.entries(p.materials || {})) if (qty > 0) seen.materials.add(id);
   const masters = {
     enemies: data.enemies || [],
     consumables: sortConsumables(data.consumables || []),
-    equipments: data.equipments || [],
+    equipments: (data.equipments || []).filter((x) => x.slot !== "offhand"),
+    offhand: (data.equipments || []).filter((x) => x.slot === "offhand"),
     materials: data.materials || [],
   };
   const category = CODEX_CATEGORIES.some((c) => c.id === app.codexCategory) ? app.codexCategory : "enemies";
@@ -205,10 +223,10 @@ function renderCodexEnemies(app, seenSet, query) {
 }
 
 function renderCodexItems(app, category, master, seenSet, query) {
-  const unknownNote = { consumables: "未取得", equipments: "未取得", materials: "未取得" }[category];
+  const unknownNote = { consumables: "未取得", equipments: "未取得", offhand: "未取得", materials: "未取得" }[category];
   const searchTexts = (it) => category === "consumables"
     ? [it.name, it.shortName, it.description]
-    : category === "equipments"
+    : category === "equipments" || category === "offhand"
       ? [it.name, SLOT_LABELS[it.slot], it.slot === "weapon" ? weaponTypeLabel(it) : "", it.flavor]
       : [it.name, it.desc];
 
@@ -223,7 +241,7 @@ function renderCodexItems(app, category, master, seenSet, query) {
         </div>
       </div>`;
     }
-    if (category === "equipments") {
+    if (category === "equipments" || category === "offhand") {
       const traits = (it.traits || []).map((t) => `<span class="tag is-mp">${esc(cleanTraitText(t.label || t.short))}</span>`).join("");
       return `<div class="card v24-codex-card">
         ${renderItemSprite(it.icon, `slot_${it.slot}`, "v24-codex-icon", it.name)}

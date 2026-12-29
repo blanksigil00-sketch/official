@@ -60,6 +60,7 @@ export function weaponTypeLabel(eq) {
 
 export function canCraftEquip(eq, player) {
   if (!eq || eq.craftable === false || !eq.recipe) return false;
+  if ((player.inventory || []).some((it) => it.baseId === eq.id)) return false; // 所持済み装備は再作成不可（v1.0.47）
   if ((eq.tier || 0) >= 2 && !isBlueprintUnlocked(player)) return false;
   if (player.gold < eq.recipe.gold) return false;
   return eq.recipe.materials.every((m) => (player.materials[m.itemId] || 0) >= m.qty);

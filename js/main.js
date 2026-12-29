@@ -2025,6 +2025,7 @@ function handleAction(el) {
     const eq = app.data.byId.equipments[el.dataset.id];
     if (!eq) return;
     if ((eq.tier || 0) >= 2 && !isBlueprintUnlocked(app.player)) return;
+    if ((app.player.inventory || []).some((it) => it.baseId === eq.id)) return; // 所持済み装備は再作成不可
     if (app.player.gold < eq.recipe.gold) return;
     for (const m of eq.recipe.materials) {
       if ((app.player.materials[m.itemId] || 0) < m.qty) return;
@@ -2134,10 +2135,7 @@ function handleAction(el) {
   }
   if (act === "pouch-prep-select") {
     app.pouchPrepSelectedId = el.dataset.id || null;
-    const picked = app.data?.byId?.consumables?.[app.pouchPrepSelectedId];
-    if (picked && ["heal", "support", "hinder"].includes(picked.category)) {
-      app.pouchPrepFilter = picked.category;
-    }
+    // 選択で分類タブを勝手に切り替えない（「すべて」表示を維持する）
     render(false);
     return;
   }

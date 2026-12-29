@@ -81,8 +81,8 @@ export function renderForgeView(app, townSegHtml) {
   const data = app.data;
   const kind = forgeKindOf(app);
   const armorSlot = forgeArmorSlotOf(app);
-  // D-09：所持済みレシピも一覧に残す（双剣士の2本目など同一装備の再作成用。
-  // 「所持N」タグで所持数が分かる）。
+  // 所持済みレシピも一覧には残すが、再作成は不可（v1.0.47）。
+  // 「所持済み」タグで分かるようにする。
   const craftableEquips = data.equipments.filter((eq) => eq.craftable !== false && eq.recipe);
 
   // タブ件数は「表示対象レシピ」（作成可能のみトグル適用後）で数える。
@@ -235,7 +235,7 @@ export function renderForgeView(app, townSegHtml) {
           <span class="num ${p.gold >= eq.recipe.gold ? "c-warn" : "c-danger"}" style="font-weight:700;">${eq.recipe.gold}G</span>
         </div>
         <div style="margin-top:5px;">
-          ${ownedCount > 0 ? `<span class="tag is-strong num">所持${ownedCount}</span>` : ""}
+          ${ownedCount > 0 ? `<span class="tag is-strong num">所持済み・作成不可</span>` : ""}
           ${ok ? `<span class="tag is-hp">作成可</span>` : ""}
           ${locked ? `<span class="tag is-danger">設計図未解禁</span>` : ""}
           ${(eq.traits || []).map((t) => `<span class="tag is-mp">${esc(cleanTraitText(t.short || t.label))}</span>`).join("")}

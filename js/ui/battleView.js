@@ -935,7 +935,7 @@ function renderCombatView(app) {
       <div class="enemy-status-band">
         <span class="intent-badge ${isHeavyIntent ? "is-heavy" : ""}">
           <span><strong>次手予兆:</strong> ${esc(intent?.name || "不明")}</span>
-          <span class="tag ${isHeavyIntent ? "is-danger" : "is-warn"}">${esc(intent?.intent || "攻撃")}${intent?.sureHit ? "・必中" : ""}</span>${intent?.doubleHit || intent?.hitSpecs ? `<span class="tag is-danger">[2連撃]</span>` : ""}${intent?.barrierPierce ? `<span class="tag is-danger">[障壁貫通]</span>` : ""}
+          <span class="tag ${isHeavyIntent ? "is-danger" : "is-warn"}">${esc(intent?.intent || "攻撃")}${intent?.sureHit ? "・必中" : ""}</span>${intent?.doubleHit || intent?.hitSpecs ? `<span class="tag is-danger">[2連撃]</span>` : ""}${intent?.barrierPierce ? `<span class="tag is-danger">[障壁貫通]</span>` : ""}${intent?.kind === "charge" ? `<span class="tag is-warn">[予兆中断可]</span>` : ""}${intent?.conditionReason ? `<span class="tag">${esc(intent.conditionReason)}</span>` : ""}
         </span>
       </div>
 

@@ -358,11 +358,26 @@ function chooseNextEnemyIntent(enemyUnit, forcedSkillId = null, battle = null) {
   // （アスモダイ『虚無の連斬』HP50%以下で優先度微増など）。
   const hpRate = enemyUnit.maxHp > 0 ? enemyUnit.hp / enemyUnit.maxHp : 1;
   if (!Array.isArray(pool) || pool.length === 0) return { ...FALLBACK_ENEMY_INTENT };
+  const player = battle?.player || {};
+  const buffCount = (player.buffs || []).filter((b) => !b.appliedByOpponent).length;
   const weighted = pool.map((s) => {
-    const w = s.weightHpBelow && hpRate <= s.weightHpBelow.threshold
+    let w = s.weightHpBelow && hpRate <= s.weightHpBelow.threshold
       ? (s.weight || 1) * (s.weightHpBelow.mult || 1)
       : (s.weight || 1);
-    return { ...s, weight: w };
+    let conditionReason = "";
+    // B：既存技の選び方だけを状況で変える。新しい技や数値は足さない。
+    if (player.hitShield > 0 && s.barrierPierce) { w *= 4; conditionReason = "障壁を見て貫通を優先"; }
+    else if (player.hitShield > 0 && s.sureHit) { w *= 2; conditionReason = "障壁を見て必中を優先"; }
+    if (s.kind === "dispel") {
+      if (buffCount >= 2) { w *= 4; conditionReason = "強化を見て解除を優先"; }
+      else if (buffCount === 0) w *= 0.2;
+    }
+    if (s.kind === "heal") {
+      if (hpRate <= 0.5) { w *= 3; conditionReason = "傷を見て回復を優先"; }
+      else if (hpRate > 0.8) w *= 0.2;
+    }
+    if (enemyUnit.breakTurns > 0 && (s.isHeavy || s.kind === "charge")) { w *= 2.5; conditionReason = "装甲解体で暴れる"; }
+    return { ...s, weight: w, conditionReason };
   });
   return pickWeighted(weighted);
 }

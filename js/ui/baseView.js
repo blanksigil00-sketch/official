@@ -169,12 +169,22 @@ function renderCodexEnemies(app, seenSet, query) {
       return `${esc(mat?.name || d.itemId)} ${Math.round(d.baseRate * 100)}%`;
     }).join(" / ") || "なし";
     const kind = e.isChapterBoss || e.id === "mob_leon" ? "章ボス" : e.isBoss ? "中ボス" : "通常"; // B-28：明示フラグ
+    const statusLabels = { poison: "毒", burn: "灼熱", frost: "凍傷", pressure: "重圧", confusion: "混乱", peel: "剥離", oblivion: "忘却", seal: "封印", stun: "スタン", blind: "盲目", sleep: "睡眠", curse: "呪い", gale: "風圧" };
+    const resists = Object.entries(e.statusRes || {}).filter(([, v]) => v > 0).map(([k, v]) => `${statusLabels[k] || k}耐性${Math.round(v * 100)}%`);
+    if (e.delayRes > 0) resists.push(`遅延耐性${Math.round(e.delayRes * 100)}%`);
+    if (e.magicResist > 0) resists.push(`魔法耐性${Math.round(e.magicResist * 100)}%`);
+    const dangers = [...new Set((e.skills || []).flatMap((s) => [
+      s.isHeavy ? "強撃" : "", s.barrierPierce ? "障壁貫通" : "", s.sureHit ? "必中" : "",
+      s.kind === "heal" ? "回復" : "", s.kind === "dispel" ? "強化解除" : "", s.kind === "charge" ? "タメ予兆" : "",
+      /毒|灼熱|凍傷|重圧|混乱|剥離|忘却|封印|スタン/.test(s.intent || "") ? "状態異常" : "",
+    ]).filter(Boolean))];
     return `<div class="card v24-codex-card">
       ${renderEnemyVisual(e, "vs-sm", { lazy: true })}
       <div class="v24-codex-card-main">
         <div class="v24-codex-name">${esc(e.name)} <span class="tag">${kind}</span> <span class="num muted">Lv.${e.lv}</span></div>
         <div class="muted v24-codex-detail">${esc(e.tag)}</div>
         <div class="v24-codex-detail">ドロップ: ${drops}</div>
+        <div class="v24-codex-detail">耐性: ${resists.length ? esc(resists.join(" / ")) : "特になし"}　危険行動: ${dangers.length ? esc(dangers.join(" / ")) : "特になし"}</div>
       </div>
     </div>`;
   };

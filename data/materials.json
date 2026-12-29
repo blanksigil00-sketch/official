@@ -5,7 +5,8 @@
     "rarity": "common",
     "sellPrice": 12,
     "desc": "荒野に散らばる旧要塞の装甲屑。基礎鍛造に使う。",
-    "kind": "material"
+    "kind": "material",
+    "icon": "assets/items/mat_scrap_iron.webp"
   },
   {
     "id": "mat_hound_fang",
@@ -13,7 +14,8 @@
     "rarity": "common",
     "sellPrice": 20,
     "desc": "廃鉄の猟犬の鋭い牙。装甲を穿つ刃の材料。",
-    "kind": "material"
+    "kind": "material",
+    "icon": "assets/items/mat_hound_fang.webp"
   },
   {
     "id": "mat_carapace_shard",
@@ -21,7 +23,8 @@
     "rarity": "common",
     "sellPrice": 32,
     "desc": "甲殻魔獣の分厚い外殻。防具の芯材に最適。",
-    "kind": "material"
+    "kind": "material",
+    "icon": "assets/items/mat_carapace_shard.webp"
   },
   {
     "id": "mat_dense_carapace",
@@ -29,7 +32,8 @@
     "rarity": "rare",
     "sellPrice": 85,
     "desc": "砲撃の衝撃を逃がす良質な甲殻。バルドが好む耐爆素材。",
-    "kind": "material"
+    "kind": "material",
+    "icon": "assets/items/mat_dense_carapace.webp"
   },
   {
     "id": "mat_sensor_lens",
@@ -37,7 +41,8 @@
     "rarity": "common",
     "sellPrice": 40,
     "desc": "要塞偵察機の光学部品。命中・技・パリィ補助装備に使う。",
-    "kind": "material"
+    "kind": "material",
+    "icon": "assets/items/mat_sensor_lens.webp"
   },
   {
     "id": "mat_aether_coil",
@@ -45,7 +50,8 @@
     "rarity": "rare",
     "sellPrice": 95,
     "desc": "魔力を通す精密コイル。魔法遅延やMP効率の要。",
-    "kind": "material"
+    "kind": "material",
+    "icon": "assets/items/mat_aether_coil.webp"
   },
   {
     "id": "mat_blast_core",
@@ -53,7 +59,8 @@
     "rarity": "rare",
     "sellPrice": 150,
     "desc": "移動砲台から摘出した炉心。耐爆装備の核となる。",
-    "kind": "material"
+    "kind": "material",
+    "icon": "assets/items/mat_blast_core.webp"
   },
   {
     "id": "mat_halphas_gear",
@@ -61,7 +68,8 @@
     "rarity": "epic",
     "sellPrice": 450,
     "desc": "鉄と砲火の要塞を統べた工兵長のコア部品。",
-    "kind": "material"
+    "kind": "material",
+    "icon": "assets/items/mat_halphas_gear.webp"
   },
   {
     "id": "del_hound_tag",
@@ -69,7 +77,8 @@
     "name": "猟犬の識別鉄片",
     "rarity": "common",
     "sellPrice": 25,
-    "desc": "廃鉄の猟犬・群狼の首輪に付いていた識別片。ギルドが買い取る納品品。"
+    "desc": "廃鉄の猟犬・群狼の首輪に付いていた識別片。ギルドが買い取る納品品。",
+    "icon": "assets/items/del_hound_tag.webp"
   },
   {
     "id": "del_supply_cipher",
@@ -77,7 +86,8 @@
     "name": "要塞の輸送暗号盤",
     "rarity": "common",
     "sellPrice": 45,
-    "desc": "補給路を護衛する機体から回収した暗号盤。ギルドの解析班が欲しがる。"
+    "desc": "補給路を護衛する機体から回収した暗号盤。ギルドの解析班が欲しがる。",
+    "icon": "assets/items/del_supply_cipher.webp"
   },
   {
     "id": "del_carapace_horn",
@@ -85,7 +95,8 @@
     "name": "紅殻の討伐角",
     "rarity": "rare",
     "sellPrice": 70,
-    "desc": "甲殻種の討伐証明になる角。ギルドへの納品で換金できる。"
+    "desc": "甲殻種の討伐証明になる角。ギルドへの納品で換金できる。",
+    "icon": "assets/items/del_carapace_horn.webp"
   },
   {
     "id": "del_turret_log",
@@ -93,7 +104,8 @@
     "name": "砲台の射撃記録盤",
     "rarity": "rare",
     "sellPrice": 110,
-    "desc": "移動砲台・偵察機の射撃記録。防衛線の解析に使われる納品品。"
+    "desc": "移動砲台・偵察機の射撃記録。防衛線の解析に使われる納品品。",
+    "icon": "assets/items/del_turret_log.webp"
   },
   {
     "id": "del_halphas_crest",
@@ -101,7 +113,8 @@
     "name": "工兵長の指令印章",
     "rarity": "epic",
     "sellPrice": 300,
-    "desc": "魔将ハルファスの指令印章。第1章踏破の証として高値で買い取られる。"
+    "desc": "魔将ハルファスの指令印章。第1章踏破の証として高値で買い取られる。",
+    "icon": "assets/items/del_halphas_crest.webp"
   },
   {
     "id": "mat_salt_shell",
@@ -109,7 +122,8 @@
     "rarity": "common",
     "sellPrice": 55,
     "desc": "塩で固まった甲殻の欠片。防錆防具の芯材になる。",
-    "kind": "material"
+    "kind": "material",
+    "icon": "assets/items/mat_salt_shell.webp"
   },
   {
     "id": "mat_brass_valve",
@@ -117,7 +131,8 @@
     "rarity": "common",
     "sellPrice": 70,
     "desc": "古戦場機械の凍結弁。予見に耐える装備の要。",
-    "kind": "material"
+    "kind": "material",
+    "icon": "assets/items/mat_brass_valve.webp"
   },
   {
     "id": "mat_foghorn_core",
@@ -125,7 +140,8 @@
     "rarity": "rare",
     "sellPrice": 180,
     "desc": "霧雨の音を魔力に変える核。命中補助と魔導装備に使う。",
-    "kind": "material"
+    "kind": "material",
+    "icon": "assets/items/mat_foghorn_core.webp"
   },
   {
     "id": "mat_tide_tentacle",
@@ -133,7 +149,8 @@
     "rarity": "rare",
     "sellPrice": 165,
     "desc": "泥濘の這い寄りの腱。しなやかで水圧にも切れない。",
-    "kind": "material"
+    "kind": "material",
+    "icon": "assets/items/mat_tide_tentacle.webp"
   },
   {
     "id": "mat_forneus_plate",
@@ -141,7 +158,8 @@
     "rarity": "epic",
     "sellPrice": 650,
     "desc": "予見の軍師エリゴスの観戦台にあった予見板。敗北図の断片が刻まれている。",
-    "kind": "material"
+    "kind": "material",
+    "icon": "assets/items/mat_forneus_plate.webp"
   },
   {
     "id": "del_port_ledger",
@@ -149,7 +167,8 @@
     "name": "古戦場の陣中日誌の写し",
     "rarity": "common",
     "sellPrice": 80,
-    "desc": "陣中日誌の写し。ギルドが古戦場の戦況解析に買い取る納品品。"
+    "desc": "陣中日誌の写し。ギルドが古戦場の戦況解析に買い取る納品品。",
+    "icon": "assets/items/del_port_ledger.webp"
   },
   {
     "id": "del_salt_tag",
@@ -157,7 +176,8 @@
     "name": "雨晒しの認識票",
     "rarity": "common",
     "sellPrice": 65,
-    "desc": "雨晒しの亡者が下げていた認識票。遺族へ届けるため買い取られる。"
+    "desc": "雨晒しの亡者が下げていた認識票。遺族へ届けるため買い取られる。",
+    "icon": "assets/items/del_salt_tag.webp"
   },
   {
     "id": "del_foghorn_record",
@@ -165,7 +185,8 @@
     "name": "斥候の記録盤",
     "rarity": "rare",
     "sellPrice": 190,
-    "desc": "霧雨ドローンの航行記録。防波堤の哨戒網解析に使われる納品品。"
+    "desc": "霧雨ドローンの航行記録。防波堤の哨戒網解析に使われる納品品。",
+    "icon": "assets/items/del_foghorn_record.webp"
   },
   {
     "id": "del_forneus_seal",
@@ -173,7 +194,8 @@
     "name": "予見の軍師の霧雨印",
     "rarity": "epic",
     "sellPrice": 500,
-    "desc": "魔将幾何学の守門将の霧雨印。第2章踏破の証として高値で買い取られる。"
+    "desc": "魔将幾何学の守門将の霧雨印。第2章踏破の証として高値で買い取られる。",
+    "icon": "assets/items/del_forneus_seal.webp"
   },
   {
     "id": "mat_poison_cap",
@@ -181,7 +203,8 @@
     "rarity": "common",
     "sellPrice": 75,
     "desc": "腐食薬の傘。毒を中和する装備の芯材になる。",
-    "kind": "material"
+    "kind": "material",
+    "icon": "assets/items/mat_poison_cap.webp"
   },
   {
     "id": "mat_mycelium_fiber",
@@ -189,7 +212,8 @@
     "rarity": "common",
     "sellPrice": 85,
     "desc": "しなやかな焼却の束。回復を助ける布地に織れる。",
-    "kind": "material"
+    "kind": "material",
+    "icon": "assets/items/mat_mycelium_fiber.webp"
   },
   {
     "id": "mat_sap_core",
@@ -197,7 +221,8 @@
     "rarity": "rare",
     "sellPrice": 240,
     "desc": "大樹の樹液が固まった核。生命力を宿す魔導素材。",
-    "kind": "material"
+    "kind": "material",
+    "icon": "assets/items/mat_sap_core.webp"
   },
   {
     "id": "mat_parasite_shell",
@@ -205,7 +230,8 @@
     "rarity": "rare",
     "sellPrice": 220,
     "desc": "検疫甲殻の殻片。毒を通さない硬さを持つ。",
-    "kind": "material"
+    "kind": "material",
+    "icon": "assets/items/mat_parasite_shell.webp"
   },
   {
     "id": "mat_buer_core",
@@ -213,7 +239,8 @@
     "rarity": "epic",
     "sellPrice": 850,
     "desc": "魔将バティンの菌核。嗅ぐと、知らないはずの匂いがする。",
-    "kind": "material"
+    "kind": "material",
+    "icon": "assets/items/mat_buer_core.webp"
   },
   {
     "id": "del_nameless_charm",
@@ -221,7 +248,8 @@
     "name": "隔離区の護符",
     "rarity": "common",
     "sellPrice": 110,
-    "desc": "隔離された民の護符。名を持たない者同士の約束の証として買い取られる。"
+    "desc": "隔離された民の護符。名を持たない者同士の約束の証として買い取られる。",
+    "icon": "assets/items/del_nameless_charm.webp"
   },
   {
     "id": "del_spore_sample",
@@ -229,7 +257,8 @@
     "name": "腐食薬の標本",
     "rarity": "common",
     "sellPrice": 95,
-    "desc": "腐食薬の標本。解毒薬の研究に使われる納品品。"
+    "desc": "腐食薬の標本。解毒薬の研究に使われる納品品。",
+    "icon": "assets/items/del_spore_sample.webp"
   },
   {
     "id": "del_village_record",
@@ -237,7 +266,8 @@
     "name": "廃人の手記",
     "rarity": "rare",
     "sellPrice": 260,
-    "desc": "沈黙の診療街の記録板。隔離された民の暮らしが刻まれている。"
+    "desc": "沈黙の診療街の記録板。隔離された民の暮らしが刻まれている。",
+    "icon": "assets/items/del_village_record.webp"
   },
   {
     "id": "del_buer_seal",
@@ -245,7 +275,8 @@
     "name": "剪定官の腐食印",
     "rarity": "epic",
     "sellPrice": 700,
-    "desc": "魔将バティンの腐食印。第3章踏破の証として高値で買い取られる。"
+    "desc": "魔将バティンの腐食印。第3章踏破の証として高値で買い取られる。",
+    "icon": "assets/items/del_buer_seal.webp"
   },
   {
     "id": "mat_heat_glass",
@@ -253,7 +284,8 @@
     "rarity": "common",
     "sellPrice": 95,
     "desc": "血錆が溶けて固まったガラス。熱を通しにくい装備の芯材になる。",
-    "kind": "material"
+    "kind": "material",
+    "icon": "assets/items/mat_heat_glass.webp"
   },
   {
     "id": "mat_caravan_bell",
@@ -261,7 +293,8 @@
     "rarity": "common",
     "sellPrice": 105,
     "desc": "闘技場が付けていた鈴。狂騒の中でも音だけは本物だという。",
-    "kind": "material"
+    "kind": "material",
+    "icon": "assets/items/mat_caravan_bell.webp"
   },
   {
     "id": "mat_solar_shard",
@@ -269,7 +302,8 @@
     "rarity": "rare",
     "sellPrice": 300,
     "desc": "紅蓮炉の欠片。触れるとほのかに温かく、魔力を効率よく巡らせる。",
-    "kind": "material"
+    "kind": "material",
+    "icon": "assets/items/mat_solar_shard.webp"
   },
   {
     "id": "mat_mirage_sand",
@@ -277,7 +311,8 @@
     "rarity": "rare",
     "sellPrice": 280,
     "desc": "狂宴が消えた跡に残る砂。光を曲げ、刃の切れ味を幻のように鋭くする。",
-    "kind": "material"
+    "kind": "material",
+    "icon": "assets/items/mat_mirage_sand.webp"
   },
   {
     "id": "mat_gaap_core",
@@ -285,7 +320,8 @@
     "rarity": "epic",
     "sellPrice": 1050,
     "desc": "魔将アンドラスの幻核。覗くと、知らないはずの顔が映る。",
-    "kind": "material"
+    "kind": "material",
+    "icon": "assets/items/mat_gaap_core.webp"
   },
   {
     "id": "del_caravan_ledger",
@@ -293,7 +329,8 @@
     "name": "闘技場の賭け帳簿",
     "rarity": "common",
     "sellPrice": 140,
-    "desc": "砂に埋もれた闘技場の賭け帳簿。荷と人の名が几帳面に残されている。"
+    "desc": "砂に埋もれた闘技場の賭け帳簿。荷と人の名が几帳面に残されている。",
+    "icon": "assets/items/del_caravan_ledger.webp"
   },
   {
     "id": "del_dried_herb",
@@ -301,7 +338,8 @@
     "name": "狂宴場の薬草",
     "rarity": "common",
     "sellPrice": 120,
-    "desc": "水路跡に自生する薬草を干したもの。熱中症の薬に使われる納品品。"
+    "desc": "水路跡に自生する薬草を干したもの。熱中症の薬に使われる納品品。",
+    "icon": "assets/items/del_dried_herb.webp"
   },
   {
     "id": "del_market_coin",
@@ -309,7 +347,8 @@
     "name": "狂宴場の賭け札",
     "rarity": "rare",
     "sellPrice": 330,
-    "desc": "鎖の円形舞台で拾える古銭。実在しない市場で使われていたという。"
+    "desc": "鎖の円形舞台で拾える古銭。実在しない市場で使われていたという。",
+    "icon": "assets/items/del_market_coin.webp"
   },
   {
     "id": "del_gaap_seal",
@@ -317,7 +356,8 @@
     "name": "狂乱の魔将の幻影印",
     "rarity": "epic",
     "sellPrice": 880,
-    "desc": "魔将アンドラスの幻影印。第4章踏破の証として高値で買い取られる。"
+    "desc": "魔将アンドラスの幻影印。第4章踏破の証として高値で買い取られる。",
+    "icon": "assets/items/del_gaap_seal.webp"
   },
   {
     "id": "mat_frozen_ink",
@@ -325,7 +365,8 @@
     "rarity": "common",
     "sellPrice": 115,
     "desc": "凍りついたまま色を失わないインク。記録を書き換える装備の芯材になる。",
-    "kind": "material"
+    "kind": "material",
+    "icon": "assets/items/mat_frozen_ink.webp"
   },
   {
     "id": "mat_frost_pillar",
@@ -333,7 +374,8 @@
     "rarity": "common",
     "sellPrice": 125,
     "desc": "王都の石畳に育った霜柱。溶けにくく、火耐性装備の断熱材になる。",
-    "kind": "material"
+    "kind": "material",
+    "icon": "assets/items/mat_frost_pillar.webp"
   },
   {
     "id": "mat_ice_core",
@@ -341,7 +383,8 @@
     "rarity": "rare",
     "sellPrice": 360,
     "desc": "絶対零度に近い核。触れるだけで指先の感覚が消える。",
-    "kind": "material"
+    "kind": "material",
+    "icon": "assets/items/mat_ice_core.webp"
   },
   {
     "id": "mat_memory_plate",
@@ -349,7 +392,8 @@
     "rarity": "rare",
     "sellPrice": 340,
     "desc": "選別ドローンの記憶板。割れた面に、誰かの名前の一部が残っている。",
-    "kind": "material"
+    "kind": "material",
+    "icon": "assets/items/mat_memory_plate.webp"
   },
   {
     "id": "mat_palace_crest",
@@ -357,7 +401,8 @@
     "rarity": "rare",
     "sellPrice": 380,
     "desc": "凍結した刻印炉の紋章。封印を退ける加護が刻まれているという。",
-    "kind": "material"
+    "kind": "material",
+    "icon": "assets/items/mat_palace_crest.webp"
   },
   {
     "id": "del_frozen_ledger",
@@ -365,7 +410,8 @@
     "name": "刻印の選別帳",
     "rarity": "common",
     "sellPrice": 170,
-    "desc": "溶鉄の運河の出納帳。最後の取引の日付で止まっている納品品。"
+    "desc": "溶鉄の運河の出納帳。最後の取引の日付で止まっている納品品。",
+    "icon": "assets/items/del_frozen_ledger.webp"
   },
   {
     "id": "del_merchant_keepsake",
@@ -373,7 +419,8 @@
     "name": "選別された者の鍵束",
     "rarity": "common",
     "sellPrice": 150,
-    "desc": "選別された亡者が握っていた鍵束。遺族へ届けるための納品品。"
+    "desc": "選別された亡者が握っていた鍵束。遺族へ届けるための納品品。",
+    "icon": "assets/items/del_merchant_keepsake.webp"
   },
   {
     "id": "del_banned_index",
@@ -381,7 +428,8 @@
     "name": "刻印選別の目録頁",
     "rarity": "rare",
     "sellPrice": 400,
-    "desc": "刻印選別場の目録頁。黒塗りの項目ばかりが並ぶ納品品。"
+    "desc": "刻印選別場の目録頁。黒塗りの項目ばかりが並ぶ納品品。",
+    "icon": "assets/items/del_banned_index.webp"
   },
   {
     "id": "del_gremory_seal",
@@ -389,7 +437,8 @@
     "name": "鋳造官の改竄印",
     "rarity": "epic",
     "sellPrice": 1050,
-    "desc": "魔将マルファスの改竄印。第5章踏破の証として高値で買い取られる。"
+    "desc": "魔将マルファスの改竄印。第5章踏破の証として高値で買い取られる。",
+    "icon": "assets/items/del_gremory_seal.webp"
   },
   {
     "id": "mat_float_stone",
@@ -397,7 +446,8 @@
     "rarity": "common",
     "sellPrice": 140,
     "desc": "重力に逆らって浮かぶ石。軽量装備と速度の芯材になる。",
-    "kind": "material"
+    "kind": "material",
+    "icon": "assets/items/mat_float_stone.webp"
   },
   {
     "id": "mat_wind_feather",
@@ -405,7 +455,8 @@
     "rarity": "common",
     "sellPrice": 150,
     "desc": "氷結の翼竜の羽。風を切る刃と回避装備に使われる。",
-    "kind": "material"
+    "kind": "material",
+    "icon": "assets/items/mat_wind_feather.webp"
   },
   {
     "id": "mat_pressure_valve",
@@ -413,7 +464,8 @@
     "rarity": "rare",
     "sellPrice": 430,
     "desc": "凍てつく記録廊の機関を支える弁。凍傷を受け流す装備の要。",
-    "kind": "material"
+    "kind": "material",
+    "icon": "assets/items/mat_pressure_valve.webp"
   },
   {
     "id": "mat_pure_oil",
@@ -421,7 +473,8 @@
     "rarity": "rare",
     "sellPrice": 400,
     "desc": "記憶の沈殿池で精製された油。動きを滑らかにする潤滑材。",
-    "kind": "material"
+    "kind": "material",
+    "icon": "assets/items/mat_pure_oil.webp"
   },
   {
     "id": "mat_fortress_bolt",
@@ -429,7 +482,8 @@
     "rarity": "rare",
     "sellPrice": 450,
     "desc": "零度の記録中枢を留める特大のボルト。並の鍛冶では曲げられない。",
-    "kind": "material"
+    "kind": "material",
+    "icon": "assets/items/mat_fortress_bolt.webp"
   },
   {
     "id": "del_maintenance_oil",
@@ -437,7 +491,8 @@
     "name": "保存油の缶",
     "rarity": "common",
     "sellPrice": 200,
-    "desc": "甲板兵の整備油。地上の機械工が欲しがる納品品。"
+    "desc": "甲板兵の整備油。地上の機械工が欲しがる納品品。",
+    "icon": "assets/items/del_maintenance_oil.webp"
   },
   {
     "id": "del_wing_fragment",
@@ -445,7 +500,8 @@
     "name": "破損した氷晶片",
     "rarity": "common",
     "sellPrice": 185,
-    "desc": "翼竜の翼片。氷結の記録を読む研究材料になる納品品。"
+    "desc": "翼竜の翼片。氷結の記録を読む研究材料になる納品品。",
+    "icon": "assets/items/del_wing_fragment.webp"
   },
   {
     "id": "del_cipher_key",
@@ -453,7 +509,8 @@
     "name": "検閲官の暗号鍵",
     "rarity": "rare",
     "sellPrice": 480,
-    "desc": "零度の記録中枢の暗号鍵。検閲の仕組みを解く手がかりになる納品品。"
+    "desc": "零度の記録中枢の暗号鍵。検閲の仕組みを解く手がかりになる納品品。",
+    "icon": "assets/items/del_cipher_key.webp"
   },
   {
     "id": "del_andras_wing",
@@ -461,7 +518,8 @@
     "name": "書記官の翼章",
     "rarity": "epic",
     "sellPrice": 1250,
-    "desc": "魔将フォルネウスの翼章。第6章踏破の証として高値で買い取られる。"
+    "desc": "魔将フォルネウスの翼章。第6章踏破の証として高値で買い取られる。",
+    "icon": "assets/items/del_andras_wing.webp"
   },
   {
     "id": "mat_deep_ore",
@@ -469,7 +527,8 @@
     "rarity": "common",
     "sellPrice": 170,
     "desc": "黒鉄の英霊墓の深部で掘れる鉱石。高火力装備の芯材になる。",
-    "kind": "material"
+    "kind": "material",
+    "icon": "assets/items/mat_deep_ore.webp"
   },
   {
     "id": "mat_core_coal",
@@ -477,7 +536,8 @@
     "rarity": "common",
     "sellPrice": 180,
     "desc": "英霊の祭壇で燃え続ける炭。熱を宿す装備に使われる。",
-    "kind": "material"
+    "kind": "material",
+    "icon": "assets/items/mat_core_coal.webp"
   },
   {
     "id": "mat_miner_lamp",
@@ -485,7 +545,8 @@
     "rarity": "rare",
     "sellPrice": 500,
     "desc": "闇の坑道を照らし続けた灯。闇と重圧に抗う装備の要。",
-    "kind": "material"
+    "kind": "material",
+    "icon": "assets/items/mat_miner_lamp.webp"
   },
   {
     "id": "mat_geothermal_crystal",
@@ -493,7 +554,8 @@
     "rarity": "rare",
     "sellPrice": 520,
     "desc": "黒鉄の熱で育った結晶。炎と重圧を受け止める防具材。",
-    "kind": "material"
+    "kind": "material",
+    "icon": "assets/items/mat_geothermal_crystal.webp"
   },
   {
     "id": "mat_abyss_iron",
@@ -501,7 +563,8 @@
     "rarity": "rare",
     "sellPrice": 550,
     "desc": "決闘の石橋で鍛えられた鉄。並の刃では傷つかない。",
-    "kind": "material"
+    "kind": "material",
+    "icon": "assets/items/mat_abyss_iron.webp"
   },
   {
     "id": "del_old_chain",
@@ -509,7 +572,8 @@
     "name": "英霊の鎖",
     "rarity": "common",
     "sellPrice": 240,
-    "desc": "坑道の昇降機を支えていた鎖。修理資材として買い取られる納品品。"
+    "desc": "坑道の昇降機を支えていた鎖。修理資材として買い取られる納品品。",
+    "icon": "assets/items/del_old_chain.webp"
   },
   {
     "id": "del_miner_tag",
@@ -517,7 +581,8 @@
     "name": "英霊の認識票",
     "rarity": "common",
     "sellPrice": 225,
-    "desc": "名を刻まれた英霊の認識票。遺族へ届けるための納品品。"
+    "desc": "名を刻まれた英霊の認識票。遺族へ届けるための納品品。",
+    "icon": "assets/items/del_miner_tag.webp"
   },
   {
     "id": "del_ritual_ash",
@@ -525,7 +590,8 @@
     "name": "英霊の灰",
     "rarity": "rare",
     "sellPrice": 580,
-    "desc": "決闘の石橋に積もった灰。刻印の儀式を調べる手がかりになる納品品。"
+    "desc": "決闘の石橋に積もった灰。刻印の儀式を調べる手がかりになる納品品。",
+    "icon": "assets/items/del_ritual_ash.webp"
   },
   {
     "id": "del_asmodeus_brand",
@@ -533,7 +599,8 @@
     "name": "魔将の炉印",
     "rarity": "epic",
     "sellPrice": 1500,
-    "desc": "魔将キマリスの炉印。第7章踏破の証として高値で買い取られる。"
+    "desc": "魔将キマリスの炉印。第7章踏破の証として高値で買い取られる。",
+    "icon": "assets/items/del_asmodeus_brand.webp"
   },
   {
     "id": "mat_dream_glass",
@@ -541,7 +608,8 @@
     "rarity": "common",
     "sellPrice": 200,
     "desc": "夢の中で固まった硝子。混乱に抗う装備の芯材になる。",
-    "kind": "material"
+    "kind": "material",
+    "icon": "assets/items/mat_dream_glass.webp"
   },
   {
     "id": "mat_mirror_shard",
@@ -549,7 +617,8 @@
     "rarity": "common",
     "sellPrice": 210,
     "desc": "黄金の秤宮の天秤片。反射する装備と刃に使われる。",
-    "kind": "material"
+    "kind": "material",
+    "icon": "assets/items/mat_mirror_shard.webp"
   },
   {
     "id": "mat_sleep_thread",
@@ -557,7 +626,8 @@
     "rarity": "common",
     "sellPrice": 195,
     "desc": "眠りの精霊が紡ぐ糸。状態異常耐性の装備材。",
-    "kind": "material"
+    "kind": "material",
+    "icon": "assets/items/mat_sleep_thread.webp"
   },
   {
     "id": "mat_illusion_residue",
@@ -565,7 +635,8 @@
     "rarity": "rare",
     "sellPrice": 600,
     "desc": "夢が覚めた後に残る残滓。模倣対策の装備の要。",
-    "kind": "material"
+    "kind": "material",
+    "icon": "assets/items/mat_illusion_residue.webp"
   },
   {
     "id": "mat_dream_horn",
@@ -573,7 +644,8 @@
     "rarity": "rare",
     "sellPrice": 630,
     "desc": "幸福喰らいの角。夢と現を分ける装備に使われる。",
-    "kind": "material"
+    "kind": "material",
+    "icon": "assets/items/mat_dream_horn.webp"
   },
   {
     "id": "del_dream_ticket",
@@ -581,7 +653,8 @@
     "name": "劇場の招待券",
     "rarity": "common",
     "sellPrice": 280,
-    "desc": "天秤の審判庭の入場券。目覚めたら消えるはずの納品品。"
+    "desc": "天秤の審判庭の入場券。目覚めたら消えるはずの納品品。",
+    "icon": "assets/items/del_dream_ticket.webp"
   },
   {
     "id": "del_inverted_coin",
@@ -589,7 +662,8 @@
     "name": "天秤の硬貨",
     "rarity": "common",
     "sellPrice": 265,
-    "desc": "歓声なき劇場で使われていた硬貨。鑑定依頼の納品品。"
+    "desc": "歓声なき劇場で使われていた硬貨。鑑定依頼の納品品。",
+    "icon": "assets/items/del_inverted_coin.webp"
   },
   {
     "id": "del_dream_diary",
@@ -597,7 +671,8 @@
     "name": "議事録の頁",
     "rarity": "rare",
     "sellPrice": 660,
-    "desc": "誰かの夢が記された頁。消失した記憶を調べる納品品。"
+    "desc": "誰かの夢が記された頁。消失した記憶を調べる納品品。",
+    "icon": "assets/items/del_dream_diary.webp"
   },
   {
     "id": "del_belial_mirror",
@@ -605,7 +680,8 @@
     "name": "魔将の鏡章",
     "rarity": "epic",
     "sellPrice": 1750,
-    "desc": "魔将パイモンの鏡章。第8章踏破の証として高値で買い取られる。"
+    "desc": "魔将パイモンの鏡章。第8章踏破の証として高値で買い取られる。",
+    "icon": "assets/items/del_belial_mirror.webp"
   },
   {
     "id": "mat_office_seal",
@@ -613,7 +689,8 @@
     "rarity": "common",
     "sellPrice": 230,
     "desc": "幾何学の門の境界印。剥離に抗う装備の芯材になる。",
-    "kind": "material"
+    "kind": "material",
+    "icon": "assets/items/mat_office_seal.webp"
   },
   {
     "id": "mat_registry_page",
@@ -621,7 +698,8 @@
     "rarity": "common",
     "sellPrice": 240,
     "desc": "剥がされた名前が記された律法の頁。総合力装備の素材。",
-    "kind": "material"
+    "kind": "material",
+    "icon": "assets/items/mat_registry_page.webp"
   },
   {
     "id": "mat_peel_blade",
@@ -629,7 +707,8 @@
     "rarity": "common",
     "sellPrice": 225,
     "desc": "名前を削ぎ落とす剥離機の刃。破甲装備に使われる。",
-    "kind": "material"
+    "kind": "material",
+    "icon": "assets/items/mat_peel_blade.webp"
   },
   {
     "id": "mat_judgment_ink",
@@ -637,7 +716,8 @@
     "rarity": "rare",
     "sellPrice": 690,
     "desc": "判決文に使われる墨。封印に抗う装備の要。",
-    "kind": "material"
+    "kind": "material",
+    "icon": "assets/items/mat_judgment_ink.webp"
   },
   {
     "id": "mat_bael_sigil",
@@ -645,7 +725,8 @@
     "rarity": "rare",
     "sellPrice": 720,
     "desc": "魔将ベリアルの刻印の欠片。最終装備の集大成に使われる。",
-    "kind": "material"
+    "kind": "material",
+    "icon": "assets/items/mat_bael_sigil.webp"
   },
   {
     "id": "del_resident_registry",
@@ -653,7 +734,8 @@
     "name": "未整理の律法記録",
     "rarity": "common",
     "sellPrice": 320,
-    "desc": "整理されずに残った律法記録。律法を調べる依頼の納品品。"
+    "desc": "整理されずに残った律法記録。律法を調べる依頼の納品品。",
+    "icon": "assets/items/del_resident_registry.webp"
   },
   {
     "id": "del_broken_peeler",
@@ -661,7 +743,8 @@
     "name": "破損した結界機の部品",
     "rarity": "common",
     "sellPrice": 305,
-    "desc": "壊れた剥離機の部品。仕組みを調べる依頼の納品品。"
+    "desc": "壊れた剥離機の部品。仕組みを調べる依頼の納品品。",
+    "icon": "assets/items/del_broken_peeler.webp"
   },
   {
     "id": "del_forbidden_code",
@@ -669,7 +752,8 @@
     "name": "禁制の法典",
     "rarity": "rare",
     "sellPrice": 760,
-    "desc": "幾何学の門の禁制法典。判決の根拠を調べる納品品。"
+    "desc": "幾何学の門の禁制法典。判決の根拠を調べる納品品。",
+    "icon": "assets/items/del_forbidden_code.webp"
   },
   {
     "id": "del_bael_badge",
@@ -677,7 +761,8 @@
     "name": "魔将の境界壁章",
     "rarity": "epic",
     "sellPrice": 2000,
-    "desc": "魔将ベリアルの境界壁章。第9章踏破の証として高値で買い取られる。"
+    "desc": "魔将ベリアルの境界壁章。第9章踏破の証として高値で買い取られる。",
+    "icon": "assets/items/del_bael_badge.webp"
   },
   {
     "id": "mat_memory_fragment",
@@ -685,7 +770,8 @@
     "rarity": "common",
     "sellPrice": 270,
     "desc": "空白の階段に残る記憶の欠片。忘却に抗う装備の芯材。",
-    "kind": "material"
+    "kind": "material",
+    "icon": "assets/items/mat_memory_fragment.webp"
   },
   {
     "id": "mat_accumulation_crystal",
@@ -693,7 +779,8 @@
     "rarity": "common",
     "sellPrice": 285,
     "desc": "集められた名前が結晶化したもの。最終装備の素材。",
-    "kind": "material"
+    "kind": "material",
+    "icon": "assets/items/mat_accumulation_crystal.webp"
   },
   {
     "id": "mat_return_page",
@@ -701,7 +788,8 @@
     "rarity": "common",
     "sellPrice": 265,
     "desc": "名前を返すための頁。総合力装備に使われる。",
-    "kind": "material"
+    "kind": "material",
+    "icon": "assets/items/mat_return_page.webp"
   },
   {
     "id": "mat_throne_shard",
@@ -709,7 +797,8 @@
     "rarity": "rare",
     "sellPrice": 810,
     "desc": "幾何学の玉座・終極の欠片。最終装備の要。",
-    "kind": "material"
+    "kind": "material",
+    "icon": "assets/items/mat_throne_shard.webp"
   },
   {
     "id": "mat_nameless_crown",
@@ -717,7 +806,8 @@
     "rarity": "rare",
     "sellPrice": 900,
     "desc": "アスモダイの王冠。名前のない王の証。",
-    "kind": "material"
+    "kind": "material",
+    "icon": "assets/items/mat_nameless_crown.webp"
   },
   {
     "id": "del_forgotten_poem",
@@ -725,7 +815,8 @@
     "name": "忘れ去られた祈り",
     "rarity": "common",
     "sellPrice": 380,
-    "desc": "名無しの詩人が残した詩。記憶を調べる依頼の納品品。"
+    "desc": "名無しの詩人が残した詩。記憶を調べる依頼の納品品。",
+    "icon": "assets/items/del_forgotten_poem.webp"
   },
   {
     "id": "del_tower_core",
@@ -733,7 +824,8 @@
     "name": "調停環の核",
     "rarity": "common",
     "sellPrice": 360,
-    "desc": "調停環の核部品。仕組みを調べる依頼の納品品。"
+    "desc": "調停環の核部品。仕組みを調べる依頼の納品品。",
+    "icon": "assets/items/del_tower_core.webp"
   },
   {
     "id": "del_return_sake",
@@ -741,7 +833,8 @@
     "name": "残響の神酒",
     "rarity": "rare",
     "sellPrice": 890,
-    "desc": "残響の回収に使われる神酒。儀式を調べる納品品。"
+    "desc": "残響の回収に使われる神酒。儀式を調べる納品品。",
+    "icon": "assets/items/del_return_sake.webp"
   },
   {
     "id": "del_nameless_registry",
@@ -749,7 +842,8 @@
     "name": "魔神王の設計図",
     "rarity": "epic",
     "sellPrice": 2400,
-    "desc": "アスモダイが描いた世界の設計図。最終踏破の証として高値で買い取られる。"
+    "desc": "アスモダイが描いた世界の設計図。最終踏破の証として高値で買い取られる。",
+    "icon": "assets/items/del_nameless_registry.webp"
   },
   {
     "id": "val_gold_bar_single",

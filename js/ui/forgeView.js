@@ -81,9 +81,9 @@ export function renderForgeView(app, townSegHtml) {
   const data = app.data;
   const kind = forgeKindOf(app);
   const armorSlot = forgeArmorSlotOf(app);
-  // 所持済みレシピも一覧には残すが、再作成は不可（v1.0.47）。
-  // 「所持済み」タグで分かるようにする。
-  const craftableEquips = data.equipments.filter((eq) => eq.craftable !== false && eq.recipe);
+  // 作成済み（所持済み）装備は鍛造一覧から非表示（v1.0.48）。
+  const ownedBaseIds = new Set((p.inventory || []).map((it) => it.baseId));
+  const craftableEquips = data.equipments.filter((eq) => eq.craftable !== false && eq.recipe && !ownedBaseIds.has(eq.id));
 
   // タブ件数は「表示対象レシピ」（作成可能のみトグル適用後）で数える。
   // 武器種は1件以上あるものだけを動的に出す（0件カテゴリは隠す）。

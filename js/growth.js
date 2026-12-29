@@ -106,6 +106,9 @@ export const RECOMMENDED_START_BONUS = {
   main_monk: { atk: 2, spd: 2, maxHp: 1 },
   main_dual_swords: { atk: 2, tec: 2, spd: 1 },
   main_dragoon: { atk: 2, spd: 2, maxHp: 1 },
+  main_magic_swordsman: { atk: 2, mag: 2, tec: 1 },
+  main_onmyoji: { mag: 2, tec: 2, maxMp: 1 },
+  main_mage: { mag: 3, maxMp: 2 },
 };
 
 export function getRecommendedStartBonus(mainJobId) {
@@ -257,7 +260,7 @@ export function computePlayerBuild(player, data, options = {}) {
       (unlocks.lineStats[k] || 0);
   }
 
-  const APTITUDE={job_sword_saint:["sword"],job_heavy_knight:["sword","spear"],job_sage:["staff"],job_assassin:["dagger"],job_gambler:["dagger","sword"],main_greatsword:["greatsword"],main_sniper:["crossbow"],main_monk:["fist"],main_dual_swords:["sword"],main_dragoon:["spear"]};
+  const APTITUDE={job_sword_saint:["sword"],job_heavy_knight:["sword","spear"],job_sage:["staff"],job_assassin:["dagger"],job_gambler:["dagger","sword"],main_greatsword:["greatsword"],main_sniper:["crossbow"],main_monk:["fist"],main_dual_swords:["sword"],main_dragoon:["spear"],main_magic_swordsman:["magic_sword"],main_onmyoji:["fan","ritual"],main_mage:["grimoire"]};
   let equippedWeaponType=null;
   let equipDef = 0; // 不惜身命: 装備分の防御は変換対象から除外する
   const invByUid = Object.fromEntries((player.inventory || []).filter((it) => it && typeof it === "object").map((it) => [it.uid, it]));

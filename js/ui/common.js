@@ -51,6 +51,10 @@ export const WEAPON_TYPES = [
   { id: "bow", label: "弓" },
   { id: "crossbow", label: "弩・銃" },
   { id: "fist", label: "拳甲" },
+  { id: "magic_sword", label: "魔剣" },
+  { id: "fan", label: "扇" },
+  { id: "ritual", label: "法具" },
+  { id: "grimoire", label: "魔導書" },
   { id: "other", label: "その他" },
 ];
 

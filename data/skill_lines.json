@@ -2649,5 +2649,259 @@
       }
     ],
     "shortDesc": "運のみ上昇"
+  },
+  {
+    "id": "main_magic_swordsman",
+    "category": "main",
+    "name": "魔法剣士",
+    "role": "剣印の属性切替・物理と魔法の複合",
+    "maxSp": 100,
+    "baseBonus": {
+      "atk": 4,
+      "mag": 4,
+      "tec": 3
+    },
+    "nodes": [
+      {
+        "reqSp": 5,
+        "kind": "stat",
+        "label": "攻撃+5 / 魔力+5 / 技+5",
+        "stats": {
+          "atk": 5,
+          "mag": 5,
+          "tec": 5
+        }
+      },
+      {
+        "reqSp": 12,
+        "kind": "active",
+        "skillId": "sk_ms_sword_seal"
+      },
+      {
+        "reqSp": 20,
+        "kind": "passive",
+        "label": "魔剣の呼吸（物理命中でMP+2、魔法命中で次の物理威力+10%）",
+        "effects": {
+          "magicBreath": true
+        }
+      },
+      {
+        "reqSp": 28,
+        "kind": "active",
+        "skillId": "sk_ms_element_slash"
+      },
+      {
+        "reqSp": 36,
+        "kind": "stat",
+        "label": "攻撃+9 / 魔力+9 / 速+6",
+        "stats": {
+          "atk": 9,
+          "mag": 9,
+          "spd": 6
+        }
+      },
+      {
+        "reqSp": 46,
+        "kind": "active",
+        "skillId": "sk_ms_sword_dance"
+      },
+      {
+        "reqSp": 58,
+        "kind": "passive",
+        "label": "魔剣連撃（剣印の追撃が2回、2回目は威力50%）",
+        "effects": {
+          "sealDoublePursuit": true
+        }
+      },
+      {
+        "reqSp": 72,
+        "kind": "trigger",
+        "skillId": "sk_ms_mikiri"
+      },
+      {
+        "reqSp": 86,
+        "kind": "stat",
+        "label": "HP+30 / 攻撃+12 / 魔力+12",
+        "stats": {
+          "maxHp": 30,
+          "atk": 12,
+          "mag": 12
+        }
+      },
+      {
+        "reqSp": 100,
+        "kind": "active",
+        "skillId": "sk_ms_sword_magic"
+      }
+    ]
+  },
+  {
+    "id": "main_onmyoji",
+    "category": "main",
+    "name": "陰陽師",
+    "role": "五行の札ストック・任意起爆",
+    "maxSp": 100,
+    "baseBonus": {
+      "mag": 6,
+      "tec": 5,
+      "maxMp": 12
+    },
+    "nodes": [
+      {
+        "reqSp": 5,
+        "kind": "stat",
+        "label": "魔力+6 / 技+6 / MP+15",
+        "stats": {
+          "mag": 6,
+          "tec": 6,
+          "maxMp": 15
+        }
+      },
+      {
+        "reqSp": 12,
+        "kind": "active",
+        "skillId": "sk_on_shikigami"
+      },
+      {
+        "reqSp": 20,
+        "kind": "passive",
+        "label": "五行相生（相生順に貼ると札2枚分進む）",
+        "effects": {
+          "talismanSosei": true
+        }
+      },
+      {
+        "reqSp": 28,
+        "kind": "active",
+        "skillId": "sk_on_inyo_convert"
+      },
+      {
+        "reqSp": 36,
+        "kind": "stat",
+        "label": "魔力+10 / 技+8 / HP+24",
+        "stats": {
+          "mag": 10,
+          "tec": 8,
+          "maxHp": 24
+        }
+      },
+      {
+        "reqSp": 46,
+        "kind": "active",
+        "skillId": "sk_on_pentagram"
+      },
+      {
+        "reqSp": 58,
+        "kind": "passive",
+        "label": "盤の読み（札を貼るたびMP+3、敵の予兆中は札+1枚）",
+        "effects": {
+          "talismanReading": true
+        }
+      },
+      {
+        "reqSp": 72,
+        "kind": "trigger",
+        "skillId": "sk_on_shikigami_guard"
+      },
+      {
+        "reqSp": 86,
+        "kind": "stat",
+        "label": "MP+30 / 魔力+14 / 技+10",
+        "stats": {
+          "maxMp": 30,
+          "mag": 14,
+          "tec": 10
+        }
+      },
+      {
+        "reqSp": 100,
+        "kind": "active",
+        "skillId": "sk_on_tenchi"
+      }
+    ]
+  },
+  {
+    "id": "main_mage",
+    "category": "main",
+    "name": "魔術師",
+    "role": "詠唱手番の設定・一撃の魔法",
+    "maxSp": 100,
+    "baseBonus": {
+      "mag": 9,
+      "maxMp": 18,
+      "tec": 2
+    },
+    "nodes": [
+      {
+        "reqSp": 5,
+        "kind": "stat",
+        "label": "魔力+8 / MP+20",
+        "stats": {
+          "mag": 8,
+          "maxMp": 20
+        }
+      },
+      {
+        "reqSp": 12,
+        "kind": "active",
+        "skillId": "sk_mg_arc_bolt"
+      },
+      {
+        "reqSp": 20,
+        "kind": "passive",
+        "label": "チャントマスタリー（詠唱中の被ダメージ増加を半減、完成時にMP+5）",
+        "effects": {
+          "chantMastery": true
+        }
+      },
+      {
+        "reqSp": 28,
+        "kind": "active",
+        "skillId": "sk_mg_overcharge"
+      },
+      {
+        "reqSp": 36,
+        "kind": "stat",
+        "label": "魔力+12 / MP+25 / HP+20",
+        "stats": {
+          "mag": 12,
+          "maxMp": 25,
+          "maxHp": 20
+        }
+      },
+      {
+        "reqSp": 46,
+        "kind": "active",
+        "skillId": "sk_mg_grand_burst"
+      },
+      {
+        "reqSp": 58,
+        "kind": "passive",
+        "label": "マナコンプレッション（詠唱上限4手番・中断率半減）",
+        "effects": {
+          "chantCompression": true
+        }
+      },
+      {
+        "reqSp": 72,
+        "kind": "trigger",
+        "skillId": "sk_mg_echo"
+      },
+      {
+        "reqSp": 86,
+        "kind": "stat",
+        "label": "魔力+16 / 技+10 / MP+30",
+        "stats": {
+          "mag": 16,
+          "tec": 10,
+          "maxMp": 30
+        }
+      },
+      {
+        "reqSp": 100,
+        "kind": "active",
+        "skillId": "sk_mg_apocalypse"
+      }
+    ]
   }
 ]

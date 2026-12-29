@@ -790,7 +790,9 @@ function renderCombatView(app) {
     const rightBlock = air
       ? `
         <div class="skill-deck-head"><span>滞空中：${esc(air.name)}（残り${air.turnsLeft}手番・落下倍率${(air.fallMult + (air.turnsLeft - 1) * 0.3).toFixed(2)}）</span></div>
-        <div class="skill-deck-grid">
+        ${allSkillEntries.some(({ skill: sk }) => sk.chantStart) ? `<div class="element-select-row"><span class="muted">詠唱手番</span>${[1,2,3,4].map((n) => `<button type="button" class="btn is-sm element-select-btn ${(app.chantTurns || 2) === n ? "is-primary" : ""}" data-action="set-chant-turns" data-turns="${n}">${n}手番 ${[150,320,550,750][n-1]}%</button>`).join("")}</div>` : ""}
+              ${b.player.chant ? `<div class="element-select-row"><span class="tag is-mp">詠唱中：${esc(b.player.chant.name)} 残り${b.player.chant.turnsLeft}手番（完成で魔法${Math.round(b.player.chant.mult * 100)}%）</span><button type="button" class="btn is-sm is-primary" data-action="battle-chant-continue" ${locked ? "disabled" : ""}>詠唱を続ける</button></div>` : ""}
+              <div class="skill-deck-grid">
           ${air.turnsLeft > 1 ? `<button class="btn cmd-btn role-guard" data-action="battle-airborne" data-choice="continue" ${locked ? "disabled" : ""}>
             <span class="cmd-name">滞空継続</span><span class="cmd-desc">空に留まる。落下倍率は下がるが無敵が続く</span>
             <span class="cmd-sub num">MP 0</span></button>` : ""}
@@ -853,7 +855,7 @@ function renderCombatView(app) {
         ${
           skillEntries.length === 0
             ? `<p class="muted deck-empty">習得済みアクティブスキルがありません。</p>`
-            : `${allSkillEntries.some(({ skill: sk }) => sk.elementSelectable) ? `<div class="element-select-row"><span class="muted">アトリビュートソニックの属性</span>${ELEMENT_DEFS.map((el) => `<button type="button" class="btn is-sm element-select-btn ${(app.sonicElement || "fire") === el.id ? "is-primary" : ""}" data-action="set-sonic-element" data-element="${el.id}" aria-pressed="${(app.sonicElement || "fire") === el.id}"><img src="assets/elements/element_${el.id}.webp" alt="" loading="lazy">${el.label}</button>`).join("")}</div>` : ""}
+            : `${allSkillEntries.some(({ skill: sk }) => sk.elementSelectable) ? `<div class="element-select-row"><span class="muted">属性選択（アトリビュートソニック／剣印／式神符）</span>${ELEMENT_DEFS.map((el) => `<button type="button" class="btn is-sm element-select-btn ${(app.sonicElement || "fire") === el.id ? "is-primary" : ""}" data-action="set-sonic-element" data-element="${el.id}" aria-pressed="${(app.sonicElement || "fire") === el.id}"><img src="assets/elements/element_${el.id}.webp" alt="" loading="lazy">${el.label}</button>`).join("")}</div>` : ""}
               <div class="skill-deck-grid">
                 ${skillEntries
                   .map(({ skill: sk, flaskCount, keyLabel }) => {
@@ -972,6 +974,9 @@ function renderCombatView(app) {
         </div>
         ${renderStatusIcons(pIcons, "is-player")}
         <span class="num muted player-status-stats">攻撃 ${pUnit.atk}・魔力 ${pUnit.mag}・防御 ${pUnit.def}・素早さ ${pUnit.spd}・残MP ${Math.round((b.player.mp / Math.max(1, b.player.maxMp)) * 100)}%</span>
+        ${b.player.swordSeal ? `<span class="element-history">剣印 ${elementChip(b.player.swordSeal.element)}${b.player.swordSeal.lockTurns > 0 ? `<span class="tag">切替不可 残${b.player.swordSeal.lockTurns}手番</span>` : ""}</span>` : ""}
+        ${(b.player.talismans || []).length ? `<span class="element-history">札 ${b.player.talismans.length}/10 ${b.player.talismans.map((el) => elementChip(el)).join("")}${b.player.talismanBuffTurns > 0 ? `<span class="tag is-mp">起爆後バフ残${b.player.talismanBuffTurns}手番</span>` : ""}</span>` : ""}
+        ${b.player.chant ? `<span class="element-history"><span class="tag is-mp">詠唱中 ${esc(b.player.chant.name)} 残${b.player.chant.turnsLeft}手番</span></span>` : ""}
         ${(b.player.elementHistory || []).length || b.player.nextMagicBonus > 0 ? `<span class="element-history">属性履歴 ${(b.player.elementHistory || []).map((el) => elementChip(el)).join("")}${b.player.nextMagicBonus > 0 ? `<span class="tag is-mp">次魔法${Math.round((1 + b.player.nextMagicBonus) * 100)}%</span>` : ""}</span>` : ""}
       </div>
       ${deckBody}

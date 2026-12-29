@@ -2279,5 +2279,246 @@
     "maxUsesPerBattle": 1,
     "assassinUltimate": true,
     "description": "最大MPの40%を消費する奥義（1戦闘1回）。通常敵は即死。ボス戦では現在HPの半分を削り、2手番スタンさせる。"
+  },
+  {
+    "id": "sk_ms_sword_seal",
+    "name": "剣印",
+    "type": "active",
+    "damageType": "none",
+    "mpCost": 12,
+    "avWeight": 0.1,
+    "swordSeal": true,
+    "elementSelectable": true,
+    "description": "行動を消費せず剣に属性を宿す（維持型）。通常攻撃と物理技に魔法追撃（魔力の60%）。切替直後の1撃は追撃200%。切替後2手番は再切替不可。"
+  },
+  {
+    "id": "sk_ms_element_slash",
+    "name": "属性斬",
+    "type": "active",
+    "damageType": "hybrid",
+    "mpCost": 9,
+    "avWeight": 1.0,
+    "scaling": {
+      "atk": 1.1,
+      "mag": 0.6
+    },
+    "mult": 1.0,
+    "elementFromSeal": true,
+    "weakBonusMult": 1.25,
+    "description": "物理110%＋剣印属性の魔法60%の複合斬撃。弱点を突くと威力125%。剣印がないときは無属性。"
+  },
+  {
+    "id": "sk_ms_sword_dance",
+    "name": "剣舞・刻印連撃",
+    "type": "active",
+    "damageType": "physical",
+    "mpCost": 13,
+    "avWeight": 1.15,
+    "scaling": {
+      "atk": 1.0
+    },
+    "mult": 0.45,
+    "hits": 3,
+    "sealPursuitRate": 1.2,
+    "description": "物理45%の3連撃。各段の後に剣印の魔法追撃（魔力の40%）が付く。"
+  },
+  {
+    "id": "sk_ms_mikiri",
+    "name": "魔剣の見切り",
+    "type": "trigger",
+    "hook": "onDamaged",
+    "baseRate": 0.3,
+    "mitigateOnTrigger": 0.5,
+    "mpRecover": 4,
+    "counter": {
+      "damageType": "magical",
+      "scaling": {
+        "mag": 0.8
+      },
+      "mult": 1.0,
+      "sureHit": true
+    },
+    "counterElementFromSeal": true,
+    "description": "被弾時30%で被ダメージ50%軽減＋剣印属性の魔法反撃（魔力の80%）＋MP+4。"
+  },
+  {
+    "id": "sk_ms_sword_magic",
+    "name": "剣魔法",
+    "type": "active",
+    "damageType": "hybrid",
+    "mpCost": 0,
+    "avWeight": 1.3,
+    "scaling": {
+      "atk": 2.0,
+      "mag": 2.0
+    },
+    "mult": 1.0,
+    "elementFromSeal": true,
+    "weakAsSeal": true,
+    "description": "MP消費なし。物理200%＋魔法200%の連撃。剣印中はその属性で弱点を突いた扱いになる。"
+  },
+  {
+    "id": "sk_on_shikigami",
+    "name": "式神符",
+    "type": "active",
+    "damageType": "magical",
+    "mpCost": 7,
+    "avWeight": 0.85,
+    "scaling": {
+      "mag": 1.0
+    },
+    "mult": 0.35,
+    "elementSelectable": true,
+    "talismanElements": [
+      "wind",
+      "fire",
+      "earth",
+      "thunder",
+      "water"
+    ],
+    "talismanGain": true,
+    "description": "選んだ五行（風・炎・土・雷・水）の札を1枚貼り、魔法35%の小ダメージ。貼った属性の魔法威力+20%。札は上限10枚。"
+  },
+  {
+    "id": "sk_on_inyo_convert",
+    "name": "陰陽転換",
+    "type": "active",
+    "damageType": "none",
+    "mpCost": 10,
+    "avWeight": 0.9,
+    "enemyDebuff": {
+      "id": "debuff_inyo",
+      "label": "陰陽転換 防御・魔力-15%",
+      "durationTurns": 2,
+      "defRate": -0.15,
+      "magRate": -0.15
+    },
+    "description": "敵の防御・魔力を2手番15%低下させる。"
+  },
+  {
+    "id": "sk_on_pentagram",
+    "name": "五芒星陣",
+    "type": "active",
+    "damageType": "magical",
+    "mpCost": 16,
+    "avWeight": 1.2,
+    "scaling": {
+      "mag": 1.0
+    },
+    "mult": 2.5,
+    "talismanCost": 5,
+    "talismanDetonate": true,
+    "inflict": {
+      "status": "stun",
+      "baseRate": 0.35,
+      "duration": 1,
+      "dotHpRate": 0
+    },
+    "description": "札5枚を消費して任意起爆。魔法250%＋スタン付与。起爆後3手番、札の威力+30%・手番ごとにMP+4。余った札は持ち越し。"
+  },
+  {
+    "id": "sk_on_shikigami_guard",
+    "name": "式神の守り",
+    "type": "trigger",
+    "hook": "onDamaged",
+    "baseRate": 0.25,
+    "mitigateOnTrigger": 1.0,
+    "talismanGuard": true,
+    "counter": {
+      "damageType": "magical",
+      "scaling": {
+        "mag": 0.9
+      },
+      "mult": 1.0,
+      "sureHit": true
+    },
+    "description": "被弾時25%で札1枚を消費してダメージを無効化し、魔法反撃（魔力の90%）。起爆用の札と競合する。"
+  },
+  {
+    "id": "sk_on_tenchi",
+    "name": "天地開闢",
+    "type": "active",
+    "damageType": "magical",
+    "mpCost": 35,
+    "avWeight": 1.4,
+    "scaling": {
+      "mag": 1.0
+    },
+    "mult": 3.5,
+    "talismanAll": true,
+    "delay": 30,
+    "description": "札を全消費して解放。魔法350%＋札1枚ごとに威力+15%、敵の強化を全解除し行動を遅らせる。"
+  },
+  {
+    "id": "sk_mg_arc_bolt",
+    "name": "アークボルト",
+    "type": "active",
+    "damageType": "magical",
+    "mpCost": 6,
+    "avWeight": 0.7,
+    "scaling": {
+      "mag": 1.0
+    },
+    "mult": 1.1,
+    "element": "thunder",
+    "sureHit": true,
+    "description": "雷属性の速攻魔法。魔法110%・必中。"
+  },
+  {
+    "id": "sk_mg_overcharge",
+    "name": "オーバーチャージ",
+    "type": "active",
+    "damageType": "none",
+    "mpCost": 0,
+    "avWeight": 1.0,
+    "chantStart": true,
+    "description": "詠唱手番（1〜3手番、58ptで4手番）を設定して溜める。完成で魔法150%／320%／550%／750%・必中。詠唱中は被ダメージ+25%、被弾ごとに20%で中断。"
+  },
+  {
+    "id": "sk_mg_grand_burst",
+    "name": "グランドバースト",
+    "type": "active",
+    "damageType": "magical",
+    "mpCost": 18,
+    "avWeight": 1.1,
+    "scaling": {
+      "mag": 1.0
+    },
+    "mult": 1.8,
+    "grandBurst": true,
+    "description": "魔法180%。詠唱中なら即時解放し、溜めた手番分の倍率で撃つ。"
+  },
+  {
+    "id": "sk_mg_echo",
+    "name": "エコーキャスト",
+    "type": "trigger",
+    "hook": "onCastMagic",
+    "baseRate": 0.2,
+    "followUp": {
+      "damageType": "magical",
+      "scaling": {
+        "mag": 1.0
+      },
+      "mult": 1.1,
+      "element": "thunder",
+      "sureHit": true
+    },
+    "description": "魔法命中時20%でMP消費なしのアークボルト（雷・魔法110%）が追撃する。"
+  },
+  {
+    "id": "sk_mg_apocalypse",
+    "name": "アポカリプス",
+    "type": "active",
+    "damageType": "magical",
+    "mpCost": 40,
+    "avWeight": 1.0,
+    "scaling": {
+      "mag": 1.0
+    },
+    "mult": 4.0,
+    "chantApocalypse": true,
+    "defPen": 0.5,
+    "sureHit": true,
+    "description": "2手番詠唱して魔法400%・必中・防御貫通50%。詠唱中は被ダメージ+25%、被弾ごとに20%で中断。"
   }
 ]

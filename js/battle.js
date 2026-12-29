@@ -481,6 +481,11 @@ export function createBattle(player, expedition, enemyId, data, opts = {}) {
       critAvReducePending: false,
       elementHistory: [], // 賢者・マナリチャージ用（戦闘内のみ）
       nextMagicBonus: 0, // マナリチャージ発動後の次魔法威力アップ率
+      swordSeal: null, // 魔法剣士: {element, justSwitched, lockTurns}
+      talismans: [], // 陰陽師: 五行札ストック（上限10）
+      talismanBonusElement: null, // 直近に貼った札の属性（魔法+20%）
+      talismanBuffTurns: 0, // 五芒星陣起爆後バフ残り手番
+      chant: null, // 魔術師: {turnsTotal, turnsLeft, mult, name, defPen}
     },
     enemy: {
       id: "enemy",
@@ -685,6 +690,10 @@ export function canUseSkill(skill, battle, player, data, action = {}) {
   if (skill.addHitShield && p.hitShield > 0) return { ok: false, reason: "結界展開中" };
   if (skill.addHitShield && p.justLanded) return { ok: false, reason: "落下直後は障壁不可" };
   if (skill.jump && p.airborne) return { ok: false, reason: "滞空中" };
+  if (skill.talismanCost && (p.talismans || []).length < skill.talismanCost) return { ok: false, reason: `札${skill.talismanCost}枚必要(${p.talismans?.length || 0})` };
+  if (skill.talismanAll && !(p.talismans || []).length) return { ok: false, reason: "札なし" };
+  if (skill.swordSeal && (p.swordSeal?.lockTurns || 0) > 0) return { ok: false, reason: `剣印切替不可(残${p.swordSeal.lockTurns}手番)` };
+  if (skill.chantStart && p.chant) return { ok: false, reason: "詠唱中" };
   if (skill.flaskUse && (p.flasks || 0) < (action.flaskCount || 1)) return { ok: false, reason: `魔法瓶不足(${p.flasks || 0})` };
   if (skill.requireFlasks && (p.flasks || 0) < skill.requireFlasks) return { ok: false, reason: `魔法瓶${skill.requireFlasks}個必要(${p.flasks || 0})` };
   if (skill.amplifyItem && action.itemId === "con_mega_potion") return { ok: false, reason: "特効回復薬は増幅対象外" };
@@ -1127,6 +1136,7 @@ function firePlayerTriggers(hook, battle, player, data, ctx = {}) {
     if (sk.requirePostHpRateBelow && battle.player.hp / battle.player.maxHp > sk.requirePostHpRateBelow) continue;
     if (sk.requirePrevHpRateAbove && (ctx.prevHp || 0) / battle.player.maxHp < sk.requirePrevHpRateAbove) continue;
 
+    if (sk.talismanGuard && !(battle.player.talismans || []).length) continue;
     let rate = calcTriggerChance(sk.baseRate ?? 1.0, pUnit.luk, build.effects.triggerBonus || 0);
     if (sk.id === "sk_sub_follow_up" && followStance) {
       rate = Math.min(0.95, rate + (followStance.followUpRateBonus || 0));
@@ -1146,8 +1156,12 @@ function firePlayerTriggers(hook, battle, player, data, ctx = {}) {
       return true;
     }
 
+    if (sk.talismanGuard) {
+      battle.player.talismans.shift();
+      pushLog(battle, `[反応：${sk.name}] 札1枚を消費（残り${battle.player.talismans.length}枚）。`, "highlight");
+    }
     if (sk.mitigateOnTrigger && ctx.incomingDamageRef) {
-      ctx.incomingDamageRef.value = Math.max(1, Math.round(ctx.incomingDamageRef.value * (1 - sk.mitigateOnTrigger)));
+      ctx.incomingDamageRef.value = sk.mitigateOnTrigger >= 1 ? 0 : Math.max(1, Math.round(ctx.incomingDamageRef.value * (1 - sk.mitigateOnTrigger)));
       pushLog(battle, `[反応：${sk.name}] ダメージ軽減！`, "highlight");
     }
 
@@ -1186,7 +1200,10 @@ function firePlayerTriggers(hook, battle, player, data, ctx = {}) {
       pushLog(battle, `[反応：${sk.name}] 残りAVを ${Math.round(sk.selfAvReduceRate * 100)}% 短縮！`, "highlight");
     }
 
-    const attackSpec = sk.counter || sk.followUp;
+    let attackSpec = sk.counter || sk.followUp;
+    if (attackSpec && sk.counterElementFromSeal && battle.player.swordSeal) {
+      attackSpec = { ...attackSpec, element: battle.player.swordSeal.element };
+    }
     if (attackSpec && battle.enemy.hp > 0) {
       const extraMult = sk.counter ? 1 + (build.effects.counterMultBonus || 0) : 1.0;
       let totalCounterDmg = 0; let counterCrit = false;
@@ -1243,6 +1260,62 @@ function firePlayerTriggers(hook, battle, player, data, ctx = {}) {
   return false;
 }
 
+
+// --- v1.1第2段階: 新3職の核 ---
+export const CHANT_MULTS = { 1: 1.5, 2: 3.2, 3: 5.5, 4: 7.5 };
+const TALISMAN_ORDER = ["wind", "fire", "earth", "thunder", "water"]; // 木→火→土→金→水
+export function applySwordSeal(battle, element, player, data) {
+  const p = battle.player;
+  if (battle.phase !== "waiting_player") return { ok: false, reason: "今は切替できない" };
+  if (!ELEMENT_LABELS[element]) return { ok: false, reason: "属性が不正" };
+  if ((p.swordSeal?.lockTurns || 0) > 0) return { ok: false, reason: `剣印は切替後2手番、再切替不可（残り${p.swordSeal.lockTurns}手番）` };
+  if (p.mp < 12) return { ok: false, reason: "MP不足(12)" };
+  p.mp -= 12;
+  p.swordSeal = { element, justSwitched: true, lockTurns: 2 };
+  pushLog(battle, `[剣印] 剣に${ELEMENT_LABELS[element]}属性を宿した。次の1撃は追撃200%（MP-12、行動消費なし）。`, "highlight");
+  emitVfx(battle, { type: "popup", target: "player", text: `剣印・${ELEMENT_LABELS[element]}`, style: "shield" });
+  return { ok: true };
+}
+function sealPursuit(battle, player, data, rate = 0.6) {
+  const p = battle.player, e = battle.enemy;
+  if (!p.swordSeal || e.hp <= 0) return 0;
+  const { pUnit, eUnit, build } = getLiveUnits(battle, player, data);
+  const weak = e.elementWeak === p.swordSeal.element;
+  let mult = rate * (p.swordSeal.justSwitched ? 2 : 1);
+  if (weak) mult *= 1 + (build.effects.weakElementBonus || 0);
+  const shots = build.effects.sealDoublePursuit ? [1, 0.5] : [1];
+  let total = 0;
+  for (const f of shots) {
+    if (e.hp <= 0) break;
+    const res = calcAttack(pUnit, eUnit, { id: "seal_pursuit", name: "剣印追撃", damageType: "magical", scaling: { mag: 1.0 }, mult: mult * f, element: p.swordSeal.element, sureHit: true },
+      { atkEffects: build.effects, targetBroken: e.breakTurns > 0 });
+    e.hp = Math.max(0, e.hp - res.damage); total += res.damage;
+    pushLog(battle, `[剣印追撃・${ELEMENT_LABELS[p.swordSeal.element]}] ${res.isWeak ? "[弱点] " : ""}${res.damage} ダメージ！`, "highlight");
+    emitVfx(battle, { type: "popup", target: "enemy", text: `${res.damage}`, label: res.isWeak ? "弱点!" : "剣印追撃", style: "crit" });
+  }
+  p.swordSeal.justSwitched = false;
+  if (build.effects.magicBreath && total > 0) {
+    applyBuff(p, { id: "buff_magic_breath", label: "魔剣の呼吸 次物理+10%", durationTurns: 2, consumeOnAttack: true, nextAttackDmgBonus: 0.1 });
+  }
+  checkEnemyPhase2(battle);
+  return total;
+}
+function releaseChant(battle, player, data, multOverride = null) {
+  const p = battle.player, e = battle.enemy;
+  const chant = p.chant; if (!chant) return;
+  p.chant = null;
+  const { pUnit, eUnit, build } = getLiveUnits(battle, player, data);
+  const res = calcAttack(pUnit, eUnit, { id: "chant_release", name: chant.name, damageType: "magical", scaling: { mag: 1.0 }, mult: multOverride ?? chant.mult, sureHit: true, defPen: chant.defPen || 0 },
+    { atkEffects: build.effects, targetBroken: e.breakTurns > 0 });
+  e.hp = Math.max(0, e.hp - res.damage);
+  pushLog(battle, `[${chant.name}] 詠唱完成——魔法${Math.round((multOverride ?? chant.mult) * 100)}%で ${res.damage} ダメージ！`, "highlight");
+  emitVfx(battle, { type: "popup", target: "enemy", text: `${res.damage}`, label: chant.name, style: "crit" });
+  emitVfx(battle, { type: "shake" });
+  if (build.effects.chantMastery) p.mp = Math.min(p.maxMp, p.mp + 5);
+  checkEnemyPhase2(battle);
+  if (e.hp > 0) firePlayerTriggers("onCastMagic", battle, player, data, {});
+}
+
 // opts.deferAdvance=true の場合、プレイヤー行動だけを実行して敵ターンへは
 // 進めない（phase="animating" で操作ロックし、main.jsが間を置いて
 // advanceBattleStep を呼ぶ）。既定は従来どおり同期で次手番まで進める。
@@ -1287,7 +1360,7 @@ export function executePlayerAction(battle, action, player, expedition, data, op
         reject("その落下行動は実行できない。");
         return;
       }
-    } else if (!["basic", "guard"].includes(action.type)) {
+    } else if (!["basic", "guard", "chant_continue"].includes(action.type)) {
       // v1.0.37：通常攻撃の実アクション名は "basic"。
       // 旧検証の "attack" だけを許可していたため、1キーと
       // 通常攻撃ボタンがどちらも却下されていた。
@@ -1452,6 +1525,8 @@ export function executePlayerAction(battle, action, player, expedition, data, op
       });
     }
     if (anyHit) {
+      if (build.effects.magicBreath) p.mp = Math.min(p.maxMp, p.mp + 2);
+      sealPursuit(battle, player, data);
       if (basicHits >= 2 && build.effects.multiHitMpRecover) p.mp = Math.min(p.maxMp, p.mp + build.effects.multiHitMpRecover);
       if ((build.effects.armorBreakBonus || 0) > 0 && e.hp > 0) {
         shredEnemyArmor(battle, build.effects.armorBreakBonus, "破甲武器");
@@ -1467,6 +1542,17 @@ export function executePlayerAction(battle, action, player, expedition, data, op
     const regen = (build.effects.mpRegenBonus || 0); // 基礎MP回復は撤去
     p.mp = Math.min(p.maxMp, p.mp + regen);
     if (build.effects.normalAttackHpBonus) p.hp = Math.min(p.maxHp, p.hp + build.effects.normalAttackHpBonus);
+  } else if (action.type === "chant_continue") {
+    if (!p.chant) { pushLog(battle, "詠唱中ではない。", "warn"); }
+    else {
+      p.chant.turnsLeft -= 1;
+      if (p.chant.turnsLeft <= 0) releaseChant(battle, player, data);
+      else {
+        pushLog(battle, `[詠唱] ${p.chant.name}——残り${p.chant.turnsLeft}手番。`, "highlight");
+        emitVfx(battle, { type: "popup", target: "player", text: `詠唱 残${p.chant.turnsLeft}`, style: "shield" });
+      }
+    }
+    p.actedDefensiveWindow = false;
   } else if (action.type === "guard") {
     avWeight = 0.85;
     p.actedDefensiveWindow = true;
@@ -1780,7 +1866,25 @@ export function executePlayerAction(battle, action, player, expedition, data, op
       }
     }
 
-    if (skill.damageType && skill.damageType !== "none") {
+    if (skill.chantStart) {
+      const maxTurns = build.effects.chantCompression ? 4 : 3;
+      const turns = Math.max(1, Math.min(maxTurns, Math.floor(action.chantTurns) || 2));
+      p.chant = { turnsTotal: turns, turnsLeft: turns, mult: CHANT_MULTS[turns], name: "オーバーチャージ", defPen: 0 };
+      pushLog(battle, `[オーバーチャージ] ${turns}手番詠唱を開始（完成で魔法${Math.round(CHANT_MULTS[turns] * 100)}%・必中）。詠唱中は被ダメージ+25%、被弾ごとに20%で中断。`, "highlight");
+      emitVfx(battle, { type: "popup", target: "player", text: `詠唱 ${turns}手番`, style: "shield" });
+    }
+    if (skill.chantApocalypse) {
+      p.chant = { turnsTotal: 2, turnsLeft: 2, mult: 4.0, name: "アポカリプス", defPen: 0.5 };
+      pushLog(battle, `[アポカリプス] 2手番詠唱を開始（完成で魔法400%・必中・防御貫通50%）。詠唱中は被ダメージ+25%、被弾ごとに20%で中断。`, "highlight");
+      emitVfx(battle, { type: "popup", target: "player", text: "詠唱 2手番", style: "shield" });
+    }
+    let chantReleased = false;
+    if (skill.grandBurst && p.chant) {
+      const elapsed = Math.max(1, p.chant.turnsTotal - p.chant.turnsLeft + 1);
+      releaseChant(battle, player, data, p.chant.name === "アポカリプス" ? 2.0 * elapsed : CHANT_MULTS[Math.min(4, elapsed)]);
+      chantReleased = true;
+    }
+    if (skill.damageType && skill.damageType !== "none" && !skill.chantApocalypse && !chantReleased) {
       // 重剣撃: 3〜6回のランダム多段
       const hits = skill.randomHits
         ? skill.randomHits.min + Math.floor(Math.random() * (skill.randomHits.max - skill.randomHits.min + 1))
@@ -1796,8 +1900,15 @@ export function executePlayerAction(battle, action, player, expedition, data, op
         ? { ...skill, defPen: (skill.defPen || 0) + nextBuff.defPenBonus }
         : skill;
       if (skill.elementSelectable) {
-        const chosen = ELEMENT_LABELS[action.element] ? action.element : "fire";
+        const allowed = skill.talismanElements || Object.keys(ELEMENT_LABELS);
+        const chosen = allowed.includes(action.element) ? action.element : allowed[0];
         effSkill = { ...effSkill, element: chosen };
+      }
+      if (skill.elementFromSeal && p.swordSeal) {
+        effSkill = { ...effSkill, element: p.swordSeal.element };
+        if (e.elementWeak === p.swordSeal.element && skill.weakBonusMult) {
+          effSkill = { ...effSkill, mult: (effSkill.mult ?? 1.0) * skill.weakBonusMult * (1 + (build.effects.weakElementBonus || 0)) };
+        }
       }
       if ((skill.damageType === "magical" || skill.damageType === "hybrid") && p.nextMagicBonus > 0) {
         effSkill = { ...effSkill, mult: (effSkill.mult ?? 1.0) * (1 + p.nextMagicBonus) };
@@ -1805,6 +1916,7 @@ export function executePlayerAction(battle, action, player, expedition, data, op
         p.nextMagicBonus = 0;
       }
       let extraMult = (activeBonus?.id === "dmg_up" ? 1.5 : 1.0) * (1 + nextBuff.dmgBonus);
+      if (effSkill.element && effSkill.element === p.talismanBonusElement && skill.damageType === "magical") extraMult *= 1.2;
       if (skill.damageType === "physical" && build.effects.lowEnemyHpPhysDmg && e.hp / e.maxHp <= 0.5) {
         extraMult *= 1 + build.effects.lowEnemyHpPhysDmg;
       }
@@ -1816,6 +1928,8 @@ export function executePlayerAction(battle, action, player, expedition, data, op
         extraMult *= skill.condMult;
         pushLog(battle, `[${skill.name}] 条件強化 ×${skill.condMult}！`, "highlight");
       }
+      if (skill.talismanDetonate && p.talismanBuffTurns > 0) effSkill = { ...effSkill, mult: (effSkill.mult ?? 1.0) * 1.3 };
+      if (skill.talismanAll) effSkill = { ...effSkill, mult: (effSkill.mult ?? 1.0) * (1 + 0.15 * (p.talismans || []).length) };
       const defensiveWindowActive = Boolean(skill.defensiveWindowMult && p.actedDefensiveWindow);
       if (defensiveWindowActive) { extraMult *= skill.defensiveWindowMult; if (skill.mpRecoverOnDefensive) { p.mp = Math.min(p.maxMp, p.mp + skill.mpRecoverOnDefensive); pushLog(battle, `[${skill.name}] MPが ${skill.mpRecoverOnDefensive} 回復。`, "good"); } }
       if (e.guarding) extraMult *= 0.65;
@@ -1895,6 +2009,30 @@ export function executePlayerAction(battle, action, player, expedition, data, op
       }
 
       if (anyHit) {
+        if (skill.talismanGain && effSkill.element) {
+          const prev = p.talismans[p.talismans.length - 1];
+          let gain = 1;
+          if (build.effects.talismanSosei && prev && TALISMAN_ORDER[(TALISMAN_ORDER.indexOf(prev) + 1) % 5] === effSkill.element) gain += 1;
+          if (build.effects.talismanReading && e.nextIntent?.kind === "charge") gain += 1;
+          if (p.talismanBuffTurns > 0) gain += 0; // 起爆後バフは威力側（下記）
+          for (let i = 0; i < gain && p.talismans.length < 10; i++) p.talismans.push(effSkill.element);
+          p.talismanBonusElement = effSkill.element;
+          if (build.effects.talismanReading) p.mp = Math.min(p.maxMp, p.mp + 3);
+          pushLog(battle, `[式神符] ${ELEMENT_LABELS[effSkill.element]}の札を貼った（札 ${p.talismans.length}/10）。`, "good");
+          emitVfx(battle, { type: "popup", target: "player", text: `札 ${p.talismans.length}/10`, style: "shield" });
+        }
+        if (skill.talismanCost) {
+          p.talismans.splice(0, skill.talismanCost);
+          p.talismanBuffTurns = 3;
+          pushLog(battle, `[五芒星陣] 札${skill.talismanCost}枚を起爆（残り${p.talismans.length}枚）。3手番、札の威力+30%・MP+4/手番。`, "highlight");
+        }
+        if (skill.talismanAll) {
+          const n = p.talismans.length; p.talismans = [];
+          e.buffs = (e.buffs || []).filter((b) => b.appliedByOpponent);
+          pushLog(battle, `[天地開闢] 札${n}枚を全解放し、敵の強化を解除した。`, "highlight");
+        }
+        if (skill.damageType === "physical" && build.effects.magicBreath) p.mp = Math.min(p.maxMp, p.mp + 2);
+        if (skill.damageType === "physical" && e.hp > 0) sealPursuit(battle, player, data, skill.sealPursuitRate || 0.6);
         // 賢者・マナリチャージ：属性魔法全般で履歴が溜まり、異なる3属性で発動
         if (effSkill.element && (skill.damageType === "magical" || skill.damageType === "hybrid")) {
           if (!p.elementHistory.includes(effSkill.element)) p.elementHistory.push(effSkill.element);
@@ -2094,6 +2232,8 @@ export function executePlayerAction(battle, action, player, expedition, data, op
     p.mp = Math.min(p.maxMp, p.mp + postBuild.effects.mpRegenBonus);
   }
 
+  if (p.swordSeal?.lockTurns > 0) p.swordSeal.lockTurns -= 1;
+  if (p.talismanBuffTurns > 0) { p.talismanBuffTurns -= 1; p.mp = Math.min(p.maxMp, p.mp + 4); }
   tickBuffsAfterAction(p, oldSpd, () => computePlayerBuild(player, data, { buffs: p.buffs, meal: battle.meal, hpRate: p.hp / Math.max(1, p.maxHp) }).stats.spd);
 
   const finalBuild = computePlayerBuild(player, data, { buffs: p.buffs, meal: battle.meal, hpRate: p.hp / Math.max(1, p.maxHp) });
@@ -2391,7 +2531,19 @@ function executeEnemyTurn(battle, player, data, opts = {}) {
               emitVfx(battle, { type: "shake" });
             }
           }
+          if (p.chant && dmgRef.value > 0) {
+            const chantMult = build.effects.chantMastery ? 1.125 : 1.25;
+            dmgRef.value = Math.max(1, Math.round(dmgRef.value * chantMult));
+          }
           p.hp = Math.max(0, p.hp - dmgRef.value);
+          if (p.chant && dmgRef.value > 0 && p.hp > 0) {
+            const interruptRate = build.effects.chantCompression ? 0.1 : 0.2;
+            if (Math.random() < interruptRate) {
+              pushLog(battle, `[詠唱中断] ${p.chant.name}の詠唱が崩れた！`, "danger");
+              emitVfx(battle, { type: "popup", target: "player", text: "詠唱中断!", style: "danger" });
+              p.chant = null;
+            }
+          }
           pushLog(
             battle,
             `${e.name}の [${intent.name}]${isDoubleHit ? " [2連撃]" : ""} ${hits > 1 ? `(${h + 1}/${hits}) ` : ""}${res.heavyMitApplied ? "[耐爆軽減] " : ""}→ ${res.isCrit ? "[会心] " : ""}${dmgRef.value} ダメージ！`,

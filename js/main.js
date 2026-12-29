@@ -71,6 +71,7 @@ import {
   createBattle,
   createTrainingSession,
   executePlayerAction,
+  applySwordSeal,
   getPendingEnemyAttack,
   judgeJustParryInput,
   resetTrainingSession,
@@ -1860,7 +1861,15 @@ function handleAction(el) {
   if (act === "battle-basic") return runBattleAction({ type: "basic" });
   if (act === "battle-guard") return runBattleAction({ type: "guard" });
   if (act === "set-sonic-element") { app.sonicElement = el.dataset.element || "fire"; render(false); return; }
-  if (act === "battle-skill") return runBattleAction({ type: "skill", skillId: el.dataset.id, element: app.sonicElement || "fire", flaskCount: el.dataset.flask ? Number(el.dataset.flask) : undefined });
+  if (act === "set-chant-turns") { app.chantTurns = Number(el.dataset.turns) || 2; render(false); return; }
+  if (act === "battle-chant-continue") return runBattleAction({ type: "chant_continue" });
+  if (act === "battle-skill" && el.dataset.id === "sk_ms_sword_seal") {
+    if (!app.battle || app.battleAnimating) return;
+    const res = applySwordSeal(app.battle, app.sonicElement || "fire", app.player, app.data);
+    if (!res.ok) app.battle.logs.push({ text: res.reason, tone: "warn" });
+    render(false); return;
+  }
+  if (act === "battle-skill") return runBattleAction({ type: "skill", skillId: el.dataset.id, element: app.sonicElement || "fire", chantTurns: app.chantTurns || 2, flaskCount: el.dataset.flask ? Number(el.dataset.flask) : undefined });
   if (act === "battle-airborne") return runBattleAction({ type: "airborne", choice: el.dataset.choice });
   if (act === "battle-amplify-item") {
     app.showItemMenu = false;

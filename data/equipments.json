@@ -6427,5 +6427,1167 @@
       ]
     },
     "icon": "assets/items/eq_acc_bael_ring.webp"
+  },
+  {
+    "id": "eq_w_magic_sword_01",
+    "name": "解体屋の魔剣",
+    "slot": "weapon",
+    "weaponType": "magic_sword",
+    "tier": 1,
+    "targetArchetype": "魔法剣士",
+    "sellPrice": 66,
+    "stats": {
+      "atk": 16,
+      "mag": 10,
+      "tec": 8
+    },
+    "traits": [
+      {
+        "type": "weakElementBonus",
+        "value": 0.05,
+        "label": "弱点属性ダメージ+5%",
+        "short": "弱点+5%"
+      }
+    ],
+    "recipe": {
+      "gold": 200,
+      "materials": [
+        {
+          "itemId": "mat_scrap_iron",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_aether_coil",
+          "qty": 2
+        }
+      ]
+    },
+    "craftable": true,
+    "rarity": "common",
+    "icon": "assets/items/eq_w_magic_sword_01.webp",
+    "flavor": "属性は宿さない。剣印の弱点を増幅する器。"
+  },
+  {
+    "id": "eq_w_magic_sword_02",
+    "name": "甲殻核の魔剣",
+    "slot": "weapon",
+    "weaponType": "magic_sword",
+    "tier": 2,
+    "targetArchetype": "魔法剣士",
+    "sellPrice": 106,
+    "stats": {
+      "atk": 30,
+      "mag": 18,
+      "tec": 14
+    },
+    "traits": [
+      {
+        "type": "weakElementBonus",
+        "value": 0.08,
+        "label": "弱点属性ダメージ+8%",
+        "short": "弱点+8%"
+      }
+    ],
+    "recipe": {
+      "gold": 320,
+      "materials": [
+        {
+          "itemId": "mat_carapace_shard",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_aether_coil",
+          "qty": 2
+        }
+      ]
+    },
+    "craftable": true,
+    "rarity": "common",
+    "icon": "assets/items/eq_w_magic_sword_02.webp",
+    "flavor": "属性は宿さない。剣印の弱点を増幅する器。"
+  },
+  {
+    "id": "eq_w_magic_sword_03",
+    "name": "検疫殻の魔剣",
+    "slot": "weapon",
+    "weaponType": "magic_sword",
+    "tier": 4,
+    "targetArchetype": "魔法剣士",
+    "sellPrice": 253,
+    "stats": {
+      "atk": 62,
+      "mag": 34,
+      "tec": 24
+    },
+    "traits": [
+      {
+        "type": "weakElementBonus",
+        "value": 0.12,
+        "label": "弱点属性ダメージ+12%",
+        "short": "弱点+12%"
+      }
+    ],
+    "recipe": {
+      "gold": 760,
+      "materials": [
+        {
+          "itemId": "mat_sap_core",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_parasite_shell",
+          "qty": 2
+        }
+      ]
+    },
+    "craftable": true,
+    "rarity": "rare",
+    "icon": "assets/items/eq_w_magic_sword_03.webp",
+    "flavor": "属性は宿さない。剣印の弱点を増幅する器。"
+  },
+  {
+    "id": "eq_w_magic_sword_04",
+    "name": "紅蓮片の魔剣",
+    "slot": "weapon",
+    "weaponType": "magic_sword",
+    "tier": 6,
+    "targetArchetype": "魔法剣士",
+    "sellPrice": 440,
+    "stats": {
+      "atk": 98,
+      "mag": 52,
+      "tec": 34
+    },
+    "traits": [
+      {
+        "type": "weakElementBonus",
+        "value": 0.16,
+        "label": "弱点属性ダメージ+16%",
+        "short": "弱点+16%"
+      }
+    ],
+    "recipe": {
+      "gold": 1320,
+      "materials": [
+        {
+          "itemId": "mat_solar_shard",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_caravan_bell",
+          "qty": 2
+        }
+      ]
+    },
+    "craftable": true,
+    "rarity": "rare",
+    "icon": "assets/items/eq_w_magic_sword_04.webp",
+    "flavor": "属性は宿さない。剣印の弱点を増幅する器。"
+  },
+  {
+    "id": "eq_w_magic_sword_05",
+    "name": "白銀炉の魔剣",
+    "slot": "weapon",
+    "weaponType": "magic_sword",
+    "tier": 8,
+    "targetArchetype": "魔法剣士",
+    "sellPrice": 626,
+    "stats": {
+      "atk": 136,
+      "mag": 72,
+      "tec": 44
+    },
+    "traits": [
+      {
+        "type": "weakElementBonus",
+        "value": 0.2,
+        "label": "弱点属性ダメージ+20%",
+        "short": "弱点+20%"
+      }
+    ],
+    "recipe": {
+      "gold": 1880,
+      "materials": [
+        {
+          "itemId": "mat_frost_pillar",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_frozen_ink",
+          "qty": 2
+        }
+      ]
+    },
+    "craftable": true,
+    "rarity": "epic",
+    "icon": "assets/items/eq_w_magic_sword_05.webp",
+    "flavor": "属性は宿さない。剣印の弱点を増幅する器。"
+  },
+  {
+    "id": "eq_w_magic_sword_06",
+    "name": "黒鉄英霊の魔剣",
+    "slot": "weapon",
+    "weaponType": "magic_sword",
+    "tier": 9,
+    "targetArchetype": "魔法剣士",
+    "sellPrice": 726,
+    "stats": {
+      "atk": 158,
+      "mag": 84,
+      "tec": 50
+    },
+    "traits": [
+      {
+        "type": "weakElementBonus",
+        "value": 0.23,
+        "label": "弱点属性ダメージ+23%",
+        "short": "弱点+23%"
+      }
+    ],
+    "recipe": {
+      "gold": 2180,
+      "materials": [
+        {
+          "itemId": "mat_deep_ore",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_geothermal_crystal",
+          "qty": 2
+        }
+      ]
+    },
+    "craftable": true,
+    "rarity": "epic",
+    "icon": "assets/items/eq_w_magic_sword_06.webp",
+    "flavor": "属性は宿さない。剣印の弱点を増幅する器。"
+  },
+  {
+    "id": "eq_w_magic_sword_07",
+    "name": "律法断ちの魔剣",
+    "slot": "weapon",
+    "weaponType": "magic_sword",
+    "tier": 10,
+    "targetArchetype": "魔法剣士",
+    "sellPrice": 860,
+    "stats": {
+      "atk": 180,
+      "mag": 96,
+      "tec": 56
+    },
+    "traits": [
+      {
+        "type": "weakElementBonus",
+        "value": 0.26,
+        "label": "弱点属性ダメージ+26%",
+        "short": "弱点+26%"
+      }
+    ],
+    "recipe": {
+      "gold": 2580,
+      "materials": [
+        {
+          "itemId": "mat_registry_page",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_judgment_ink",
+          "qty": 2
+        }
+      ]
+    },
+    "craftable": true,
+    "rarity": "epic",
+    "icon": "assets/items/eq_w_magic_sword_07.webp",
+    "flavor": "属性は宿さない。剣印の弱点を増幅する器。"
+  },
+  {
+    "id": "eq_w_magic_sword_08",
+    "name": "真名断ちの魔剣",
+    "slot": "weapon",
+    "weaponType": "magic_sword",
+    "tier": 11,
+    "targetArchetype": "魔法剣士",
+    "sellPrice": 1060,
+    "stats": {
+      "atk": 204,
+      "mag": 110,
+      "tec": 64
+    },
+    "traits": [
+      {
+        "type": "weakElementBonus",
+        "value": 0.3,
+        "label": "弱点属性ダメージ+30%",
+        "short": "弱点+30%"
+      },
+      {
+        "type": "oblivionResist",
+        "value": 0.3,
+        "label": "忘却耐性+30%",
+        "short": "忘却耐性"
+      }
+    ],
+    "recipe": {
+      "gold": 3180,
+      "materials": [
+        {
+          "itemId": "mat_throne_shard",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_accumulation_crystal",
+          "qty": 2
+        }
+      ]
+    },
+    "craftable": true,
+    "rarity": "epic",
+    "icon": "assets/items/eq_w_magic_sword_08.webp",
+    "flavor": "属性は宿さない。剣印の弱点を増幅する器。"
+  },
+  {
+    "id": "eq_w_fan_01",
+    "name": "辺境の鉄扇",
+    "slot": "weapon",
+    "weaponType": "fan",
+    "tier": 1,
+    "targetArchetype": "陰陽師",
+    "sellPrice": 66,
+    "stats": {
+      "atk": 12,
+      "spd": 14,
+      "tec": 12
+    },
+    "traits": [],
+    "recipe": {
+      "gold": 200,
+      "materials": [
+        {
+          "itemId": "mat_scrap_iron",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_aether_coil",
+          "qty": 2
+        }
+      ]
+    },
+    "craftable": true,
+    "rarity": "common",
+    "icon": "assets/items/eq_w_fan_01.webp",
+    "flavor": "札を貼る手数を支える速さと技。"
+  },
+  {
+    "id": "eq_w_fan_02",
+    "name": "甲殻の扇",
+    "slot": "weapon",
+    "weaponType": "fan",
+    "tier": 2,
+    "targetArchetype": "陰陽師",
+    "sellPrice": 106,
+    "stats": {
+      "atk": 24,
+      "spd": 22,
+      "tec": 20
+    },
+    "traits": [],
+    "recipe": {
+      "gold": 320,
+      "materials": [
+        {
+          "itemId": "mat_carapace_shard",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_aether_coil",
+          "qty": 2
+        }
+      ]
+    },
+    "craftable": true,
+    "rarity": "common",
+    "icon": "assets/items/eq_w_fan_02.webp",
+    "flavor": "札を貼る手数を支える速さと技。"
+  },
+  {
+    "id": "eq_w_fan_03",
+    "name": "検疫の扇",
+    "slot": "weapon",
+    "weaponType": "fan",
+    "tier": 4,
+    "targetArchetype": "陰陽師",
+    "sellPrice": 253,
+    "stats": {
+      "atk": 50,
+      "spd": 38,
+      "tec": 36
+    },
+    "traits": [],
+    "recipe": {
+      "gold": 760,
+      "materials": [
+        {
+          "itemId": "mat_sap_core",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_parasite_shell",
+          "qty": 2
+        }
+      ]
+    },
+    "craftable": true,
+    "rarity": "rare",
+    "icon": "assets/items/eq_w_fan_03.webp",
+    "flavor": "札を貼る手数を支える速さと技。"
+  },
+  {
+    "id": "eq_w_fan_04",
+    "name": "狂宴の扇",
+    "slot": "weapon",
+    "weaponType": "fan",
+    "tier": 6,
+    "targetArchetype": "陰陽師",
+    "sellPrice": 440,
+    "stats": {
+      "atk": 80,
+      "spd": 54,
+      "tec": 50
+    },
+    "traits": [],
+    "recipe": {
+      "gold": 1320,
+      "materials": [
+        {
+          "itemId": "mat_solar_shard",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_caravan_bell",
+          "qty": 2
+        }
+      ]
+    },
+    "craftable": true,
+    "rarity": "rare",
+    "icon": "assets/items/eq_w_fan_04.webp",
+    "flavor": "札を貼る手数を支える速さと技。"
+  },
+  {
+    "id": "eq_w_fan_05",
+    "name": "氷晶の扇",
+    "slot": "weapon",
+    "weaponType": "fan",
+    "tier": 8,
+    "targetArchetype": "陰陽師",
+    "sellPrice": 626,
+    "stats": {
+      "atk": 112,
+      "spd": 70,
+      "tec": 64
+    },
+    "traits": [],
+    "recipe": {
+      "gold": 1880,
+      "materials": [
+        {
+          "itemId": "mat_frost_pillar",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_frozen_ink",
+          "qty": 2
+        }
+      ]
+    },
+    "craftable": true,
+    "rarity": "epic",
+    "icon": "assets/items/eq_w_fan_05.webp",
+    "flavor": "札を貼る手数を支える速さと技。"
+  },
+  {
+    "id": "eq_w_fan_06",
+    "name": "英霊の扇",
+    "slot": "weapon",
+    "weaponType": "fan",
+    "tier": 9,
+    "targetArchetype": "陰陽師",
+    "sellPrice": 726,
+    "stats": {
+      "atk": 130,
+      "spd": 80,
+      "tec": 74
+    },
+    "traits": [],
+    "recipe": {
+      "gold": 2180,
+      "materials": [
+        {
+          "itemId": "mat_deep_ore",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_geothermal_crystal",
+          "qty": 2
+        }
+      ]
+    },
+    "craftable": true,
+    "rarity": "epic",
+    "icon": "assets/items/eq_w_fan_06.webp",
+    "flavor": "札を貼る手数を支える速さと技。"
+  },
+  {
+    "id": "eq_w_fan_07",
+    "name": "律法の扇",
+    "slot": "weapon",
+    "weaponType": "fan",
+    "tier": 10,
+    "targetArchetype": "陰陽師",
+    "sellPrice": 860,
+    "stats": {
+      "atk": 148,
+      "spd": 90,
+      "tec": 84
+    },
+    "traits": [],
+    "recipe": {
+      "gold": 2580,
+      "materials": [
+        {
+          "itemId": "mat_registry_page",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_judgment_ink",
+          "qty": 2
+        }
+      ]
+    },
+    "craftable": true,
+    "rarity": "epic",
+    "icon": "assets/items/eq_w_fan_07.webp",
+    "flavor": "札を貼る手数を支える速さと技。"
+  },
+  {
+    "id": "eq_w_fan_08",
+    "name": "無銘の扇",
+    "slot": "weapon",
+    "weaponType": "fan",
+    "tier": 11,
+    "targetArchetype": "陰陽師",
+    "sellPrice": 1060,
+    "stats": {
+      "atk": 168,
+      "spd": 102,
+      "tec": 96
+    },
+    "traits": [
+      {
+        "type": "oblivionResist",
+        "value": 0.3,
+        "label": "忘却耐性+30%",
+        "short": "忘却耐性"
+      }
+    ],
+    "recipe": {
+      "gold": 3180,
+      "materials": [
+        {
+          "itemId": "mat_throne_shard",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_accumulation_crystal",
+          "qty": 2
+        }
+      ]
+    },
+    "craftable": true,
+    "rarity": "epic",
+    "icon": "assets/items/eq_w_fan_08.webp",
+    "flavor": "札を貼る手数を支える速さと技。"
+  },
+  {
+    "id": "eq_w_ritual_01",
+    "name": "木の御幣",
+    "slot": "weapon",
+    "weaponType": "ritual",
+    "tier": 1,
+    "targetArchetype": "陰陽師",
+    "sellPrice": 66,
+    "stats": {
+      "mag": 14,
+      "luk": 8,
+      "tec": 6
+    },
+    "traits": [
+      {
+        "type": "statusRateBonus",
+        "value": 0.04,
+        "label": "状態異常付与+4%",
+        "short": "付与+4%"
+      }
+    ],
+    "recipe": {
+      "gold": 200,
+      "materials": [
+        {
+          "itemId": "mat_scrap_iron",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_aether_coil",
+          "qty": 2
+        }
+      ]
+    },
+    "craftable": true,
+    "rarity": "common",
+    "icon": "assets/items/eq_w_ritual_01.webp",
+    "flavor": "器物そのものが盤の一部になる。"
+  },
+  {
+    "id": "eq_w_ritual_02",
+    "name": "甲殻の独鈷",
+    "slot": "weapon",
+    "weaponType": "ritual",
+    "tier": 2,
+    "targetArchetype": "陰陽師",
+    "sellPrice": 106,
+    "stats": {
+      "mag": 28,
+      "luk": 14,
+      "tec": 12
+    },
+    "traits": [
+      {
+        "type": "statusRateBonus",
+        "value": 0.06,
+        "label": "状態異常付与+6%",
+        "short": "付与+6%"
+      }
+    ],
+    "recipe": {
+      "gold": 320,
+      "materials": [
+        {
+          "itemId": "mat_carapace_shard",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_aether_coil",
+          "qty": 2
+        }
+      ]
+    },
+    "craftable": true,
+    "rarity": "common",
+    "icon": "assets/items/eq_w_ritual_02.webp",
+    "flavor": "器物そのものが盤の一部になる。"
+  },
+  {
+    "id": "eq_w_ritual_03",
+    "name": "薬液核の数珠",
+    "slot": "weapon",
+    "weaponType": "ritual",
+    "tier": 4,
+    "targetArchetype": "陰陽師",
+    "sellPrice": 253,
+    "stats": {
+      "mag": 56,
+      "luk": 24,
+      "tec": 20
+    },
+    "traits": [
+      {
+        "type": "statusRateBonus",
+        "value": 0.08,
+        "label": "状態異常付与+8%",
+        "short": "付与+8%"
+      }
+    ],
+    "recipe": {
+      "gold": 760,
+      "materials": [
+        {
+          "itemId": "mat_sap_core",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_parasite_shell",
+          "qty": 2
+        }
+      ]
+    },
+    "craftable": true,
+    "rarity": "rare",
+    "icon": "assets/items/eq_w_ritual_03.webp",
+    "flavor": "器物そのものが盤の一部になる。"
+  },
+  {
+    "id": "eq_w_ritual_04",
+    "name": "闘技場の神楽鈴",
+    "slot": "weapon",
+    "weaponType": "ritual",
+    "tier": 6,
+    "targetArchetype": "陰陽師",
+    "sellPrice": 440,
+    "stats": {
+      "mag": 88,
+      "luk": 34,
+      "tec": 28
+    },
+    "traits": [
+      {
+        "type": "statusRateBonus",
+        "value": 0.1,
+        "label": "状態異常付与+10%",
+        "short": "付与+10%"
+      }
+    ],
+    "recipe": {
+      "gold": 1320,
+      "materials": [
+        {
+          "itemId": "mat_solar_shard",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_caravan_bell",
+          "qty": 2
+        }
+      ]
+    },
+    "craftable": true,
+    "rarity": "rare",
+    "icon": "assets/items/eq_w_ritual_04.webp",
+    "flavor": "器物そのものが盤の一部になる。"
+  },
+  {
+    "id": "eq_w_ritual_05",
+    "name": "溶鉄インクの筆",
+    "slot": "weapon",
+    "weaponType": "ritual",
+    "tier": 8,
+    "targetArchetype": "陰陽師",
+    "sellPrice": 626,
+    "stats": {
+      "mag": 122,
+      "luk": 44,
+      "tec": 36
+    },
+    "traits": [
+      {
+        "type": "statusRateBonus",
+        "value": 0.12,
+        "label": "状態異常付与+12%",
+        "short": "付与+12%"
+      }
+    ],
+    "recipe": {
+      "gold": 1880,
+      "materials": [
+        {
+          "itemId": "mat_frost_pillar",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_frozen_ink",
+          "qty": 2
+        }
+      ]
+    },
+    "craftable": true,
+    "rarity": "epic",
+    "icon": "assets/items/eq_w_ritual_05.webp",
+    "flavor": "器物そのものが盤の一部になる。"
+  },
+  {
+    "id": "eq_w_ritual_06",
+    "name": "英霊の鏡",
+    "slot": "weapon",
+    "weaponType": "ritual",
+    "tier": 9,
+    "targetArchetype": "陰陽師",
+    "sellPrice": 726,
+    "stats": {
+      "mag": 142,
+      "luk": 50,
+      "tec": 42
+    },
+    "traits": [
+      {
+        "type": "statusRateBonus",
+        "value": 0.13,
+        "label": "状態異常付与+13%",
+        "short": "付与+13%"
+      }
+    ],
+    "recipe": {
+      "gold": 2180,
+      "materials": [
+        {
+          "itemId": "mat_deep_ore",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_geothermal_crystal",
+          "qty": 2
+        }
+      ]
+    },
+    "craftable": true,
+    "rarity": "epic",
+    "icon": "assets/items/eq_w_ritual_06.webp",
+    "flavor": "器物そのものが盤の一部になる。"
+  },
+  {
+    "id": "eq_w_ritual_07",
+    "name": "律法の鏡",
+    "slot": "weapon",
+    "weaponType": "ritual",
+    "tier": 10,
+    "targetArchetype": "陰陽師",
+    "sellPrice": 860,
+    "stats": {
+      "mag": 162,
+      "luk": 56,
+      "tec": 48
+    },
+    "traits": [
+      {
+        "type": "statusRateBonus",
+        "value": 0.14,
+        "label": "状態異常付与+14%",
+        "short": "付与+14%"
+      }
+    ],
+    "recipe": {
+      "gold": 2580,
+      "materials": [
+        {
+          "itemId": "mat_registry_page",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_judgment_ink",
+          "qty": 2
+        }
+      ]
+    },
+    "craftable": true,
+    "rarity": "epic",
+    "icon": "assets/items/eq_w_ritual_07.webp",
+    "flavor": "器物そのものが盤の一部になる。"
+  },
+  {
+    "id": "eq_w_ritual_08",
+    "name": "白紙の御幣",
+    "slot": "weapon",
+    "weaponType": "ritual",
+    "tier": 11,
+    "targetArchetype": "陰陽師",
+    "sellPrice": 1060,
+    "stats": {
+      "mag": 186,
+      "luk": 64,
+      "tec": 56
+    },
+    "traits": [
+      {
+        "type": "statusRateBonus",
+        "value": 0.16,
+        "label": "状態異常付与+16%",
+        "short": "付与+16%"
+      },
+      {
+        "type": "oblivionResist",
+        "value": 0.3,
+        "label": "忘却耐性+30%",
+        "short": "忘却耐性"
+      }
+    ],
+    "recipe": {
+      "gold": 3180,
+      "materials": [
+        {
+          "itemId": "mat_throne_shard",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_accumulation_crystal",
+          "qty": 2
+        }
+      ]
+    },
+    "craftable": true,
+    "rarity": "epic",
+    "icon": "assets/items/eq_w_ritual_08.webp",
+    "flavor": "器物そのものが盤の一部になる。"
+  },
+  {
+    "id": "eq_w_grimoire_01",
+    "name": "旧式魔導書",
+    "slot": "weapon",
+    "weaponType": "grimoire",
+    "tier": 1,
+    "targetArchetype": "魔術師",
+    "sellPrice": 66,
+    "stats": {
+      "mag": 18,
+      "maxMp": 16,
+      "tec": 6
+    },
+    "traits": [],
+    "recipe": {
+      "gold": 200,
+      "materials": [
+        {
+          "itemId": "mat_scrap_iron",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_aether_coil",
+          "qty": 2
+        }
+      ]
+    },
+    "craftable": true,
+    "rarity": "common",
+    "icon": "assets/items/eq_w_grimoire_01.webp",
+    "flavor": "詠唱の手番を支える頁の束。"
+  },
+  {
+    "id": "eq_w_grimoire_02",
+    "name": "炉心の魔導書",
+    "slot": "weapon",
+    "weaponType": "grimoire",
+    "tier": 2,
+    "targetArchetype": "魔術師",
+    "sellPrice": 106,
+    "stats": {
+      "mag": 34,
+      "maxMp": 28,
+      "tec": 12
+    },
+    "traits": [],
+    "recipe": {
+      "gold": 320,
+      "materials": [
+        {
+          "itemId": "mat_carapace_shard",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_aether_coil",
+          "qty": 2
+        }
+      ]
+    },
+    "craftable": true,
+    "rarity": "common",
+    "icon": "assets/items/eq_w_grimoire_02.webp",
+    "flavor": "詠唱の手番を支える頁の束。"
+  },
+  {
+    "id": "eq_w_grimoire_03",
+    "name": "検疫記録の魔導書",
+    "slot": "weapon",
+    "weaponType": "grimoire",
+    "tier": 4,
+    "targetArchetype": "魔術師",
+    "sellPrice": 253,
+    "stats": {
+      "mag": 68,
+      "maxMp": 48,
+      "tec": 20
+    },
+    "traits": [],
+    "recipe": {
+      "gold": 760,
+      "materials": [
+        {
+          "itemId": "mat_sap_core",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_parasite_shell",
+          "qty": 2
+        }
+      ]
+    },
+    "craftable": true,
+    "rarity": "rare",
+    "icon": "assets/items/eq_w_grimoire_03.webp",
+    "flavor": "詠唱の手番を支える頁の束。"
+  },
+  {
+    "id": "eq_w_grimoire_04",
+    "name": "紅蓮の魔導書",
+    "slot": "weapon",
+    "weaponType": "grimoire",
+    "tier": 6,
+    "targetArchetype": "魔術師",
+    "sellPrice": 440,
+    "stats": {
+      "mag": 106,
+      "maxMp": 70,
+      "tec": 28
+    },
+    "traits": [],
+    "recipe": {
+      "gold": 1320,
+      "materials": [
+        {
+          "itemId": "mat_solar_shard",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_caravan_bell",
+          "qty": 2
+        }
+      ]
+    },
+    "craftable": true,
+    "rarity": "rare",
+    "icon": "assets/items/eq_w_grimoire_04.webp",
+    "flavor": "詠唱の手番を支える頁の束。"
+  },
+  {
+    "id": "eq_w_grimoire_05",
+    "name": "凍結記録の魔導書",
+    "slot": "weapon",
+    "weaponType": "grimoire",
+    "tier": 8,
+    "targetArchetype": "魔術師",
+    "sellPrice": 626,
+    "stats": {
+      "mag": 146,
+      "maxMp": 94,
+      "tec": 36
+    },
+    "traits": [],
+    "recipe": {
+      "gold": 1880,
+      "materials": [
+        {
+          "itemId": "mat_frost_pillar",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_frozen_ink",
+          "qty": 2
+        }
+      ]
+    },
+    "craftable": true,
+    "rarity": "epic",
+    "icon": "assets/items/eq_w_grimoire_05.webp",
+    "flavor": "詠唱の手番を支える頁の束。"
+  },
+  {
+    "id": "eq_w_grimoire_06",
+    "name": "英霊墓の魔導書",
+    "slot": "weapon",
+    "weaponType": "grimoire",
+    "tier": 9,
+    "targetArchetype": "魔術師",
+    "sellPrice": 726,
+    "stats": {
+      "mag": 168,
+      "maxMp": 106,
+      "tec": 42
+    },
+    "traits": [],
+    "recipe": {
+      "gold": 2180,
+      "materials": [
+        {
+          "itemId": "mat_deep_ore",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_geothermal_crystal",
+          "qty": 2
+        }
+      ]
+    },
+    "craftable": true,
+    "rarity": "epic",
+    "icon": "assets/items/eq_w_grimoire_06.webp",
+    "flavor": "詠唱の手番を支える頁の束。"
+  },
+  {
+    "id": "eq_w_grimoire_07",
+    "name": "律法の魔導書",
+    "slot": "weapon",
+    "weaponType": "grimoire",
+    "tier": 10,
+    "targetArchetype": "魔術師",
+    "sellPrice": 860,
+    "stats": {
+      "mag": 190,
+      "maxMp": 118,
+      "tec": 48
+    },
+    "traits": [],
+    "recipe": {
+      "gold": 2580,
+      "materials": [
+        {
+          "itemId": "mat_registry_page",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_judgment_ink",
+          "qty": 2
+        }
+      ]
+    },
+    "craftable": true,
+    "rarity": "epic",
+    "icon": "assets/items/eq_w_grimoire_07.webp",
+    "flavor": "詠唱の手番を支える頁の束。"
+  },
+  {
+    "id": "eq_w_grimoire_08",
+    "name": "白紙の魔導書",
+    "slot": "weapon",
+    "weaponType": "grimoire",
+    "tier": 11,
+    "targetArchetype": "魔術師",
+    "sellPrice": 1060,
+    "stats": {
+      "mag": 216,
+      "maxMp": 134,
+      "tec": 56
+    },
+    "traits": [
+      {
+        "type": "oblivionResist",
+        "value": 0.3,
+        "label": "忘却耐性+30%",
+        "short": "忘却耐性"
+      }
+    ],
+    "recipe": {
+      "gold": 3180,
+      "materials": [
+        {
+          "itemId": "mat_throne_shard",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_accumulation_crystal",
+          "qty": 2
+        }
+      ]
+    },
+    "craftable": true,
+    "rarity": "epic",
+    "icon": "assets/items/eq_w_grimoire_08.webp",
+    "flavor": "詠唱の手番を支える頁の束。"
   }
 ]

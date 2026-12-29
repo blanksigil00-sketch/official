@@ -954,6 +954,7 @@ function renderCombatView(app) {
           ${renderEnemyVisual(b.enemy, "vs-enemy-stage")}
           <div class="enemy-ground-shadow" aria-hidden="true"></div>
         </div>
+        ${renderStatusIcons(pIcons, "is-player")}
         ${renderJustParryRing(app)}
         ${app.encounterBanner ? `<div class="encounter-banner" role="status">
           <div class="encounter-banner-text">${esc(app.encounterBanner.text)}</div>
@@ -976,7 +977,6 @@ function renderCombatView(app) {
           <span class="num player-gauge-label">MP <span class="c-mp">${b.player.mp}/${b.player.maxMp}</span></span>
           <div class="bar-track"><div class="bar-fill is-mp" style="width:${pMpPct}%"></div></div>
         </div>
-        ${renderStatusIcons(pIcons, "is-player")}
         <span class="num muted player-status-stats">攻撃 ${pUnit.atk}・魔力 ${pUnit.mag}・防御 ${pUnit.def}・素早さ ${pUnit.spd}・残MP ${Math.round((b.player.mp / Math.max(1, b.player.maxMp)) * 100)}%</span>
         ${b.player.swordSeal ? `<span class="element-history">剣印 ${elementChip(b.player.swordSeal.element)}${b.player.swordSeal.lockTurns > 0 ? `<span class="tag">切替不可 残${b.player.swordSeal.lockTurns}手番</span>` : ""}</span>` : ""}
         ${(b.player.talismans || []).length ? `<span class="element-history">札 ${b.player.talismans.length}/10 ${b.player.talismans.map((el) => elementChip(el)).join("")}${b.player.talismanBuffTurns > 0 ? `<span class="tag is-mp">起爆後バフ残${b.player.talismanBuffTurns}手番</span>` : ""}</span>` : ""}

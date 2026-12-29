@@ -83,7 +83,7 @@ export function renderBaseView(app) {
           </div>
           ${(p.subLineIds || []).map((sid, i) => `
           <div class="btn-row" style="margin-top:6px; align-items:center;">
-            <select id="change-sub-${i}" class="input" aria-label="変更先のサブ${i + 1}">${data.skillLines.filter((l) => l.category === "sub").map((l) => `<option value="${l.id}" ${l.id === sid ? "selected" : ""}>${esc(l.name)}</option>`).join("")}</select>
+            <select id="change-sub-${i}" class="input" aria-label="変更先のサブ${i + 1}">${data.subLines.map((l) => `<option value="${l.id}" ${l.id === sid ? "selected" : ""}>${esc(l.name)}</option>`).join("")}</select>
             <button class="btn is-sm" data-action="change-sub-line" data-index="${i}">サブ${i + 1}変更 50,000G</button>
           </div>`).join("")}
           ${app.jobChangeMsg ? `<p class="item-msg" role="status">${esc(app.jobChangeMsg)}</p>` : ""}

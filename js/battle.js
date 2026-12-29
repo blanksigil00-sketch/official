@@ -1242,14 +1242,32 @@ export function executePlayerAction(battle, action, player, expedition, data, op
         if (!chk.ok) { reject(chk.reason || "そのスキルは使えない。"); return; }
       }
     } else if (action.type === "pouch_item") {
-      const item = data.byId.consumables[action.itemId];
-      if (!item || !item.effect) { reject("そのアイテムは使えない。"); return; }
-      if (countInPouch(player, action.itemId) <= 0) { reject("そのアイテムはポーチにない。"); return; }
+      // v1.0.37：実呼び出しは itemId ではなく expedition.pouch の
+      // pouchIndex を渡す。検証側も同じ形で解決する。
+      const pouch = Array.isArray(expedition?.pouch) ? expedition.pouch : [];
+      let pouchIndex = Number(action.pouchIndex);
+      if (!Number.isInteger(pouchIndex) || pouchIndex < 0 || pouchIndex >= pouch.length) {
+        pouchIndex = action.itemId ? pouch.indexOf(action.itemId) : -1;
+      }
+      const itemId = pouchIndex >= 0 ? pouch[pouchIndex] : action.itemId;
+      const item = data.byId.consumables[itemId];
+      if (!item || !item.effect || pouchIndex < 0) { reject("そのアイテムは使えない。"); return; }
+      action.pouchIndex = pouchIndex;
+      action.itemId = itemId;
       if (action.amplify) {
-        const chk = canUseSkill(data.byId.skills.sk_al_amplify, battle, player, data, { itemId: action.itemId });
+        const chk = canUseSkill(data.byId.skills.sk_al_amplify, battle, player, data, { itemId });
         if (!chk.ok) { reject(chk.reason || "錬金・増幅は使えない。"); return; }
       }
-    } else if (!["attack", "guard", "retreat"].includes(action.type)) {
+    } else if (action.type === "airborne") {
+      if (!battle.player.airborne) { reject("滞空中ではない。"); return; }
+      if (!["continue", "fall", "crash", "meteor"].includes(action.choice || "fall")) {
+        reject("その落下行動は実行できない。");
+        return;
+      }
+    } else if (!["basic", "guard"].includes(action.type)) {
+      // v1.0.37：通常攻撃の実アクション名は "basic"。
+      // 旧検証の "attack" だけを許可していたため、1キーと
+      // 通常攻撃ボタンがどちらも却下されていた。
       reject("その行動は実行できない。");
       return;
     }

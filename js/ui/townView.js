@@ -345,7 +345,7 @@ function renderDinerView(app, seg) {
 
 // v1.0.36：探索の準備ポーチと装備タブのアイテムポーチで共用する50枠ボード。
 // 添付イメージどおり10列×5行で、1枠＝1個をそのまま見せる。
-// 同じアイテムは固定順（回復→補助→妨害）で隣同士に寄せ、先頭セルに合計数を出す。
+// 同じアイテムは固定順（回復→補助→妨害）で隣同士に寄せる。合計数の×n表記は出さない。
 // 空き枠は青枠、未拡張枠は鎖＋南京錠。戦闘中ポーチには使わない。
 export function renderItemPouchBoard({
   data,
@@ -364,8 +364,6 @@ export function renderItemPouchBoard({
     .map((id, i) => ({ id, i }))
     .sort((a, b) => (order.get(a.id) ?? 9999) - (order.get(b.id) ?? 9999) || a.i - b.i)
     .map(({ id }) => id);
-  const firstAt = new Map();
-  shown.forEach((id, i) => { if (!firstAt.has(id)) firstAt.set(id, i); });
   let shortageLeft = Math.max(0, Math.floor(Number(shortageCount) || 0));
 
   const cells = Array.from({ length: MAX_POUCH_CAPACITY }, (_, i) => {
@@ -379,10 +377,9 @@ export function renderItemPouchBoard({
         <button type="button" class="item-pouch-slot is-item is-${category} ${isSel ? "is-selected" : ""}"
           data-action="${esc(action)}" data-id="${esc(id)}" aria-pressed="${isSel ? "true" : "false"}"
           aria-label="${esc(item?.name || id)}、ポーチ内 ${count}個"
-          title="${esc(item?.name || id)} ×${count}">
+          title="${esc(item?.name || id)}">
           <img class="item-pouch-slot-bg" src="assets/ui/pouch_empty.webp" alt="" loading="lazy" onerror="this.remove()">
           ${renderItemSprite(item?.icon, id, "vs-icon item-pouch-slot-icon", item?.name || id)}
-          ${firstAt.get(id) === i && count > 1 ? `<span class="item-pouch-slot-count num">×${count}</span>` : ""}
         </button>`;
     }
     if (i < cap) {

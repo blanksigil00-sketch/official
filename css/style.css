@@ -2785,19 +2785,6 @@ button.item-pouch-slot:focus-visible { outline: 2px solid #93c5fd; outline-offse
   z-index: 2;
   pointer-events: none;
 }
-.item-pouch-slot-count {
-  position: absolute;
-  right: 1px;
-  bottom: 1px;
-  z-index: 3;
-  padding: 0 4px;
-  background: rgba(0,0,0,.72);
-  color: #fff;
-  font-size: 11px;
-  font-weight: 800;
-  line-height: 1.3;
-  pointer-events: none;
-}
 .item-pouch-slot.is-item::after {
   content: "";
   position: absolute;
@@ -2846,7 +2833,6 @@ button.item-pouch-slot:focus-visible { outline: 2px solid #93c5fd; outline-offse
   .item-pouch-board-title { font-size: 13px; letter-spacing: .06em; }
   .item-pouch-board-cap { font-size: 11px; }
   .item-pouch-board-grid { gap: 3px; }
-  .item-pouch-slot-count { padding: 0 2px; font-size: 9px; }
   .item-pouch-slot.is-item::after { height: 2px; }
   .pouch-prep-controls .pouch-prep-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .v36-pouch-layout .v25-pouch-box-list { max-height: 280px; }

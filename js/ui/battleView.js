@@ -9,6 +9,60 @@ import { renderGrowthView } from "./skillsView.js";
 import { renderItemPouchBoard, renderTrainingSettings } from "./townView.js";
 import { calcFreeAp, calcFreeSp } from "../growth.js";
 
+
+const STATUS_ICON_LABELS = {
+  poison: "毒", burn: "灼熱", frost: "凍傷", seal: "封印", gale: "風圧", pressure: "重圧",
+  confusion: "混乱", peel: "剥離", oblivion: "忘却", stun: "スタン",
+};
+
+function buffIconName(bf) {
+  const id = String(bf.id || "");
+  if (bf.guaranteedCrit) return "guaranteed_crit";
+  if (bf.nextMpHalf) return "mp_half";
+  if (bf.regenMpFlat || bf.mpRegenBonus) return "mp_regen";
+  if (bf.regenHpRate) return "regen";
+  if (bf.followUpRateBonus || bf.followUpExtraRolls) return "follow_up";
+  if (bf.counterMultBonus) return "counter";
+  if (bf.consumeOnAttack || bf.nextAttackDmgBonus || bf.nextAttackDefPen) return "next_attack";
+  if (bf.accDown) return "acc_down";
+  if (bf.magicalTakenRate) return "taken_up";
+  if (bf.atkRate) return bf.atkRate > 0 ? "atk_up" : "atk_down";
+  if (bf.defRate) return bf.defRate > 0 ? "def_up" : "def_down";
+  if (bf.magRate) return bf.magRate > 0 ? "mag_up" : "mag_down";
+  if (bf.spdRate) return bf.spdRate > 0 ? "spd_up" : "spd_down";
+  if (bf.critBonus) return bf.critBonus > 0 ? "crit_up" : "crit_down";
+  if (bf.evadeFlat) return bf.evadeFlat > 0 ? "evade_up" : "evade_down";
+  if (bf.allMitFlat) return "resist_up";
+  if (bf.dmgMultBonus || bf.physDmgMult || bf.atkMult) return "atk_up";
+  if (id.includes("erosion")) return "curse";
+  if (id.includes("guard") || id.includes("wall") || id.includes("fort")) return "def_up";
+  return "resist_up";
+}
+
+function renderStatusIcons(items, cls = "") {
+  if (!items.length) return "";
+  return `<div class="status-icon-rail ${cls}" aria-label="付与中の効果">${items.map((it) => `
+    <span class="status-icon" title="${esc(it.detail)}" aria-label="${esc(it.detail)}">
+      <img src="assets/status/${esc(it.icon)}.webp" alt="" loading="lazy">
+      ${it.count ? `<span class="status-icon-count">${esc(it.count)}</span>` : ""}
+      ${it.turns ? `<span class="status-icon-turns">${esc(it.turns)}</span>` : ""}
+    </span>`).join("")}</div>`;
+}
+
+function buffIconItems(buffs) {
+  return (buffs || []).map((bf) => {
+    const turns = bf.permanent ? "∞" : bf.consumeOnAttack ? "次" : bf.durationTurns + (bf.justApplied && bf.appliedByOpponent ? 1 : 0);
+    const detail = `${bf.label}${bf.description ? `：${bf.description}` : ""}${bf.permanent ? "（戦闘終了まで継続）" : bf.consumeOnAttack ? "（次撃で消費）" : `（残り${turns}手番）`}`;
+    return { icon: buffIconName(bf), detail, turns, count: bf.stacks > 1 ? `x${bf.stacks}` : "" };
+  });
+}
+
+function statusIconItems(statuses) {
+  return Object.entries(STATUS_ICON_LABELS)
+    .filter(([key]) => statuses?.[key])
+    .map(([key, label]) => ({ icon: key, detail: `${label}（残り${statuses[key].turns}手番）`, turns: statuses[key].turns }));
+}
+
 export function renderHuntView(app) {
   if (!app.expedition) {
     return `<div class="exp-select-screen">${renderExpeditionSelect(app)}</div>`;
@@ -640,41 +694,24 @@ function renderCombatView(app) {
   const dragonActive = Boolean(build.effects.dragonActive);
   const defConverted = build.effects._defConvertedAtk || 0;
 
-  const pTags = [];
-  if (b.player.hitShield > 0) pTags.push(`<span class="tag is-shield">${esc(b.player.hitShieldLabel || "障壁")} x${b.player.hitShield}</span>`);
-  if (b.player.absorbShield > 0) pTags.push(`<span class="tag is-mp">${esc(b.player.absorbShieldLabel || "吸収バリア")} ${b.player.absorbShield}</span>`);
-  if (b.player.parryStance) pTags.push(`<span class="tag is-warn">パリィ待機:${esc(b.player.parryStance.label)}</span>`);
-  if (lowHpActive) pTags.push(`<span class="tag is-danger">火事場 x2.0</span>`);
-  if (dragonActive) pTags.push(`<span class="tag is-danger">死線の暴竜 攻撃・速x2</span>`);
-  if (build.effects._lowHpMitActive) pTags.push(`<span class="tag is-hp">不落 被ダメ-15%</span>`);
-  if (defConverted > 0) pTags.push(`<span class="tag is-danger">防御→攻撃+${defConverted}</span>`);
-  for (const bf of b.player.buffs) {
-    if (bf.permanent) pTags.push(`<span class="tag is-danger" title="${esc(bf.description || "戦闘終了まで継続")}">${esc(bf.label)}(継続)</span>`);
-    else if (bf.consumeOnAttack) pTags.push(`<span class="tag is-warn">${esc(bf.label)}(次撃)</span>`);
-    else if (bf.mpDrainPerTurn) pTags.push(`<span class="tag is-danger" title="${esc(bf.description || "")}">${esc(bf.label)}(MP-${bf.mpDrainPerTurn}/手番)</span>`);
-    // C-05: 相手行動中に付いたバフは実効が表示値+1手番のため残りを実効で出す
-    else pTags.push(`<span class="tag is-hp">${esc(bf.label)}:${bf.durationTurns + (bf.justApplied && bf.appliedByOpponent ? 1 : 0)}</span>`);
-  }
-  // 大剣士の陽/陰カウント（奥義未習得でも蓄積中は表示）と武闘家の累積
+  const pIcons = [];
+  if (b.player.hitShield > 0) pIcons.push({ icon: "barrier", detail: `${b.player.hitShieldLabel || "障壁"}（残り${b.player.hitShield}回）`, count: `x${b.player.hitShield}` });
+  if (b.player.absorbShield > 0) pIcons.push({ icon: "absorb", detail: `${b.player.absorbShieldLabel || "吸収バリア"}（吸収量${b.player.absorbShield}）`, count: b.player.absorbShield });
+  if (b.player.parryStance) pIcons.push({ icon: "parry", detail: `パリィ待機：${b.player.parryStance.label}` });
+  if (lowHpActive) pIcons.push({ icon: "atk_up", detail: "火事場：与ダメージ200%" });
+  if (dragonActive) pIcons.push({ icon: "phase2", detail: "死線の暴竜：攻撃・速200%" });
+  if (build.effects._lowHpMitActive) pIcons.push({ icon: "resist_up", detail: "不落：被ダメージ-15%" });
+  if (defConverted > 0) pIcons.push({ icon: "atk_up", detail: `防御→攻撃+${defConverted}` });
+  pIcons.push(...buffIconItems(b.player.buffs));
   if ((b.player.sunCount || 0) > 0 || (b.player.moonCount || 0) > 0) {
     const dualReady = b.player.sunCount >= 6 && b.player.moonCount >= 6;
-    pTags.push(`<span class="tag ${dualReady ? "is-danger" : "is-warn"}">陽${b.player.sunCount}/6 陰${b.player.moonCount}/6${dualReady ? " 双刻完成" : ""}</span>`);
+    pIcons.push({ icon: "sun_moon", detail: `陽${b.player.sunCount}/6 陰${b.player.moonCount}/6${dualReady ? " 双刻完成" : ""}`, count: `${b.player.sunCount}/${b.player.moonCount}` });
   }
-  if (b.player.airborne) pTags.push(`<span class="tag is-shield">滞空:${esc(b.player.airborne.name)} 残り${b.player.airborne.turnsLeft}手番</span>`);
-  if ((b.player.flasks || 0) > 0) pTags.push(`<span class="tag is-mp">魔法瓶 x${b.player.flasks}</span>`);
-  if (b.player.convertStance) pTags.push(`<span class="tag is-shield">錬金転換の構え</span>`);
-  if ((b.player.attackStacks || 0) > 0) {
-    pTags.push(`<span class="tag is-warn">闘神の呼吸 x${b.player.attackStacks} (+${b.player.attackStacks * 8}%)</span>`);
-  }
-  if (b.player.statuses.poison) pTags.push(`<span class="tag is-danger">${renderItemSprite("assets/items/icon_06_status_poison.webp", "blank_sigil", "vs-status", "毒")}毒:${b.player.statuses.poison.turns}</span>`);
-  if (b.player.statuses.burn) pTags.push(`<span class="tag is-danger">${renderItemSprite("assets/items/icon_07_status_burn.webp", "blank_sigil", "vs-status", "灼熱")}灼熱:${b.player.statuses.burn.turns}</span>`);
-  if (b.player.statuses.frost) pTags.push(`<span class="tag is-danger">${renderItemSprite("assets/items/icon_08_status_freeze.webp", "blank_sigil", "vs-status", "凍傷")}凍傷:${b.player.statuses.frost.turns}</span>`);
-  if (b.player.statuses.seal) pTags.push(`<span class="tag is-danger">${renderItemSprite("assets/items/icon_13_status_silence.webp", "blank_sigil", "vs-status", "封印")}封印:${b.player.statuses.seal.turns}</span>`);
-  if (b.player.statuses.gale) pTags.push(`<span class="tag is-danger">風圧:${b.player.statuses.gale.turns}</span>`);
-  if (b.player.statuses.pressure) pTags.push(`<span class="tag is-danger">重圧:${b.player.statuses.pressure.turns}</span>`);
-  if (b.player.statuses.confusion) pTags.push(`<span class="tag is-danger">混乱:${b.player.statuses.confusion.turns}</span>`);
-  if (b.player.statuses.peel) pTags.push(`<span class="tag is-danger">剥離:${b.player.statuses.peel.turns}</span>`);
-  if (b.player.statuses.oblivion) pTags.push(`<span class="tag is-danger">忘却:${b.player.statuses.oblivion.turns}</span>`);
+  if (b.player.airborne) pIcons.push({ icon: "airborne", detail: `滞空：${b.player.airborne.name}（残り${b.player.airborne.turnsLeft}手番）`, turns: b.player.airborne.turnsLeft });
+  if ((b.player.flasks || 0) > 0) pIcons.push({ icon: "flask", detail: `魔法瓶（${b.player.flasks}個）`, count: `x${b.player.flasks}` });
+  if (b.player.convertStance) pIcons.push({ icon: "mp_regen", detail: "錬金転換の構え" });
+  if ((b.player.attackStacks || 0) > 0) pIcons.push({ icon: "atk_up", detail: `闘神の呼吸 x${b.player.attackStacks}（+${b.player.attackStacks * 8}%）`, count: `x${b.player.attackStacks}` });
+  pIcons.push(...statusIconItems(b.player.statuses));
 
   let armorHtml = "";
   if (b.enemy.maxArmor > 0) {
@@ -692,22 +729,14 @@ function renderCombatView(app) {
     }
   }
 
-  const eTags = [];
-  if (b.enemy.magicResist > 0) eTags.push(`<span class="tag is-warn">魔法耐性${b.enemy.magicResistArmorOnly ? "(装甲時)" : ""}：魔法-${Math.round(b.enemy.magicResist * 100)}%</span>`);
-  if (b.enemy.phase2Active) eTags.push(`<span class="tag is-danger">第二形態：${esc(b.enemy.phase2?.label || "解放")}</span>`);
-  if (b.enemy.guarding) eTags.push(`<span class="tag">防御中</span>`);
-  if (b.enemy.chargeBonus > 0) eTags.push(`<span class="tag is-danger">タメ強化+${Math.round(b.enemy.chargeBonus * 100)}%</span>`);
-  // C-05: 敵デバフは付与直後の実効が durationTurns+1 敵手番（攻撃低下1→2手番等）
-  for (const bf of b.enemy.buffs) eTags.push(`<span class="tag is-warn">${esc(bf.label)}:${bf.durationTurns + (bf.justApplied && bf.appliedByOpponent ? 1 : 0)}</span>`);
-  if (b.enemy.statuses.poison) eTags.push(`<span class="tag is-hp">${renderItemSprite("assets/items/icon_06_status_poison.webp", "blank_sigil", "vs-status", "毒")}毒:${b.enemy.statuses.poison.turns}</span>`);
-  if (b.enemy.statuses.burn) eTags.push(`<span class="tag is-hp">${renderItemSprite("assets/items/icon_07_status_burn.webp", "blank_sigil", "vs-status", "灼熱")}灼熱:${b.enemy.statuses.burn.turns}</span>`);
-  if (b.enemy.statuses.frost) eTags.push(`<span class="tag is-hp">${renderItemSprite("assets/items/icon_08_status_freeze.webp", "blank_sigil", "vs-status", "凍傷")}凍傷:${b.enemy.statuses.frost.turns}</span>`);
-  if (b.enemy.statuses.pressure) eTags.push(`<span class="tag is-hp">重圧:${b.enemy.statuses.pressure.turns}</span>`);
-  if (b.enemy.statuses.confusion) eTags.push(`<span class="tag is-hp">混乱:${b.enemy.statuses.confusion.turns}</span>`);
-  if (b.enemy.statuses.peel) eTags.push(`<span class="tag is-hp">剥離:${b.enemy.statuses.peel.turns}</span>`);
-  if (b.enemy.statuses.oblivion) eTags.push(`<span class="tag is-hp">忘却:${b.enemy.statuses.oblivion.turns}</span>`);
-  if (b.enemy.statuses.seal) eTags.push(`<span class="tag is-hp">${renderItemSprite("assets/items/icon_13_status_silence.webp", "blank_sigil", "vs-status", "封印")}封印:${b.enemy.statuses.seal.turns}</span>`);
-  if (b.enemy.statuses.stun) eTags.push(`<span class="tag is-warn">${renderItemSprite("assets/items/icon_09_status_stun.webp", "blank_sigil", "vs-status", "スタン")}スタン:${b.enemy.statuses.stun.turns}</span>`);
+  const eIcons = [];
+  if (b.enemy.magicResist > 0) eIcons.push({ icon: "magic_resist", detail: `魔法耐性${b.enemy.magicResistArmorOnly ? "（装甲時）" : ""}：魔法-${Math.round(b.enemy.magicResist * 100)}%` });
+  if (b.enemy.phase2Active) eIcons.push({ icon: "phase2", detail: `第二形態：${b.enemy.phase2?.label || "解放"}` });
+  if (b.enemy.guarding) eIcons.push({ icon: "guarding", detail: "防御中" });
+  if (b.enemy.chargeBonus > 0) eIcons.push({ icon: "charge", detail: `タメ強化+${Math.round(b.enemy.chargeBonus * 100)}%` });
+  if (b.enemy.breakTurns > 0) eIcons.push({ icon: "armor_break", detail: `装甲解体中：被ダメージ150%（残り${b.enemy.breakTurns}行動）`, turns: b.enemy.breakTurns });
+  eIcons.push(...buffIconItems(b.enemy.buffs));
+  eIcons.push(...statusIconItems(b.enemy.statuses));
 
   const narration = b.narration || b.logs[b.logs.length - 1]?.text || "戦闘開始！";
   const mapDef = data.byId.maps[exp.mapId] || null;
@@ -908,10 +937,10 @@ function renderCombatView(app) {
           <span><strong>次手予兆:</strong> ${esc(intent?.name || "不明")}</span>
           <span class="tag ${isHeavyIntent ? "is-danger" : "is-warn"}">${esc(intent?.intent || "攻撃")}${intent?.sureHit ? "・必中" : ""}</span>${intent?.doubleHit || intent?.hitSpecs ? `<span class="tag is-danger">[2連撃]</span>` : ""}${intent?.barrierPierce ? `<span class="tag is-danger">[障壁貫通]</span>` : ""}
         </span>
-        <span class="enemy-hud-tags">${eTags.join("")}</span>
       </div>
 
       <div class="stage-center-visual">
+        ${renderStatusIcons(eIcons, "is-enemy")}
         <div class="enemy-visual-wrap${b.enemy.hp <= 0 ? " anim-enemy-defeat" : ""}">
           ${renderEnemyVisual(b.enemy, "vs-enemy-stage")}
           <div class="enemy-ground-shadow" aria-hidden="true"></div>
@@ -938,7 +967,7 @@ function renderCombatView(app) {
           <span class="num player-gauge-label">MP <span class="c-mp">${b.player.mp}/${b.player.maxMp}</span></span>
           <div class="bar-track"><div class="bar-fill is-mp" style="width:${pMpPct}%"></div></div>
         </div>
-        <span class="player-status-tags">${pTags.join("")}</span>
+        ${renderStatusIcons(pIcons, "is-player")}
         <span class="num muted player-status-stats">攻撃 ${pUnit.atk}・魔力 ${pUnit.mag}・防御 ${pUnit.def}・素早さ ${pUnit.spd}</span>
       </div>
       ${deckBody}

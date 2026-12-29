@@ -4789,5 +4789,554 @@
         }
       ]
     }
+  },
+  {
+    "id": "eq_w_scrap_fist",
+    "name": "廃鉄の拳甲",
+    "slot": "weapon",
+    "weaponType": "fist",
+    "tier": 1,
+    "rarity": "rare",
+    "craftable": true,
+    "targetArchetype": "拳甲・武闘家/MP自給",
+    "sellPrice": 140,
+    "stats": {
+      "atk": 14,
+      "spd": 8,
+      "tec": 5
+    },
+    "traits": [
+      {
+        "type": "normalAttackMpBonus",
+        "value": 1,
+        "label": "通常攻撃MP+1",
+        "short": "MP+1"
+      },
+      {
+        "type": "critBonus",
+        "value": 0.03,
+        "label": "会心率+3%",
+        "short": "会心+3%"
+      }
+    ],
+    "recipe": {
+      "gold": 200,
+      "materials": [
+        {
+          "itemId": "mat_carapace_shard",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_hound_fang",
+          "qty": 2
+        }
+      ]
+    },
+    "icon": "assets/items/eq_w_scrap_fist.webp"
+  },
+  {
+    "id": "eq_w_fog_fist",
+    "name": "霧雨の拳甲",
+    "slot": "weapon",
+    "weaponType": "fist",
+    "tier": 3,
+    "rarity": "rare",
+    "craftable": true,
+    "targetArchetype": "拳甲・武闘家/MP自給",
+    "sellPrice": 140,
+    "stats": {
+      "atk": 46,
+      "spd": 26,
+      "tec": 16
+    },
+    "traits": [
+      {
+        "type": "normalAttackMpBonus",
+        "value": 2,
+        "label": "通常攻撃MP+2",
+        "short": "MP+2"
+      },
+      {
+        "type": "critBonus",
+        "value": 0.06,
+        "label": "会心率+6%",
+        "short": "会心+6%"
+      }
+    ],
+    "recipe": {
+      "gold": 200,
+      "materials": [
+        {
+          "itemId": "mat_carapace_shard",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_hound_fang",
+          "qty": 2
+        }
+      ]
+    },
+    "icon": "assets/items/eq_w_fog_fist.webp"
+  },
+  {
+    "id": "eq_w_quarantine_fist",
+    "name": "検疫殻の拳甲",
+    "slot": "weapon",
+    "weaponType": "fist",
+    "tier": 4,
+    "rarity": "rare",
+    "craftable": true,
+    "targetArchetype": "拳甲・武闘家/MP自給",
+    "sellPrice": 140,
+    "stats": {
+      "atk": 68,
+      "spd": 34,
+      "tec": 22
+    },
+    "traits": [
+      {
+        "type": "normalAttackMpBonus",
+        "value": 2,
+        "label": "通常攻撃MP+2",
+        "short": "MP+2"
+      },
+      {
+        "type": "statusRateBonus",
+        "value": 0.1,
+        "label": "状態異常付与率+10%",
+        "short": "付与+10%"
+      }
+    ],
+    "recipe": {
+      "gold": 200,
+      "materials": [
+        {
+          "itemId": "mat_carapace_shard",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_hound_fang",
+          "qty": 2
+        }
+      ]
+    },
+    "icon": "assets/items/eq_w_quarantine_fist.webp"
+  },
+  {
+    "id": "eq_w_hero_fist",
+    "name": "英霊の拳甲",
+    "slot": "weapon",
+    "weaponType": "fist",
+    "tier": 8,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "拳甲・武闘家/MP自給",
+    "sellPrice": 720,
+    "stats": {
+      "atk": 140,
+      "spd": 60,
+      "tec": 36
+    },
+    "traits": [
+      {
+        "type": "normalAttackMpBonus",
+        "value": 4,
+        "label": "通常攻撃MP+4",
+        "short": "MP+4"
+      },
+      {
+        "type": "critBonus",
+        "value": 0.1,
+        "label": "会心率+10%",
+        "short": "会心+10%"
+      }
+    ],
+    "recipe": {
+      "gold": 1310,
+      "materials": [
+        {
+          "itemId": "mat_frost_pillar",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_frozen_ink",
+          "qty": 2
+        }
+      ]
+    },
+    "icon": "assets/items/eq_w_hero_fist.webp"
+  },
+  {
+    "id": "eq_w_truename_fist",
+    "name": "真名断ちの拳甲",
+    "slot": "weapon",
+    "weaponType": "fist",
+    "tier": 11,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "拳甲・武闘家/終盤MP自給",
+    "sellPrice": 1400,
+    "stats": {
+      "atk": 198,
+      "spd": 84,
+      "tec": 48
+    },
+    "traits": [
+      {
+        "type": "normalAttackMpBonus",
+        "value": 5,
+        "label": "通常攻撃MP+5",
+        "short": "MP+5"
+      },
+      {
+        "type": "critBonus",
+        "value": 0.12,
+        "label": "会心率+12%",
+        "short": "会心+12%"
+      },
+      {
+        "type": "oblivionResist",
+        "value": 0.3,
+        "label": "忘却付与率-30%",
+        "short": "忘却耐性30%"
+      }
+    ],
+    "recipe": {
+      "gold": 2550,
+      "materials": [
+        {
+          "itemId": "mat_peel_blade",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_judgment_ink",
+          "qty": 2
+        },
+        {
+          "itemId": "mat_office_seal",
+          "qty": 3
+        }
+      ]
+    },
+    "icon": "assets/items/eq_w_truename_fist.webp"
+  },
+  {
+    "id": "eq_w_carapace_dagger",
+    "name": "甲殻穿ちの短剣",
+    "slot": "weapon",
+    "weaponType": "dagger",
+    "tier": 2,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "アサシン・状態異常",
+    "flavor": "霧の向こうで、刺す場所だけが見えている",
+    "icon": "assets/items/eq_w_carapace_dagger.webp",
+    "sellPrice": 300,
+    "stats": {
+      "atk": 30,
+      "spd": 24,
+      "tec": 20
+    },
+    "traits": [
+      {
+        "type": "critBonus",
+        "value": 0.05,
+        "label": "会心率+5%",
+        "short": "会心+5%"
+      },
+      {
+        "type": "defPen",
+        "value": 0.05,
+        "label": "防御貫通+5%",
+        "short": "貫通+5%"
+      }
+    ],
+    "recipe": {
+      "gold": 540,
+      "materials": [
+        {
+          "itemId": "mat_foghorn_core",
+          "qty": 1
+        },
+        {
+          "itemId": "mat_tide_tentacle",
+          "qty": 2
+        },
+        {
+          "itemId": "mat_salt_shell",
+          "qty": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "eq_w_ice_dagger",
+    "name": "氷切りの短剣",
+    "slot": "weapon",
+    "weaponType": "dagger",
+    "tier": 7,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "会心・破甲",
+    "sellPrice": 1023,
+    "stats": {
+      "atk": 120,
+      "spd": 58,
+      "tec": 44
+    },
+    "traits": [
+      {
+        "type": "critBonus",
+        "value": 0.09,
+        "label": "会心率+9%",
+        "short": "会心+9%"
+      },
+      {
+        "type": "evadeFlat",
+        "value": 0.04,
+        "label": "回避率+4%",
+        "short": "回避+4%"
+      }
+    ],
+    "recipe": {
+      "gold": 1860,
+      "materials": [
+        {
+          "itemId": "mat_miner_lamp",
+          "qty": 2
+        },
+        {
+          "itemId": "mat_deep_ore",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_abyss_iron",
+          "qty": 1
+        }
+      ]
+    },
+    "icon": "assets/items/eq_w_ice_dagger.webp"
+  },
+  {
+    "id": "eq_w_hero_staff",
+    "name": "英霊の杖",
+    "slot": "weapon",
+    "weaponType": "staff",
+    "tier": 8,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "魔法・焼き直し防止",
+    "sellPrice": 726,
+    "stats": {
+      "mag": 156,
+      "maxMp": 78,
+      "tec": 44
+    },
+    "traits": [
+      {
+        "type": "magicDelay",
+        "value": 20,
+        "label": "魔法ヒット時敵AV+20遅延",
+        "short": "魔遅延"
+      },
+      {
+        "type": "mpCostReduce",
+        "value": 0.1,
+        "label": "MP消費-10%",
+        "short": "MP効率10%"
+      }
+    ],
+    "recipe": {
+      "gold": 1320,
+      "materials": [
+        {
+          "itemId": "mat_frozen_ink",
+          "qty": 4
+        },
+        {
+          "itemId": "mat_memory_plate",
+          "qty": 2
+        }
+      ]
+    },
+    "icon": "assets/items/eq_w_hero_staff.webp"
+  },
+  {
+    "id": "eq_w_crimson_greatsword",
+    "name": "紅蓮片の大剣",
+    "slot": "weapon",
+    "weaponType": "greatsword",
+    "tier": 5,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "大剣士/ブレイク特化",
+    "sellPrice": 743,
+    "stats": {
+      "atk": 104,
+      "maxHp": 40,
+      "tec": 28
+    },
+    "traits": [
+      {
+        "type": "armorBreakBonus",
+        "value": 1,
+        "label": "装甲削り+1",
+        "short": "破甲+1"
+      }
+    ],
+    "recipe": {
+      "gold": 1350,
+      "materials": [
+        {
+          "itemId": "mat_frost_pillar",
+          "qty": 4
+        },
+        {
+          "itemId": "mat_ice_core",
+          "qty": 2
+        },
+        {
+          "itemId": "mat_memory_plate",
+          "qty": 1
+        }
+      ]
+    },
+    "icon": "assets/items/eq_w_crimson_greatsword.webp"
+  },
+  {
+    "id": "eq_w_balance_spear",
+    "name": "天秤の槍",
+    "slot": "weapon",
+    "weaponType": "spear",
+    "tier": 9,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "竜騎士・会心",
+    "sellPrice": 1020,
+    "stats": {
+      "atk": 176,
+      "spd": 48,
+      "tec": 40,
+      "luk": 20
+    },
+    "traits": [
+      {
+        "type": "critBonus",
+        "value": 0.07,
+        "label": "会心率+7%",
+        "short": "会心+7%"
+      },
+      {
+        "type": "armorBreakBonus",
+        "value": 1,
+        "label": "装甲削り+1",
+        "short": "破甲+1"
+      }
+    ],
+    "recipe": {
+      "gold": 1880,
+      "materials": [
+        {
+          "itemId": "mat_deep_ore",
+          "qty": 4
+        },
+        {
+          "itemId": "mat_abyss_iron",
+          "qty": 1
+        }
+      ]
+    },
+    "icon": "assets/items/eq_w_balance_spear.webp"
+  },
+  {
+    "id": "eq_w_frontier_crossbow",
+    "name": "辺境の軽弩",
+    "slot": "weapon",
+    "weaponType": "crossbow",
+    "tier": 1,
+    "rarity": "rare",
+    "craftable": true,
+    "targetArchetype": "重弩・スナイパー/貫通命中",
+    "sellPrice": 150,
+    "stats": {
+      "atk": 15,
+      "tec": 12
+    },
+    "traits": [
+      {
+        "type": "physAccBonus",
+        "value": 0.05,
+        "label": "物理命中+5%",
+        "short": "命中+5%"
+      }
+    ],
+    "recipe": {
+      "gold": 220,
+      "materials": [
+        {
+          "itemId": "mat_sensor_lens",
+          "qty": 2
+        },
+        {
+          "itemId": "mat_scrap_iron",
+          "qty": 3
+        }
+      ]
+    },
+    "icon": "assets/items/eq_w_frontier_crossbow.webp"
+  },
+  {
+    "id": "eq_w_truename_crossbow",
+    "name": "真名断ちの重弩",
+    "slot": "weapon",
+    "weaponType": "crossbow",
+    "tier": 11,
+    "rarity": "epic",
+    "craftable": true,
+    "targetArchetype": "重弩・スナイパー/終盤貫通会心",
+    "sellPrice": 1415,
+    "stats": {
+      "atk": 202,
+      "tec": 88,
+      "luk": 26
+    },
+    "traits": [
+      {
+        "type": "defPen",
+        "value": 0.2,
+        "label": "防御貫通+20%",
+        "short": "貫通+20%"
+      },
+      {
+        "type": "critDmgBonus",
+        "value": 0.2,
+        "label": "会心ダメージ+20%",
+        "short": "会心威力+20%"
+      },
+      {
+        "type": "oblivionResist",
+        "value": 0.3,
+        "label": "忘却付与率-30%",
+        "short": "忘却耐性30%"
+      }
+    ],
+    "recipe": {
+      "gold": 2570,
+      "materials": [
+        {
+          "itemId": "mat_registry_page",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_peel_blade",
+          "qty": 3
+        },
+        {
+          "itemId": "mat_judgment_ink",
+          "qty": 2
+        }
+      ]
+    },
+    "icon": "assets/items/eq_w_truename_crossbow.webp"
   }
 ]

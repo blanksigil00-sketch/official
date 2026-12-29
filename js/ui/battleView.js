@@ -1,8 +1,8 @@
-import { calcDropRate, normalizeBattleSpeed } from "../calc.js";
+import { ELEMENT_DEFS, calcDropRate, normalizeBattleSpeed } from "../calc.js";
 import { JUST_PARRY_CONFIG, TRAINING_PARRY_PATTERNS, canUseSkill, getLiveUnits, getTimelinePreview } from "../battle.js";
 import { COURSE_DEFS, STORY_MAP_ORDER, getOrderedMeal, getPendingLootCount, isMapCleared, isMapUnlocked, normalizeCourse } from "../expedition.js";
 import { MAX_ACTIVE_QUESTS, getPouchCapacity, getQuestProgress, pouchItemLimit } from "../state.js";
-import { battleSkillEntries, esc, getSkillRoleClass, rarityLabel, sortConsumables } from "./common.js";
+import { battleSkillEntries, elementChip, esc, getSkillRoleClass, rarityLabel, sortConsumables } from "./common.js";
 import { renderBattleBackground, renderItemSprite, renderVisualSlot } from "./svgAssets.js";
 import { renderEnemyVisual } from "./enemySvg.js";
 import { renderGrowthView } from "./skillsView.js";
@@ -853,7 +853,8 @@ function renderCombatView(app) {
         ${
           skillEntries.length === 0
             ? `<p class="muted deck-empty">習得済みアクティブスキルがありません。</p>`
-            : `<div class="skill-deck-grid">
+            : `${allSkillEntries.some(({ skill: sk }) => sk.elementSelectable) ? `<div class="element-select-row"><span class="muted">アトリビュートソニックの属性</span>${ELEMENT_DEFS.map((el) => `<button type="button" class="btn is-sm element-select-btn ${(app.sonicElement || "fire") === el.id ? "is-primary" : ""}" data-action="set-sonic-element" data-element="${el.id}" aria-pressed="${(app.sonicElement || "fire") === el.id}"><img src="assets/elements/element_${el.id}.webp" alt="" loading="lazy">${el.label}</button>`).join("")}</div>` : ""}
+              <div class="skill-deck-grid">
                 ${skillEntries
                   .map(({ skill: sk, flaskCount, keyLabel }) => {
                     const chk = canUseSkill(sk, b, p, data, { flaskCount: flaskCount || 1 });
@@ -870,7 +871,7 @@ function renderCombatView(app) {
                     return `
                     <button class="btn cmd-btn ${roleCls}" data-action="battle-skill" data-id="${sk.id}" data-flask="${flaskCount || ""}" data-hover-av="${sk.avWeight ?? 1.0}"
                             title="${esc(sk.description)}" ${locked || !chk.ok ? "disabled" : ""}>
-                      <span class="cmd-name"><span class="key-badge">[${keyLabel}]</span>${esc(sk.name)}${dualSuffix}${sk.armorBreak ? ` <span class="c-shield num">[破甲${sk.armorBreak}]</span>` : ""}</span>
+                      <span class="cmd-name"><span class="key-badge">[${keyLabel}]</span>${esc(sk.name)}${sk.element ? elementChip(sk.element) : ""}${dualSuffix}${sk.armorBreak ? ` <span class="c-shield num">[破甲${sk.armorBreak}]</span>` : ""}</span>
                       <span class="cmd-desc">${esc(sk.description)}</span>
                       <span class="cmd-sub num">${esc(costStr)} / AV ${(sk.avWeight ?? 1.0).toFixed(2)}</span>
                     </button>`;
@@ -927,6 +928,8 @@ function renderCombatView(app) {
             <span class="tag is-strong">${esc(b.enemy.tag)}</span>
             <span class="num muted">Lv.${b.enemy.lv}</span>
             <span class="enemy-hud-hp num">HP ${b.isTraining ? "∞" : `${b.enemy.hp}/${b.enemy.maxHp}`}</span>
+            ${(p.codexSeen?.enemies || []).includes(b.enemy.defId) || (p.defeatedEnemies?.[b.enemy.defId] || 0) > 0
+              ? `${elementChip(b.enemy.elementWeak, "弱点")}${elementChip(b.enemy.elementResist, "耐性")}` : ""}
           </div>
           <div class="bar-track is-lg"><div class="bar-fill is-enemy" style="width:${eHpPct}%"></div></div>
           ${armorHtml}
@@ -968,7 +971,8 @@ function renderCombatView(app) {
           <div class="bar-track"><div class="bar-fill is-mp" style="width:${pMpPct}%"></div></div>
         </div>
         ${renderStatusIcons(pIcons, "is-player")}
-        <span class="num muted player-status-stats">攻撃 ${pUnit.atk}・魔力 ${pUnit.mag}・防御 ${pUnit.def}・素早さ ${pUnit.spd}</span>
+        <span class="num muted player-status-stats">攻撃 ${pUnit.atk}・魔力 ${pUnit.mag}・防御 ${pUnit.def}・素早さ ${pUnit.spd}・残MP ${Math.round((b.player.mp / Math.max(1, b.player.maxMp)) * 100)}%</span>
+        ${(b.player.elementHistory || []).length || b.player.nextMagicBonus > 0 ? `<span class="element-history">属性履歴 ${(b.player.elementHistory || []).map((el) => elementChip(el)).join("")}${b.player.nextMagicBonus > 0 ? `<span class="tag is-mp">次魔法${Math.round((1 + b.player.nextMagicBonus) * 100)}%</span>` : ""}</span>` : ""}
       </div>
       ${deckBody}
     </section>

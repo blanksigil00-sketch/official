@@ -8,6 +8,7 @@ import {
   calcStatusChance,
   calcTriggerChance,
   clamp,
+  ELEMENT_LABELS,
   predictTurnOrder,
   rescaleAV,
 } from "./calc.js";
@@ -478,6 +479,8 @@ export function createBattle(player, expedition, enemyId, data, opts = {}) {
       justLanded: false, // 落下直後の手番は障壁不可
       amplifyStreak: null, // 錬金・増幅の連続逓減
       critAvReducePending: false,
+      elementHistory: [], // 賢者・マナリチャージ用（戦闘内のみ）
+      nextMagicBonus: 0, // マナリチャージ発動後の次魔法威力アップ率
     },
     enemy: {
       id: "enemy",
@@ -504,6 +507,8 @@ export function createBattle(player, expedition, enemyId, data, opts = {}) {
       armorPhysMit: enemyDef.armorPhysMit || 0,
       magicResist: enemyDef.magicResist || 0,
       magicResistArmorOnly: Boolean(enemyDef.magicResistArmorOnly),
+      elementWeak: enemyDef.elementWeak || null,
+      elementResist: enemyDef.elementResist || null,
       breakTurns: 0,
       phase2: enemyDef.phase2 || null,
       phase2Active: false,
@@ -616,6 +621,9 @@ export function getLiveUnits(battle, player, data) {
     magicalTakenRate: (battle.enemy.buffs || []).reduce((sum, b) => sum + (b.magicalTakenRate || 0), 0),
     magicResist: battle.enemy.magicResist || 0,
     magicResistArmorOnly: Boolean(battle.enemy.magicResistArmorOnly),
+    isBoss: Boolean(battle.enemy.isBoss),
+    elementWeak: battle.enemy.elementWeak || null,
+    elementResist: battle.enemy.elementResist || null,
   };
   return { pUnit, eUnit, build };
 }
@@ -1784,9 +1792,18 @@ export function executePlayerAction(battle, action, player, expedition, data, op
       const liveNow = getLiveUnits(battle, player, data);
       const hasStatus = Object.keys(e.statuses).length > 0;
       const nextBuff = consumeNextAttackBuffs(battle);
-      const effSkill = nextBuff.defPenBonus
+      let effSkill = nextBuff.defPenBonus
         ? { ...skill, defPen: (skill.defPen || 0) + nextBuff.defPenBonus }
         : skill;
+      if (skill.elementSelectable) {
+        const chosen = ELEMENT_LABELS[action.element] ? action.element : "fire";
+        effSkill = { ...effSkill, element: chosen };
+      }
+      if ((skill.damageType === "magical" || skill.damageType === "hybrid") && p.nextMagicBonus > 0) {
+        effSkill = { ...effSkill, mult: (effSkill.mult ?? 1.0) * (1 + p.nextMagicBonus) };
+        pushLog(battle, `[マナリチャージ] 次の魔法の威力${Math.round((1 + p.nextMagicBonus) * 100)}%！`, "highlight");
+        p.nextMagicBonus = 0;
+      }
       let extraMult = (activeBonus?.id === "dmg_up" ? 1.5 : 1.0) * (1 + nextBuff.dmgBonus);
       if (skill.damageType === "physical" && build.effects.lowEnemyHpPhysDmg && e.hp / e.maxHp <= 0.5) {
         extraMult *= 1 + build.effects.lowEnemyHpPhysDmg;
@@ -1838,6 +1855,8 @@ export function executePlayerAction(battle, action, player, expedition, data, op
         if (res.lowHpActive) tags.push("[背水x2]");
         if (e.breakTurns > 0) tags.push("[解体中]");
         if (res.armorMitigated) tags.push("[装甲軽減]");
+        if (res.isWeak) tags.push(`[弱点・${ELEMENT_LABELS[res.element] || ""}]`);
+        if (res.isResisted) tags.push(`[耐性・${ELEMENT_LABELS[res.element] || ""}]`);
         if (defensiveWindowActive) tags.push(`[迎撃x${skill.defensiveWindowMult}]`);
         if (skill.gamble) tags.push(`[x${res.variance.toFixed(2)}]`);
         pushLog(
@@ -1852,7 +1871,7 @@ export function executePlayerAction(battle, action, player, expedition, data, op
           type: "popup",
           target: "enemy",
           text: `${res.damage}`,
-          label: res.lowHpActive ? "背水x2!" : e.breakTurns > 0 ? "解体中!" : res.isCrit ? "会心!" : "",
+          label: res.isWeak ? "弱点!" : res.lowHpActive ? "背水x2!" : e.breakTurns > 0 ? "解体中!" : res.isCrit ? "会心!" : "",
           style: res.isCrit || res.lowHpActive || e.breakTurns > 0 ? "crit" : "normal",
         });
 
@@ -1876,6 +1895,20 @@ export function executePlayerAction(battle, action, player, expedition, data, op
       }
 
       if (anyHit) {
+        // 賢者・マナリチャージ：属性魔法全般で履歴が溜まり、異なる3属性で発動
+        if (effSkill.element && (skill.damageType === "magical" || skill.damageType === "hybrid")) {
+          if (!p.elementHistory.includes(effSkill.element)) p.elementHistory.push(effSkill.element);
+          const recharge = data.byId.skills.sk_sg_mana_recharge;
+          const learned = build.triggerSkillIds?.includes("sk_sg_mana_recharge");
+          if (learned && p.elementHistory.length >= 3) {
+            const rec = Math.max(1, Math.round(p.maxMp * (recharge.mpRecoverRate || 0.1)));
+            p.mp = Math.min(p.maxMp, p.mp + rec);
+            p.nextMagicBonus = 0.25;
+            p.elementHistory = [];
+            pushLog(battle, `[マナリチャージ] 3属性を当てた——MPが ${rec} 回復し、次の魔法の威力が125%になる！`, "highlight");
+            emitVfx(battle, { type: "popup", target: "player", text: `MP+${rec}`, label: "マナリチャージ!", style: "heal" });
+          }
+        }
         if (skill.postHitBuff) applyBuff(p, skill.postHitBuff);
         if (hits >= 2 && build.effects.multiHitMpRecover) {
           p.mp = Math.min(p.maxMp, p.mp + build.effects.multiHitMpRecover);

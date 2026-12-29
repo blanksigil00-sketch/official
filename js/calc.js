@@ -52,6 +52,22 @@ export const BONUS_SLOTS = [
   { id: "drop_up", label: "ドロップ+50%", short: "泥+", desc: "自手番でこの枠に行動すると戦闘終了時の戦利品率が上がる" },
 ];
 
+// 属性（v1.1第1段階）：炎・水・風・雷・土・闇・光。
+// 弱点は通常140%／ボス120%、耐性は通常70%／ボス85%。無効・吸収なし。
+export const ELEMENT_DEFS = [
+  { id: "fire", label: "炎" }, { id: "water", label: "水" }, { id: "wind", label: "風" },
+  { id: "thunder", label: "雷" }, { id: "earth", label: "土" }, { id: "dark", label: "闇" },
+  { id: "light", label: "光" },
+];
+export const ELEMENT_LABELS = Object.fromEntries(ELEMENT_DEFS.map((e) => [e.id, e.label]));
+export function elementMultiplier(element, defender) {
+  if (!element || !defender) return 1.0;
+  const boss = Boolean(defender.isBoss);
+  if (defender.elementWeak === element) return boss ? 1.2 : 1.4;
+  if (defender.elementResist === element) return boss ? 0.85 : 0.7;
+  return 1.0;
+}
+
 export const clamp = (min, max, v) => Math.max(min, Math.min(max, v));
 
 export function calcActionValue(spd, skillWeight = 1.0, ctbSpdBonus = 0) {
@@ -271,7 +287,8 @@ export function calcAttack(attacker, defender, skill, opts = {}) {
     }
   }
 
-  const rawDamage = power * (skill.mult ?? 1.0) * tecMult * defMit * critMult * dmgMult * flatMit * variance;
+  const elemMult = elementMultiplier(skill.element, defender);
+  const rawDamage = power * (skill.mult ?? 1.0) * tecMult * defMit * critMult * dmgMult * flatMit * variance * elemMult;
   const damage = Math.max(1, Math.round(rawDamage));
 
   return {
@@ -283,6 +300,10 @@ export function calcAttack(attacker, defender, skill, opts = {}) {
     lowHpActive,
     heavyMitApplied,
     armorMitigated,
+    element: skill.element || null,
+    elementMult: elemMult,
+    isWeak: elemMult > 1,
+    isResisted: elemMult < 1,
   };
 }
 

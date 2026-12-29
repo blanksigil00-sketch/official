@@ -12,7 +12,8 @@
     },
     "mult": 1.15,
     "accBonus": 0.15,
-    "description": "軽AV（0.80）の高速斬撃。命中+15%。"
+    "description": "軽AV（0.80）の高速斬撃。命中+15%。",
+    "element": "light"
   },
   {
     "id": "sk_ss_parry",
@@ -250,7 +251,7 @@
   },
   {
     "id": "sk_sg_arcane_bolt",
-    "name": "属性魔導弾",
+    "name": "アトリビュートソニック",
     "type": "active",
     "damageType": "magical",
     "mpCost": 12,
@@ -260,7 +261,8 @@
     },
     "mult": 1.15,
     "accBonus": 0.15,
-    "description": "高物理防御に有効な基本魔法。命中+15%。"
+    "description": "属性を選んで撃つ基本魔法。命中+15%。弱点を突くとダメージが増える。",
+    "elementSelectable": true
   },
   {
     "id": "sk_sg_mana_burst",
@@ -275,17 +277,18 @@
     },
     "mult": 1.35,
     "defPen": 0.15,
-    "description": "魔力と消費後の残MPを参照する特大魔法。魔防15%貫通。"
+    "description": "魔力と消費後の残MPを参照する特大魔法。魔防15%貫通。",
+    "element": "light"
   },
   {
     "id": "sk_sg_mana_recharge",
     "name": "マナリチャージ",
     "type": "trigger",
-    "hook": "onKillOrStatus",
+    "hook": "onElementHistory",
     "maxPerAction": 1,
     "baseRate": 1.0,
     "mpRecoverRate": 0.1,
-    "description": "撃破または状態異常付与時に最大MPの10%を回復。"
+    "description": "異なる3属性の魔法を当てると最大MPの10%を回復し、次の魔法の威力が125%になる。履歴は戦闘内のみで、発動でリセットされる。"
   },
   {
     "id": "sk_sg_astral_nova",
@@ -301,7 +304,8 @@
     "mult": 2.0,
     "defPen": 0.5,
     "sureHit": true,
-    "description": "必中・魔防50%貫通の究極魔法。威力は消費後の残MPも参照する。"
+    "description": "必中・魔防50%貫通の究極魔法。威力は消費後の残MPも参照する。",
+    "element": "light"
   },
   {
     "id": "sk_as_shadow_stitch",
@@ -541,7 +545,8 @@
     "mult": 1.3,
     "defPen": 0.15,
     "description": "重く硬い敵にも通る防御15%貫通の剛撃。 装甲-2。",
-    "armorBreak": 2
+    "armorBreak": 2,
+    "element": "earth"
   },
   {
     "id": "sk_sub_fighting_spirit",
@@ -651,7 +656,8 @@
     },
     "mult": 1.05,
     "sureHit": true,
-    "description": "低コスト必中魔法。回避型の敵に安定して刺さる。"
+    "description": "低コスト必中魔法。回避型の敵に安定して刺さる。",
+    "element": "wind"
   },
   {
     "id": "sk_sub_mana_barrier",
@@ -935,7 +941,8 @@
     "delay": 45,
     "cancelCharge": true,
     "description": "敵を45遅延し、タメ・強撃の予兆をキャンセルする。 装甲-2。",
-    "armorBreak": 2
+    "armorBreak": 2,
+    "element": "light"
   },
   {
     "id": "sk_sub_finisher",
@@ -1151,7 +1158,8 @@
     },
     "mult": 1.05,
     "delay": 35,
-    "description": "魔法弾。敵の行動を35遅延させる。"
+    "description": "魔法弾。敵の行動を35遅延させる。",
+    "element": "thunder"
   },
   {
     "id": "sk_sub_omen_break",
@@ -1191,7 +1199,8 @@
     "cancelCharge": true,
     "description": "1戦闘1回の奥義。必中魔法攻撃＋敵400遅延（約5手番先制）＋予兆解除。スタンなし。",
     "maxUsesPerBattle": 1,
-    "sureHit": true
+    "sureHit": true,
+    "element": "dark"
   },
   {
     "id": "sk_sub_spellblade",
@@ -1205,7 +1214,8 @@
       "mag": 0.6
     },
     "mult": 1.1,
-    "description": "攻撃と魔力を両参照する複合斬撃。装甲軽減を受けない。"
+    "description": "攻撃と魔力を両参照する複合斬撃。装甲軽減を受けない。",
+    "element": "dark"
   },
   {
     "id": "sk_sub_dual_release",
@@ -1237,7 +1247,8 @@
     "mult": 2.0,
     "defPen": 0.35,
     "armorBreak": 1,
-    "description": "攻撃と魔力を両参照する複合の大技。防御35%貫通、装甲軽減を受けない。装甲-1。"
+    "description": "攻撃と魔力を両参照する複合の大技。防御35%貫通、装甲軽減を受けない。装甲-1。",
+    "element": "light"
   },
   {
     "id": "sk_sub_vital_thrust",
@@ -1379,7 +1390,8 @@
     "mult": 1.0,
     "sureHit": true,
     "requireHitShield": true,
-    "consumeHitShield": true
+    "consumeHitShield": true,
+    "element": "light"
   },
   {
     "id": "sk_sub_aura_release",
@@ -1895,7 +1907,8 @@
       "duration": 1
     },
     "description": "魔法攻撃＋敵50遅延＋確率（基礎25%）でスタン付与。再使用まで3手番。",
-    "cooldownTurns": 3
+    "cooldownTurns": 3,
+    "element": "dark"
   },
   {
     "id": "sk_sub_dual_twin_blade",
@@ -1911,7 +1924,8 @@
     },
     "mult": 0.75,
     "armorBreak": 1,
-    "description": "攻撃と魔力を両参照する複合2連撃。装甲軽減を受けない。装甲-1。"
+    "description": "攻撃と魔力を両参照する複合2連撃。装甲軽減を受けない。装甲-1。",
+    "element": "dark"
   },
   {
     "id": "sk_sub_heart_pierce",
@@ -1962,7 +1976,8 @@
     "mult": 1.2,
     "description": "魔法攻撃＋敵20遅延。結界（障壁）がある間は遅延300%（60）。",
     "delay": 20,
-    "delayShieldMult": 3
+    "delayShieldMult": 3,
+    "element": "earth"
   },
   {
     "id": "sk_sub_aura_cannon",
@@ -2025,7 +2040,8 @@
     "mult": 1.05,
     "delay": 20,
     "armorBreak": 1,
-    "description": "回転斬り（威力105%）。敵AV+20遅延・装甲-1。"
+    "description": "回転斬り（威力105%）。敵AV+20遅延・装甲-1。",
+    "element": "wind"
   },
   {
     "id": "sk_db_gale_blades",
@@ -2041,7 +2057,8 @@
     "mult": 0.46,
     "hits": 3,
     "defPen": 0.15,
-    "description": "疾風の物理3段（各威力46%）。防御貫通15%。"
+    "description": "疾風の物理3段（各威力46%）。防御貫通15%。",
+    "element": "wind"
   },
   {
     "id": "sk_db_mikiri",
@@ -2182,7 +2199,8 @@
     "mult": 1.05,
     "alchemy": true,
     "gainFlask": 1,
-    "description": "遺物を練成して放つ魔法（魔力の105%・装甲迂回）。魔法瓶+1生成。賢者の石で真価を発揮する。"
+    "description": "遺物を練成して放つ魔法（魔力の105%・装甲迂回）。魔法瓶+1生成。賢者の石で真価を発揮する。",
+    "element": "earth"
   },
   {
     "id": "sk_al_flask",

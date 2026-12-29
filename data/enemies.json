@@ -65,7 +65,9 @@
         "itemId": "del_hound_tag",
         "baseRate": 0.35
       }
-    ]
+    ],
+    "elementWeak": "thunder",
+    "elementResist": "wind"
   },
   {
     "id": "mob_carapace_beetle",
@@ -145,7 +147,9 @@
         "itemId": "del_carapace_horn",
         "baseRate": 0.18
       }
-    ]
+    ],
+    "elementWeak": "thunder",
+    "elementResist": "wind"
   },
   {
     "id": "mob_rustfang_wolf",
@@ -213,7 +217,9 @@
         "itemId": "del_hound_tag",
         "baseRate": 0.4
       }
-    ]
+    ],
+    "elementWeak": "fire",
+    "elementResist": "water"
   },
   {
     "id": "mob_escort_drone",
@@ -282,7 +288,9 @@
         "itemId": "del_supply_cipher",
         "baseRate": 0.3
       }
-    ]
+    ],
+    "elementWeak": "thunder",
+    "elementResist": "wind"
   },
   {
     "id": "mob_armored_transport",
@@ -381,7 +389,9 @@
         "itemId": "del_supply_cipher",
         "baseRate": 0.55
       }
-    ]
+    ],
+    "elementWeak": "thunder",
+    "elementResist": "wind"
   },
   {
     "id": "mob_heavy_carapace",
@@ -461,7 +471,9 @@
         "itemId": "del_carapace_horn",
         "baseRate": 0.3
       }
-    ]
+    ],
+    "elementWeak": "thunder",
+    "elementResist": "wind"
   },
   {
     "id": "mob_crimson_carapace",
@@ -542,7 +554,9 @@
         "itemId": "del_carapace_horn",
         "baseRate": 0.6
       }
-    ]
+    ],
+    "elementWeak": "thunder",
+    "elementResist": "wind"
   },
   {
     "id": "mob_fortress_drone",
@@ -611,7 +625,9 @@
         "itemId": "del_turret_log",
         "baseRate": 0.25
       }
-    ]
+    ],
+    "elementWeak": "thunder",
+    "elementResist": "wind"
   },
   {
     "id": "mob_siege_turret",
@@ -691,7 +707,9 @@
         "itemId": "del_turret_log",
         "baseRate": 0.6
       }
-    ]
+    ],
+    "elementWeak": "thunder",
+    "elementResist": "wind"
   },
   {
     "id": "mob_boss_halphas",
@@ -824,7 +842,9 @@
         "itemId": "del_halphas_crest",
         "baseRate": 0.4
       }
-    ]
+    ],
+    "elementWeak": "thunder",
+    "elementResist": "wind"
   },
   {
     "id": "mob_rust_sailor",
@@ -893,7 +913,9 @@
         "itemId": "del_port_ledger",
         "baseRate": 0.3
       }
-    ]
+    ],
+    "elementWeak": "light",
+    "elementResist": "dark"
   },
   {
     "id": "mob_fog_wanderer",
@@ -961,7 +983,9 @@
         "itemId": "del_port_ledger",
         "baseRate": 0.25
       }
-    ]
+    ],
+    "elementWeak": "light",
+    "elementResist": "dark"
   },
   {
     "id": "mob_cargo_carapace",
@@ -1042,7 +1066,9 @@
         "itemId": "del_port_ledger",
         "baseRate": 0.55
       }
-    ]
+    ],
+    "elementWeak": "thunder",
+    "elementResist": "light"
   },
   {
     "id": "mob_salt_dead",
@@ -1115,7 +1141,9 @@
         "itemId": "mat_brass_valve",
         "baseRate": 0.2
       }
-    ]
+    ],
+    "elementWeak": "light",
+    "elementResist": "dark"
   },
   {
     "id": "mob_drowned_mage",
@@ -1209,7 +1237,9 @@
         "itemId": "del_salt_tag",
         "baseRate": 0.5
       }
-    ]
+    ],
+    "elementWeak": "light",
+    "elementResist": "dark"
   },
   {
     "id": "mob_salt_slinger",
@@ -1279,7 +1309,9 @@
         "itemId": "del_foghorn_record",
         "baseRate": 0.2
       }
-    ]
+    ],
+    "elementWeak": "dark",
+    "elementResist": "light"
   },
   {
     "id": "mob_foghorn_warden",
@@ -1373,7 +1405,9 @@
         "itemId": "del_foghorn_record",
         "baseRate": 0.55
       }
-    ]
+    ],
+    "elementWeak": "light",
+    "elementResist": "dark"
   },
   {
     "id": "mob_rust_auto_gun",
@@ -1468,7 +1502,9 @@
         "itemId": "del_foghorn_record",
         "baseRate": 0.55
       }
-    ]
+    ],
+    "elementWeak": "wind",
+    "elementResist": "thunder"
   },
   {
     "id": "mob_deep_crawler",
@@ -1538,7 +1574,9 @@
         "itemId": "del_salt_tag",
         "baseRate": 0.25
       }
-    ]
+    ],
+    "elementWeak": "earth",
+    "elementResist": "thunder"
   },
   {
     "id": "mob_boss_forneus",
@@ -1688,7 +1726,9 @@
       "onHeavyIntent": "「詰みだ。君の逃げ道は3手前に塞いである」",
       "onHeavyCast": "「予定調和の幕引きだ――盤上から退場したまえ！」",
       "onPlayerDefeat": "「見事なまでに、24通りの予測通りだったよ」"
-    }
+    },
+    "elementWeak": "thunder",
+    "elementResist": "earth"
   },
   {
     "id": "mob_spore_beast",
@@ -1762,7 +1802,9 @@
         "itemId": "del_spore_sample",
         "baseRate": 0.3
       }
-    ]
+    ],
+    "elementWeak": "fire",
+    "elementResist": "water"
   },
   {
     "id": "mob_poison_flower",
@@ -1836,7 +1878,9 @@
         "itemId": "del_spore_sample",
         "baseRate": 0.28
       }
-    ]
+    ],
+    "elementWeak": "fire",
+    "elementResist": "water"
   },
   {
     "id": "mob_mycelium_brute",
@@ -1932,7 +1976,9 @@
         "itemId": "del_spore_sample",
         "baseRate": 0.55
       }
-    ]
+    ],
+    "elementWeak": "water",
+    "elementResist": "fire"
   },
   {
     "id": "mob_parasite_carapace",
@@ -2001,7 +2047,9 @@
         "itemId": "del_nameless_charm",
         "baseRate": 0.25
       }
-    ]
+    ],
+    "elementWeak": "thunder",
+    "elementResist": "earth"
   },
   {
     "id": "mob_parasitized_elder",
@@ -2116,7 +2164,9 @@
         "itemId": "del_village_record",
         "baseRate": 0.55
       }
-    ]
+    ],
+    "elementWeak": "fire",
+    "elementResist": "water"
   },
   {
     "id": "mob_swamp_leech",
@@ -2190,7 +2240,9 @@
         "itemId": "del_spore_sample",
         "baseRate": 0.25
       }
-    ]
+    ],
+    "elementWeak": "light",
+    "elementResist": "dark"
   },
   {
     "id": "mob_swamp_ferryman",
@@ -2296,7 +2348,9 @@
         "itemId": "del_nameless_charm",
         "baseRate": 0.5
       }
-    ]
+    ],
+    "elementWeak": "light",
+    "elementResist": "dark"
   },
   {
     "id": "mob_miasma_wraith",
@@ -2371,7 +2425,9 @@
         "itemId": "del_village_record",
         "baseRate": 0.25
       }
-    ]
+    ],
+    "elementWeak": "light",
+    "elementResist": "dark"
   },
   {
     "id": "mob_mycelium_queen",
@@ -2481,7 +2537,9 @@
         "itemId": "del_village_record",
         "baseRate": 0.55
       }
-    ]
+    ],
+    "elementWeak": "water",
+    "elementResist": "fire"
   },
   {
     "id": "mob_root_warden",
@@ -2551,7 +2609,9 @@
         "itemId": "del_nameless_charm",
         "baseRate": 0.3
       }
-    ]
+    ],
+    "elementWeak": "thunder",
+    "elementResist": "earth"
   },
   {
     "id": "mob_boss_buer",
@@ -2714,7 +2774,9 @@
       "onHeavyIntent": "「処置を始める。痛みは一瞬で終わるよ」",
       "onHeavyCast": "「静かに灰へと還りなさい――浄化完了だ」",
       "onPlayerDefeat": "「これで君も苦しまずに済む。安らかに眠るがいい」"
-    }
+    },
+    "elementWeak": "fire",
+    "elementResist": "water"
   },
   {
     "id": "mob_sand_beast",
@@ -2789,7 +2851,9 @@
         "itemId": "del_caravan_ledger",
         "baseRate": 0.28
       }
-    ]
+    ],
+    "elementWeak": "fire",
+    "elementResist": "water"
   },
   {
     "id": "mob_heat_drone",
@@ -2864,7 +2928,9 @@
         "itemId": "del_dried_herb",
         "baseRate": 0.25
       }
-    ]
+    ],
+    "elementWeak": "water",
+    "elementResist": "fire"
   },
   {
     "id": "mob_dune_warden",
@@ -2966,7 +3032,9 @@
         "itemId": "del_caravan_ledger",
         "baseRate": 0.55
       }
-    ]
+    ],
+    "elementWeak": "thunder",
+    "elementResist": "earth"
   },
   {
     "id": "mob_canal_serpent",
@@ -3041,7 +3109,9 @@
         "itemId": "del_dried_herb",
         "baseRate": 0.32
       }
-    ]
+    ],
+    "elementWeak": "fire",
+    "elementResist": "water"
   },
   {
     "id": "mob_canal_keeper",
@@ -3148,7 +3218,9 @@
         "itemId": "del_dried_herb",
         "baseRate": 0.55
       }
-    ]
+    ],
+    "elementWeak": "water",
+    "elementResist": "fire"
   },
   {
     "id": "mob_glass_scorpion",
@@ -3228,7 +3300,9 @@
         "itemId": "del_market_coin",
         "baseRate": 0.2
       }
-    ]
+    ],
+    "elementWeak": "fire",
+    "elementResist": "water"
   },
   {
     "id": "mob_mirage_shade",
@@ -3304,7 +3378,9 @@
         "itemId": "del_market_coin",
         "baseRate": 0.3
       }
-    ]
+    ],
+    "elementWeak": "light",
+    "elementResist": "dark"
   },
   {
     "id": "mob_glass_golem",
@@ -3405,7 +3481,9 @@
         "itemId": "del_market_coin",
         "baseRate": 0.55
       }
-    ]
+    ],
+    "elementWeak": "thunder",
+    "elementResist": "earth"
   },
   {
     "id": "mob_market_phantom",
@@ -3513,7 +3591,9 @@
         "itemId": "del_market_coin",
         "baseRate": 0.6
       }
-    ]
+    ],
+    "elementWeak": "water",
+    "elementResist": "fire"
   },
   {
     "id": "mob_sun_guardian",
@@ -3589,7 +3669,9 @@
         "itemId": "del_caravan_ledger",
         "baseRate": 0.3
       }
-    ]
+    ],
+    "elementWeak": "water",
+    "elementResist": "fire"
   },
   {
     "id": "mob_boss_gaap",
@@ -3768,7 +3850,9 @@
       "onHeavyIntent": "「よぉし、次は骨ごとミンチにしてやるよ！」",
       "onHeavyCast": "「ギャハハハ！ 喰らいやがれぇ！！」",
       "onPlayerDefeat": "「なんだよ、結局ただの肉塊か。期待させやがって！」"
-    }
+    },
+    "elementWeak": "water",
+    "elementResist": "fire"
   },
   {
     "id": "mob_frost_scout",
@@ -3848,7 +3932,9 @@
         "itemId": "del_merchant_keepsake",
         "baseRate": 0.24
       }
-    ]
+    ],
+    "elementWeak": "water",
+    "elementResist": "fire"
   },
   {
     "id": "mob_frozen_heavy",
@@ -3928,7 +4014,9 @@
         "itemId": "del_frozen_ledger",
         "baseRate": 0.26
       }
-    ]
+    ],
+    "elementWeak": "water",
+    "elementResist": "fire"
   },
   {
     "id": "mob_gate_ice_statue",
@@ -4039,7 +4127,9 @@
         "itemId": "del_frozen_ledger",
         "baseRate": 0.55
       }
-    ]
+    ],
+    "elementWeak": "thunder",
+    "elementResist": "earth"
   },
   {
     "id": "mob_frozen_merchant",
@@ -4121,7 +4211,9 @@
         "itemId": "del_frozen_ledger",
         "baseRate": 0.28
       }
-    ]
+    ],
+    "elementWeak": "water",
+    "elementResist": "fire"
   },
   {
     "id": "mob_record_drone",
@@ -4195,7 +4287,9 @@
         "itemId": "del_banned_index",
         "baseRate": 0.22
       }
-    ]
+    ],
+    "elementWeak": "water",
+    "elementResist": "fire"
   },
   {
     "id": "mob_still_market_master",
@@ -4301,7 +4395,9 @@
         "itemId": "del_frozen_ledger",
         "baseRate": 0.6
       }
-    ]
+    ],
+    "elementWeak": "water",
+    "elementResist": "fire"
   },
   {
     "id": "mob_knowledge_remnant",
@@ -4384,7 +4480,9 @@
         "itemId": "del_banned_index",
         "baseRate": 0.34
       }
-    ]
+    ],
+    "elementWeak": "water",
+    "elementResist": "fire"
   },
   {
     "id": "mob_librarian_golem",
@@ -4490,7 +4588,9 @@
         "itemId": "del_banned_index",
         "baseRate": 0.6
       }
-    ]
+    ],
+    "elementWeak": "wind",
+    "elementResist": "thunder"
   },
   {
     "id": "mob_burst_ice_statue",
@@ -4569,7 +4669,9 @@
         "itemId": "del_frozen_ledger",
         "baseRate": 0.24
       }
-    ]
+    ],
+    "elementWeak": "water",
+    "elementResist": "fire"
   },
   {
     "id": "mob_palace_knight",
@@ -4687,7 +4789,9 @@
         "itemId": "del_merchant_keepsake",
         "baseRate": 0.4
       }
-    ]
+    ],
+    "elementWeak": "water",
+    "elementResist": "fire"
   },
   {
     "id": "mob_boss_gremory",
@@ -4872,7 +4976,9 @@
       "onHeavyIntent": "「炉心最大出力――お前の歪みを白熱の鉄で押し潰す！」",
       "onHeavyCast": "「型に嵌まれ、出来損ないめ――！」",
       "onPlayerDefeat": "「これでようやく、正しい部品へと鋳直せるな」"
-    }
+    },
+    "elementWeak": "water",
+    "elementResist": "fire"
   },
   {
     "id": "mob_wind_sprite",
@@ -4953,7 +5059,9 @@
         "itemId": "del_wing_fragment",
         "baseRate": 0.24
       }
-    ]
+    ],
+    "elementWeak": "fire",
+    "elementResist": "water"
   },
   {
     "id": "mob_steam_deck",
@@ -5034,7 +5142,9 @@
         "itemId": "del_maintenance_oil",
         "baseRate": 0.28
       }
-    ]
+    ],
+    "elementWeak": "earth",
+    "elementResist": "thunder"
   },
   {
     "id": "mob_lift_warden",
@@ -5146,7 +5256,9 @@
         "itemId": "del_maintenance_oil",
         "baseRate": 0.55
       }
-    ]
+    ],
+    "elementWeak": "fire",
+    "elementResist": "water"
   },
   {
     "id": "mob_gale_wyvern",
@@ -5227,7 +5339,9 @@
         "itemId": "del_wing_fragment",
         "baseRate": 0.36
       }
-    ]
+    ],
+    "elementWeak": "fire",
+    "elementResist": "water"
   },
   {
     "id": "mob_tracking_drone",
@@ -5307,7 +5421,9 @@
         "itemId": "del_cipher_key",
         "baseRate": 0.2
       }
-    ]
+    ],
+    "elementWeak": "fire",
+    "elementResist": "water"
   },
   {
     "id": "mob_deck_captain",
@@ -5396,7 +5512,9 @@
         "itemId": "del_wing_fragment",
         "baseRate": 0.6
       }
-    ]
+    ],
+    "elementWeak": "wind",
+    "elementResist": "thunder"
   },
   {
     "id": "mob_cyclone_beast",
@@ -5478,7 +5596,9 @@
         "itemId": "del_wing_fragment",
         "baseRate": 0.28
       }
-    ]
+    ],
+    "elementWeak": "fire",
+    "elementResist": "water"
   },
   {
     "id": "mob_engine_guardian",
@@ -5588,7 +5708,9 @@
         "itemId": "del_maintenance_oil",
         "baseRate": 0.6
       }
-    ]
+    ],
+    "elementWeak": "fire",
+    "elementResist": "water"
   },
   {
     "id": "mob_gatling",
@@ -5668,7 +5790,9 @@
         "itemId": "del_cipher_key",
         "baseRate": 0.24
       }
-    ]
+    ],
+    "elementWeak": "earth",
+    "elementResist": "thunder"
   },
   {
     "id": "mob_cloud_cannon",
@@ -5781,7 +5905,9 @@
         "itemId": "del_cipher_key",
         "baseRate": 0.55
       }
-    ]
+    ],
+    "elementWeak": "wind",
+    "elementResist": "thunder"
   },
   {
     "id": "mob_boss_andras",
@@ -5962,7 +6088,9 @@
       "onHeavyIntent": "「永久氷結――お前の記憶も名も、零度へ封じる」",
       "onHeavyCast": "「検閲完了。歴史から消え去れ！」",
       "onPlayerDefeat": "「記録終了。また一つ、愚かな反逆が凍結された」"
-    }
+    },
+    "elementWeak": "fire",
+    "elementResist": "water"
   },
   {
     "id": "mob_rusted_miner",
@@ -6052,7 +6180,9 @@
         "itemId": "del_miner_tag",
         "baseRate": 0.3
       }
-    ]
+    ],
+    "elementWeak": "dark",
+    "elementResist": "light"
   },
   {
     "id": "mob_lava_turtle",
@@ -6134,7 +6264,9 @@
         "itemId": "del_old_chain",
         "baseRate": 0.24
       }
-    ]
+    ],
+    "elementWeak": "earth",
+    "elementResist": "thunder"
   },
   {
     "id": "mob_pit_gatekeeper",
@@ -6248,7 +6380,9 @@
         "itemId": "del_miner_tag",
         "baseRate": 0.55
       }
-    ]
+    ],
+    "elementWeak": "wind",
+    "elementResist": "thunder"
   },
   {
     "id": "mob_shadow_slave",
@@ -6331,7 +6465,9 @@
         "itemId": "del_old_chain",
         "baseRate": 0.36
       }
-    ]
+    ],
+    "elementWeak": "light",
+    "elementResist": "dark"
   },
   {
     "id": "mob_core_drone",
@@ -6419,7 +6555,9 @@
         "itemId": "del_old_chain",
         "baseRate": 0.26
       }
-    ]
+    ],
+    "elementWeak": "earth",
+    "elementResist": "thunder"
   },
   {
     "id": "mob_rail_driller",
@@ -6534,7 +6672,9 @@
         "itemId": "del_old_chain",
         "baseRate": 0.6
       }
-    ]
+    ],
+    "elementWeak": "dark",
+    "elementResist": "light"
   },
   {
     "id": "mob_lava_lizard",
@@ -6621,7 +6761,9 @@
         "itemId": "del_ritual_ash",
         "baseRate": 0.2
       }
-    ]
+    ],
+    "elementWeak": "wind",
+    "elementResist": "thunder"
   },
   {
     "id": "mob_gray_watcher",
@@ -6699,7 +6841,9 @@
         "itemId": "del_ritual_ash",
         "baseRate": 0.32
       }
-    ]
+    ],
+    "elementWeak": "earth",
+    "elementResist": "thunder"
   },
   {
     "id": "mob_lava_ferryman",
@@ -6817,7 +6961,9 @@
         "itemId": "del_ritual_ash",
         "baseRate": 0.5
       }
-    ]
+    ],
+    "elementWeak": "dark",
+    "elementResist": "light"
   },
   {
     "id": "mob_soot_priest",
@@ -6904,7 +7050,9 @@
         "itemId": "del_ritual_ash",
         "baseRate": 0.6
       }
-    ]
+    ],
+    "elementWeak": "wind",
+    "elementResist": "earth"
   },
   {
     "id": "mob_boss_asmodeus",
@@ -7087,7 +7235,9 @@
       "onHeavyIntent": "「武人の極み、その目で刻みつけよ！」",
       "onHeavyCast": "「一槍貫通――参る！」",
       "onPlayerDefeat": "「悪くない一戦だった。……まだ、覚悟が足りぬようだな」"
-    }
+    },
+    "elementWeak": "light",
+    "elementResist": "dark"
   },
   {
     "id": "mob_dream_soldier",
@@ -7176,7 +7326,9 @@
         "itemId": "del_dream_ticket",
         "baseRate": 0.26
       }
-    ]
+    ],
+    "elementWeak": "light",
+    "elementResist": "dark"
   },
   {
     "id": "mob_mirror_blank",
@@ -7259,7 +7411,9 @@
         "itemId": "del_dream_diary",
         "baseRate": 0.2
       }
-    ]
+    ],
+    "elementWeak": "dark",
+    "elementResist": "light"
   },
   {
     "id": "mob_corridor_warden",
@@ -7373,7 +7527,9 @@
         "itemId": "del_dream_ticket",
         "baseRate": 0.55
       }
-    ]
+    ],
+    "elementWeak": "earth",
+    "elementResist": "thunder"
   },
   {
     "id": "mob_inverted_shadow",
@@ -7457,7 +7613,9 @@
         "itemId": "del_inverted_coin",
         "baseRate": 0.34
       }
-    ]
+    ],
+    "elementWeak": "light",
+    "elementResist": "dark"
   },
   {
     "id": "mob_glass_beast",
@@ -7541,7 +7699,9 @@
         "itemId": "del_inverted_coin",
         "baseRate": 0.24
       }
-    ]
+    ],
+    "elementWeak": "wind",
+    "elementResist": "earth"
   },
   {
     "id": "mob_mirror_knight",
@@ -7633,7 +7793,9 @@
         "itemId": "del_dream_diary",
         "baseRate": 0.5
       }
-    ]
+    ],
+    "elementWeak": "earth",
+    "elementResist": "thunder"
   },
   {
     "id": "mob_inverted_mayor",
@@ -7743,7 +7905,9 @@
         "itemId": "del_inverted_coin",
         "baseRate": 0.6
       }
-    ]
+    ],
+    "elementWeak": "dark",
+    "elementResist": "light"
   },
   {
     "id": "mob_dream_eater",
@@ -7830,7 +7994,9 @@
         "itemId": "del_dream_diary",
         "baseRate": 0.3
       }
-    ]
+    ],
+    "elementWeak": "light",
+    "elementResist": "dark"
   },
   {
     "id": "mob_void_puppet",
@@ -7909,7 +8075,9 @@
         "itemId": "del_dream_ticket",
         "baseRate": 0.3
       }
-    ]
+    ],
+    "elementWeak": "wind",
+    "elementResist": "earth"
   },
   {
     "id": "mob_theater_director",
@@ -8002,7 +8170,9 @@
         "itemId": "del_dream_ticket",
         "baseRate": 0.65
       }
-    ]
+    ],
+    "elementWeak": "earth",
+    "elementResist": "wind"
   },
   {
     "id": "mob_boss_belial",
@@ -8212,7 +8382,9 @@
       "onHeavyIntent": "「……残念だ。穏やかな夢のまま、終えてほしかった」",
       "onHeavyCast": "「……それが、君たちの選んだ痛みなのか」",
       "onPlayerDefeat": "「……眠るがいい。穏やかな夢のまま、終えよう」"
-    }
+    },
+    "elementWeak": "dark",
+    "elementResist": "light"
   },
   {
     "id": "mob_office_guard",
@@ -8297,7 +8469,9 @@
         "itemId": "del_resident_registry",
         "baseRate": 0.24
       }
-    ]
+    ],
+    "elementWeak": "dark",
+    "elementResist": "light"
   },
   {
     "id": "mob_watch_drone",
@@ -8382,7 +8556,9 @@
         "itemId": "del_broken_peeler",
         "baseRate": 0.26
       }
-    ]
+    ],
+    "elementWeak": "wind",
+    "elementResist": "earth"
   },
   {
     "id": "mob_law_enforcer",
@@ -8499,7 +8675,9 @@
         "itemId": "del_forbidden_code",
         "baseRate": 0.4
       }
-    ]
+    ],
+    "elementWeak": "earth",
+    "elementResist": "wind"
   },
   {
     "id": "mob_registry_drone",
@@ -8578,7 +8756,9 @@
         "itemId": "del_resident_registry",
         "baseRate": 0.34
       }
-    ]
+    ],
+    "elementWeak": "dark",
+    "elementResist": "light"
   },
   {
     "id": "mob_peel_worker",
@@ -8664,7 +8844,9 @@
         "itemId": "del_broken_peeler",
         "baseRate": 0.34
       }
-    ]
+    ],
+    "elementWeak": "dark",
+    "elementResist": "light"
   },
   {
     "id": "mob_archive_keeper",
@@ -8752,7 +8934,9 @@
         "itemId": "del_resident_registry",
         "baseRate": 0.6
       }
-    ]
+    ],
+    "elementWeak": "wind",
+    "elementResist": "earth"
   },
   {
     "id": "mob_dismantle_doll",
@@ -8842,7 +9026,9 @@
         "itemId": "del_broken_peeler",
         "baseRate": 0.3
       }
-    ]
+    ],
+    "elementWeak": "earth",
+    "elementResist": "wind"
   },
   {
     "id": "mob_peel_chief",
@@ -8967,7 +9153,9 @@
         "itemId": "del_broken_peeler",
         "baseRate": 0.62
       }
-    ]
+    ],
+    "elementWeak": "wind",
+    "elementResist": "earth"
   },
   {
     "id": "mob_inquisitor",
@@ -9056,7 +9244,9 @@
         "itemId": "del_forbidden_code",
         "baseRate": 0.34
       }
-    ]
+    ],
+    "elementWeak": "earth",
+    "elementResist": "wind"
   },
   {
     "id": "mob_chief_judge",
@@ -9150,7 +9340,9 @@
         "itemId": "del_forbidden_code",
         "baseRate": 0.62
       }
-    ]
+    ],
+    "elementWeak": "dark",
+    "elementResist": "light"
   },
   {
     "id": "mob_eligos",
@@ -9297,7 +9489,9 @@
       "onHeavyIntent": "「境界を閉じる。退路は消えた」",
       "onHeavyCast": "「幾何学の門よ、閉ざせ――！」",
       "onPlayerDefeat": "「境界は守られた。例外は通さぬ」"
-    }
+    },
+    "elementWeak": "wind",
+    "elementResist": "earth"
   },
   {
     "id": "mob_boss_bael",
@@ -9535,7 +9729,9 @@
       "onHeavyIntent": "「存在抹消プロトコル起動。例外は残さぬ」",
       "onHeavyCast": "「定義より消去せよ――！」",
       "onPlayerDefeat": "「境界正常化。例外個体の削除を完了した」"
-    }
+    },
+    "elementWeak": "dark",
+    "elementResist": "light"
   },
   {
     "id": "mob_nameless_swarm",
@@ -9627,7 +9823,9 @@
         "itemId": "del_forgotten_poem",
         "baseRate": 0.3
       }
-    ]
+    ],
+    "elementWeak": "earth",
+    "elementResist": "wind"
   },
   {
     "id": "mob_memory_shadow",
@@ -9714,7 +9912,9 @@
         "itemId": "del_forgotten_poem",
         "baseRate": 0.28
       }
-    ]
+    ],
+    "elementWeak": "dark",
+    "elementResist": "light"
   },
   {
     "id": "mob_corridor_keeper",
@@ -9832,7 +10032,9 @@
         "itemId": "del_forgotten_poem",
         "baseRate": 0.55
       }
-    ]
+    ],
+    "elementWeak": "wind",
+    "elementResist": "earth"
   },
   {
     "id": "mob_accumulation_machine",
@@ -9912,7 +10114,9 @@
         "itemId": "del_tower_core",
         "baseRate": 0.34
       }
-    ]
+    ],
+    "elementWeak": "earth",
+    "elementResist": "wind"
   },
   {
     "id": "mob_crystal_guardian",
@@ -9998,7 +10202,9 @@
         "itemId": "del_tower_core",
         "baseRate": 0.3
       }
-    ]
+    ],
+    "elementWeak": "dark",
+    "elementResist": "light"
   },
   {
     "id": "mob_tower_keeper",
@@ -10088,7 +10294,9 @@
         "itemId": "del_tower_core",
         "baseRate": 0.6
       }
-    ]
+    ],
+    "elementWeak": "wind",
+    "elementResist": "earth"
   },
   {
     "id": "mob_return_apostle",
@@ -10179,7 +10387,9 @@
         "itemId": "del_return_sake",
         "baseRate": 0.32
       }
-    ]
+    ],
+    "elementWeak": "earth",
+    "elementResist": "wind"
   },
   {
     "id": "mob_record_keeper",
@@ -10260,7 +10470,9 @@
         "itemId": "del_return_sake",
         "baseRate": 0.3
       }
-    ]
+    ],
+    "elementWeak": "dark",
+    "elementResist": "light"
   },
   {
     "id": "mob_return_priest",
@@ -10378,7 +10590,9 @@
         "itemId": "del_return_sake",
         "baseRate": 0.62
       }
-    ]
+    ],
+    "elementWeak": "fire",
+    "elementResist": "water"
   },
   {
     "id": "mob_throne_guardian",
@@ -10480,7 +10694,9 @@
         "itemId": "del_return_sake",
         "baseRate": 0.45
       }
-    ]
+    ],
+    "elementWeak": "wind",
+    "elementResist": "earth"
   },
   {
     "id": "mob_boss_nameless_king",
@@ -10719,7 +10935,9 @@
       "onHeavyIntent": "「最終調停――世界を完全なる『ゼロ』へ再構築する！」",
       "onHeavyCast": "「幾何学の理に還れ――すべてを均衡へ！」",
       "onPlayerDefeat": "「やはり、人は枠なくして立てぬ。……再び眠りにつくがいい、{{name}}」"
-    }
+    },
+    "elementWeak": "light",
+    "elementResist": "dark"
   },
   {
     "id": "mob_leon",
@@ -10814,6 +11032,8 @@
       "onHeavyIntent": "「職能：剣士。必殺ノ型、実行シマス」",
       "onHeavyCast": "「……斬ル……！」",
       "onPlayerDefeat": "「……排除、完了……なのに、なぜ……」"
-    }
+    },
+    "elementWeak": "light",
+    "elementResist": "dark"
   }
 ]

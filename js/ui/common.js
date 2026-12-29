@@ -1,4 +1,5 @@
 import { STAT_LABELS } from "../growth.js";
+import { ELEMENT_LABELS } from "../calc.js";
 
 // セリフ・シナリオ・チュートリアル文言の {{name}} をプレイヤー名へ置換する。
 // 種別用語「白紙（ブランク）」はプレースホルダーではないのでそのまま残る。
@@ -6,6 +7,12 @@ import { STAT_LABELS } from "../growth.js";
 // （名前側の < > 等もエスケープされる）。
 export function formatDialogText(text, player) {
   return String(text ?? "").replaceAll("{{name}}", player?.name || "白紙");
+}
+
+
+export function elementChip(element, kindLabel = "") {
+  if (!element || !ELEMENT_LABELS[element]) return "";
+  return `<span class="element-chip is-${element}" title="${kindLabel}${ELEMENT_LABELS[element]}属性"><img src="assets/elements/element_${element}.webp" alt="" loading="lazy">${kindLabel}${ELEMENT_LABELS[element]}</span>`;
 }
 
 export function esc(s) {

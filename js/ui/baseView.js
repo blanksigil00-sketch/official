@@ -1,4 +1,4 @@
-import { cleanTraitText, esc, fmtStatsInline, rarityLabel, sortConsumables, weaponTypeLabel } from "./common.js";
+import { cleanTraitText, elementChip, esc, fmtStatsInline, rarityLabel, sortConsumables, weaponTypeLabel } from "./common.js";
 import { isMapCleared, isMapUnlocked } from "../expedition.js";
 import { SLOT_LABELS } from "../growth.js";
 import { renderItemSprite } from "./svgAssets.js";
@@ -184,6 +184,7 @@ function renderCodexEnemies(app, seenSet, query) {
         <div class="v24-codex-name">${esc(e.name)} <span class="tag">${kind}</span> <span class="num muted">Lv.${e.lv}</span></div>
         <div class="muted v24-codex-detail">${esc(e.tag)}</div>
         <div class="v24-codex-detail">ドロップ: ${drops}</div>
+        <div class="v24-codex-detail">属性: ${elementChip(e.elementWeak, "弱点")}${elementChip(e.elementResist, "耐性")}</div>
         <div class="v24-codex-detail">耐性: ${resists.length ? esc(resists.join(" / ")) : "特になし"}　危険行動: ${dangers.length ? esc(dangers.join(" / ")) : "特になし"}</div>
       </div>
     </div>`;

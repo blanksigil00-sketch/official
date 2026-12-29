@@ -227,6 +227,7 @@ const app = {
   boardFilter: "all", // all | hunt | collect | deliver（v1.0.24 掲示板）
   dinerFilter: "all", // all | attack | defense | speed | drop（v1.0.24 食事処）
   pouchSelectedId: null, // ポーチ詳細選択中アイテム
+  sonicElement: "fire", // アトリビュートソニックの選択属性
   pouchPrepFilter: "all", // all | heal | support | hinder（v1.0.35 探索タブのポーチ準備）
   pouchPrepSelectedId: null, // v1.0.35 探索タブのポーチ準備で選択中アイテム
   battlePouchSelectedId: null, // v1.0.25 戦闘中ポーチ選択中アイテム
@@ -1858,7 +1859,8 @@ function handleAction(el) {
 
   if (act === "battle-basic") return runBattleAction({ type: "basic" });
   if (act === "battle-guard") return runBattleAction({ type: "guard" });
-  if (act === "battle-skill") return runBattleAction({ type: "skill", skillId: el.dataset.id, flaskCount: el.dataset.flask ? Number(el.dataset.flask) : undefined });
+  if (act === "set-sonic-element") { app.sonicElement = el.dataset.element || "fire"; render(false); return; }
+  if (act === "battle-skill") return runBattleAction({ type: "skill", skillId: el.dataset.id, element: app.sonicElement || "fire", flaskCount: el.dataset.flask ? Number(el.dataset.flask) : undefined });
   if (act === "battle-airborne") return runBattleAction({ type: "airborne", choice: el.dataset.choice });
   if (act === "battle-amplify-item") {
     app.showItemMenu = false;
@@ -2807,6 +2809,7 @@ window.addEventListener("keydown", (e) => {
           runBattleAction({
             type: "skill",
             skillId: entry.skill.id,
+            element: app.sonicElement || "fire",
             flaskCount: entry.flaskCount || undefined,
           });
         } else playSe("parry_lock");

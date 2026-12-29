@@ -14,7 +14,8 @@
       "tec": 4
     },
     "traits": [],
-    "recipe": null
+    "recipe": null,
+    "icon": "assets/items/eq_w_rusty_knife.webp"
   },
   {
     "id": "eq_b_work_coat",
@@ -30,7 +31,8 @@
       "def": 6
     },
     "traits": [],
-    "recipe": null
+    "recipe": null,
+    "icon": "assets/items/eq_b_work_coat.webp"
   },
   {
     "id": "eq_w_scrap_blade",
@@ -66,7 +68,8 @@
       ]
     },
     "craftable": true,
-    "rarity": "common"
+    "rarity": "common",
+    "icon": "assets/items/eq_w_scrap_blade.webp"
   },
   {
     "id": "eq_w_coil_rod",
@@ -109,7 +112,8 @@
       ]
     },
     "craftable": true,
-    "rarity": "common"
+    "rarity": "common",
+    "icon": "assets/items/eq_w_coil_rod.webp"
   },
   {
     "id": "eq_w_pierce_pike",
@@ -162,7 +166,8 @@
       ]
     },
     "craftable": true,
-    "rarity": "rare"
+    "rarity": "rare",
+    "icon": "assets/items/eq_w_pierce_pike.webp"
   },
   {
     "id": "eq_w_bulwark_shieldblade",
@@ -209,7 +214,8 @@
       ]
     },
     "craftable": true,
-    "rarity": "rare"
+    "rarity": "rare",
+    "icon": "assets/items/eq_w_bulwark_shieldblade.webp"
   },
   {
     "id": "eq_w_halphas_breaker",
@@ -256,7 +262,8 @@
       ]
     },
     "craftable": true,
-    "rarity": "epic"
+    "rarity": "epic",
+    "icon": "assets/items/eq_w_halphas_breaker.webp"
   },
   {
     "id": "eq_h_scrap_helm",
@@ -291,7 +298,8 @@
       ]
     },
     "craftable": true,
-    "rarity": "common"
+    "rarity": "common",
+    "icon": "assets/items/eq_h_scrap_helm.webp"
   },
   {
     "id": "eq_h_optic_visor",
@@ -333,7 +341,8 @@
       ]
     },
     "craftable": true,
-    "rarity": "rare"
+    "rarity": "rare",
+    "icon": "assets/items/eq_h_optic_visor.webp"
   },
   {
     "id": "eq_b_carapace_coat",
@@ -369,7 +378,8 @@
       ]
     },
     "craftable": true,
-    "rarity": "common"
+    "rarity": "common",
+    "icon": "assets/items/eq_b_carapace_coat.webp"
   },
   {
     "id": "eq_b_blast_cuirass",
@@ -415,7 +425,8 @@
       ]
     },
     "craftable": true,
-    "rarity": "rare"
+    "rarity": "rare",
+    "icon": "assets/items/eq_b_blast_cuirass.webp"
   },
   {
     "id": "eq_b_aether_mantle",
@@ -458,7 +469,8 @@
       ]
     },
     "craftable": true,
-    "rarity": "rare"
+    "rarity": "rare",
+    "icon": "assets/items/eq_b_aether_mantle.webp"
   },
   {
     "id": "eq_l_iron_greaves",
@@ -499,7 +511,8 @@
       ]
     },
     "craftable": true,
-    "rarity": "common"
+    "rarity": "common",
+    "icon": "assets/items/eq_l_iron_greaves.webp"
   },
   {
     "id": "eq_l_dash_boots",
@@ -541,7 +554,8 @@
       ]
     },
     "craftable": true,
-    "rarity": "rare"
+    "rarity": "rare",
+    "icon": "assets/items/eq_l_dash_boots.webp"
   },
   {
     "id": "eq_acc_butcher_charm",
@@ -582,7 +596,8 @@
       ]
     },
     "craftable": true,
-    "rarity": "common"
+    "rarity": "common",
+    "icon": "assets/items/eq_acc_butcher_charm.webp"
   },
   {
     "id": "eq_acc_halphas_seal",
@@ -625,7 +640,8 @@
       ]
     },
     "craftable": true,
-    "rarity": "rare"
+    "rarity": "rare",
+    "icon": "assets/items/eq_acc_halphas_seal.webp"
   },
   {
     "id": "eq_w_salt_breaker",
@@ -678,7 +694,8 @@
           "qty": 1
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_w_salt_breaker.webp"
   },
   {
     "id": "eq_w_foghorn_rod",
@@ -721,7 +738,8 @@
           "qty": 3
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_w_foghorn_rod.webp"
   },
   {
     "id": "eq_h_foresight_glasses",
@@ -763,7 +781,8 @@
           "qty": 3
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_h_foresight_glasses.webp"
   },
   {
     "id": "eq_b_breakwater_armor",
@@ -809,7 +828,8 @@
           "qty": 1
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_b_breakwater_armor.webp"
   },
   {
     "id": "eq_l_diver_boots",
@@ -851,7 +871,8 @@
           "qty": 3
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_l_diver_boots.webp"
   },
   {
     "id": "eq_acc_fog_pressure",
@@ -898,7 +919,8 @@
           "qty": 2
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_acc_fog_pressure.webp"
   },
   {
     "id": "eq_w_spore_blade",
@@ -951,7 +973,8 @@
           "qty": 1
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_w_spore_blade.webp"
   },
   {
     "id": "eq_w_sap_rod",
@@ -994,7 +1017,8 @@
           "qty": 3
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_w_sap_rod.webp"
   },
   {
     "id": "eq_h_spore_mask",
@@ -1036,7 +1060,8 @@
           "qty": 3
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_h_spore_mask.webp"
   },
   {
     "id": "eq_b_parasite_armor",
@@ -1088,7 +1113,8 @@
           "qty": 2
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_b_parasite_armor.webp"
   },
   {
     "id": "eq_l_mycelium_boots",
@@ -1130,7 +1156,8 @@
           "qty": 1
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_l_mycelium_boots.webp"
   },
   {
     "id": "eq_acc_sap_amulet",
@@ -1177,7 +1204,8 @@
           "qty": 2
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_acc_sap_amulet.webp"
   },
   {
     "id": "eq_w_mirage_blade",
@@ -1230,7 +1258,8 @@
           "qty": 2
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_w_mirage_blade.webp"
   },
   {
     "id": "eq_w_solar_rod",
@@ -1279,7 +1308,8 @@
           "qty": 3
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_w_solar_rod.webp"
   },
   {
     "id": "eq_h_heat_veil",
@@ -1321,7 +1351,8 @@
           "qty": 3
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_h_heat_veil.webp"
   },
   {
     "id": "eq_b_solar_armor",
@@ -1373,7 +1404,8 @@
           "qty": 2
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_b_solar_armor.webp"
   },
   {
     "id": "eq_l_dune_boots",
@@ -1415,7 +1447,8 @@
           "qty": 1
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_l_dune_boots.webp"
   },
   {
     "id": "eq_acc_caravan_bell",
@@ -1462,7 +1495,8 @@
           "qty": 2
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_acc_caravan_bell.webp"
   },
   {
     "id": "eq_w_frost_spear",
@@ -1515,7 +1549,8 @@
           "qty": 2
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_w_frost_spear.webp"
   },
   {
     "id": "eq_w_frozen_ink_rod",
@@ -1564,7 +1599,8 @@
           "qty": 2
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_w_frozen_ink_rod.webp"
   },
   {
     "id": "eq_h_record_glasses",
@@ -1606,7 +1642,8 @@
           "qty": 3
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_h_record_glasses.webp"
   },
   {
     "id": "eq_b_frost_cloak",
@@ -1658,7 +1695,8 @@
           "qty": 1
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_b_frost_cloak.webp"
   },
   {
     "id": "eq_l_frost_boots",
@@ -1700,7 +1738,8 @@
           "qty": 1
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_l_frost_boots.webp"
   },
   {
     "id": "eq_acc_seal_bracelet",
@@ -1753,7 +1792,8 @@
           "qty": 1
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_acc_seal_bracelet.webp"
   },
   {
     "id": "eq_w_wind_blade",
@@ -1806,7 +1846,8 @@
           "qty": 1
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_w_wind_blade.webp"
   },
   {
     "id": "eq_w_pressure_gun",
@@ -1859,7 +1900,8 @@
           "qty": 2
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_w_pressure_gun.webp"
   },
   {
     "id": "eq_h_float_crown",
@@ -1901,7 +1943,8 @@
           "qty": 2
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_h_float_crown.webp"
   },
   {
     "id": "eq_b_gale_cloak",
@@ -1953,7 +1996,8 @@
           "qty": 2
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_b_gale_cloak.webp"
   },
   {
     "id": "eq_l_wyvern_boots",
@@ -2001,7 +2045,8 @@
           "qty": 1
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_l_wyvern_boots.webp"
   },
   {
     "id": "eq_acc_command_necklace",
@@ -2054,7 +2099,8 @@
           "qty": 1
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_acc_command_necklace.webp"
   },
   {
     "id": "eq_w_core_greatsword",
@@ -2108,7 +2154,8 @@
           "qty": 1
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_w_core_greatsword.webp"
   },
   {
     "id": "eq_w_dark_dagger",
@@ -2161,7 +2208,8 @@
           "qty": 1
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_w_dark_dagger.webp"
   },
   {
     "id": "eq_h_deep_mask",
@@ -2204,7 +2252,8 @@
           "qty": 2
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_h_deep_mask.webp"
   },
   {
     "id": "eq_b_geothermal_plate",
@@ -2256,7 +2305,8 @@
           "qty": 2
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_b_geothermal_plate.webp"
   },
   {
     "id": "eq_l_miner_boots",
@@ -2304,7 +2354,8 @@
           "qty": 2
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_l_miner_boots.webp"
   },
   {
     "id": "eq_acc_molten_amulet",
@@ -2357,7 +2408,8 @@
           "qty": 1
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_acc_molten_amulet.webp"
   },
   {
     "id": "eq_w_void_blade",
@@ -2411,7 +2463,8 @@
           "qty": 1
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_w_void_blade.webp"
   },
   {
     "id": "eq_w_reversal_dagger",
@@ -2464,7 +2517,8 @@
           "qty": 1
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_w_reversal_dagger.webp"
   },
   {
     "id": "eq_h_dream_hood",
@@ -2507,7 +2561,8 @@
           "qty": 3
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_h_dream_hood.webp"
   },
   {
     "id": "eq_b_mirror_armor",
@@ -2559,7 +2614,8 @@
           "qty": 2
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_b_mirror_armor.webp"
   },
   {
     "id": "eq_l_mirror_boots",
@@ -2607,7 +2663,8 @@
           "qty": 2
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_l_mirror_boots.webp"
   },
   {
     "id": "eq_acc_sleep_ring",
@@ -2660,7 +2717,8 @@
           "qty": 1
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_acc_sleep_ring.webp"
   },
   {
     "id": "eq_w_law_greatsword",
@@ -2714,7 +2772,8 @@
           "qty": 1
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_w_law_greatsword.webp"
   },
   {
     "id": "eq_w_registry_staff",
@@ -2768,7 +2827,8 @@
           "qty": 2
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_w_registry_staff.webp"
   },
   {
     "id": "eq_h_peel_helm",
@@ -2811,7 +2871,8 @@
           "qty": 3
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_h_peel_helm.webp"
   },
   {
     "id": "eq_b_clerk_coat",
@@ -2864,7 +2925,8 @@
           "qty": 2
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_b_clerk_coat.webp"
   },
   {
     "id": "eq_l_inquisitor_boots",
@@ -2912,7 +2974,8 @@
           "qty": 2
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_l_inquisitor_boots.webp"
   },
   {
     "id": "eq_acc_bael_gauntlet",
@@ -2965,7 +3028,8 @@
           "qty": 1
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_acc_bael_gauntlet.webp"
   },
   {
     "id": "eq_w_truename_greatsword",
@@ -3019,7 +3083,8 @@
           "qty": 3
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_w_truename_greatsword.webp"
   },
   {
     "id": "eq_w_void_staff",
@@ -3073,7 +3138,8 @@
           "qty": 3
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_w_void_staff.webp"
   },
   {
     "id": "eq_h_nameless_crown",
@@ -3126,7 +3192,8 @@
           "qty": 1
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_h_nameless_crown.webp"
   },
   {
     "id": "eq_b_blank_robe",
@@ -3179,7 +3246,8 @@
           "qty": 2
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_b_blank_robe.webp"
   },
   {
     "id": "eq_l_origin_boots",
@@ -3227,7 +3295,8 @@
           "qty": 3
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_l_origin_boots.webp"
   },
   {
     "id": "eq_acc_blank_ring",
@@ -3280,7 +3349,8 @@
           "qty": 1
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_acc_blank_ring.webp"
   },
   {
     "id": "eq_w_iron_guillotine",
@@ -3327,7 +3397,8 @@
           "qty": 1
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_w_iron_guillotine.webp"
   },
   {
     "id": "eq_w_steel_crossbow",
@@ -3369,7 +3440,8 @@
           "qty": 3
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_w_steel_crossbow.webp"
   },
   {
     "id": "eq_w_iron_knuckle",
@@ -3412,7 +3484,8 @@
           "qty": 2
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_w_iron_knuckle.webp"
   },
   {
     "id": "eq_w_blacksteel_greatsword",
@@ -3460,7 +3533,8 @@
           "qty": 1
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_w_blacksteel_greatsword.webp"
   },
   {
     "id": "eq_w_piercing_arbalest",
@@ -3502,7 +3576,8 @@
           "qty": 2
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_w_piercing_arbalest.webp"
   },
   {
     "id": "eq_w_qi_knuckle",
@@ -3545,7 +3620,8 @@
           "qty": 2
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_w_qi_knuckle.webp"
   },
   {
     "id": "eq_w_blank_cleaver",
@@ -3593,7 +3669,8 @@
           "qty": 1
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_w_blank_cleaver.webp"
   },
   {
     "id": "eq_w_zero_range_arbalest",
@@ -3640,7 +3717,8 @@
           "qty": 2
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_w_zero_range_arbalest.webp"
   },
   {
     "id": "eq_w_wargod_gauntlet",
@@ -3688,7 +3766,8 @@
           "qty": 3
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_w_wargod_gauntlet.webp"
   },
   {
     "id": "wpn_crossbow_t3",
@@ -3734,7 +3813,8 @@
           "qty": 1
         }
       ]
-    }
+    },
+    "icon": "assets/items/wpn_crossbow_t3.webp"
   },
   {
     "id": "eq_w_scrap_spear",
@@ -3771,7 +3851,8 @@
           "qty": 2
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_w_scrap_spear.webp"
   },
   {
     "id": "eq_w_carapace_spear",
@@ -3814,7 +3895,8 @@
           "qty": 2
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_w_carapace_spear.webp"
   },
   {
     "id": "eq_w_spore_spear",
@@ -3863,7 +3945,8 @@
           "qty": 3
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_w_spore_spear.webp"
   },
   {
     "id": "eq_w_hero_spear",
@@ -3907,7 +3990,8 @@
           "qty": 1
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_w_hero_spear.webp"
   },
   {
     "id": "eq_w_law_spear",
@@ -3957,7 +4041,8 @@
           "qty": 3
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_w_law_spear.webp"
   },
   {
     "id": "eq_w_truename_spear",
@@ -4007,7 +4092,8 @@
           "qty": 3
         }
       ]
-    }
+    },
+    "icon": "assets/items/eq_w_truename_spear.webp"
   },
   {
     "id": "eq_w_foghorn_dagger_v2",

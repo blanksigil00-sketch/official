@@ -6,7 +6,7 @@ import { battleSkillEntries, esc, getSkillRoleClass, rarityLabel, sortConsumable
 import { renderBattleBackground, renderItemSprite, renderVisualSlot } from "./svgAssets.js";
 import { renderEnemyVisual } from "./enemySvg.js";
 import { renderGrowthView } from "./skillsView.js";
-import { renderTrainingSettings } from "./townView.js";
+import { renderItemPouchBoard, renderTrainingSettings } from "./townView.js";
 import { calcFreeAp, calcFreeSp } from "../growth.js";
 
 export function renderHuntView(app) {
@@ -290,8 +290,8 @@ function renderExpeditionSelect(app) {
     </div>`;
 
 
-  // v1.0.35：ポーチ準備はカテゴリタブ＋ミニグリッド＋選択詳細。
-  // アイテムが増えても表示は分類内だけに絞られ、縦に伸び続けない。
+  // v1.0.36：ポーチ準備は50枠ボード＋カテゴリタブ＋ミニグリッド＋選択詳細。
+  // ボードで中身・空き・未拡張を一目で見せ、出し入れは右の分類グリッドで行う。
   const prepFilter = ["all", "heal", "support", "hinder"].includes(app.pouchPrepFilter)
     ? app.pouchPrepFilter : "all";
   const prepItems = sortConsumables(data.consumables).map((c) => {
@@ -341,6 +341,15 @@ function renderExpeditionSelect(app) {
         <button type="button" class="btn is-sm is-primary" data-action="pouch-move-in" data-id="${esc(c.id)}" data-qty="${maxIn}" ${maxIn >= 1 ? "" : "disabled"}>MAX</button>
       </span>`;
   }
+  const pouchBoardHtml = renderItemPouchBoard({
+    data,
+    pouch: p.pouch || [],
+    capacity: getPouchCapacity(p),
+    selectedId: prepSelected?.c.id || null,
+    action: "pouch-prep-select",
+    shortageCount: prepItems.reduce((sum, x) => sum + x.shortage, 0),
+    className: "is-prep-pouch",
+  });
   const pouchPrepHtml = `
     <div class="pouch-prep-bar">
       <div class="pouch-prep-head">
@@ -352,9 +361,14 @@ function renderExpeditionSelect(app) {
           <button type="button" class="btn is-sm" data-action="goto-equip">装備・武具</button>
         </span>
       </div>
-      <div class="seg-bar pouch-prep-tabs" role="tablist" aria-label="ポーチ準備の分類">${prepTabs}</div>
-      <div class="pouch-prep-grid" role="grid" aria-label="ポーチ準備アイテム">${prepCells}</div>
-      <div class="pouch-prep-detail">${prepDetailHtml}</div>
+      <div class="pouch-prep-body">
+        ${pouchBoardHtml}
+        <div class="pouch-prep-controls">
+          <div class="seg-bar pouch-prep-tabs" role="tablist" aria-label="ポーチ準備の分類">${prepTabs}</div>
+          <div class="pouch-prep-grid" role="grid" aria-label="ポーチ準備アイテム">${prepCells}</div>
+          <div class="pouch-prep-detail">${prepDetailHtml}</div>
+        </div>
+      </div>
     </div>`;
 
   return `

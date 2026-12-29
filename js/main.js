@@ -2040,6 +2040,10 @@ function handleAction(el) {
   }
   if (act === "pouch-prep-select") {
     app.pouchPrepSelectedId = el.dataset.id || null;
+    const picked = app.data?.byId?.consumables?.[app.pouchPrepSelectedId];
+    if (picked && ["heal", "support", "hinder"].includes(picked.category)) {
+      app.pouchPrepFilter = picked.category;
+    }
     render(false);
     return;
   }

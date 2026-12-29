@@ -14,7 +14,7 @@ import {
 } from "./calc.js";
 import { computePlayerBuild, gainExp } from "./growth.js";
 import { checkPendingScenarios, recordQuestKill } from "./state.js";
-import { addPendingLoot, rollValuable } from "./expedition.js";
+import { addPendingLoot, rollValuable, virtualClearKey, virtualReward } from "./expedition.js";
 import { chapterGoldScale } from "./economy.js";
 
 // ============================================================================
@@ -2878,6 +2878,32 @@ function handleParrySuccess(battle, ps, intent, pUnit, eUnit, build, extraMult, 
 
 function finalizeVictory(battle, player, expedition, data) {
   if (battle.isTraining) { trainingRefillEnemy(battle); battle.phase = "running"; return; }
+  if (expedition.isVirtual) {
+    if (battle.result || battle._victoryFinalized) return;
+    battle._victoryFinalized = true;
+    battle.player.buffs = battle.player.buffs.filter((b) => !b.permanent);
+    battle.phase = "victory";
+    emitVfx(battle, { type: "enemy_defeat" });
+    if (battle.enemy.isBoss) emitVfx(battle, { type: "shake" });
+    const enemyDef = data.byId.enemies[battle.enemyId];
+    player.virtualRecords = player.virtualRecords || { clears: {}, rushBest: 0, rushClears: 0 };
+    const key = virtualClearKey(battle.enemyId, expedition.virtualTier);
+    const first = !(player.virtualRecords.clears[key] > 0);
+    const reward = virtualReward(enemyDef, {
+      tier: expedition.virtualTier, rush: expedition.virtualMode === "rush", first,
+    });
+    player.virtualRecords.clears[key] = (player.virtualRecords.clears[key] || 0) + 1;
+    expedition.virtualDefeatedCount = (expedition.virtualDefeatedCount || 0) + 1;
+    addPendingLoot(expedition, { gold: reward.gold, materials: reward.materials });
+    syncBattleToExpedition(battle, expedition);
+    battle.result = {
+      exp: 0, gold: reward.gold, leveledUp: [], droppedMats: reward.materials,
+      droppedEquip: null, extraTriggered: false, questUpdates: [], pendingScenarios: [],
+      virtualFirst: first,
+    };
+    pushLog(battle, `【記録再現・撃破】${battle.enemy.name}の記録を解体！ 報酬 +${reward.gold}G${first ? "（初回記録・素材多め）" : ""}`, "highlight");
+    return;
+  }
   // C-26: 報酬・撃破数・クエスト進捗の二重加算を防ぐ冪等ガード。
   if (battle.result || battle._victoryFinalized) return;
   battle._victoryFinalized = true;

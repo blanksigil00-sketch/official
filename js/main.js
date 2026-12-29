@@ -63,6 +63,9 @@ import {
   openTreasureStep,
   orderMeal,
   pickStepEnemyId,
+  createVirtualExpedition,
+  finalizeVirtualExpedition,
+  virtualEnemyDef,
 } from "./expedition.js";
 import { battleSpeedDef, battleWaitFor, normalizeBattleSpeed } from "./calc.js";
 import {
@@ -909,7 +912,7 @@ const STORY_LEON_RETURN = {
 
 function queueReturnStoryReactions(exp, mode) {
   app.storyReactions = [];
-  if (!exp || exp.isTraining || !app.player) return;
+  if (!exp || exp.isTraining || exp.isVirtual || !app.player) return;
   app.player.flags = app.player.flags || {};
   const read = new Set(app.player.readScenarios || []);
   const mapDef = app.data?.byId?.maps?.[exp.mapId];
@@ -954,7 +957,8 @@ function enterCurrentExpeditionStep() {
   if (!exp) return;
   const step = exp.steps[exp.stepIdx];
   if (!step) {
-    finalizeExpeditionSafe(exp, app.player, "summary_clear", app.data);
+    if (exp.isVirtual) finalizeVirtualExpedition(exp, app.player, "summary_clear", app.data);
+    else finalizeExpeditionSafe(exp, app.player, "summary_clear", app.data);
     queueReturnStoryReactions(exp, "summary_clear");
     app.battle = null;
     checkFirstReturnTutorial();
@@ -1003,19 +1007,21 @@ function enterCurrentExpeditionStep() {
   const enemyId = pickStepEnemyId(step, Math.random, step.isFinal ? null : exp.lastEnemyId);
   exp.lastEnemyId = enemyId;
 
-  if (step.isBossNode) {
+  if (step.isBossNode && !exp.isVirtual) {
     const preBoss = checkPendingScenarios(app.player, { type: "onBeforeBoss", targetId: enemyId }, app.data);
     enqueueScenarios(preBoss);
   }
 
-  const enemyDef = app.data.byId.enemies[enemyId];
-  if (!app.player.flags?.tut_first_battle) {
+  const enemyDef = exp.isVirtual
+    ? virtualEnemyDef(app.data.byId.enemies[enemyId], exp.virtualTier)
+    : app.data.byId.enemies[enemyId];
+  if (!exp.isVirtual && !app.player.flags?.tut_first_battle) {
     maybeShowTutorial(
       "tut_first_battle",
       "初戦闘",
       "「{{name}}、上のタイムラインが行動順だ。スキルボタンで攻撃し、予兆を見て防御やパリィを選べ。速度1xでは敵の着弾に合わせて画面をタップ（またはSpace）するジャストパリィが使える。早押しは禁物だ。まずは一匹、解体してみな」"
     );
-  } else if ((enemyDef?.maxArmor || 0) > 0) {
+  } else if (!exp.isVirtual && (enemyDef?.maxArmor || 0) > 0) {
     maybeShowTutorial(
       "tut_first_armor",
       "鉄鋼装甲",
@@ -1023,7 +1029,8 @@ function enterCurrentExpeditionStep() {
     );
   }
   app.battleModal = null;
-  app.battle = createBattle(app.player, exp, enemyId, app.data);
+  app.battle = createBattle(app.player, exp, enemyId, app.data,
+    exp.isVirtual ? { enemyDef } : {});
   if (app.pendingStoryReactions.length) {
     for (const reaction of app.pendingStoryReactions) {
       app.battle.logs.push({ text: `【${reaction.speaker}】${reaction.text}`, tone: "highlight" });
@@ -1125,6 +1132,19 @@ function resetTraining() {
   const token = ++app.battleSeq;
   render(true);
   runBattleSequence(token, 360);
+}
+
+// v1.1.00 仮想戦闘の開始（拠点タブの記録装置から）。
+function startVirtual(opts) {
+  if (!app.player || app.expedition) return;
+  const exp = createVirtualExpedition(app.player, app.data, opts);
+  if (!exp) { app.virtualMsg = "記録装置はまだ起動しない。"; render(false); return; }
+  app.virtualMsg = "";
+  app.expedition = exp;
+  app.tab = "hunt";
+  app.showItemMenu = false;
+  app.battleModal = null;
+  enterCurrentExpeditionStep();
 }
 
 function startExpedition(mapId, course = app.selectedCourse) {
@@ -1801,7 +1821,7 @@ function handleAction(el) {
     return;
   }
   if (act === "exp-retreat-confirm") {
-    if (confirm("撤退しますか？（戦利品を持ち帰る）")) handleAction({ dataset: { action: "exp-retreat-safe" } });
+    if (confirm(app.expedition?.isVirtual ? "記録を中断しますか？（報酬は確定し、消費は戻ります）" : "撤退しますか？（戦利品を持ち帰る）")) handleAction({ dataset: { action: "exp-retreat-safe" } });
     return;
   }
   if (act === "exp-retreat-safe") {
@@ -1812,7 +1832,8 @@ function handleAction(el) {
       app.battle.player.buffs = app.battle.player.buffs.filter((b) => !b.permanent); // 暴竜化は撤退で解除
       syncBattleToExpedition(app.battle, app.expedition);
     }
-    finalizeExpeditionSafe(app.expedition, app.player, "summary_retreat", app.data);
+    if (app.expedition.isVirtual) finalizeVirtualExpedition(app.expedition, app.player, "summary_retreat", app.data);
+    else finalizeExpeditionSafe(app.expedition, app.player, "summary_retreat", app.data);
     queueReturnStoryReactions(app.expedition, "summary_retreat");
     app.battle = null;
     checkFirstReturnTutorial();
@@ -1823,7 +1844,8 @@ function handleAction(el) {
   if (act === "exp-confirm-defeat") {
     if (!app.expedition || app.battleAnimating) return;
     cancelBattleSequence();
-    finalizeExpeditionDefeat(app.expedition, app.player, app.data);
+    if (app.expedition.isVirtual) finalizeVirtualExpedition(app.expedition, app.player, "summary_defeat", app.data);
+    else finalizeExpeditionDefeat(app.expedition, app.player, app.data);
     queueReturnStoryReactions(app.expedition, "summary_defeat");
     app.battle = null;
     checkFirstReturnTutorial();
@@ -1833,21 +1855,37 @@ function handleAction(el) {
   }
   if (act === "exp-redeploy") {
     if (!app.expedition) return;
-    const { mapId, course } = app.expedition;
+    const prev = app.expedition;
     cancelBattleSequence();
     app.expedition = null;
     app.battle = null;
     app.showItemMenu = false;
-    startExpedition(mapId, course);
+    if (prev.isVirtual) {
+      startVirtual(prev.virtualMode === "rush"
+        ? { mode: "rush" }
+        : { mode: "single", enemyId: prev.steps[0]?.encounters?.[0]?.enemyId, tier: prev.virtualTier });
+    } else {
+      startExpedition(prev.mapId, prev.course);
+    }
+    return;
+  }
+  if (act === "virtual-start-single" || act === "virtual-start-rush") {
+    if (act === "virtual-start-rush") startVirtual({ mode: "rush" });
+    else {
+      const sel = document.getElementById("virtual-boss-select");
+      startVirtual({ mode: "single", enemyId: sel?.value, tier: el.dataset.tier || "normal" });
+    }
     return;
   }
   if (act === "exp-close" || act === "exp-close-to-forge") {
+    const wasVirtual = Boolean(app.expedition?.isVirtual);
     cancelBattleSequence();
     app.expedition = null;
     app.battle = null;
     app.showItemMenu = false;
     app.storyReactions = [];
     app.pendingStoryReactions = [];
+    if (wasVirtual && act === "exp-close") app.tab = "base";
     if (act === "exp-close-to-forge") {
       app.tab = "town";
       app.townSubTab = "forge";
@@ -2796,7 +2834,7 @@ window.addEventListener("keydown", (e) => {
     if (app.battle.phase !== "waiting_player" || app.battleAnimating) return;
     if (performance.now() < app.battleInputLockUntil) return;
     if (key === "b") {
-      if (confirm("撤退しますか？（戦利品を持ち帰る）")) handleAction({ dataset: { action: "exp-retreat-safe" } });
+      if (confirm(app.expedition?.isVirtual ? "記録を中断しますか？（報酬は確定し、消費は戻ります）" : "撤退しますか？（戦利品を持ち帰る）")) handleAction({ dataset: { action: "exp-retreat-safe" } });
       return;
     }
     if (key === "k" && app.expedition?.isTraining) { handleAction({ dataset: { action: "training-reset" } }); return; }

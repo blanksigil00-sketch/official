@@ -1,5 +1,5 @@
 import { cleanTraitText, elementChip, esc, fmtStatsInline, rarityLabel, sortConsumables, weaponTypeLabel } from "./common.js";
-import { isMapCleared, isMapUnlocked } from "../expedition.js";
+import { isMapCleared, isMapUnlocked, isVirtualUnlocked, VIRTUAL_BOSS_IDS, virtualClearKey } from "../expedition.js";
 import { SLOT_LABELS } from "../growth.js";
 import { renderItemSprite } from "./svgAssets.js";
 import { renderEnemyVisual } from "./enemySvg.js";
@@ -88,6 +88,24 @@ export function renderBaseView(app) {
           </div>`).join("")}
           ${app.jobChangeMsg ? `<p class="item-msg" role="status">${esc(app.jobChangeMsg)}</p>` : ""}
         </div>
+
+
+        <div class="panel-head" style="margin-top:12px;"><span>仮想戦闘 — 古代の記録装置</span><span class="num muted">クリア後</span></div>
+        ${isVirtualUnlocked(p) ? `
+        <div class="card">
+          <div style="font-size:12px;" class="muted">集落の隅で、古代の記録装置が静かに回り続けている。倒した魔将たちの戦闘記録を再現する装置らしい。敗れても何も失わず、ポーチの消費も戻る。報酬は金が中心で、初回記録では素材も多めに出る。</div>
+          <div class="btn-row" style="margin-top:6px; align-items:center;">
+            <select id="virtual-boss-select" class="input" aria-label="再戦する魔将">${VIRTUAL_BOSS_IDS.map((id) => { const e = data.byId.enemies[id]; const n = p.virtualRecords?.clears?.[virtualClearKey(id, "normal")] || 0; const h = p.virtualRecords?.clears?.[virtualClearKey(id, "enhanced")] || 0; return `<option value="${id}">${esc(e?.name || id)}（Lv.${e?.lv ?? "?"}）${n || h ? ` 記録 ${n}/${h}` : ""}</option>`; }).join("")}</select>
+          </div>
+          <div class="btn-row" style="margin-top:6px;">
+            <button class="btn is-sm" data-action="virtual-start-single" data-tier="normal">個別再戦・本編同等</button>
+            <button class="btn is-sm is-primary" data-action="virtual-start-single" data-tier="enhanced">個別再戦・強化版（HP200%・攻撃130%）</button>
+            <button class="btn is-sm is-danger" data-action="virtual-start-rush">連続記録11体・強化版</button>
+          </div>
+          <div class="muted num" style="font-size:12px; margin-top:6px;">連続記録の最高到達 ${p.virtualRecords?.rushBest || 0}/11体・完走 ${p.virtualRecords?.rushClears || 0}回（完走ボーナス30,000G）。HP・MP・ポーチは持ち越し。</div>
+          ${app.virtualMsg ? `<p class="item-msg" role="status">${esc(app.virtualMsg)}</p>` : ""}
+        </div>` : `
+        <div class="card"><div class="muted" style="font-size:12px;">？？？ — 集落の隅で、止まったままの古代装置が眠っている。何を記録していたのかは分からない。</div></div>`}
 
         <div class="panel-head" style="margin-top:12px;"><span>探索ルート一覧（ストーリー）</span><button class="btn is-sm" data-action="open-help">手引き</button></div>
         ${mapSummary}

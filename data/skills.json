@@ -2361,7 +2361,7 @@
     "scaling": {
       "mag": 1.0
     },
-    "mult": 0.35,
+    "mult": 0.5,
     "elementSelectable": true,
     "talismanElements": [
       "wind",
@@ -2371,7 +2371,7 @@
       "water"
     ],
     "talismanGain": true,
-    "description": "選んだ五行（風・炎・土・雷・水）の札を1枚貼り、魔法35%の小ダメージ。貼った属性の魔法威力+20%。札は上限10枚。"
+    "description": "選んだ五行（風・炎・土・雷・水）の札を1枚貼り、魔法50%の小ダメージ。貼った属性の魔法威力+20%。札は上限10枚。"
   },
   {
     "id": "sk_on_inyo_convert",
@@ -2399,7 +2399,7 @@
     "scaling": {
       "mag": 1.0
     },
-    "mult": 2.5,
+    "mult": 2.8,
     "talismanCost": 5,
     "talismanDetonate": true,
     "inflict": {
@@ -2408,7 +2408,7 @@
       "duration": 1,
       "dotHpRate": 0
     },
-    "description": "札5枚を消費して任意起爆。魔法250%＋スタン付与。起爆後3手番、札の威力+30%・手番ごとにMP+4。余った札は持ち越し。"
+    "description": "札5枚を消費して任意起爆。魔法280%＋スタン付与。起爆後3手番、札の威力+30%・手番ごとにMP+4。余った札は持ち越し。"
   },
   {
     "id": "sk_on_shikigami_guard",

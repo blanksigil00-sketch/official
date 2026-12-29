@@ -603,7 +603,11 @@ function renderExpeditionSummary(app) {
   const exp = app.expedition;
   const data = app.data;
   const sum = exp.summary;
-  const titleMap = {
+  const titleMap = exp.isVirtual ? {
+    summary_clear: exp.virtualMode === "rush" ? "連続記録・完走 — 11体の記録を解体" : "記録再現・撃破 — 報酬確定",
+    summary_retreat: "記録中断 — 報酬確定（消費は復元）",
+    summary_defeat: `記録再現・敗北 — ${exp.virtualDefeated || 0}体撃破で終了（ペナルティなし）`,
+  } : {
     summary_clear: "探索踏破 — 全戦利品を持ち帰還！",
     summary_retreat: "拠点帰還 — 未確定戦利品を確定",
     summary_defeat: "探索壊滅 — 拠点へ強制送還（戦利品の一部を喪失）",
@@ -630,7 +634,7 @@ function renderExpeditionSummary(app) {
 
       <div class="grid-2">
         <div class="card is-ready">
-          <div style="font-weight:700; margin-bottom:6px;">持ち帰り確定</div>
+          <div style="font-weight:700; margin-bottom:6px;">${exp.isVirtual ? "報酬確定" : "持ち帰り確定"}</div>
           <div class="num c-warn">ゴールド: +${sum.confirmedGold}G</div>
           <div style="margin-top:6px;">素材・納品品: ${confirmedMats || "<span class='muted'>なし</span>"}</div>
           ${confirmedCons ? `<div style="margin-top:6px;">消耗品: ${confirmedCons}</div>` : ""}
@@ -657,13 +661,13 @@ function renderExpeditionSummary(app) {
                 : "<span class='muted'>なし</span>"
             }</div>
           </div>`
-            : `<div class="card"><div class="muted" style="font-size:12px;">拠点帰還によりHP・MPは全回復しました。鍛冶屋で装備を鍛造・強化したり、道具屋で納品品を換金しましょう。</div></div>`
+            : `<div class="card"><div class="muted" style="font-size:12px;">${exp.isVirtual ? "記録装置が静まった。ポーチの消費は戦闘前の状態へ戻っている。主職変更100,000Gの稼ぎ場として周回できる。" : "拠点帰還によりHP・MPは全回復しました。鍛冶屋で装備を鍛造・強化したり、道具屋で納品品を換金しましょう。"}</div></div>`
         }
       </div>
 
       <div class="btn-row" style="margin-top:10px;">
-        <button class="btn is-primary" data-action="exp-redeploy">同条件で再出撃（${exp.course || 3}戦）</button>
-        <button class="btn" data-action="exp-close">狩場一覧へ戻る</button>
+        <button class="btn is-primary" data-action="exp-redeploy">${exp.isVirtual ? "同条件でもう一度" : `同条件で再出撃（${exp.course || 3}戦）`}</button>
+        <button class="btn" data-action="exp-close">${exp.isVirtual ? "拠点へ戻る" : "狩場一覧へ戻る"}</button>
         <button class="btn btn-forge-primary" data-action="exp-close-to-forge">鍛冶屋へ直行</button>
       </div>
     </div>
@@ -750,7 +754,7 @@ function renderCombatView(app) {
     deckBody = `
       <div class="battle-result is-victory">
         <div class="battle-result-main">
-          <div class="battle-result-title c-hp">戦闘勝利 <span class="num c-warn">EXP +${res.exp} / +${res.gold}G</span></div>
+          <div class="battle-result-title c-hp">${exp.isVirtual ? "記録撃破" : "戦闘勝利"} <span class="num c-warn">${exp.isVirtual ? "" : `EXP +${res.exp} / `}+${res.gold}G</span></div>
           <div class="battle-result-detail">
             ${res.leveledUp.length ? `<span class="c-warn"><strong>レベルアップ！ Lv.${p.lv}（HP・MPを3割回復）</strong></span> ` : ""}
             <span>戦利品: ${res.droppedMats.length ? res.droppedMats.map((id) => esc(data.byId.materials[id]?.name || id)).join("、") : "なし"}${res.extraTriggered ? " <span class='c-hp'>[追加抽選!]</span>" : ""}</span>
@@ -761,20 +765,20 @@ function renderCombatView(app) {
         <div class="battle-result-actions">
           ${res.leveledUp.length && !app.lvUpPromptDone && !exp.isTraining && (calcFreeAp(p) > 0 || calcFreeSp(p) > 0) ? `<button class="btn is-primary" data-action="battle-growth-open">今すぐ割り振る（LvUP）</button>` : ""}
           <button class="btn is-primary" data-action="exp-next-step">
-            ${isLastStep ? "探索完了・戦利品確定 [Space]" : "次のステップへ進む [Space]"}
+            ${exp.isVirtual ? (isLastStep ? "報酬を確定する [Space]" : "次の記録へ進む [Space]") : (isLastStep ? "探索完了・戦利品確定 [Space]" : "次のステップへ進む [Space]")}
           </button>
-          <button class="btn" data-action="exp-retreat-safe">ここで帰還して確定</button>
+          <button class="btn" data-action="exp-retreat-safe">${exp.isVirtual ? "ここで中断して確定" : "ここで帰還して確定"}</button>
         </div>
       </div>`;
   } else if (b.phase === "defeat") {
     deckBody = `
       <div class="battle-result is-defeat">
         <div class="battle-result-main">
-          <div class="battle-result-title c-danger">敗北 — 探索失敗</div>
-          <div class="battle-result-detail muted">未確定の戦利品の一部を失い、拠点へ強制送還されます。</div>
+          <div class="battle-result-title c-danger">${exp.isVirtual ? "敗北 — 記録終了" : "敗北 — 探索失敗"}</div>
+          <div class="battle-result-detail muted">${exp.isVirtual ? "ペナルティなし。倒した分の報酬は確定し、ポーチの消費は戻ります。" : "未確定の戦利品の一部を失い、拠点へ強制送還されます。"}</div>
         </div>
         <div class="battle-result-actions">
-          <button class="btn is-danger" data-action="exp-confirm-defeat">送還結果を確認する</button>
+          <button class="btn is-danger" data-action="exp-confirm-defeat">${exp.isVirtual ? "結果を確認する" : "送還結果を確認する"}</button>
         </div>
       </div>`;
   } else {
@@ -912,7 +916,7 @@ function renderCombatView(app) {
   <div class="battle-screen">
     <div class="battle-topbar">
       <div class="battle-top-steps">
-        <strong class="exp-map-name">${esc(exp.mapName)}${exp.isTraining ? "" : `・${exp.course || 3}戦${esc(exp.courseLabel || "")}`}</strong>
+        <strong class="exp-map-name">${esc(exp.mapName)}${exp.isTraining || exp.isVirtual ? "" : `・${exp.course || 3}戦${esc(exp.courseLabel || "")}`}</strong>
         <div class="step-track">${exp.isTraining ? `<span class="tag is-strong">ノーリスク訓練中</span>` : renderStepsHtml(exp)}</div>
       </div>
       ${exp.isTraining ? "" : renderLootBadge(exp, data)}

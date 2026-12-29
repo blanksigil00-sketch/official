@@ -782,3 +782,141 @@ export function finalizeExpeditionDefeat(exp, player, data = null) {
   };
   exp.pendingLoot = { gold: 0, materials: {}, consumables: {}, equips: [] };
 }
+
+// ============================================================================
+// v1.1.00 仮想戦闘（クリア後）：古代の記録装置が章ボスの戦闘を再現する。
+// 敗北ペナルティなし（ポーチ消費は終了時に復元、食事注文は消費しない）。
+// 報酬は金中心。個別再戦は本編同等／強化版（HP200%・攻撃130%）、
+// 連続ボスラッシュは強化版11体をHP・MP・ポーチ持ち越しで倒す。
+// ============================================================================
+export const VIRTUAL_BOSS_IDS = [
+  "mob_boss_halphas", "mob_boss_forneus", "mob_boss_buer", "mob_boss_gaap",
+  "mob_boss_gremory", "mob_boss_andras", "mob_leon", "mob_boss_asmodeus",
+  "mob_boss_belial", "mob_boss_bael", "mob_boss_nameless_king",
+];
+
+export function isVirtualUnlocked(player) {
+  if (!player) return false;
+  const read = new Set(player.readScenarios || []);
+  return (player.defeatedEnemies?.mob_boss_nameless_king || 0) > 0
+    || read.has("sc_52_king_clear") || read.has("sc_62_post_clear");
+}
+
+export function virtualClearKey(enemyId, tier) {
+  return `${enemyId}__${tier === "enhanced" ? "enhanced" : "normal"}`;
+}
+
+// 強化版の敵定義（HP200%・攻撃/魔力130%。他ステータスは本編同等）。
+export function virtualEnemyDef(enemyDef, tier) {
+  if (!enemyDef || tier !== "enhanced") return enemyDef;
+  return {
+    ...enemyDef,
+    name: `${enemyDef.name}（強化記録）`,
+    stats: {
+      ...enemyDef.stats,
+      maxHp: Math.round(enemyDef.stats.maxHp * 2),
+      atk: Math.round(enemyDef.stats.atk * 1.3),
+      mag: Math.round(enemyDef.stats.mag * 1.3),
+    },
+  };
+}
+
+// 1体分の報酬。初回（その相手・その段階で初めて）は素材を多めに、
+// 周回は金中心＋素材少量。ラッシュは1体あたり金150%＋完走ボーナス。
+export function virtualReward(enemyDef, { tier = "normal", rush = false, first = false, rng = Math.random } = {}) {
+  const goldMult = rush ? 1.5 : tier === "enhanced" ? 2 : 1;
+  const gold = Math.round((enemyDef?.gold || 0) * goldMult);
+  const materials = [];
+  const drops = enemyDef?.drops || [];
+  if (first) {
+    for (const d of drops) {
+      const qty = d.firstKillGuaranteed ? (tier === "enhanced" || rush ? 3 : 2) : (tier === "enhanced" || rush ? 2 : 1);
+      for (let i = 0; i < qty; i++) materials.push(d.itemId);
+    }
+  } else {
+    const pool = drops.filter((d) => !d.firstKillGuaranteed);
+    if (pool.length && rng() < (tier === "enhanced" || rush ? 0.5 : 0.3)) {
+      materials.push(pool[Math.floor(rng() * pool.length)].itemId);
+    }
+  }
+  return { gold, materials };
+}
+
+export const VIRTUAL_RUSH_CLEAR_BONUS_GOLD = 30000;
+
+// 仮想戦闘セッション（疑似expedition）。mode: "single" | "rush"。
+// 食事注文は消費せず、ポーチ・消耗品は開始時点を退避して終了時に復元する。
+export function createVirtualExpedition(player, data, { mode = "single", enemyId = null, tier = "normal" } = {}) {
+  if (!player || !isVirtualUnlocked(player)) return null;
+  const rush = mode === "rush";
+  const ids = rush ? VIRTUAL_BOSS_IDS : [enemyId];
+  if (!rush && !VIRTUAL_BOSS_IDS.includes(enemyId)) return null;
+  const effTier = rush ? "enhanced" : (tier === "enhanced" ? "enhanced" : "normal");
+  const build = computePlayerBuild(player, data, {});
+  sanitizePouch(player);
+  return {
+    isVirtual: true,
+    virtualMode: rush ? "rush" : "single",
+    virtualTier: effTier,
+    virtualSnapshot: {
+      pouch: [...(player.pouch || [])],
+      consumables: JSON.parse(JSON.stringify(player.consumables || {})),
+    },
+    mapId: "virtual_record",
+    mapName: rush ? "仮想戦闘・連続記録（強化版）" : `仮想戦闘・個別記録（${effTier === "enhanced" ? "強化版" : "本編同等"}）`,
+    course: ids.length,
+    courseLabel: rush ? "連続" : "個別",
+    rewardMult: 1, courseDropBonus: 0, courseOpBoost: 0,
+    equipDropAllowed: false, meal: null,
+    goldMult: 1, expMult: 0, materialDropMult: 1, act: 10,
+    steps: ids.map((id) => ({
+      type: "battle",
+      label: data?.byId?.enemies?.[id]?.name || id,
+      isFinal: false, isBossNode: true, isMidBoss: false,
+      encounters: [{ enemyId: id, weight: 1 }],
+    })),
+    stepIdx: 0, lastEnemyId: null, mode: "battle",
+    hp: build.stats.maxHp, mp: build.stats.maxMp,
+    maxHp: build.stats.maxHp, maxMp: build.stats.maxMp,
+    statuses: {}, pouch: [...(player.pouch || [])],
+    pendingLoot: { gold: 0, materials: {}, consumables: {}, equips: [] },
+    branchResult: null, summary: null, virtualDefeatedCount: 0,
+  };
+}
+
+// 仮想戦闘の確定。勝敗・撤退によらず報酬は全額確定し、ポーチ消費を復元する。
+// ラッシュは到達数（倒した体数）で記録を更新し、完走でボーナス金が付く。
+export function finalizeVirtualExpedition(exp, player, mode = "summary_clear", data = null) {
+  if (!exp?.isVirtual || String(exp.mode || "").startsWith("summary_")) return;
+  const defeated = Math.min(exp.virtualDefeatedCount || 0, VIRTUAL_BOSS_IDS.length);
+  if (exp.virtualMode === "rush" && mode === "summary_clear") {
+    exp.pendingLoot.gold += VIRTUAL_RUSH_CLEAR_BONUS_GOLD;
+  }
+  player.virtualRecords = player.virtualRecords || { clears: {}, rushBest: 0, rushClears: 0 };
+  if (exp.virtualMode === "rush") {
+    player.virtualRecords.rushBest = Math.max(player.virtualRecords.rushBest || 0, defeated);
+    if (mode === "summary_clear") player.virtualRecords.rushClears = (player.virtualRecords.rushClears || 0) + 1;
+  }
+  exp.virtualDefeated = defeated;
+  // ポーチ・消耗品を戦闘前へ復元（敗北ペナルティなし・消費なし）
+  if (exp.virtualSnapshot) {
+    player.pouch = [...exp.virtualSnapshot.pouch];
+    player.consumables = JSON.parse(JSON.stringify(exp.virtualSnapshot.consumables));
+  }
+  const loot = exp.pendingLoot;
+  player.gold += loot.gold;
+  for (const [mid, qty] of Object.entries(loot.materials)) {
+    player.materials[mid] = (player.materials[mid] || 0) + qty;
+  }
+  sanitizePouch(player);
+  if (data) recordQuestDeliverGain(player, loot.materials, data);
+  exp.mode = mode;
+  exp.summary = {
+    confirmedGold: loot.gold,
+    confirmedMaterials: { ...loot.materials },
+    confirmedConsumables: {},
+    confirmedEquips: [],
+    lostGold: 0, lostMaterials: {}, lostConsumables: {}, lostEquips: [],
+  };
+  exp.pendingLoot = { gold: 0, materials: {}, consumables: {}, equips: [] };
+}

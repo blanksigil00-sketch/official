@@ -493,6 +493,15 @@ export function migratePlayerSave(raw, data = null) {
   } else {
     delete p.expeditionGuard;
   }
+  // v1.1.00 仮想戦闘の記録（追加フィールドのみ。旧セーブは空で初期化）。
+  {
+    const vr = isPlainObject(p.virtualRecords) ? p.virtualRecords : {};
+    p.virtualRecords = {
+      clears: normalizeCountMap(vr.clears),
+      rushBest: toFiniteInt(vr.rushBest, 0, 0, 11),
+      rushClears: toFiniteInt(vr.rushClears, 0, 0, MAX_COUNT),
+    };
+  }
   if (!isPlainObject(p.settings)) p.settings = {};
   if (![3, 5, 10].includes(Number(p.settings.expeditionCourse))) p.settings.expeditionCourse = 3;
   // AUTO廃止に伴い旧設定は破棄する（旧版で読み直しても既定値に戻るだけ）
@@ -581,6 +590,7 @@ export function createNewPlayer({ name, mainJobId, subLineIds, bonusStartStats }
     readScenarios: [],
     visitedMaps: [],
     defeatedEnemies: {},
+    virtualRecords: { clears: {}, rushBest: 0, rushClears: 0 },
     updatedAt: Date.now(),
   }, data);
 }

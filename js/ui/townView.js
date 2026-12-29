@@ -267,9 +267,10 @@ function renderGuildBoardView(app, seg) {
 }
 
 // ミルカの台詞（v1.0.25）：落ち着いた優しいお姉さんトーンで統一する。
-// 食事処で表示されるミルカの台詞はこの3種のみ（他ファイルに台詞なしを確認済み）。
+// 入店台詞は1章決着の既読で2段階化する（v1.0.38）。注文・変更・取消は現行文面を維持する。
 export const MILKA_QUOTES = {
-  enter: "「おかえり、{{name}}。無理はしてない？ 出る前に、ちゃんと温かいもの食べていきなさい」——竈番のミルカ",
+  enter: "「おかえり、{{name}}。今日も炉の薪がちょっと足りないって、みんな言い合ってたのよ。はい、冷める前に温まっていってね」——竈番のミルカ",
+  enterAfterHalphas: "「おかえり、{{name}}。今夜の集落、少しだけ息がしやすい気がするね。はい、熱いから気をつけて食べていって」——竈番のミルカ",
   ordered: "「はい、用意しておくね。次の探索に出たら効くから、気をつけて行ってらっしゃい」——竈番のミルカ",
   changed: "「はい、こっちに替えておくね。前のお代は返してあるから、安心して」——竈番のミルカ",
   cancelled: "「いいよ、こっちで下げておくね。お代はそのまま返すから、別のものがよければ言って」——竈番のミルカ",
@@ -330,7 +331,7 @@ function renderDinerView(app, seg) {
         <div class="panel-head"><span>食事処「灰の竈」</span><span class="num c-warn">所持金 ${p.gold}G</span></div>
         <div class="v24-diner-head">
           <img class="v24-facility-img v24-diner-milka" src="assets/facilities/cook_milka.webp" alt="竈番のミルカ" loading="lazy" onerror="this.remove()">
-          <p class="v24-diner-quote">${esc(formatDialogText(app.milkaQuote || MILKA_QUOTES.enter, p))}</p>
+          <p class="v24-diner-quote">${esc(formatDialogText(app.milkaQuote || ((p.readScenarios || []).includes("sc_03_halphas_clear") ? MILKA_QUOTES.enterAfterHalphas : MILKA_QUOTES.enter), p))}</p>
           <img class="v24-facility-img v24-diner-kamado" src="assets/facilities/eatery_kamado.webp" alt="灰の竈" loading="lazy" onerror="this.remove()">
         </div>
         ${orderedHtml}

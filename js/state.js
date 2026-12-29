@@ -452,6 +452,28 @@ export function migratePlayerSave(raw, data = null) {
     }
     p.readScenarios = [...read];
   }
+  // v1.0.38 小反応の遅延発火防止：帰還系は既存flagsへ既出扱いを入れる。
+  // すでに該当地点を通過した旧セーブでは、更新後に突然1行が流れない。
+  {
+    const read = new Set(p.readScenarios || []);
+    const visited = new Set(p.visitedMaps || []);
+    const cleared = new Set(p.clearedMaps || []);
+    const defeated = p.defeatedEnemies || {};
+    if (
+      read.has("sc_03_halphas_clear") || (defeated.mob_boss_halphas || 0) > 0 ||
+      cleared.has("exp_halphas_citadel") || visited.has("exp_salt_wharf")
+    ) {
+      p.flags.story_reaction_ch1_first_return = true;
+    }
+    if (
+      read.has("sc_55_leon_clear") || read.has("sc_34_asmodeus_clear") ||
+      (defeated.mob_leon || 0) > 0 || (defeated.mob_boss_asmodeus || 0) > 0 ||
+      cleared.has("exp_deep_altar") || cleared.has("exp_earth_core") ||
+      visited.has("exp_earth_core") || visited.has("exp_sleep_corridor")
+    ) {
+      p.flags.story_reaction_leon_return = true;
+    }
+  }
   // B-05：探索中断ガード（後方互換の追加フィールド。旧セーブは未定義＝なし）。
   // 探索開始時に採取クエスト進捗の控えと食事の支払い額を保存し、帰還・全滅の
   // 確定で消す。リロード等で探索が中断されたまま再開した場合は

@@ -2837,3 +2837,8 @@ button.item-pouch-slot:focus-visible { outline: 2px solid #93c5fd; outline-offse
   .pouch-prep-controls .pouch-prep-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .v36-pouch-layout .v25-pouch-box-list { max-height: 280px; }
 }
+
+/* v1.0.38 ストーリー小反応（モーダルにしない軽量1行） */
+.story-reactions { margin: 8px 0; display: grid; gap: 4px; }
+.story-reaction { margin: 0; padding: 6px 8px; border-left: 3px solid var(--line-strong); background: rgba(0,0,0,.18); font-size: 12px; line-height: 1.45; }
+.story-reaction strong { margin-right: 8px; white-space: nowrap; }

@@ -231,6 +231,8 @@ const app = {
   pouchPrepSelectedId: null, // v1.0.35 探索タブのポーチ準備で選択中アイテム
   battlePouchSelectedId: null, // v1.0.25 戦闘中ポーチ選択中アイテム
   milkaQuote: null, // v1.0.25 食事処ミルカの台詞（null=入店時）
+  storyReactions: [], // v1.0.38 モーダルにしない小反応（帰還・分岐・宝箱画面）
+  pendingStoryReactions: [], // v1.0.38 初回進入小反応（最初の戦闘ログへ入れる）
   forgeKind: "weapon", // weapon | armor（v1.0.24 鍛冶屋1段目）
   forgeArmorSlotFilter: "head", // head | body | legs | accessory（v1.0.24 鍛冶屋2段目・防具）
   codexCategory: "enemies", // enemies | consumables | equipments | materials（v1.0.24 図鑑）
@@ -278,6 +280,8 @@ function resetUiState() {
   app.forgeSort = undefined;
   app.baldoQuote = BALDO_QUOTES.enter;
   app.milkaQuote = null;
+  app.storyReactions = [];
+  app.pendingStoryReactions = [];
   app.helpOpen = false;
   app.helpSection = null;
   app.tutorial = null;
@@ -878,6 +882,68 @@ function render(flushVfx = true) {
   }
 }
 
+// v1.0.38 ストーリー小反応：新規モーダルを作らず、初回進入は戦闘ログ／
+// 実況、帰還は探索結果画面の1行で出す。既存セーブの通過済み地点では
+// visitedMaps と state.js の flags 補完により遅延発火しない。
+const STORY_ENTRY_REACTIONS = {
+  exp_supply_road: { speaker: "情景", text: "同じ幅で刻まれた石畳の先、規格外の傷跡だけが削り取られたように塞がれている。" },
+  exp_carapace_trench: { speaker: "情景", text: "胸元の何もない場所に一度だけ指を触れ、すぐに装備の留め具を自分の手で締め直した。" },
+  exp_fortress_outer: { speaker: "情景", text: "冷えた風の間から、一定の間隔で打ち下ろされる金属の音が遠く響いてくる。" },
+  exp_still_market: { speaker: "老鍛冶師バルド（通信）", text: "「……ああ、聞こえてる。今はそれだけだ。先へ行け。」" },
+  exp_frozen_library: { speaker: "情景", text: "通信石が微かに震え、槌を置く音だけが一度混じって、そのまま切れた。" },
+  exp_palace_corridor: { speaker: "老鍛冶師バルド（通信）", text: "「……お前を拾った炉、まだ火を落としてねぇ。終わったら、ちゃんと帰ってこい。」" },
+  exp_earth_core: { speaker: "情景", text: "手の中で少しだけ冷えた通信石を胸の奥へしまい、何も言わずに一歩前へ踏み出した。" },
+};
+const STORY_CH1_FIRST_RETURN = {
+  speaker: "情景",
+  text: "門をくぐると、焚き火の煙に混ざって竈の匂いが流れてきた。誰かが鍋の蓋を鳴らす音が、やけに近い。",
+};
+const STORY_LEON_RETURN = {
+  speaker: "老鍛冶師バルド（通信）",
+  text: "「……そうか。終わったんだな。……すまん、今日は炉の火、落とさせてくれ。」",
+};
+
+function queueReturnStoryReactions(exp, mode) {
+  app.storyReactions = [];
+  if (!exp || exp.isTraining || !app.player) return;
+  app.player.flags = app.player.flags || {};
+  const read = new Set(app.player.readScenarios || []);
+  const mapDef = app.data?.byId?.maps?.[exp.mapId];
+  if (
+    String(mode || "").startsWith("summary_") &&
+    (mapDef?.act || 1) === 1 &&
+    !read.has("sc_03_halphas_clear") &&
+    !app.player.flags.story_reaction_ch1_first_return
+  ) {
+    app.player.flags.story_reaction_ch1_first_return = true;
+    app.storyReactions.push(STORY_CH1_FIRST_RETURN);
+  }
+  if (
+    exp.mapId === "exp_deep_altar" &&
+    mode === "summary_clear" &&
+    !app.player.flags.story_reaction_leon_return
+  ) {
+    app.player.flags.story_reaction_leon_return = true;
+    app.storyReactions.push(STORY_LEON_RETURN);
+  }
+}
+
+function queueLeonReturnBeforeEarthCore(mapId) {
+  if (mapId !== "exp_earth_core" || !app.player) return;
+  app.player.flags = app.player.flags || {};
+  if (app.player.flags.story_reaction_leon_return) return;
+  const read = new Set(app.player.readScenarios || []);
+  const cleared = new Set(app.player.clearedMaps || []);
+  if (
+    read.has("sc_55_leon_clear") ||
+    cleared.has("exp_deep_altar") ||
+    (app.player.defeatedEnemies?.mob_leon || 0) > 0
+  ) {
+    app.player.flags.story_reaction_leon_return = true;
+    app.pendingStoryReactions.push(STORY_LEON_RETURN);
+  }
+}
+
 // --- Expedition Step Runner ---
 function enterCurrentExpeditionStep() {
   const exp = app.expedition;
@@ -885,6 +951,7 @@ function enterCurrentExpeditionStep() {
   const step = exp.steps[exp.stepIdx];
   if (!step) {
     finalizeExpeditionSafe(exp, app.player, "summary_clear", app.data);
+    queueReturnStoryReactions(exp, "summary_clear");
     app.battle = null;
     checkFirstReturnTutorial();
     persist();
@@ -893,6 +960,10 @@ function enterCurrentExpeditionStep() {
   }
 
   if (step.type === "treasure") {
+    if (app.pendingStoryReactions.length) {
+      app.storyReactions = app.pendingStoryReactions;
+      app.pendingStoryReactions = [];
+    }
     exp.mode = "treasure";
     app.battle = null;
     persist();
@@ -901,6 +972,10 @@ function enterCurrentExpeditionStep() {
   }
 
   if (step.type === "branch") {
+    if (app.pendingStoryReactions.length) {
+      app.storyReactions = app.pendingStoryReactions;
+      app.pendingStoryReactions = [];
+    }
     maybeShowTutorial(
       "tut_first_branch",
       "分かれ道",
@@ -945,7 +1020,17 @@ function enterCurrentExpeditionStep() {
   }
   app.battleModal = null;
   app.battle = createBattle(app.player, exp, enemyId, app.data);
-  app.battle.narration = app.battle.logs[app.battle.logs.length - 1]?.text || "戦闘開始！";
+  if (app.pendingStoryReactions.length) {
+    for (const reaction of app.pendingStoryReactions) {
+      app.battle.logs.push({ text: `【${reaction.speaker}】${reaction.text}`, tone: "highlight" });
+    }
+    app.battle.narration = app.pendingStoryReactions
+      .map((reaction) => `【${reaction.speaker}】${reaction.text}`)
+      .join(" ");
+    app.pendingStoryReactions = [];
+  } else {
+    app.battle.narration = app.battle.logs[app.battle.logs.length - 1]?.text || "戦闘開始！";
+  }
   app.battle.phase = "animating"; // 敵が先手でも間を置いてステップ実行する
   app.battleAnimating = true;
   const battleSteps = exp.steps.filter((st) => st.type === "battle");
@@ -1051,8 +1136,13 @@ function startExpedition(mapId, course = app.selectedCourse) {
   }
   // 出撃時のポーチ構成を一括補充の目標として記憶する（空ポーチでは上書きしない）
   if ((app.player.pouch || []).length > 0) syncPouchPreset(app.player);
+  app.storyReactions = [];
+  app.pendingStoryReactions = [];
+  queueLeonReturnBeforeEarthCore(mapId);
   if (!app.player.visitedMaps.includes(mapId)) {
     app.player.visitedMaps.push(mapId);
+    const reaction = STORY_ENTRY_REACTIONS[mapId];
+    if (reaction) app.pendingStoryReactions.push(reaction);
     const pending = checkPendingScenarios(app.player, { type: "onEnterMap", targetId: mapId }, app.data);
     enqueueScenarios(pending);
   }
@@ -1719,6 +1809,7 @@ function handleAction(el) {
       syncBattleToExpedition(app.battle, app.expedition);
     }
     finalizeExpeditionSafe(app.expedition, app.player, "summary_retreat", app.data);
+    queueReturnStoryReactions(app.expedition, "summary_retreat");
     app.battle = null;
     checkFirstReturnTutorial();
     persist();
@@ -1729,6 +1820,7 @@ function handleAction(el) {
     if (!app.expedition || app.battleAnimating) return;
     cancelBattleSequence();
     finalizeExpeditionDefeat(app.expedition, app.player, app.data);
+    queueReturnStoryReactions(app.expedition, "summary_defeat");
     app.battle = null;
     checkFirstReturnTutorial();
     persist();
@@ -1750,6 +1842,8 @@ function handleAction(el) {
     app.expedition = null;
     app.battle = null;
     app.showItemMenu = false;
+    app.storyReactions = [];
+    app.pendingStoryReactions = [];
     if (act === "exp-close-to-forge") {
       app.tab = "town";
       app.townSubTab = "forge";

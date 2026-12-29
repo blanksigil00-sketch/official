@@ -17,7 +17,7 @@ export function renderHuntView(app) {
   if (exp.mode === "battle" && app.battle) {
     return renderCombatView(app);
   }
-  const headerBar = renderExpeditionTopBar(exp, app.data);
+  const headerBar = renderExpeditionTopBar(exp, app.data, app.storyReactions);
   if (exp.mode === "branch") {
     return `<div class="exp-screen">${headerBar}${renderBranchNodeView(app)}</div>`;
   }
@@ -97,7 +97,12 @@ function renderLootBadge(exp, data) {
     </div>`;
 }
 
-function renderExpeditionTopBar(exp, data) {
+export function renderStoryReactions(reactions) {
+  if (!Array.isArray(reactions) || reactions.length === 0) return "";
+  return `<div class="story-reactions" role="status">${reactions.map((r) => `<p class="story-reaction"><strong>${esc(r.speaker)}</strong><span>${esc(r.text)}</span></p>`).join("")}</div>`;
+}
+
+function renderExpeditionTopBar(exp, data, storyReactions = []) {
   const hpPct = Math.max(0, Math.min(100, Math.round((exp.hp / exp.maxHp) * 100)));
   const mpPct = Math.max(0, Math.min(100, Math.round((exp.mp / exp.maxMp) * 100)));
   return `
@@ -112,6 +117,7 @@ function renderExpeditionTopBar(exp, data) {
         </div>
         ${renderLootBadge(exp, data)}
       </div>
+      ${renderStoryReactions(storyReactions)}
     </div>
   `;
 }
@@ -566,6 +572,7 @@ function renderExpeditionSummary(app) {
   return `
     <div class="panel exp-main-panel">
       <div class="panel-head"><span class="${cls}">${titleMap[exp.mode]}</span></div>
+      ${renderStoryReactions(app.storyReactions)}
 
       <div class="grid-2">
         <div class="card is-ready">

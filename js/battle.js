@@ -698,7 +698,7 @@ function shredEnemyArmor(battle, amount, reason = "") {
     e.breakTurns = 2;
     const delayAmt = Math.round(60 * (1 - e.delayRes * 0.5));
     e.av += delayAmt;
-    pushLog(battle, `【装甲解体】${e.name}の装甲が崩壊！ 行動大幅遅延(AV+${delayAmt})＆2行動の間、被ダメ1.5倍！`, "highlight");
+    pushLog(battle, `【装甲解体】${e.name}の装甲が崩壊！ 行動大幅遅延(AV+${delayAmt})＆2行動の間、被ダメ150%！`, "highlight");
     emitVfx(battle, { type: "hit", target: "enemy", flash: "cyan" });
     emitVfx(battle, { type: "effect", kind: "armor_break" });
     emitVfx(battle, { type: "shake" });
@@ -706,7 +706,7 @@ function shredEnemyArmor(battle, amount, reason = "") {
       type: "cutin",
       tone: "break",
       speaker: "装甲解体",
-      text: `${e.name}の鉄鋼装甲を完全粉砕！ 行動遅延＆与ダメージ1.5倍！`,
+      text: `${e.name}の鉄鋼装甲を完全粉砕！ 行動遅延＆与ダメージ150%！`,
       duration: 1350,
     });
     if (!e.voicedBuildReact) {
@@ -2444,7 +2444,7 @@ function executeEnemyTurn(battle, player, data, opts = {}) {
     }
   }
 
-  // C-14: 敵ターン中の反撃・ジャストパリィ反撃・パリィ反撃で倒した場合も発火。
+  // C-14: 敵の手番中の反撃・ジャストパリィ反撃・パリィ反撃で倒した場合も発火。
   fireOnKillOrStatusIfDead(battle, player, data);
 
   // Decrement break turns after enemy completes a turn (or recovers armor once break ends)
@@ -2457,7 +2457,7 @@ function executeEnemyTurn(battle, player, data, opts = {}) {
   }
 
   if (battle.isTraining && battle.training) {
-    // 反撃・毒など敵ターン中に与えたダメージも累計へ（最大単発は自行動のみ）
+    // 反撃・毒など敵の手番中に与えたダメージも累計へ（最大単発は自行動のみ）
     battle.training.totalDamage += Math.max(0, trainingHpBefore - e.hp);
     trainingRefillEnemy(battle);
     trainingProtectPlayer(battle);

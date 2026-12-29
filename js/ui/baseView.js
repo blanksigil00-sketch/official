@@ -29,6 +29,12 @@ export function renderBaseView(app) {
     { bossId: "mob_boss_nameless_king", asset: "boss_nameless_king", chapter: 10, chapterName: "白紙の玉座", bossName: "調停の魔神王『アスモダイ』", desc: "幾何学の玉座へ。忘却への備えと最終装備を整え、完全なる秩序に不完全な自由を示せ。" },
   ];
   const nextObjective = CHAPTER_OBJECTIVES.find((o) => !p.defeatedEnemies?.[o.bossId]);
+  const chapter1Cleared = data.maps.filter((m) => (m.act || 1) === 1 && isMapCleared(m, p)).length;
+  const chapter1Next = nextObjective?.chapter === 1
+    ? chapter1Cleared === 0 ? "次にやること：探索で素材を集める"
+      : chapter1Cleared < 4 ? "次にやること：鍛冶屋で武器を作り、ポーチを補充する"
+      : "次にやること：食事とポーチを整えてハルファスへ挑む"
+    : "";
   const objective = nextObjective
     ? { asset: nextObjective.asset, chapter: nextObjective.chapter, head: `作戦盤 — 第${nextObjective.chapter}章：${nextObjective.chapterName}`, tag: "現在の作戦目標", title: `${nextObjective.bossName}の解体`, desc: nextObjective.desc, ready: false }
     : { asset: "boss_nameless_king", head: "作戦盤 — 第10章：白紙の玉座", tag: "全章踏破済み", title: "調停の魔神王『アスモダイ』の解体", desc: "幾何学結界は砕け、刻印は消えた。白紙の玉座は静まり返っている。", ready: true };
@@ -62,6 +68,7 @@ export function renderBaseView(app) {
               <div class="tag ${objective.ready ? "is-hp" : "is-danger"}">${esc(objective.tag)}</div>
               <div style="font-weight:700; margin-top:4px;">${esc(objective.title)}</div>
               <div class="muted" style="font-size:12px;">${esc(objective.desc)}</div>
+              ${chapter1Next ? `<div style="font-size:12px; font-weight:700; margin-top:4px;">${esc(chapter1Next)}</div>` : ""}
             </div>
           </div>
         </div>

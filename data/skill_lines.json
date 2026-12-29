@@ -28,7 +28,7 @@
       {
         "reqSp": 20,
         "kind": "passive",
-        "label": "無双の剣理 (物理命中+10%・会心倍率+0.20)",
+        "label": "無双の剣理 （物理命中+10%・会心威力+20%）",
         "effects": {
           "physAccBonus": 0.1,
           "critMultFlat": 0.2
@@ -57,7 +57,7 @@
       {
         "reqSp": 58,
         "kind": "passive",
-        "label": "剣意集中 (TECの25%をATK加算)",
+        "label": "剣意集中 （技の25%を攻撃加算）",
         "effects": {
           "tecToAtkRatio": 0.25
         }
@@ -88,7 +88,7 @@
     "id": "job_heavy_knight",
     "category": "main",
     "name": "重騎士",
-    "role": "物理鉄壁・DEF固定迎撃・DEF変換",
+    "role": "物理鉄壁・防御固定迎撃・防御変換",
     "maxSp": 100,
     "baseBonus": {
       "maxHp": 22,
@@ -113,7 +113,7 @@
       {
         "reqSp": 20,
         "kind": "passive",
-        "label": "不動の重装甲 (物理軽減12%・反撃+15%)",
+        "label": "不動の重装甲 （物理軽減12%・反撃+15%）",
         "effects": {
           "physMitFlat": 0.12,
           "counterMultBonus": 0.15
@@ -156,7 +156,7 @@
       {
         "reqSp": 86,
         "kind": "passive",
-        "label": "鋼の変換 (DEF30%をATK加算・HP+15%)",
+        "label": "鋼の変換 （防御30%を攻撃加算・HP+15%）",
         "effects": {
           "defToAtkRatio": 0.3,
           "maxHpRate": 0.15
@@ -199,7 +199,7 @@
       {
         "reqSp": 20,
         "kind": "passive",
-        "label": "深淵の魔導回路 (魔法与ダメ+12%・行動MP2%回復)",
+        "label": "深淵の魔導回路 （魔法与ダメ+12%・行動MP2%回復）",
         "effects": {
           "magicalDmgMult": 0.12,
           "turnEndMpRegenRate": 0.02
@@ -223,7 +223,7 @@
       {
         "reqSp": 56,
         "kind": "passive",
-        "label": "魔導の叡智 (最大MP+20%・消費MP-10%)",
+        "label": "魔導の叡智 （最大MP+20%・消費MP-10%）",
         "effects": {
           "maxMpRate": 0.2,
           "mpCostReduce": 0.1
@@ -256,7 +256,7 @@
     "id": "job_assassin",
     "category": "main",
     "name": "アサシン",
-    "role": "高速CTB・空蝉パリィ・毒＆回避反撃",
+    "role": "高速CTB・空蝉パリィ・毒・回避反撃",
     "maxSp": 100,
     "baseBonus": {
       "spd": 10,
@@ -281,7 +281,7 @@
       {
         "reqSp": 20,
         "kind": "passive",
-        "label": "先手の影 (開幕AV-25%・異常特効+18%)",
+        "label": "先手の影 （開幕AV-25%・異常特効+18%）",
         "effects": {
           "initialAvReduce": 0.25,
           "statusTargetDmgMult": 0.18
@@ -310,7 +310,7 @@
       {
         "reqSp": 58,
         "kind": "passive",
-        "label": "急所見抜き (異常付与+18%・会心率+8%)",
+        "label": "急所見抜き （異常付与+18%・会心率+8%）",
         "effects": {
           "statusRateBonus": 0.18,
           "critBonus": 0.08
@@ -368,7 +368,7 @@
       {
         "reqSp": 20,
         "kind": "passive",
-        "label": "王者のイカサマ (ドロップ+15%・トリガー+8%・博打下限+0.20)",
+        "label": "王者のイカサマ （ドロップ+15%・トリガー+8%・博打下限+0.20）",
         "effects": {
           "dropRateMult": 0.15,
           "triggerBonus": 0.08,
@@ -398,7 +398,7 @@
       {
         "reqSp": 58,
         "kind": "passive",
-        "label": "豪運の相場師 (運+12・追加ドロップ+12%・会心与ダメ+15%)",
+        "label": "豪運の相場師 （運+12・追加ドロップ+12%・会心与ダメ+15%）",
         "effects": {
           "lukFlat": 12,
           "extraDropBonus": 0.12,
@@ -458,7 +458,7 @@
       {
         "reqSp": 20,
         "kind": "passive",
-        "label": "重刃の圧 (ブレイク中与ダメ+15%・物理与ダメ+6%)",
+        "label": "重刃の圧 （ブレイク中与ダメ+15%・物理与ダメ+6%）",
         "effects": {
           "breakDmgBonus": 0.15,
           "physDmgMult": 0.06
@@ -502,7 +502,7 @@
       {
         "reqSp": 86,
         "kind": "passive",
-        "label": "双刻共鳴 (陽6でATK+15%・陰6で会心率+18%)",
+        "label": "双刻共鳴 （陽6で攻撃+15%・陰6で会心率+18%）",
         "effects": {
           "sunMoonResonance": true
         }
@@ -544,7 +544,7 @@
       {
         "reqSp": 20,
         "kind": "passive",
-        "label": "鷹の目 (会心ダメージ+20%・物理命中+10%)",
+        "label": "鷹の目 （会心ダメージ+20%・物理命中+10%）",
         "effects": {
           "critDmgBonus": 0.2,
           "physAccBonus": 0.1
@@ -590,7 +590,7 @@
       {
         "reqSp": 86,
         "kind": "passive",
-        "label": "零距離の静寂 (装甲による物理軽減を半分無視)",
+        "label": "零距離の静寂 （装甲による物理軽減を半分無視）",
         "effects": {
           "armorMitIgnoreRate": 0.5
         }
@@ -632,7 +632,7 @@
       {
         "reqSp": 20,
         "kind": "passive",
-        "label": "体術の心得 (通常攻撃2連化・各段0.60・HP+5回復)",
+        "label": "体術の心得 （通常攻撃2連化・各段0.60・HP+5回復）",
         "effects": {
           "normalAttackHits": 2,
           "normalAttackMult": 0.6,
@@ -677,7 +677,7 @@
       {
         "reqSp": 86,
         "kind": "passive",
-        "label": "闘神の呼吸 (攻撃ごとに与ダメ+8%累積・最大4重、防御/スタンでリセット)",
+        "label": "闘神の呼吸 （攻撃ごとに与ダメ+8%累積・最大4重、防御/スタンでリセット）",
         "effects": {
           "attackStackDmg": 0.08
         }
@@ -705,7 +705,7 @@
       {
         "reqSp": 5,
         "kind": "stat",
-        "label": "攻撃+5 / 技+6。二刀の心得：通常攻撃2回（各倍率0.60）",
+        "label": "攻撃+5 / 技+6。二刀の心得：通常攻撃2回（各威力60%）",
         "stats": {
           "atk": 5,
           "tec": 6
@@ -833,7 +833,7 @@
       {
         "reqSp": 36,
         "kind": "stat",
-        "label": "攻撃+11 / 速+9 / HP+30 / 技+5。落下技「崩落槍」解放（追加MP4・倍率-0.20・装甲-3・敵AV+25遅延）",
+        "label": "攻撃+11 / 速+9 / HP+30 / 技+5。落下技「崩落槍」解放（追加MP4・威力-20%・装甲-3・敵AV+25遅延）",
         "stats": {
           "atk": 11,
           "spd": 9,
@@ -866,7 +866,7 @@
       {
         "reqSp": 72,
         "kind": "passive",
-        "label": "落下技「流星」解放（追加MP8・CT3・落下倍率+0.90・会心率+30%）",
+        "label": "落下技「流星」解放（追加MP8・再使用まで3手番・落下威力+90%・会心率+30%）",
         "effects": {
           "fallSkillMeteor": 1
         }
@@ -912,7 +912,7 @@
       {
         "reqSp": 20,
         "kind": "passive",
-        "label": "痛覚変換 (HP消費スキル使用後、次AV-20%)",
+        "label": "痛覚変換 （HP消費スキル使用後、次AV-20%）",
         "effects": {
           "hpCostAvReduce": 0.2
         }
@@ -930,7 +930,7 @@
       {
         "reqSp": 38,
         "kind": "passive",
-        "label": "死線の暴竜 (HP20%以下で攻撃・速2倍。回復で20%を超えると解除)",
+        "label": "死線の暴竜 （HP20%以下で攻撃・速200%。回復で20%を超えると解除）",
         "effects": {
           "lowHpDragon": true
         }
@@ -982,7 +982,7 @@
       {
         "reqSp": 20,
         "kind": "passive",
-        "label": "剛力 (物理与ダメ+12%)",
+        "label": "剛力 （物理与ダメ+12%）",
         "effects": {
           "physDmgMult": 0.12
         }
@@ -1028,7 +1028,7 @@
     "id": "sub_iron",
     "category": "sub",
     "name": "鉄壁",
-    "role": "耐久補強・不落・HP＆防御依存打撃・防御累積",
+    "role": "耐久補強・不落・HP・防御依存打撃・防御累積",
     "maxSp": 70,
     "nodes": [
       {
@@ -1048,7 +1048,7 @@
       {
         "reqSp": 20,
         "kind": "passive",
-        "label": "頑強な体躯 (最大HP+12%・魔法被ダメ-8%)",
+        "label": "頑強な体躯 （最大HP+12%・魔法被ダメ-8%）",
         "effects": {
           "maxHpRate": 0.12,
           "magMitFlat": 0.08
@@ -1089,13 +1089,13 @@
       {
         "reqSp": 70,
         "kind": "passive",
-        "label": "不落の要塞 (アクティブスキルを撃つたび防御+10、戦闘中累積・上限+100)",
+        "label": "不落の要塞 （アクティブスキルを撃つたび防御+10、戦闘中累積・上限+100）",
         "effects": {
           "fortressDefPerActive": 10
         }
       }
     ],
-    "shortDesc": "耐久補強・不落・HP＆防御依存打撃・防御累積"
+    "shortDesc": "耐久補強・不落・HP・防御依存打撃・防御累積"
   },
   {
     "id": "sub_arcane",
@@ -1121,7 +1121,7 @@
       {
         "reqSp": 20,
         "kind": "passive",
-        "label": "魔力親和 (行動MP+4・魔法与ダメ+10%)",
+        "label": "魔力親和 （行動MP+4・魔法与ダメ+10%）",
         "effects": {
           "mpRegenBonus": 4,
           "magicalDmgMult": 0.1
@@ -1168,7 +1168,7 @@
     "id": "sub_gale",
     "category": "sub",
     "name": "疾風",
-    "role": "最速CTBスロット奪取・回避・SPD火力",
+    "role": "最速CTBスロット奪取・回避・速火力",
     "maxSp": 70,
     "nodes": [
       {
@@ -1187,7 +1187,7 @@
       {
         "reqSp": 20,
         "kind": "passive",
-        "label": "韋駄天 (回避率+5%・回避上限+5%・速度計算+10)",
+        "label": "韋駄天 （回避率+5%・回避上限+5%・速度計算+10）",
         "effects": {
           "evadeFlat": 0.05,
           "evadeCapBonus": 0.05,
@@ -1229,7 +1229,7 @@
         "skillId": "sk_sub_flash_combo"
       }
     ],
-    "shortDesc": "最速CTBスロット奪取・回避・SPD火力"
+    "shortDesc": "最速CTBスロット奪取・回避・速火力"
   },
   {
     "id": "sub_assassination",
@@ -1255,7 +1255,7 @@
       {
         "reqSp": 20,
         "kind": "passive",
-        "label": "弱点解析 (全貫通+12%・異常付与+12%)",
+        "label": "弱点解析 （全貫通+12%・異常付与+12%）",
         "effects": {
           "defPen": 0.12,
           "statusRateBonus": 0.12
@@ -1302,7 +1302,7 @@
     "id": "sub_gamble",
     "category": "sub",
     "name": "博徒",
-    "role": "運特化・コイントス・金策＆リスク砲",
+    "role": "運特化・コイントス・金策・リスク砲",
     "maxSp": 70,
     "nodes": [
       {
@@ -1321,7 +1321,7 @@
       {
         "reqSp": 20,
         "kind": "passive",
-        "label": "強運の加護 (会心率+7%・トリガー率+8%)",
+        "label": "強運の加護 （会心率+7%・トリガー率+8%）",
         "effects": {
           "critBonus": 0.07,
           "triggerBonus": 0.08
@@ -1362,7 +1362,7 @@
         "skillId": "sk_sub_risk_bet"
       }
     ],
-    "shortDesc": "運特化・コイントス・金策＆リスク砲"
+    "shortDesc": "運特化・コイントス・金策・リスク砲"
   },
   {
     "id": "sub_recovery",
@@ -1388,7 +1388,7 @@
       {
         "reqSp": 20,
         "kind": "passive",
-        "label": "慈愛の心得 (全回復効果+10%)",
+        "label": "慈愛の心得 （全回復効果+10%）",
         "effects": {
           "healMultBonus": 0.1
         }
@@ -1455,7 +1455,7 @@
       {
         "reqSp": 20,
         "kind": "passive",
-        "label": "目利き (ドロップ率+20%・追加ドロップ+10%)",
+        "label": "目利き （ドロップ率+20%・追加ドロップ+10%）",
         "effects": {
           "dropRateMult": 0.2,
           "extraDropBonus": 0.1
@@ -1523,7 +1523,7 @@
       {
         "reqSp": 20,
         "kind": "passive",
-        "label": "解体眼 (解体中与ダメ+20%・物理命中+5%)",
+        "label": "解体眼 （解体中与ダメ+20%・物理命中+5%）",
         "effects": {
           "breakDmgBonus": 0.2,
           "physAccBonus": 0.05
@@ -1590,7 +1590,7 @@
       {
         "reqSp": 20,
         "kind": "passive",
-        "label": "返し眼 (反撃倍率+20%・パリィ時追加装甲-1＆MP回復)",
+        "label": "返し眼 （反撃威力+2000%%・パリィ時追加装甲-1・MP回復）",
         "effects": {
           "counterMultBonus": 0.2,
           "parryArmorBreak": 1
@@ -1614,7 +1614,7 @@
       {
         "reqSp": 48,
         "kind": "passive",
-        "label": "縫い止めの眼 (ジャストパリィ受付+25ms・成功時敵40遅延)",
+        "label": "縫い止めの眼 （ジャストパリィ受付+25ms・成功時敵40遅延）",
         "effects": {
           "justParryWindowBonusMs": 25,
           "justParryEnemyDelay": 40
@@ -1677,7 +1677,7 @@
       {
         "reqSp": 38,
         "kind": "passive",
-        "label": "時渡り (遅延技命中時、自分の次行動までの待ち時間-30%)",
+        "label": "時渡り （遅延技命中時、自分の次行動までの待ち時間-30%）",
         "effects": {
           "delayHitAvReduce": 0.3
         }
@@ -1730,7 +1730,7 @@
       {
         "reqSp": 20,
         "kind": "passive",
-        "label": "双極回路 (消費MP-10%・行動MP回復+2)",
+        "label": "双極回路 （消費MP-10%・行動MP回復+2）",
         "effects": {
           "mpCostReduce": 0.1,
           "mpRegenBonus": 2
@@ -1798,7 +1798,7 @@
       {
         "reqSp": 20,
         "kind": "passive",
-        "label": "必殺眼 (会心率+6%・会心倍率+0.12)",
+        "label": "必殺眼 （会心率+6%・会心威力+12%）",
         "effects": {
           "critBonus": 0.06,
           "critMultFlat": 0.12
@@ -1865,7 +1865,7 @@
       {
         "reqSp": 20,
         "kind": "passive",
-        "label": "血の循環 (回復効果+15%・最大HP+6%)",
+        "label": "血の循環 （回復効果+15%・最大HP+6%）",
         "effects": {
           "healMultBonus": 0.15,
           "maxHpRate": 0.06
@@ -1933,7 +1933,7 @@
       {
         "reqSp": 20,
         "kind": "passive",
-        "label": "結界維持 (最大MP+5%・魔法被ダメ-4%)",
+        "label": "結界維持 （最大MP+5%・魔法被ダメ-4%）",
         "effects": {
           "maxMpRate": 0.05,
           "magMitFlat": 0.04
@@ -2001,7 +2001,7 @@
       {
         "reqSp": 20,
         "kind": "passive",
-        "label": "昂揚 (物理与ダメ+8%・速度計算+5)",
+        "label": "昂揚 （物理与ダメ+8%・速度計算+5）",
         "effects": {
           "physDmgMult": 0.08,
           "ctbSpdBonus": 5
@@ -2083,7 +2083,7 @@
       {
         "reqSp": 38,
         "kind": "passive",
-        "label": "連環 (物理命中+8%・反応発動率+5%)",
+        "label": "連環 （物理命中+8%・反応発動率+5%）",
         "effects": {
           "physAccBonus": 0.08,
           "triggerBonus": 0.05
@@ -2306,7 +2306,7 @@
     "id": "sub_mastery_atk",
     "category": "sub",
     "name": "剛力の極意",
-    "role": "ATKのみ上昇",
+    "role": "攻撃のみ上昇",
     "maxSp": 60,
     "nodes": [
       {
@@ -2358,13 +2358,13 @@
         }
       }
     ],
-    "shortDesc": "ATKのみ上昇"
+    "shortDesc": "攻撃のみ上昇"
   },
   {
     "id": "sub_mastery_def",
     "category": "sub",
     "name": "堅躯の極意",
-    "role": "DEFのみ上昇",
+    "role": "防御のみ上昇",
     "maxSp": 60,
     "nodes": [
       {
@@ -2416,13 +2416,13 @@
         }
       }
     ],
-    "shortDesc": "DEFのみ上昇"
+    "shortDesc": "防御のみ上昇"
   },
   {
     "id": "sub_mastery_mag",
     "category": "sub",
     "name": "魔導の極意",
-    "role": "MAGのみ上昇",
+    "role": "魔力のみ上昇",
     "maxSp": 60,
     "nodes": [
       {
@@ -2474,13 +2474,13 @@
         }
       }
     ],
-    "shortDesc": "MAGのみ上昇"
+    "shortDesc": "魔力のみ上昇"
   },
   {
     "id": "sub_mastery_tec",
     "category": "sub",
     "name": "技量の極意",
-    "role": "TECのみ上昇",
+    "role": "技のみ上昇",
     "maxSp": 60,
     "nodes": [
       {
@@ -2532,13 +2532,13 @@
         }
       }
     ],
-    "shortDesc": "TECのみ上昇"
+    "shortDesc": "技のみ上昇"
   },
   {
     "id": "sub_mastery_spd",
     "category": "sub",
     "name": "疾風の極意",
-    "role": "SPDのみ上昇",
+    "role": "速のみ上昇",
     "maxSp": 60,
     "nodes": [
       {
@@ -2590,13 +2590,13 @@
         }
       }
     ],
-    "shortDesc": "SPDのみ上昇"
+    "shortDesc": "速のみ上昇"
   },
   {
     "id": "sub_mastery_luk",
     "category": "sub",
     "name": "幸運の極意",
-    "role": "LUKのみ上昇",
+    "role": "運のみ上昇",
     "maxSp": 60,
     "nodes": [
       {
@@ -2648,6 +2648,6 @@
         }
       }
     ],
-    "shortDesc": "LUKのみ上昇"
+    "shortDesc": "運のみ上昇"
   }
 ]

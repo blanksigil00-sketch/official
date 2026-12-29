@@ -99,7 +99,7 @@
     "id": "q_08_crimson_hunt",
     "rank": 2,
     "title": "紅殻の主の討伐",
-    "description": "甲殻の防衛壕の主「紅殻の主」を撃破せよ。装甲2と高DEF、タメ強撃に注意。",
+    "description": "甲殻の防衛壕の主「紅殻の主」を撃破せよ。装甲2と高防御、タメ強撃に注意。",
     "type": "hunt",
     "targetId": "mob_crimson_carapace",
     "required": 1,

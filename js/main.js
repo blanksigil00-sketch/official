@@ -979,7 +979,7 @@ function enterCurrentExpeditionStep() {
     maybeShowTutorial(
       "tut_first_branch",
       "分かれ道",
-      "「{{name}}、ここが分かれ道だ。採取で素材を漁るか、野営でHP・MPを40%回復するか、戦利品を持って帰還するか選べ。全滅すると未確定の戦利品の半分を失う。引き際も腕のうちだぜ」"
+      "「{{name}}、ここが分かれ道だ。採取で素材を漁るか、野営でHP・MPを10%回復するか、戦利品を持って帰還するか選べ。全滅すると未確定の戦利品の半分を失う。引き際も腕のうちだぜ」"
     );
     exp.mode = "branch";
     app.branchShownAt = performance.now();
@@ -1015,7 +1015,7 @@ function enterCurrentExpeditionStep() {
     maybeShowTutorial(
       "tut_first_armor",
       "鉄鋼装甲",
-      "「そいつは鉄鋼装甲持ちだ、{{name}}。物理がカットされるから、破甲スキル・パリィ・閃光玉・魔法で装甲を削り切れ。解体中は被ダメ1.5倍、そこを叩き込むのが解体屋の仕事だ」"
+      "「そいつは鉄鋼装甲持ちだ、{{name}}。物理がカットされるから、破甲スキル・パリィ・閃光玉・魔法で装甲を削り切れ。解体中は被ダメ150%、そこを叩き込むのが解体屋の仕事だ」"
     );
   }
   app.battleModal = null;

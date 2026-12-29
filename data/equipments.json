@@ -181,13 +181,13 @@
       {
         "type": "parryArmorBreak",
         "value": 1,
-        "label": "パリィ時追加装甲-1＆MP+8",
+        "label": "パリィ時追加装甲-1・MP+8",
         "short": "盾破甲"
       },
       {
         "type": "counterMultBonus",
         "value": 0.2,
-        "label": "反撃倍率+20%",
+        "label": "反撃威力+2000%%",
         "short": "反撃+20%"
       }
     ],
@@ -475,7 +475,7 @@
       {
         "type": "parryArmorBreak",
         "value": 1,
-        "label": "パリィ時追加装甲-1＆MP+8",
+        "label": "パリィ時追加装甲-1・MP+8",
         "short": "脚破甲"
       },
       {
@@ -2076,7 +2076,7 @@
       {
         "type": "lowHpDoubleDmg",
         "value": true,
-        "label": "背水：HP25%以下で与ダメージ2倍",
+        "label": "背水：HP25%以下で与ダメージ200%",
         "short": "背水"
       },
       {
@@ -4586,7 +4586,7 @@
       {
         "type": "parryArmorBreak",
         "value": 1,
-        "label": "パリィ時追加装甲-1＆MP+8",
+        "label": "パリィ時追加装甲-1・MP+8",
         "short": "盾破甲"
       }
     ],

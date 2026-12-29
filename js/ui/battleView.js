@@ -798,7 +798,7 @@ function renderCombatView(app) {
             <span class="cmd-name">通常落下</span><span class="cmd-desc">落下攻撃（倍率${(air.fallMult + (air.turnsLeft - 1) * 0.3).toFixed(2)}・命中時MP+3）</span>
             <span class="cmd-sub num">MP 0 / 重さ 1.10</span></button>
           ${build.effects.fallSkillCrash ? `<button class="btn cmd-btn role-phys" data-action="battle-airborne" data-choice="crash" ${locked || b.player.mp < 4 ? "disabled" : ""}>
-            <span class="cmd-name">崩落槍</span><span class="cmd-desc">落下倍率-0.20、装甲-3＋敵AV+25遅延</span>
+            <span class="cmd-name">崩落槍</span><span class="cmd-desc">落下威力-20%、装甲-3＋敵AV+25遅延</span>
             <span class="cmd-sub num">追加MP 4</span></button>` : ""}
           ${build.effects.fallSkillMeteor ? `<button class="btn cmd-btn role-phys" data-action="battle-airborne" data-choice="meteor" ${locked || b.player.mp < 8 || (b.player.cooldowns.sk_dr_meteor || 0) > 0 ? "disabled" : ""}>
             <span class="cmd-name">流星</span><span class="cmd-desc">落下倍率+0.90・会心率+30%・着地硬直なし</span>
@@ -832,7 +832,7 @@ function renderCombatView(app) {
               <span class="v25-battle-pouch-actions">
                 <button class="btn is-sm is-primary" data-action="battle-pouch-item" data-index="${selected.idx}" data-hover-av="${selected.c.avWeight}" ${locked ? "disabled" : ""}>使用</button>
                 ${hasAmplify ? `<button class="btn is-sm" data-action="battle-amplify-item" data-index="${selected.idx}" data-hover-av="0.72"
-                  title="錬金・増幅：${esc(selected.c.name)}を1.6倍で発動（MP6・魔法瓶+1）${selected.c.id === "con_mega_potion" ? "。特効回復薬は対象外" : ""}"
+                  title="錬金・増幅：${esc(selected.c.name)}を160%で発動（MP6・魔法瓶+1）${selected.c.id === "con_mega_potion" ? "。特効回復薬は対象外" : ""}"
                   ${locked || !canAmplify ? "disabled" : ""}>錬金・増幅${selected.c.id === "con_mega_potion" ? "（対象外）" : ""}</button>` : ""}
               </span>
             </div>` : "";

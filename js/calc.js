@@ -42,13 +42,13 @@ export function cutinDurationFor(speed, normalMs) {
   return Math.max(620, Math.round(normalMs * battleSpeedDef(speed).cutinMult));
 }
 
-// 恩恵枠（3手番ごと）：確定会心・与ダメ1.5倍はその手番の行動者に付くため、
+// 恩恵枠（3手番ごと）：確定会心・与ダメ150%はその手番の行動者に付くため、
 // 敵の手番に当たると敵が恩恵を受ける（C-07：現行仕様として明記。変更は
 // バランス判断が要るため要確認）。MP消費0・ドロップ+50%は自手番でのみ有効。
 export const BONUS_SLOTS = [
   { id: "crit", label: "確定会心", short: "会心", desc: "この手番の行動者の攻撃が確定で会心になる（敵の手番では敵が会心）" },
   { id: "free_mp", label: "MP消費0", short: "MP0", desc: "自手番ならこの手番のスキル消費MPが0になる" },
-  { id: "dmg_up", label: "与ダメ1.5x", short: "1.5x", desc: "この手番の行動者の与ダメージが1.5倍になる（敵の手番では敵が1.5倍）" },
+  { id: "dmg_up", label: "与ダメ150%", short: "150%", desc: "この手番の行動者の与ダメージが150%になる（敵の手番では敵が150%）" },
   { id: "drop_up", label: "ドロップ+50%", short: "泥+", desc: "自手番でこの枠に行動すると戦闘終了時の戦利品率が上がる" },
 ];
 

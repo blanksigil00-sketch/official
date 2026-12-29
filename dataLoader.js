@@ -1,6 +1,6 @@
-// キャッシュ対策（v1.0.22）：JSONにも版数クエリを付ける。
+// キャッシュ対策（v1.0.32）：JSONにも版数クエリを付ける。
 // リリースのたびに index.html の importmap と合わせて ?v= を新バージョンへ上げること。
-const DATA_VERSION = "1.0.22";
+const DATA_VERSION = "1.0.42";
 
 export async function loadGameData() {
   const files = [
@@ -19,7 +19,29 @@ export async function loadGameData() {
     files.map(async ([key, url]) => {
       const res = await fetch(url);
       if (!res.ok) throw new Error(`データ読み込み失敗: ${url} (${res.status})`);
-      return [key, await res.json()];
+      // B-30：JSON破損時にどのファイルか分かるようURLを付けて投げ直す。
+      let json;
+      try {
+        json = await res.json();
+      } catch (err) {
+        throw new Error(`データ読み込み失敗: ${url}（JSONとして読めません: ${err.message}）`);
+      }
+      // B-30：形の最低限の検証（配列であること・ID欠損なし・ID重複なし）。
+      // 壊れたデータで静かに後勝ち上書きや "undefined" キーを作らない。
+      if (!Array.isArray(json)) {
+        throw new Error(`データ読み込み失敗: ${url}（配列ではありません）`);
+      }
+      const seenIds = new Set();
+      for (const item of json) {
+        if (!item || typeof item.id !== "string" || !item.id) {
+          throw new Error(`データ読み込み失敗: ${url}（idの無いレコードがあります）`);
+        }
+        if (seenIds.has(item.id)) {
+          throw new Error(`データ読み込み失敗: ${url}（id重複: ${item.id}）`);
+        }
+        seenIds.add(item.id);
+      }
+      return [key, json];
     })
   );
 

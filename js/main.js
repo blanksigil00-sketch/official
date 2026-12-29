@@ -2638,13 +2638,17 @@ window.addEventListener("keydown", (e) => {
     // 背面の入力欄にフォーカスが残っていてもタイプが通らないよう止める
     // （修飾キー併用・ファンクションキーはブラウザ操作のため通す）。
     if (!e.ctrlKey && !e.metaKey && !e.altKey && !/^F\d+$/.test(e.key)) e.preventDefault();
-    if (app.battleGrowthOpen) {
-      if (e.key === "Escape") handleAction({ dataset: { action: "battle-growth-close" } });
-    } else if (app.activeScenario) {
+    // v1.0.39：ボス前シナリオは最前面（z-index 100）に出るため、背面に
+    // 残った戦闘中育成・ヘルプ等より先にキーを受け取る。以前は
+    // battleGrowthOpen が残っていると Enter がそちらへ吸われ、表示中の
+    // セリフを進められなかった。テンキーEnterも同じ扱いにする。
+    if (app.activeScenario) {
       if (e.key === "Escape") handleAction({ dataset: { action: "scenario-skip" } });
-      else if (e.key === "Enter" || e.key === " " || key === "z") {
+      else if (e.key === "Enter" || e.code === "NumpadEnter" || e.key === " " || key === "z") {
         handleAction({ dataset: { action: "scenario-next" } });
       }
+    } else if (app.battleGrowthOpen) {
+      if (e.key === "Escape") handleAction({ dataset: { action: "battle-growth-close" } });
     } else if (app.tutorial) {
       if (e.key === "Escape" || e.key === "Enter" || e.key === " " || key === "z") {
         handleAction({ dataset: { action: "tutorial-close" } });

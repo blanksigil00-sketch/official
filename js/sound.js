@@ -332,22 +332,81 @@ const SE_DEFS = {
       tone({ freq: f, type: "square", at: i * 0.03, dur: 0.26 - i * 0.05, gain: 0.045 })
     );
   },
-  atk_slash() { SE_DEFS.slash(); },
-  atk_blunt() { tone({freq:120,freqEnd:42,type:"sine",dur:0.28,gain:0.3}); noise({dur:0.2,gain:0.18,type:"lowpass",freq:800,freqEnd:140}); },
-  atk_shot() { noise({dur:0.09,gain:0.22,type:"bandpass",freq:2600,freqEnd:700,q:0.8}); tone({freq:180,freqEnd:60,type:"square",dur:0.08,gain:0.1}); },
-  atk_fire() { noise({dur:0.34,gain:0.2,type:"lowpass",freq:900,freqEnd:180}); noise({dur:0.24,gain:0.08,type:"bandpass",freq:1800,freqEnd:500}); },
-  atk_water() { noise({dur:0.3,gain:0.16,type:"bandpass",freq:500,freqEnd:2400,q:1.4}); tone({freq:620,freqEnd:980,type:"sine",dur:0.22,gain:0.05}); },
-  atk_wind() { noise({dur:0.32,gain:0.15,type:"bandpass",freq:700,freqEnd:3200,q:1.8}); },
-  atk_thunder() { noise({dur:0.18,gain:0.24,type:"highpass",freq:3200}); tone({freq:2400,freqEnd:300,type:"sawtooth",dur:0.16,gain:0.07}); },
-  atk_earth() { tone({freq:82,freqEnd:34,type:"sine",dur:0.4,gain:0.32}); noise({dur:0.3,gain:0.16,type:"lowpass",freq:600,freqEnd:110}); },
-  atk_dark() { tone({freq:220,freqEnd:55,type:"sawtooth",dur:0.36,gain:0.1}); tone({freq:233,freqEnd:58,type:"triangle",dur:0.36,gain:0.09}); },
-  atk_light() { [88,93,100].forEach((m,i)=>tone({freq:midiHz(m),type:"sine",at:i*0.04,dur:0.3,gain:0.07})); },
-  atk_magic() { SE_DEFS.magic(); },
-  atk_heal() { SE_DEFS.heal(); },
-  atk_buff() { [72,76,79].forEach((m,i)=>tone({freq:midiHz(m),type:"triangle",at:i*0.05,dur:0.24,gain:0.06})); },
-  atk_debuff() { [72,68,63].forEach((m,i)=>tone({freq:midiHz(m),type:"triangle",at:i*0.06,dur:0.26,gain:0.06})); },
-  atk_ultimate() { tone({freq:98,freqEnd:32,type:"sine",dur:0.7,gain:0.34}); noise({dur:0.55,gain:0.2,type:"bandpass",freq:3600,freqEnd:240}); [76,83,88,95].forEach((m,i)=>tone({freq:midiHz(m),type:"triangle",at:i*0.06,dur:0.5,gain:0.07})); },
-  atk_weak() { tone({freq:2637,type:"square",dur:0.16,gain:0.055}); tone({freq:3520,type:"sine",at:0.03,dur:0.2,gain:0.05}); },
+  // v1.1.03：種類ごとに層を増やし、毎回ピッチと長さをわずかに揺らす
+  atk_slash() { const j=0.94+Math.random()*0.12;
+    noise({dur:0.2*j,gain:0.2,type:"bandpass",freq:5200*j,freqEnd:600,q:1.3});
+    noise({at:0.02,dur:0.14,gain:0.1,type:"highpass",freq:6500});
+    tone({freq:640*j,freqEnd:150,type:"sawtooth",dur:0.14,gain:0.045});
+    [3136,4186].forEach((f,i)=>tone({freq:f*j,type:"sine",at:0.03+i*0.02,dur:0.3-i*0.08,gain:0.028})); },
+  atk_blunt() { const j=0.92+Math.random()*0.16;
+    tone({freq:150*j,freqEnd:38,type:"sine",dur:0.34,gain:0.36});
+    tone({freq:92*j,freqEnd:30,type:"triangle",dur:0.4,gain:0.24});
+    noise({dur:0.24,gain:0.22,type:"lowpass",freq:950,freqEnd:120});
+    noise({at:0.04,dur:0.16,gain:0.09,type:"bandpass",freq:700,freqEnd:240,q:1.2}); },
+  atk_shot() { const j=0.95+Math.random()*0.1;
+    noise({dur:0.07,gain:0.28,type:"bandpass",freq:3400*j,freqEnd:800,q:0.7});
+    tone({freq:220*j,freqEnd:55,type:"square",dur:0.1,gain:0.13});
+    noise({at:0.03,dur:0.22,gain:0.06,type:"highpass",freq:5200});
+    tone({freq:2637*j,type:"sine",at:0.02,dur:0.18,gain:0.03}); },
+  atk_fire() { const j=0.92+Math.random()*0.16;
+    noise({dur:0.46*j,gain:0.24,type:"lowpass",freq:1100,freqEnd:160});
+    noise({dur:0.34,gain:0.11,type:"bandpass",freq:2200,freqEnd:600,q:0.8});
+    [0,0.06,0.13,0.2].forEach(at=>noise({at,dur:0.05,gain:0.07,type:"bandpass",freq:2800+Math.random()*1600,q:2.2}));
+    tone({freq:130*j,freqEnd:52,type:"sawtooth",dur:0.36,gain:0.06}); },
+  atk_water() { const j=0.94+Math.random()*0.12;
+    noise({dur:0.4,gain:0.18,type:"bandpass",freq:420*j,freqEnd:2600,q:1.6});
+    noise({at:0.08,dur:0.3,gain:0.1,type:"bandpass",freq:2400,freqEnd:500,q:1.4});
+    tone({freq:520*j,freqEnd:1040,type:"sine",dur:0.28,gain:0.055});
+    [0.05,0.14,0.22].forEach(at=>tone({freq:(900+Math.random()*700)*j,freqEnd:500,type:"sine",at,dur:0.09,gain:0.035})); },
+  atk_wind() { const j=0.94+Math.random()*0.12;
+    noise({dur:0.42,gain:0.17,type:"bandpass",freq:600*j,freqEnd:3800,q:2.4});
+    noise({at:0.07,dur:0.34,gain:0.1,type:"bandpass",freq:3800,freqEnd:900,q:2.2});
+    noise({at:0.03,dur:0.2,gain:0.06,type:"highpass",freq:4800}); },
+  atk_thunder() { const j=0.94+Math.random()*0.12;
+    noise({dur:0.1,gain:0.3,type:"highpass",freq:3600});
+    noise({at:0.02,dur:0.3,gain:0.16,type:"lowpass",freq:1600,freqEnd:110});
+    tone({freq:3200*j,freqEnd:240,type:"sawtooth",dur:0.2,gain:0.08});
+    tone({freq:98*j,freqEnd:36,type:"sine",at:0.03,dur:0.42,gain:0.26});
+    [0.05,0.11].forEach(at=>noise({at,dur:0.06,gain:0.1,type:"bandpass",freq:4200,q:1.8})); },
+  atk_earth() { const j=0.9+Math.random()*0.18;
+    tone({freq:96*j,freqEnd:30,type:"sine",dur:0.5,gain:0.38});
+    noise({dur:0.42,gain:0.2,type:"lowpass",freq:700,freqEnd:90});
+    [0.03,0.1,0.18,0.27].forEach(at=>noise({at,dur:0.09,gain:0.1,type:"bandpass",freq:500+Math.random()*500,q:1.4})); },
+  atk_dark() { const j=0.94+Math.random()*0.12;
+    tone({freq:440*j,freqEnd:55,type:"sawtooth",dur:0.48,gain:0.09});
+    tone({freq:466*j,freqEnd:58,type:"triangle",dur:0.48,gain:0.1});
+    noise({dur:0.44,gain:0.1,type:"bandpass",freq:300,freqEnd:2400,q:2.0});
+    tone({freq:73*j,freqEnd:36,type:"sine",at:0.08,dur:0.44,gain:0.2}); },
+  atk_light() { const j=0.97+Math.random()*0.06;
+    [88,93,100,105].forEach((m,i)=>tone({freq:midiHz(m)*j,type:"sine",at:i*0.045,dur:0.44,gain:0.065}));
+    [2637,3520,4699].forEach((f,i)=>tone({freq:f*j,type:"sine",at:0.02+i*0.03,dur:0.5,gain:0.03}));
+    noise({dur:0.3,gain:0.045,type:"highpass",freq:6000}); },
+  atk_magic() { const j=0.95+Math.random()*0.1;
+    [76,79,84,88,91].forEach((m,i)=>tone({freq:midiHz(m)*j,type:"triangle",at:i*0.04,dur:0.22,gain:0.07}));
+    noise({dur:0.3,gain:0.06,type:"highpass",freq:2400,freqEnd:5600});
+    tone({freq:392*j,freqEnd:784,type:"sine",dur:0.3,gain:0.045}); },
+  atk_heal() { const j=0.97+Math.random()*0.06;
+    [64,68,71,76,79].forEach((m,i)=>tone({freq:midiHz(m)*j,type:"sine",at:i*0.06,dur:0.44,gain:0.065}));
+    noise({dur:0.36,gain:0.03,type:"highpass",freq:5200}); },
+  atk_buff() { const j=0.96+Math.random()*0.08;
+    [72,76,79,84].forEach((m,i)=>tone({freq:midiHz(m)*j,type:"triangle",at:i*0.045,dur:0.3,gain:0.06}));
+    tone({freq:1047*j,freqEnd:1568,type:"sine",at:0.1,dur:0.24,gain:0.04}); },
+  atk_debuff() { const j=0.94+Math.random()*0.12;
+    [72,68,63,58].forEach((m,i)=>tone({freq:midiHz(m)*j,type:"triangle",at:i*0.055,dur:0.32,gain:0.065}));
+    tone({freq:311*j,freqEnd:155,type:"sawtooth",dur:0.34,gain:0.04});
+    noise({dur:0.3,gain:0.06,type:"bandpass",freq:900,freqEnd:320,q:1.6}); },
+  atk_ultimate() { const j=0.96+Math.random()*0.08;
+    tone({freq:110*j,freqEnd:28,type:"sine",dur:0.9,gain:0.4});
+    tone({freq:55*j,freqEnd:24,type:"triangle",dur:1.0,gain:0.28});
+    noise({dur:0.7,gain:0.24,type:"bandpass",freq:4200,freqEnd:200});
+    noise({at:0.05,dur:0.5,gain:0.14,type:"lowpass",freq:1800,freqEnd:120});
+    [76,83,88,95,100].forEach((m,i)=>tone({freq:midiHz(m)*j,type:"triangle",at:i*0.055,dur:0.62,gain:0.075}));
+    [2093,3136,4186].forEach((f,i)=>tone({freq:f*j,type:"sine",at:0.08+i*0.04,dur:0.6,gain:0.04})); },
+  atk_weak() { const j=0.97+Math.random()*0.06;
+    tone({freq:2637*j,type:"square",dur:0.18,gain:0.06});
+    tone({freq:3520*j,type:"sine",at:0.025,dur:0.26,gain:0.055});
+    tone({freq:4699*j,type:"sine",at:0.05,dur:0.3,gain:0.04});
+    noise({dur:0.12,gain:0.07,type:"highpass",freq:5600}); },
   damage() {
     tone({ freq: 150, freqEnd: 52, type: "sine", dur: 0.24, gain: 0.24 });
     noise({ dur: 0.18, gain: 0.14, type: "lowpass", freq: 900, freqEnd: 180 });

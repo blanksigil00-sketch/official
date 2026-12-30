@@ -150,6 +150,9 @@ export function triggerStageEffect(kind, delayMs = 0, opts = {}) {
     el.className = `vfx-overlay is-${kind}${opts.weak ? " is-weak" : ""}${opts.crit ? " is-crit" : ""}${opts.ultimate ? " is-ultimate" : ""}`;
     el.innerHTML = svg;
     host.appendChild(el);
+    spawnEffectParticles(host, kind, opts);
+    if (opts.crit) triggerCritFlash(host);
+    if (opts.ultimate) triggerUltimatePillar(host, kind);
     setTimeout(() => el.remove(), scaled(opts.ultimate ? 820 : 520));
   }, delayMs);
 }
@@ -176,6 +179,148 @@ export function triggerEnemyDefeat() {
   const wrap = document.querySelector("#battle-enemy-panel .enemy-visual-wrap");
   if (!wrap) return;
   wrap.classList.add("anim-enemy-defeat");
+}
+
+
+// --- 粒子エフェクト（v1.1.03：単発SVGに厚みを足す） ----------------------
+// Canvasを敵画像上へ重ね、種類ごとに形と動きを変える。表示のみで入力は塞がない。
+const PARTICLE_COLORS = {
+  slash: ["#ffffff", "#fde68a", "#7dd3fc"], blunt: ["#fed7aa", "#fb923c", "#fff7ed"],
+  shot: ["#fef9c3", "#facc15", "#ffffff"], fire: ["#f97316", "#facc15", "#ef4444"],
+  water: ["#38bdf8", "#bae6fd", "#e0f2fe"], wind: ["#86efac", "#dcfce7", "#4ade80"],
+  thunder: ["#facc15", "#fef9c3", "#ffffff"], earth: ["#d97706", "#fbbf24", "#92400e"],
+  dark: ["#a855f7", "#581c87", "#e9d5ff"], light: ["#fef9c3", "#ffffff", "#fde68a"],
+  magic: ["#60a5fa", "#c084fc", "#dbeafe"], heal: ["#4ade80", "#bbf7d0", "#ffffff"],
+  buff: ["#60a5fa", "#bfdbfe", "#ffffff"], debuff: ["#c026d3", "#f5d0fe", "#701a75"],
+  parry: ["#67e8f9", "#cffafe", "#ffffff"], armor_break: ["#fbbf24", "#fde047", "#ffffff"],
+};
+function spawnEffectParticles(host, kind, opts = {}) {
+  if (typeof document === "undefined" || !host) return;
+  const rect = host.getBoundingClientRect();
+  const W = Math.max(80, Math.round(rect.width));
+  const H = Math.max(80, Math.round(rect.height));
+  const canvas = document.createElement("canvas");
+  canvas.className = "vfx-particles";
+  canvas.width = W; canvas.height = H;
+  host.appendChild(canvas);
+  const ctx2d = canvas.getContext("2d");
+  if (!ctx2d) { canvas.remove(); return; }
+  const colors = PARTICLE_COLORS[kind] || PARTICLE_COLORS.slash;
+  const cx = W / 2, cy = H / 2;
+  const base = opts.ultimate ? 90 : opts.weak ? 55 : opts.crit ? 60 : 36;
+  const count = opts.target === "player" ? Math.round(base * 0.55) : base;
+  const parts = [];
+  for (let i = 0; i < count; i++) {
+    const ang = Math.random() * Math.PI * 2;
+    const speed = 0.6 + Math.random() * 2.6;
+    parts.push({
+      x: cx + (Math.random() - 0.5) * W * 0.3,
+      y: cy + (Math.random() - 0.5) * H * 0.3,
+      vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed,
+      size: 1.5 + Math.random() * 3.5,
+      color: colors[i % colors.length],
+      life: 0.55 + Math.random() * 0.45, age: 0,
+      rot: Math.random() * Math.PI,
+    });
+  }
+  // 種類別の動き: 上昇（炎・回復・補助）/ 吸い込み（闇）/ 横流れ（風）/ 落下（土・水）
+  const rise = ["fire", "heal", "buff"].includes(kind);
+  const sink = kind === "dark";
+  const flow = kind === "wind";
+  const fall = ["earth", "water"].includes(kind);
+  const dur = scaled(opts.ultimate ? 820 : 560);
+  const start = performance.now();
+  const gen = vfxGeneration;
+  const frame = (now) => {
+    if (gen !== vfxGeneration) { canvas.remove(); return; }
+    const t = (now - start) / dur;
+    if (t >= 1) { canvas.remove(); return; }
+    ctx2d.clearRect(0, 0, W, H);
+    ctx2d.globalCompositeOperation = "lighter";
+    for (const pt of parts) {
+      pt.age += 1 / 60;
+      if (rise) { pt.vy -= 0.09; pt.vx += (Math.random() - 0.5) * 0.08; }
+      else if (sink) { pt.vx += (cx - pt.x) * 0.012; pt.vy += (cy - pt.y) * 0.012; }
+      else if (flow) { pt.vx += 0.14; pt.vy += Math.sin(pt.age * 9 + pt.rot) * 0.05; }
+      else if (fall) { pt.vy += 0.12; }
+      else { pt.vx *= 0.94; pt.vy = pt.vy * 0.94 + 0.03; }
+      pt.x += pt.vx; pt.y += pt.vy;
+      const alpha = Math.max(0, 1 - t) * Math.min(1, pt.life);
+      ctx2d.globalAlpha = alpha;
+      ctx2d.fillStyle = pt.color;
+      ctx2d.strokeStyle = pt.color;
+      if (kind === "slash" || kind === "wind" || kind === "shot") {
+        // 線状の残像
+        ctx2d.lineWidth = pt.size * 0.7;
+        ctx2d.beginPath();
+        ctx2d.moveTo(pt.x, pt.y);
+        ctx2d.lineTo(pt.x - pt.vx * 7, pt.y - pt.vy * 7);
+        ctx2d.stroke();
+      } else if (kind === "earth" || kind === "blunt" || kind === "armor_break") {
+        // 破片（四角）
+        ctx2d.save();
+        ctx2d.translate(pt.x, pt.y);
+        ctx2d.rotate(pt.rot + pt.age * 6);
+        ctx2d.fillRect(-pt.size, -pt.size * 0.6, pt.size * 2, pt.size * 1.2);
+        ctx2d.restore();
+      } else if (kind === "thunder") {
+        // ジグザグ稲妻の小片
+        ctx2d.lineWidth = 1.6;
+        ctx2d.beginPath();
+        ctx2d.moveTo(pt.x, pt.y - pt.size * 3);
+        ctx2d.lineTo(pt.x + pt.size, pt.y);
+        ctx2d.lineTo(pt.x - pt.size * 0.5, pt.y + pt.size);
+        ctx2d.lineTo(pt.x + pt.size * 0.5, pt.y + pt.size * 3.4);
+        ctx2d.stroke();
+      } else {
+        ctx2d.beginPath();
+        ctx2d.arc(pt.x, pt.y, pt.size * (kind === "dark" ? 1.6 : 1), 0, Math.PI * 2);
+        ctx2d.fill();
+      }
+    }
+    // 中心の閃光（弱点・会心・奥義で拡大）
+    const flashR = (opts.ultimate ? 0.62 : opts.crit ? 0.42 : opts.weak ? 0.38 : 0.26) * Math.min(W, H) * (0.4 + t * 0.9);
+    const grad = ctx2d.createRadialGradient(cx, cy, 0, cx, cy, flashR);
+    grad.addColorStop(0, colors[1]);
+    grad.addColorStop(1, "rgba(0,0,0,0)");
+    ctx2d.globalAlpha = Math.max(0, 0.55 * (1 - t));
+    ctx2d.fillStyle = grad;
+    ctx2d.beginPath();
+    ctx2d.arc(cx, cy, flashR, 0, Math.PI * 2);
+    ctx2d.fill();
+    // 衝撃輪（打撃・魔法・奥義）
+    if (["blunt", "magic", "earth"].includes(kind) || opts.ultimate) {
+      ctx2d.globalAlpha = Math.max(0, 0.8 * (1 - t));
+      ctx2d.strokeStyle = colors[0];
+      ctx2d.lineWidth = 3;
+      ctx2d.beginPath();
+      ctx2d.arc(cx, cy, Math.min(W, H) * 0.48 * t + 8, 0, Math.PI * 2);
+      ctx2d.stroke();
+    }
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
+
+function triggerCritFlash(host) {
+  const flash = document.createElement("div");
+  flash.className = "vfx-crit-flash";
+  host.appendChild(flash);
+  setTimeout(() => flash.remove(), scaled(180));
+  const stage = document.getElementById("battle-enemy-panel");
+  if (stage) {
+    stage.classList.remove("anim-stage-shake");
+    void stage.offsetWidth;
+    stage.classList.add("anim-stage-shake");
+    setTimeout(() => stage.classList.remove("anim-stage-shake"), scaled(200));
+  }
+}
+
+function triggerUltimatePillar(host, kind) {
+  const pillar = document.createElement("div");
+  pillar.className = `vfx-ultimate-pillar is-${kind}`;
+  host.appendChild(pillar);
+  setTimeout(() => pillar.remove(), scaled(860));
 }
 
 // --- Cutin banners (layer lives outside #app) ------------------------------

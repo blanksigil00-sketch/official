@@ -1,6 +1,6 @@
 // キャッシュ対策（v1.0.32）：JSONにも版数クエリを付ける。
 // リリースのたびに index.html の importmap と合わせて ?v= を新バージョンへ上げること。
-const DATA_VERSION = "1.1.02";
+const DATA_VERSION = "1.1.03";
 
 export async function loadGameData() {
   const files = [
@@ -51,7 +51,7 @@ export async function loadGameData() {
   return {
     ...raw,
     mainJobs: raw.skillLines.filter((l) => l.category === "main"),
-    // サブ一覧は通常サブを先に、極意ラインを一番下に並べる（v1.1.02）
+    // サブ一覧は通常サブを先に、極意ラインを一番下に並べる（v1.1.03）
     subLines: raw.skillLines.filter((l) => l.category === "sub")
       .sort((a, b) => (a.id.startsWith("sub_mastery_") ? 1 : 0) - (b.id.startsWith("sub_mastery_") ? 1 : 0)),
     byId: {

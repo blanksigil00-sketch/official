@@ -2072,7 +2072,7 @@ body[data-theme="light"] .chapter-tab { background: #e2e8f0; color: #334155; }
   padding: 2px 0 4px;
 }
 .equip-key-traits { display: flex; flex-wrap: wrap; gap: 2px; }
-/* 装備欄（v1.1.04）：ペーパードール＋5列アイコングリッド＋ホバー詳細 */
+/* 装備欄（v1.1.04）：ペーパードール＋アイコングリッド＋ホバー詳細。グリッドはv1.1.06で小型化 */
 .equip-doll-layout {
   display: grid;
   grid-template-columns: minmax(240px, 400px) minmax(0, 1fr);
@@ -2106,18 +2106,26 @@ body[data-theme="light"] .chapter-tab { background: #e2e8f0; color: #334155; }
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
+/* スロット内側を不透明地色で覆い、背景画像に焼き込まれた旧アイコンを消す（v1.1.05） */
+.paperdoll-slot::before {
+  content: "";
+  position: absolute;
+  inset: 4%;
+  background: #0a1226;
+  border: 1px solid rgba(148, 184, 255, 0.14);
+  pointer-events: none;
+}
 .paperdoll-slot:hover, .paperdoll-slot:focus-visible {
   border-color: var(--accent);
-  background: rgba(56, 189, 248, 0.10);
   outline: none;
 }
-.paperdoll-slot.is-selected {
-  border-color: var(--c-warn);
-  background: rgba(251, 191, 36, 0.10);
-}
+.paperdoll-slot:hover::before, .paperdoll-slot:focus-visible::before { background: #101c38; }
+.paperdoll-slot.is-selected { border-color: var(--c-warn); }
+.paperdoll-slot.is-selected::before { background: #16203c; }
 .paperdoll-slot-icon {
   position: absolute;
-  inset: 9% 9% 17%;
+  inset: 13%;
+  z-index: 1;
   width: auto;
   height: auto;
   display: flex;
@@ -2131,14 +2139,14 @@ body[data-theme="light"] .chapter-tab { background: #e2e8f0; color: #334155; }
 .paperdoll-slot-icon.is-ghost svg { width: 72%; height: 72%; }
 .paperdoll-slot-label {
   position: absolute;
-  left: 50%;
-  bottom: 2px;
-  transform: translateX(-50%);
-  padding: 0 5px;
+  left: 3px;
+  top: 3px;
+  z-index: 2;
+  padding: 0 4px;
   background: rgba(7, 13, 29, 0.82);
   border: 1px solid var(--line);
   color: var(--accent-2);
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 800;
   line-height: 1.5;
   white-space: nowrap;
@@ -2146,6 +2154,7 @@ body[data-theme="light"] .chapter-tab { background: #e2e8f0; color: #334155; }
 }
 .paperdoll-slot-plus {
   position: absolute;
+  z-index: 2;
   top: 2px;
   right: 3px;
   padding: 0 3px;
@@ -2162,6 +2171,7 @@ body[data-theme="light"] .chapter-tab { background: #e2e8f0; color: #334155; }
 .paperdoll-slot.is-disabled:hover { border-color: transparent; background: transparent; }
 .paperdoll-slot-slash {
   position: absolute;
+  z-index: 3;
   left: -8%;
   top: 50%;
   width: 116%;
@@ -2185,9 +2195,9 @@ body[data-theme="light"] .chapter-tab { background: #e2e8f0; color: #334155; }
 .equip-type-chip { min-height: 32px; }
 .equip-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 5px;
-  max-height: 430px;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  max-height: 380px;
   overflow-y: auto;
   padding: 5px;
   border: 1px solid var(--line-strong);
@@ -2217,7 +2227,7 @@ body[data-theme="light"] .chapter-tab { background: #e2e8f0; color: #334155; }
 .equip-grid-cell.is-empty { cursor: default; background: rgba(148, 163, 184, 0.06); }
 .equip-grid-icon {
   position: absolute;
-  inset: 7%;
+  inset: 12%;
   width: auto;
   height: auto;
   display: flex;
@@ -2288,7 +2298,7 @@ body[data-theme="light"] .equip-grid { background: rgba(226, 232, 240, 0.65); }
 @media (max-width: 860px) {
   .equip-doll-layout { grid-template-columns: minmax(0, 1fr); }
   .paperdoll { width: min(100%, 360px); margin: 0 auto; }
-  .equip-grid { max-height: 330px; }
+  .equip-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); max-height: 300px; }
   .equip-grid-current { margin-left: 0; flex-basis: 100%; }
 }
 

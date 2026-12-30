@@ -269,10 +269,7 @@ function renderEquipGrid(app, slot, invByUid, curBuild) {
         <span class="equip-tip-source" hidden>${equipDetailHtml(app, slot, inst, res, curBuild, { count })}</span>
       </button>`;
   }).join("");
-  const emptyCells = Array.from(
-    { length: Math.max(0, 30 - groups.length) },
-    () => `<span class="equip-grid-cell is-empty" aria-hidden="true"></span>`,
-  ).join("");
+  // 空セルで埋めず、行数は所持数に合わせる（v1.1.06）。
 
   const detailActions = selected ? `
     <div class="btn-row equip-detail-actions">
@@ -294,7 +291,7 @@ function renderEquipGrid(app, slot, invByUid, curBuild) {
       </div>
       ${typeChips}
       <div class="equip-grid" data-scroll-key="equip-grid-${slot}" role="group" aria-label="${SLOT_LABELS[slot]}の所持装備">
-        ${cells}${emptyCells}
+        ${cells}
       </div>
       ${groups.length ? "" : `<p class="muted equip-grid-empty">この部位の所持装備がありません（鍛冶屋で作成できます）</p>`}
       <div class="equip-detail" aria-live="polite">

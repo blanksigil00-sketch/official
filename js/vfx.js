@@ -41,7 +41,7 @@ export function flushBattleVfx(battle) {
     } else if (ev.type === "cutin") {
       enqueueCutin(ev);
     } else if (ev.type === "effect") {
-      triggerStageEffect(ev.kind, effectOffset * scaled(110));
+      triggerStageEffect(ev.kind, effectOffset * scaled(110), ev);
       effectOffset++;
     } else if (ev.type === "shake") {
       triggerStageShake();
@@ -103,6 +103,19 @@ const EFFECT_SVGS = {
       <polygon points="100,166 43,67 157,67" fill="none" stroke="rgba(192,132,252,0.75)" stroke-width="3"/>
       <circle cx="100" cy="100" r="12" fill="rgba(219,234,254,0.95)"/>
     </svg>`,
+  blunt: `<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="34" fill="rgba(254,215,170,0.9)"/><circle cx="100" cy="100" r="62" fill="none" stroke="rgba(251,146,60,0.9)" stroke-width="10"/><path d="M100 8 L112 52 M192 100 L148 112 M100 192 L88 148 M8 100 L52 88 M166 34 L132 68 M166 166 L132 132 M34 166 L68 132 M34 34 L68 68" stroke="rgba(255,237,213,0.95)" stroke-width="9" stroke-linecap="square"/></svg>`,
+  shot: `<svg viewBox="0 0 200 200" aria-hidden="true"><path d="M8 158 L150 52" stroke="rgba(254,249,195,0.95)" stroke-width="7"/><path d="M24 182 L166 76" stroke="rgba(251,191,36,0.7)" stroke-width="4"/><circle cx="158" cy="46" r="17" fill="rgba(255,255,255,0.95)"/><path d="M158 14 L166 38 L192 30 L172 50 L190 68 L164 60 L156 86 L148 60 L122 68 L142 50 L124 32 L150 38 Z" fill="rgba(253,224,71,0.9)"/></svg>`,
+  fire: `<svg viewBox="0 0 200 200" aria-hidden="true"><path d="M100 6 C126 48 164 66 158 116 C153 158 128 188 100 194 C70 188 44 158 42 116 C40 82 62 62 76 34 C82 58 92 68 100 72 C92 44 94 22 100 6 Z" fill="rgba(249,115,22,0.88)"/><path d="M100 58 C118 84 134 98 128 130 C123 156 112 172 100 176 C86 170 72 152 74 126 C76 102 90 84 100 58 Z" fill="rgba(253,224,71,0.95)"/></svg>`,
+  water: `<svg viewBox="0 0 200 200" aria-hidden="true"><path d="M100 8 C126 52 158 82 158 122 A58 58 0 1 1 42 122 C42 82 74 52 100 8 Z" fill="rgba(56,189,248,0.82)"/><path d="M64 132 C82 116 98 148 116 132 C128 122 140 128 148 138" fill="none" stroke="rgba(224,242,254,0.95)" stroke-width="9"/></svg>`,
+  wind: `<svg viewBox="0 0 200 200" aria-hidden="true"><path d="M14 66 H126 A30 30 0 1 0 96 36" fill="none" stroke="rgba(134,239,172,0.95)" stroke-width="11"/><path d="M8 112 H154 A34 34 0 1 1 120 146" fill="none" stroke="rgba(220,252,231,0.9)" stroke-width="9"/><path d="M30 158 H104" stroke="rgba(74,222,128,0.85)" stroke-width="8"/></svg>`,
+  thunder: `<svg viewBox="0 0 200 200" aria-hidden="true"><path d="M116 4 L48 112 H94 L72 196 L158 76 H108 Z" fill="rgba(250,204,21,0.96)" stroke="rgba(254,249,195,0.95)" stroke-width="4"/></svg>`,
+  earth: `<svg viewBox="0 0 200 200" aria-hidden="true"><polygon points="100,14 164,58 186,132 138,188 56,188 14,126 38,52" fill="rgba(180,83,9,0.82)" stroke="rgba(253,186,116,0.95)" stroke-width="6"/><path d="M100 14 L92 82 L132 116 L104 188 M92 82 L38 52 M92 82 L186 132" stroke="rgba(255,237,213,0.9)" stroke-width="5" fill="none"/></svg>`,
+  dark: `<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="76" fill="rgba(49,10,101,0.88)"/><path d="M100 24 A76 76 0 1 0 100 176 A58 58 0 1 1 100 24 Z" fill="rgba(168,85,247,0.9)"/><circle cx="100" cy="100" r="14" fill="rgba(237,233,255,0.95)"/></svg>`,
+  light: `<svg viewBox="0 0 200 200" aria-hidden="true"><path d="M100 2 L116 72 L188 42 L132 94 L198 116 L128 124 L164 186 L108 140 L100 198 L90 140 L36 186 L72 124 L2 116 L68 94 L12 42 L84 72 Z" fill="rgba(254,249,195,0.95)"/><circle cx="100" cy="104" r="24" fill="#ffffff"/></svg>`,
+  heal: `<svg viewBox="0 0 200 200" aria-hidden="true"><path d="M82 34 H118 V82 H166 V118 H118 V166 H82 V118 H34 V82 H82 Z" fill="rgba(74,222,128,0.92)"/><circle cx="100" cy="100" r="84" fill="none" stroke="rgba(187,247,208,0.85)" stroke-width="5"/></svg>`,
+  buff: `<svg viewBox="0 0 200 200" aria-hidden="true"><path d="M100 12 L142 76 H116 V188 H84 V76 H58 Z" fill="rgba(96,165,250,0.92)"/><circle cx="100" cy="104" r="82" fill="none" stroke="rgba(191,219,254,0.85)" stroke-width="5"/></svg>`,
+  debuff: `<svg viewBox="0 0 200 200" aria-hidden="true"><path d="M100 188 L58 124 H84 V12 H116 V124 H142 Z" fill="rgba(192,38,211,0.88)"/><circle cx="100" cy="96" r="82" fill="none" stroke="rgba(245,208,254,0.8)" stroke-width="5"/></svg>`,
+  ultimate: `<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="88" fill="none" stroke="rgba(254,249,195,0.95)" stroke-width="7"/><circle cx="100" cy="100" r="64" fill="none" stroke="rgba(251,191,36,0.9)" stroke-width="5"/><path d="M100 0 L116 76 L196 58 L132 104 L186 164 L112 130 L100 200 L88 130 L14 164 L68 104 L4 58 L84 76 Z" fill="rgba(255,255,255,0.92)"/></svg>`,
   // パリィ成功：シアン色の十字閃光
   parry: `
     <svg viewBox="0 0 200 200" aria-hidden="true">
@@ -123,21 +136,21 @@ const EFFECT_SVGS = {
     </svg>`,
 };
 
-export function triggerStageEffect(kind, delayMs = 0) {
-  const svg = EFFECT_SVGS[kind];
-  if (!svg) return;
+export function triggerStageEffect(kind, delayMs = 0, opts = {}) {
+  const svg = EFFECT_SVGS[opts.ultimate ? "ultimate" : kind] || EFFECT_SVGS.slash;
   const gen = vfxGeneration;
   setTimeout(() => {
     if (gen !== vfxGeneration) return; // D-17：遷移後の遅延表示を捨てる
-    const host =
-      document.querySelector("#battle-enemy-panel .stage-center-visual") ||
-      document.getElementById("battle-enemy-panel");
+    const host = opts.target === "player"
+      ? document.getElementById("battle-player-panel")
+      : document.querySelector("#battle-enemy-panel .stage-center-visual") ||
+        document.getElementById("battle-enemy-panel");
     if (!host) return;
     const el = document.createElement("div");
-    el.className = `vfx-overlay is-${kind}`;
+    el.className = `vfx-overlay is-${kind}${opts.weak ? " is-weak" : ""}${opts.crit ? " is-crit" : ""}${opts.ultimate ? " is-ultimate" : ""}`;
     el.innerHTML = svg;
     host.appendChild(el);
-    setTimeout(() => el.remove(), scaled(520));
+    setTimeout(() => el.remove(), scaled(opts.ultimate ? 820 : 520));
   }, delayMs);
 }
 

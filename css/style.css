@@ -1102,6 +1102,9 @@ html, body { height: 100dvh; overflow: hidden; }
 .vfx-overlay.is-magic { animation: vfxMagic calc(0.5s * var(--vfx-speed, 1)) ease-out forwards; }
 .vfx-overlay.is-parry { animation: vfxParry calc(0.46s * var(--vfx-speed, 1)) ease-out forwards; }
 .vfx-overlay.is-armor_break { animation: vfxArmorBreak calc(0.52s * var(--vfx-speed, 1)) ease-out forwards; }
+.vfx-overlay.is-weak { width: min(280px, 76%); filter: brightness(1.25); }
+.vfx-overlay.is-crit { width: min(300px, 82%); }
+.vfx-overlay.is-ultimate { width: min(360px, 94%); animation-duration: calc(0.8s * var(--vfx-speed, 1)); }
 @keyframes vfxPop {
   0% { opacity: 0; transform: scale(0.65) rotate(-4deg); }
   22% { opacity: 1; transform: scale(1.05) rotate(0deg); }

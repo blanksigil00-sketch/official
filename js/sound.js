@@ -332,6 +332,22 @@ const SE_DEFS = {
       tone({ freq: f, type: "square", at: i * 0.03, dur: 0.26 - i * 0.05, gain: 0.045 })
     );
   },
+  atk_slash() { SE_DEFS.slash(); },
+  atk_blunt() { tone({freq:120,freqEnd:42,type:"sine",dur:0.28,gain:0.3}); noise({dur:0.2,gain:0.18,type:"lowpass",freq:800,freqEnd:140}); },
+  atk_shot() { noise({dur:0.09,gain:0.22,type:"bandpass",freq:2600,freqEnd:700,q:0.8}); tone({freq:180,freqEnd:60,type:"square",dur:0.08,gain:0.1}); },
+  atk_fire() { noise({dur:0.34,gain:0.2,type:"lowpass",freq:900,freqEnd:180}); noise({dur:0.24,gain:0.08,type:"bandpass",freq:1800,freqEnd:500}); },
+  atk_water() { noise({dur:0.3,gain:0.16,type:"bandpass",freq:500,freqEnd:2400,q:1.4}); tone({freq:620,freqEnd:980,type:"sine",dur:0.22,gain:0.05}); },
+  atk_wind() { noise({dur:0.32,gain:0.15,type:"bandpass",freq:700,freqEnd:3200,q:1.8}); },
+  atk_thunder() { noise({dur:0.18,gain:0.24,type:"highpass",freq:3200}); tone({freq:2400,freqEnd:300,type:"sawtooth",dur:0.16,gain:0.07}); },
+  atk_earth() { tone({freq:82,freqEnd:34,type:"sine",dur:0.4,gain:0.32}); noise({dur:0.3,gain:0.16,type:"lowpass",freq:600,freqEnd:110}); },
+  atk_dark() { tone({freq:220,freqEnd:55,type:"sawtooth",dur:0.36,gain:0.1}); tone({freq:233,freqEnd:58,type:"triangle",dur:0.36,gain:0.09}); },
+  atk_light() { [88,93,100].forEach((m,i)=>tone({freq:midiHz(m),type:"sine",at:i*0.04,dur:0.3,gain:0.07})); },
+  atk_magic() { SE_DEFS.magic(); },
+  atk_heal() { SE_DEFS.heal(); },
+  atk_buff() { [72,76,79].forEach((m,i)=>tone({freq:midiHz(m),type:"triangle",at:i*0.05,dur:0.24,gain:0.06})); },
+  atk_debuff() { [72,68,63].forEach((m,i)=>tone({freq:midiHz(m),type:"triangle",at:i*0.06,dur:0.26,gain:0.06})); },
+  atk_ultimate() { tone({freq:98,freqEnd:32,type:"sine",dur:0.7,gain:0.34}); noise({dur:0.55,gain:0.2,type:"bandpass",freq:3600,freqEnd:240}); [76,83,88,95].forEach((m,i)=>tone({freq:midiHz(m),type:"triangle",at:i*0.06,dur:0.5,gain:0.07})); },
+  atk_weak() { tone({freq:2637,type:"square",dur:0.16,gain:0.055}); tone({freq:3520,type:"sine",at:0.03,dur:0.2,gain:0.05}); },
   damage() {
     tone({ freq: 150, freqEnd: 52, type: "sine", dur: 0.24, gain: 0.24 });
     noise({ dur: 0.18, gain: 0.14, type: "lowpass", freq: 900, freqEnd: 180 });

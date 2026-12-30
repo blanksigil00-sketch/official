@@ -16,6 +16,7 @@ import { computePlayerBuild, gainExp } from "./growth.js";
 import { checkPendingScenarios, recordQuestKill } from "./state.js";
 import { addPendingLoot, rollValuable, virtualClearKey, virtualReward } from "./expedition.js";
 import { chapterGoldScale } from "./economy.js";
+import { resolveEffectKind, isUltimateSkill } from "./effectKinds.js";
 
 // ============================================================================
 // リアルタイム「ジャストパリィ（PS防御）」
@@ -1257,7 +1258,7 @@ function firePlayerTriggers(hook, battle, player, data, ctx = {}) {
         "highlight"
       );
       emitVfx(battle, { type: "hit", target: "enemy", flash: "white" });
-      emitVfx(battle, { type: "effect", kind: "slash" });
+      emitVfx(battle, { type: "effect", kind: resolveEffectKind({ ...sk, element: attackSpec.element || sk.element }), target: "enemy", crit: res.isCrit });
       emitVfx(battle, {
         type: "popup",
         target: "enemy",
@@ -1550,7 +1551,7 @@ export function executePlayerAction(battle, action, player, expedition, data, op
         res.isCrit ? "highlight" : "normal"
       );
       emitVfx(battle, { type: "hit", target: "enemy", flash: "white" });
-      emitVfx(battle, { type: "effect", kind: "slash" });
+      emitVfx(battle, { type: "effect", kind: player.mainJobId === "main_monk" ? "blunt" : player.mainJobId === "main_sniper" ? "shot" : "slash", target: "enemy", crit: res.isCrit });
       if (res.isCrit || res.lowHpActive) emitVfx(battle, { type: "shake" });
       emitVfx(battle, {
         type: "popup",
@@ -1902,6 +1903,10 @@ export function executePlayerAction(battle, action, player, expedition, data, op
       }
     }
 
+    if (!skill.damageType || skill.damageType === "none") {
+      const k = resolveEffectKind(skill, "buff");
+      emitVfx(battle, { type: "effect", kind: k, target: k === "debuff" ? "enemy" : "player", ultimate: isUltimateSkill(skill) });
+    }
     if (skill.chantStart) {
       const maxTurns = build.effects.chantCompression ? 4 : 3;
       const turns = Math.max(1, Math.min(maxTurns, Math.floor(action.chantTurns) || 2));
@@ -2065,7 +2070,7 @@ export function executePlayerAction(battle, action, player, expedition, data, op
           res.isCrit || res.lowHpActive || e.breakTurns > 0 ? "highlight" : "normal"
         );
         emitVfx(battle, { type: "hit", target: "enemy", flash: "white" });
-        emitVfx(battle, { type: "effect", kind: skill.damageType === "magical" ? "magic" : "slash" });
+        emitVfx(battle, { type: "effect", kind: resolveEffectKind({ ...skill, element: hitSkill.element || skill.element }), target: "enemy", weak: res.isWeak, crit: res.isCrit, ultimate: isUltimateSkill(skill) });
         if (res.isCrit || res.lowHpActive) emitVfx(battle, { type: "shake" });
         emitVfx(battle, {
           type: "popup",
@@ -2676,6 +2681,7 @@ function executeEnemyTurn(battle, player, data, opts = {}) {
             "danger"
           );
           emitVfx(battle, { type: "hit", target: "player", flash: "red" });
+          emitVfx(battle, { type: "effect", kind: resolveEffectKind(hitIntent), target: "player", crit: res.isCrit, ultimate: Boolean(hitIntent.isUltimate) });
           if (hitIntent.isHeavy || hitIntent.isUltimate || res.isCrit) emitVfx(battle, { type: "shake" });
           emitVfx(battle, {
             type: "popup",
@@ -2762,7 +2768,7 @@ function executeEnemyTurn(battle, player, data, opts = {}) {
             "highlight"
           );
           emitVfx(battle, { type: "hit", target: "enemy", flash: "white" });
-          emitVfx(battle, { type: "effect", kind: "slash" });
+          emitVfx(battle, { type: "effect", kind: "slash", target: "enemy", crit: cRes.isCrit });
           emitVfx(battle, { type: "popup", target: "enemy", text: `${cRes.damage}`, label: "JUST!", style: "crit" });
           checkEnemyPhase2(battle);
         }

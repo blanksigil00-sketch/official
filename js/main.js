@@ -726,10 +726,12 @@ function playStepSe({ logs = [], events = [], actor = null }) {
   const isCrit = popups.some((e) => e.label && (e.label.includes("会心") || e.label.includes("背水")));
 
   if (hasEffect("armor_break") || text.includes("装甲解体")) playSe("armor_break");
+  const atkFx = events.find((e) => e.type === "effect" && e.kind && e.kind !== "parry" && e.kind !== "armor_break");
   if (isParry) playSe("parry");
-  else if (isCrit) playSe("crit");
-  else if (hasEffect("magic")) playSe("magic");
-  else if (hasEffect("slash")) playSe("slash");
+  else if (atkFx?.ultimate) playSe("atk_ultimate");
+  else if (atkFx) playSe(`atk_${atkFx.kind}`);
+  if (atkFx?.weak) playSe("atk_weak");
+  if (isCrit && !isParry) playSe("crit");
 
   if (popups.some((e) => e.target === "player" && e.style === "heal")) playSe("heal");
   const isParryCounter = popups.some((e) => e.target === "player" && e.style === "counter")

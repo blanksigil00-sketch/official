@@ -223,8 +223,8 @@ const app = {
   equipSubTab: "gear", // gear（武具・マイセット）| pouch（ポーチ）| materials（素材）
   exploreChapter: null, // 探索タブで前回選択した章（null=解放済み最新章）
   exploreSelectedMapId: null, // 探索2段階UIで展開中のダンジョンID（null=未展開）
-  equipSlotModal: null, // 装備スロット選択モーダルの部位（null=閉）
-  equipWeaponTypeFilter: "all", // 装備モーダル（武器）の武器種フィルタ
+  equipSelectedUid: null, // 装備グリッドで選択中の個体（詳細欄に出す）
+  equipWeaponTypeFilter: "all", // 装備グリッド（武器）の武器種フィルタ
   pouchBoxFilter: "all", // all | heal | support | hinder（v1.0.25 ポーチ右リスト）
   materialFilter: "all", // all | material | delivery（v1.0.25 素材タブ）
   shopMode: "buy", // buy | sell
@@ -309,7 +309,7 @@ function resetUiState() {
   app.equipSubTab = "gear";
   app.exploreChapter = null;
   app.exploreSelectedMapId = null;
-  app.equipSlotModal = null;
+  app.equipSelectedUid = null;
   app.equipWeaponTypeFilter = "all";
   app.pouchBoxFilter = "all";
   app.materialFilter = "all";
@@ -1386,7 +1386,6 @@ function handleAction(el) {
   }
   if (act === "set-equip-sub") {
     app.equipSubTab = ["gear", "pouch", "materials"].includes(el.dataset.sub) ? el.dataset.sub : "gear";
-    app.equipSlotModal = null;
     render(false);
     return;
   }
@@ -1717,7 +1716,6 @@ function handleAction(el) {
     const tabAlias = { build: "equip", skills: "growth" };
     const prevTab = app.tab;
     app.tab = tabAlias[el.dataset.tab] || el.dataset.tab;
-    app.equipSlotModal = null;
     if (app.tab === "town" && app.townSubTab === "forge") {
       app.baldoQuote = BALDO_QUOTES.enter;
       // D-22：他タブから街（鍛冶屋）へ戻ったときも未選択から始める。
@@ -2304,15 +2302,17 @@ function handleAction(el) {
 
   // --- 装備（全身5枠）／育成（直接振り） ---
   if (act === "open-equip-slot") {
-    // スロットタップで該当部位だけの選択モーダルを開く（背面スクロールは保持）
+    // スロット選択で横の一覧をその部位へ切り替える（モーダルは開かない）
     app.equipSelectedSlot = el.dataset.slot;
-    app.equipSlotModal = el.dataset.slot;
+    app.equipSelectedUid = app.player.equips[el.dataset.slot] || null;
     app.equipWeaponTypeFilter = "all";
     render(false);
     return;
   }
-  if (act === "close-equip-slot-modal") {
-    app.equipSlotModal = null;
+  if (act === "select-equip-candidate") {
+    // グリッドのタップ／クリックで詳細欄へ出す。装備は詳細欄のボタンで確定する。
+    app.equipSelectedSlot = el.dataset.slot || app.equipSelectedSlot;
+    app.equipSelectedUid = el.dataset.uid || null;
     render(false);
     return;
   }
@@ -2394,7 +2394,8 @@ function handleAction(el) {
     // 同じ装備を武器とオフハンドへ二重装着しない
     for (const k of Object.keys(app.player.equips)) if (k !== slot && app.player.equips[k] === inst.uid) app.player.equips[k] = null;
     app.player.equips[slot] = inst.uid;
-    app.equipSlotModal = null; // 1タップ換装で自動で閉じる
+    app.equipSelectedSlot = slot;
+    app.equipSelectedUid = inst.uid;
     playSe("equip");
     persist();
     render(false);
@@ -2402,7 +2403,8 @@ function handleAction(el) {
   }
   if (act === "unequip-slot") {
     app.player.equips[el.dataset.slot] = null;
-    app.equipSlotModal = null;
+    app.equipSelectedSlot = el.dataset.slot;
+    app.equipSelectedUid = null;
     persist();
     render(false);
     return;
@@ -2590,7 +2592,6 @@ root.addEventListener("click", (e) => {
   if (act === "scenario-next" && target.classList.contains("scenario-overlay") && e.target.closest(".scenario-box")) return;
   if (act === "cancel-rename" && target.classList.contains("battle-modal-overlay") && e.target.closest(".rename-modal")) return;
   if (act === "close-help" && target.classList.contains("battle-modal-overlay") && e.target.closest(".help-modal")) return;
-  if (act === "close-equip-slot-modal" && target.classList.contains("equip-slot-overlay") && e.target.closest(".equip-slot-sheet")) return;
   if (!act.startsWith("battle-") && act !== "toggle-bgm" && act !== "toggle-se" && act !== "toggle-mute" && !target.disabled) {
     playSe("click");
   }
@@ -2667,7 +2668,49 @@ function updateTimelineOnly() {
   strip.innerHTML = renderTimelineCells(app);
 }
 
+// 装備詳細ツールチップ（v1.1.04）：カーソル／フォーカスが合っている間だけ出す。
+// 全体再描画はせず、ツールチップ要素の中身と位置だけを差し替える。
+let equipTipTarget = null;
+function hideEquipTip() {
+  equipTipTarget = null;
+  const tip = document.getElementById("equip-hover-tip");
+  if (tip) tip.hidden = true;
+}
+function showEquipTip(target) {
+  const tip = document.getElementById("equip-hover-tip");
+  const source = target?.querySelector(".equip-tip-source");
+  if (!tip || !source) return;
+  equipTipTarget = target;
+  tip.innerHTML = source.innerHTML;
+  tip.hidden = false;
+  const rect = target.getBoundingClientRect();
+  const tipRect = tip.getBoundingClientRect();
+  const left = Math.max(8, Math.min(rect.left + rect.width / 2 - tipRect.width / 2, window.innerWidth - tipRect.width - 8));
+  const above = rect.top - tipRect.height - 8;
+  tip.style.left = `${left}px`;
+  tip.style.top = `${above >= 8 ? above : Math.min(rect.bottom + 8, window.innerHeight - tipRect.height - 8)}px`;
+}
+root.addEventListener("mouseout", (e) => {
+  const target = e.target.closest?.("[data-equip-tip]");
+  if (target && target === equipTipTarget && !target.contains(e.relatedTarget)) hideEquipTip();
+});
+root.addEventListener("focusin", (e) => {
+  const target = e.target.closest?.("[data-equip-tip]");
+  if (target) showEquipTip(target);
+});
+root.addEventListener("focusout", (e) => {
+  const target = e.target.closest?.("[data-equip-tip]");
+  if (target && target === equipTipTarget && !target.contains(e.relatedTarget)) hideEquipTip();
+});
+root.addEventListener("scroll", hideEquipTip, true);
+
 root.addEventListener("mouseover", (e) => {
+  // スマホのタップでは出さない（詳細欄で見る）。マウス等のホバー時だけ。
+  if (window.matchMedia?.("(hover: hover) and (pointer: fine)").matches) {
+    const tipTarget = e.target.closest?.("[data-equip-tip]");
+    if (tipTarget && tipTarget !== equipTipTarget) showEquipTip(tipTarget);
+    else if (!tipTarget && equipTipTarget) hideEquipTip();
+  }
   const hoverBtn = e.target.closest("[data-hover-av], .nav-btn");
   if (hoverBtn && !hoverBtn.disabled) playSe("hover"); // sound.js側で間引き済み
   if (!app.battle || app.battle.phase !== "waiting_player") return;
@@ -2699,7 +2742,7 @@ window.addEventListener("keydown", (e) => {
   // 名前変更モーダルだけは入力欄へのタイプを許可する。
   const modalOpen = Boolean(
     app.renameOpen || app.battleGrowthOpen || app.activeScenario || app.tutorial ||
-    app.helpOpen || app.trainingDetailOpen || app.battleModal || app.equipSlotModal
+    app.helpOpen || app.trainingDetailOpen || app.battleModal
   );
   if (modalOpen) {
     if (app.renameOpen) {
@@ -2739,11 +2782,6 @@ window.addEventListener("keydown", (e) => {
           (app.battleModal === "log" && key === "l") ||
           (app.battleModal === "analysis" && key === "i")) {
         app.battleModal = null;
-        render(false);
-      }
-    } else if (app.equipSlotModal) {
-      if (e.key === "Escape" || e.key === "Backspace") {
-        app.equipSlotModal = null;
         render(false);
       }
     }

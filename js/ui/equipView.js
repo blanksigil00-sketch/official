@@ -33,9 +33,109 @@ export function renderBuildView(app) {
 }
 export const renderEquipView = renderBuildView;
 
-// [武具・マイセット]：ステータス要約 → 現在装備スロット5枠 → マイセット5枠（最下段）。
-// 常設の全所持装備一覧は廃止し、スロットタップで該当部位だけの選択モーダルを開く。
+// [武具・マイセット]：ステータス要約 → ペーパードール＋装備グリッド → マイセット。
+// スロット選択で右（スマホは下）に該当部位の所持装備を5列グリッドで出す。
+// 詳細はホバー／フォーカス中のツールチップと、タップ選択時の詳細欄の両方で見せる。
 const EQUIP_SLOT_ORDER = ["weapon", "offhand", "head", "body", "legs", "accessory"];
+// 承認済みペーパードール画像（1024x1280）内の各スロット枠の位置（%）。
+const PAPERDOLL_SLOT_POS = {
+  head:      { left: 40.8, top: 9.3,  width: 18.4, height: 15.0 },
+  accessory: { left: 64.7, top: 25.3, width: 18.3, height: 15.0 },
+  weapon:    { left: 16.9, top: 42.0, width: 18.4, height: 15.1 },
+  body:      { left: 40.8, top: 42.0, width: 18.4, height: 15.1 },
+  offhand:   { left: 64.7, top: 42.0, width: 18.3, height: 15.1 },
+  legs:      { left: 40.8, top: 66.5, width: 18.3, height: 15.1 },
+};
+
+// オフハンド枠そのものが使えるか。指輪・腕輪は全職共通のため通常は常に使えるが、
+// 将来の職・条件追加に備え、装備定義に対する既存の可否判定で決める。
+function isOffhandSlotUsable(app) {
+  if (app.player.equips?.offhand) return true;
+  return (app.data.equipments || []).some((eq) => canEquipOffhand(app.player.mainJobId, eq));
+}
+
+function shownEquipStats(slot, res) {
+  if (!res) return null;
+  if (slot === "offhand" && res.slot === "weapon") {
+    return Object.fromEntries(Object.entries(res.stats || {}).map(([k, v]) => [k, Math.round(v * 0.3)]));
+  }
+  return res.stats;
+}
+
+// 装備詳細（名前・性能・特性・現在装備との差分）。ホバー表示と詳細欄で共用する。
+function equipDetailHtml(app, slot, inst, res, curBuild, opts = {}) {
+  const p = app.player;
+  const data = app.data;
+  if (!res) {
+    return `<span class="equip-detail-name muted">${SLOT_LABELS[slot]}：未装備</span>
+      <span class="equip-detail-line muted">スロットを選ぶと、持っている${SLOT_LABELS[slot]}が一覧に出ます。</span>`;
+  }
+  const isEquipped = p.equips[slot] === inst.uid;
+  const drop = isDropEquip(res);
+  const rarity = getEquipRarity(res);
+  const preview = computePlayerBuild(p, data, { equipsOverride: { ...p.equips, [slot]: inst.uid } });
+  const diffHtml = STAT_KEYS.map((k) => {
+    const d = preview.stats[k] - curBuild.stats[k];
+    if (d === 0) return "";
+    return `<span class="${d > 0 ? "c-hp" : "c-danger"}">${STAT_LABELS[k]}${d > 0 ? "+" : ""}${d}</span>`;
+  }).filter(Boolean).join("・");
+  const statText = fmtStatsInline(shownEquipStats(slot, res)) || "—";
+  return `
+    <span class="equip-detail-head">
+      ${renderItemSprite(res.icon, `slot_${res.slot}`, "vs-icon equip-detail-icon", res.name)}
+      <span class="equip-detail-title">
+        <span class="equip-detail-name ${drop ? "equip-name-drop" : `rarity-text-${rarity}`}">${esc(res.name)}${res.plus ? ` +${res.plus}` : ""}</span>
+        <span class="equip-detail-meta">
+          ${drop ? `<span class="drop-badge">戦利品</span>` : `<span class="tag rarity-tag-${rarity}">${res.source === "starter" ? "初期" : `階位${res.tier}`}</span>`}
+          ${res.slot === "weapon" ? `<span class="tag weapon-type-tag">[${weaponTypeLabel(res)}]</span>` : ""}
+          ${isEquipped ? `<span class="tag is-strong">装備中</span>` : ""}
+          ${inst.locked ? `<span class="tag">ロック中</span>` : ""}
+          ${opts.count > 1 ? `<span class="tag num">所持 ${opts.count}</span>` : ""}
+        </span>
+      </span>
+    </span>
+    <span class="equip-detail-line num">性能：${esc(statText)}${slot === "offhand" && res.slot === "weapon" ? "（左手30%反映）" : ""}</span>
+    ${(res.traits || []).length ? `<span class="equip-detail-traits">${res.traits.map((t) => `<span class="tag is-mp">${esc(cleanTraitText(t.label))}</span>`).join("")}</span>` : ""}
+    <span class="equip-detail-line num">${isEquipped ? "現在装備中" : `現在装備との差分：${diffHtml || "ステータス差なし"}`}</span>
+    ${res.flavor ? `<span class="equip-detail-flavor">「${esc(res.flavor)}」</span>` : ""}`;
+}
+
+function candidatesForSlot(app, slot) {
+  const p = app.player;
+  const data = app.data;
+  const list = p.inventory
+    .map((inst) => ({ inst, res: resolveEquipmentInstance(inst, data) }))
+    .filter(({ inst, res }) => res && (slot === "offhand"
+      ? canEquipOffhand(p.mainJobId, res) && inst.uid !== p.equips.weapon
+      : res.slot === slot));
+  // 装備中を左上へ。次に階位の高い順、同階位は強化値・名前順。
+  list.sort((a, b) => {
+    const ea = p.equips[slot] === a.inst.uid ? 0 : 1;
+    const eb = p.equips[slot] === b.inst.uid ? 0 : 1;
+    if (ea !== eb) return ea - eb;
+    if ((b.res.tier || 0) !== (a.res.tier || 0)) return (b.res.tier || 0) - (a.res.tier || 0);
+    if ((b.res.plus || 0) !== (a.res.plus || 0)) return (b.res.plus || 0) - (a.res.plus || 0);
+    return String(a.res.name).localeCompare(String(b.res.name), "ja");
+  });
+  // 同じ装備（強化値・追加性能・ロック状態まで同じ）は1枠にまとめ、所持数を出す。
+  const groups = [];
+  const byKey = new Map();
+  for (const item of list) {
+    const key = [item.inst.baseId, item.res.plus || 0, item.inst.locked ? 1 : 0,
+      JSON.stringify(item.inst.bonusStats || {})].join("|");
+    const found = byKey.get(key);
+    if (found) {
+      found.count += 1;
+      // 装備中の個体を代表にする（Eバッジと詳細を実物に合わせる）。
+      if (p.equips[slot] === item.inst.uid) { found.inst = item.inst; found.res = item.res; }
+    } else {
+      const group = { ...item, count: 1 };
+      byKey.set(key, group);
+      groups.push(group);
+    }
+  }
+  return groups;
+}
 
 function renderPaperdollSubView(app) {
   const p = app.player;
@@ -43,34 +143,32 @@ function renderPaperdollSubView(app) {
   const invByUid = Object.fromEntries(p.inventory.map((it) => [it.uid, it]));
   const curBuild = computePlayerBuild(p, data);
   const st = curBuild.stats;
+  const offhandUsable = isOffhandSlotUsable(app);
+  let slot = EQUIP_SLOT_ORDER.includes(app.equipSelectedSlot) ? app.equipSelectedSlot : "weapon";
+  if (slot === "offhand" && !offhandUsable) slot = "weapon";
 
-  const renderSlotRow = (slotKey) => {
+  const renderDollSlot = (slotKey) => {
     const uid = p.equips[slotKey];
-    const res = uid ? resolveEquipmentInstance(invByUid[uid], data) : null;
-    const rarityCls = res ? getEquipRarityClasses(res) : "";
-    const drop = isDropEquip(res);
-    const rarity = res ? getEquipRarity(res) : "common";
-    const badges = res
-      ? (res.traits || []).slice(0, 2).map((t) => `<span class="tag is-mp">${esc(cleanTraitText(t.short || t.label))}</span>`).join("")
-      : "";
-    const shownStats = res && slotKey === "offhand" && res.slot === "weapon"
-      ? Object.fromEntries(Object.entries(res.stats).map(([k, v]) => [k, Math.round(v * 0.3)]))
-      : res?.stats;
-    const statText = res ? fmtStatsInline(shownStats) : "";
+    const inst = uid ? invByUid[uid] : null;
+    const res = inst ? resolveEquipmentInstance(inst, data) : null;
+    const pos = PAPERDOLL_SLOT_POS[slotKey];
+    const disabled = slotKey === "offhand" && !offhandUsable;
+    const label = disabled
+      ? `${SLOT_LABELS[slotKey]}（この職では使用不可）`
+      : `${SLOT_LABELS[slotKey]}：${res ? res.name : "未装備"}。選ぶと一覧が出ます`;
     return `
-      <button type="button" class="equip-slot-row ${res ? `is-filled ${rarityCls}` : "is-empty"}"
-           data-action="open-equip-slot" data-slot="${slotKey}" aria-haspopup="dialog">
-        <span class="equip-slot-main">
-          ${renderItemSprite(res?.icon, `slot_${slotKey}`, "vs-icon", res?.name || "")}
-          <span class="tag is-strong">${SLOT_LABELS[slotKey]}</span>
-          <span class="equip-slot-name ${res ? (drop ? "equip-name-drop" : `rarity-text-${rarity}`) : "muted"}">${res && slotKey === "weapon" ? `<span class="tag weapon-type-tag">[${weaponTypeLabel(res)}]</span> ` : ""}${res ? esc(res.name) : "— 未装備 —"}${res?.plus ? ` <span class="num">+${res.plus}</span>` : ""}</span>
-          ${res ? `<span class="num muted equip-slot-tier">${drop ? `<span class="drop-badge">戦利品</span>` : `階位${res.tier}`}</span>` : ""}
-        </span>
-        <span class="equip-slot-sub">
-          ${statText ? `<span class="num">${esc(statText)}</span>` : `<span class="muted">タップして装備を選ぶ</span>`}
-          ${badges}
-        </span>
-        <span class="equip-slot-change">変更 &gt;</span>
+      <button type="button"
+        class="paperdoll-slot ${res ? "is-filled" : "is-empty"} ${slot === slotKey ? "is-selected" : ""} ${disabled ? "is-disabled" : ""}"
+        style="left:${pos.left}%;top:${pos.top}%;width:${pos.width}%;height:${pos.height}%;"
+        data-action="open-equip-slot" data-slot="${slotKey}" data-equip-tip
+        aria-pressed="${slot === slotKey}" aria-label="${esc(label)}" ${disabled ? "disabled" : ""}>
+        ${res
+          ? renderItemSprite(res.icon, `slot_${slotKey}`, "paperdoll-slot-icon", res.name)
+          : renderItemSprite(null, `slot_${slotKey}`, "paperdoll-slot-icon is-ghost", "")}
+        <span class="paperdoll-slot-label">${SLOT_LABELS[slotKey]}</span>
+        ${res?.plus ? `<span class="paperdoll-slot-plus num">+${res.plus}</span>` : ""}
+        ${disabled ? `<span class="paperdoll-slot-slash" aria-hidden="true"></span>` : ""}
+        <span class="equip-tip-source" hidden>${equipDetailHtml(app, slotKey, inst, res, curBuild)}</span>
       </button>`;
   };
 
@@ -108,99 +206,102 @@ function renderPaperdollSubView(app) {
       </div>
     </div>
 
-    <div class="panel equip-slots-panel" style="grid-column: 1 / -1;">
+    <div class="panel equip-doll-panel" style="grid-column: 1 / -1;">
       <div class="panel-head">
-        <span>現在装備（スロットをタップして変更）</span>
+        <span>装備（スロットを選ぶと一覧が出ます）</span>
+        <span class="num muted">${SLOT_LABELS[slot]}</span>
       </div>
-      <div class="equip-slot-list">
-        ${EQUIP_SLOT_ORDER.map(renderSlotRow).join("")}
+      <div class="equip-doll-layout">
+        <div class="paperdoll" role="group" aria-label="装備スロット">
+          <img class="paperdoll-img" src="assets/ui/equipment_paperdoll.webp" alt="" loading="lazy" onerror="this.remove()">
+          ${EQUIP_SLOT_ORDER.map(renderDollSlot).join("")}
+        </div>
+        ${renderEquipGrid(app, slot, invByUid, curBuild)}
       </div>
     </div>
 
     <div style="grid-column: 1 / -1;">${renderEquipPresets(app, invByUid)}</div>
-    ${app.equipSlotModal ? renderEquipSlotModal(app, invByUid, curBuild) : ""}
+    <div id="equip-hover-tip" class="equip-hover-tip" role="tooltip" hidden></div>
   `;
 }
 
-// スロットタップで開く装備選択モーダル（スマホはボトムシート風）。
-// 該当部位の所持武具だけを差分付きで並べ、1タップ換装で自動で閉じる。
-function renderEquipSlotModal(app, invByUid, curBuild) {
+// 選択中スロットの装備一覧（5列グリッド）＋選択中装備の詳細・操作。
+function renderEquipGrid(app, slot, invByUid, curBuild) {
   const p = app.player;
-  const data = app.data;
-  const slot = EQUIP_SLOT_ORDER.includes(app.equipSlotModal) ? app.equipSlotModal : "weapon";
   const currentUid = p.equips[slot];
-  const currentRes = currentUid ? resolveEquipmentInstance(invByUid[currentUid], data) : null;
-  const allCandidates = p.inventory
-    .map((inst) => ({ inst, res: resolveEquipmentInstance(inst, data) }))
-    .filter(({ inst, res }) => res && (slot === "offhand"
-      ? canEquipOffhand(p.mainJobId, res) && inst.uid !== p.equips.weapon
-      : res.slot === slot));
+  const currentInst = currentUid ? invByUid[currentUid] : null;
+  const currentRes = currentInst ? resolveEquipmentInstance(currentInst, app.data) : null;
+  const allGroups = candidatesForSlot(app, slot);
+  const totalCount = allGroups.reduce((sum, g) => sum + g.count, 0);
 
-  // 武器スロットのみ weaponType フィルタチップ（所持がある種別だけ）
   let typeChips = "";
-  let candidates = allCandidates;
+  let groups = allGroups;
   if (slot === "weapon") {
     const counts = {};
-    for (const { res } of allCandidates) counts[weaponTypeOf(res)] = (counts[weaponTypeOf(res)] || 0) + 1;
+    for (const { res, count } of allGroups) counts[weaponTypeOf(res)] = (counts[weaponTypeOf(res)] || 0) + count;
     const visible = WEAPON_TYPES.filter((t) => (counts[t.id] || 0) > 0);
     const filter = visible.some((t) => t.id === app.equipWeaponTypeFilter) ? app.equipWeaponTypeFilter : "all";
-    if (filter !== "all") candidates = allCandidates.filter(({ res }) => weaponTypeOf(res) === filter);
+    if (filter !== "all") groups = allGroups.filter(({ res }) => weaponTypeOf(res) === filter);
     typeChips = `<div class="equip-type-chips" role="group" aria-label="武器種フィルタ">
-      <button class="btn is-sm equip-type-chip ${filter === "all" ? "is-primary" : ""}" data-action="set-equip-weapon-type" data-weapon-type="all">すべて(${allCandidates.length})</button>
+      <button class="btn is-sm equip-type-chip ${filter === "all" ? "is-primary" : ""}" data-action="set-equip-weapon-type" data-weapon-type="all">すべて(${totalCount})</button>
       ${visible.map((t) => `<button class="btn is-sm equip-type-chip ${filter === t.id ? "is-primary" : ""}" data-action="set-equip-weapon-type" data-weapon-type="${t.id}">${t.label}(${counts[t.id]})</button>`).join("")}
     </div>`;
   }
 
-  const candidateCards = candidates.map(({ inst, res }) => {
+  const selected = groups.find(({ inst }) => inst.uid === app.equipSelectedUid)
+    || groups.find(({ inst }) => inst.uid === currentUid)
+    || groups[0]
+    || null;
+
+  const cells = groups.map(({ inst, res, count }) => {
     const isEquipped = currentUid === inst.uid;
-    const drop = isDropEquip(res);
-    const rarity = getEquipRarity(res);
+    const isSelected = selected?.inst.uid === inst.uid;
     const rCls = getEquipRarityClasses(res);
-    const preview = computePlayerBuild(p, data, { equipsOverride: { ...p.equips, [slot]: inst.uid } });
-    const diffHtml = STAT_KEYS.map((k) => {
-      const d = preview.stats[k] - curBuild.stats[k];
-      if (d === 0) return "";
-      return `<span class="${d > 0 ? "c-hp" : "c-danger"}">${STAT_LABELS[k]}${d > 0 ? "+" : ""}${d}</span>`;
-    }).filter(Boolean).join("・");
     return `
-      <div class="card equip-candidate ${rCls} ${isEquipped ? "is-selected" : ""}">
-        <div class="panel-head">
-          <span style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-            ${renderItemSprite(res.icon, `slot_${res.slot}`, "vs-icon", res.name)}
-            ${drop ? `<span class="drop-badge">戦利品</span>` : `<span class="tag rarity-tag-${rarity}">${res.source === "starter" ? "初期" : "鍛造品"}</span>`}
-            ${res.slot === "weapon" ? `<span class="tag weapon-type-tag">[${weaponTypeLabel(res)}]</span>` : ""}
-            <strong class="${drop ? "equip-name-drop" : `rarity-text-${rarity}`}">${esc(res.name)}${res.plus ? ` +${res.plus}` : ""}</strong>
-          </span>
-          <span class="num muted">${isEquipped ? "[装備中]" : `${res.sellPrice}G`}</span>
-        </div>
-        <div class="num" style="font-size:12px;">性能: ${esc(fmtStatsInline(slot === "offhand" && res.slot === "weapon" ? Object.fromEntries(Object.entries(res.stats).map(([k, v]) => [k, Math.round(v * 0.3)])) : res.stats) || "—")}${slot === "offhand" && res.slot === "weapon" ? "（左手30%反映）" : ""}</div>
-        ${(res.traits || []).length ? `<div style="margin-top:4px;">${res.traits.map((t) => `<span class="tag is-mp">${esc(cleanTraitText(t.label))}</span>`).join("")}</div>` : ""}
-        ${!isEquipped ? `<div class="num" style="font-size:11px; margin-top:4px;">差分: ${diffHtml || "ステータス差なし"}</div>` : ""}
-        <div class="btn-row" style="margin-top:6px;">
-          ${isEquipped
-            ? `<button class="btn is-sm" disabled>装備中</button>`
-            : `<button class="btn is-sm is-primary" data-action="equip-item" data-uid="${esc(inst.uid)}" data-slot="${slot}">装備する</button>`}
-          <button class="btn is-sm" data-action="toggle-lock-item" data-uid="${esc(inst.uid)}">${inst.locked ? "ロック解除" : "ロック"}</button>
-          ${!isEquipped && !inst.locked ? `<button class="btn is-sm is-danger" data-action="sell-equip" data-uid="${esc(inst.uid)}">売却(${res.sellPrice}G)</button>` : ""}
-        </div>
-      </div>`;
+      <button type="button" class="equip-grid-cell ${rCls} ${isEquipped ? "is-equipped" : ""} ${isSelected ? "is-selected" : ""}"
+        data-action="select-equip-candidate" data-uid="${esc(inst.uid)}" data-slot="${slot}" data-equip-tip
+        aria-pressed="${isSelected}" aria-label="${esc(res.name)}${res.plus ? ` +${res.plus}` : ""}${isEquipped ? "（装備中）" : ""}。選ぶと詳細が出ます">
+        ${renderItemSprite(res.icon, `slot_${res.slot}`, "equip-grid-icon", res.name)}
+        ${count > 1 ? `<span class="equip-grid-count num">×${count}</span>` : ""}
+        ${res.plus ? `<span class="equip-grid-plus num">+${res.plus}</span>` : ""}
+        ${inst.locked ? `<span class="equip-grid-lock">錠</span>` : ""}
+        ${isEquipped ? `<span class="equip-grid-badge" aria-hidden="true">E</span>` : ""}
+        <span class="equip-tip-source" hidden>${equipDetailHtml(app, slot, inst, res, curBuild, { count })}</span>
+      </button>`;
   }).join("");
+  const emptyCells = Array.from(
+    { length: Math.max(0, 30 - groups.length) },
+    () => `<span class="equip-grid-cell is-empty" aria-hidden="true"></span>`,
+  ).join("");
+
+  const detailActions = selected ? `
+    <div class="btn-row equip-detail-actions">
+      ${currentUid === selected.inst.uid
+        ? `<button class="btn is-sm" disabled>装備中</button>
+           <button class="btn is-sm" data-action="unequip-slot" data-slot="${slot}">外す</button>`
+        : `<button class="btn is-sm is-primary" data-action="equip-item" data-uid="${esc(selected.inst.uid)}" data-slot="${slot}">装備する</button>`}
+      <button class="btn is-sm" data-action="toggle-lock-item" data-uid="${esc(selected.inst.uid)}">${selected.inst.locked ? "ロック解除" : "ロック"}</button>
+      ${currentUid !== selected.inst.uid && !selected.inst.locked
+        ? `<button class="btn is-sm is-danger" data-action="sell-equip" data-uid="${esc(selected.inst.uid)}">売却(${selected.res.sellPrice}G)</button>` : ""}
+    </div>` : "";
 
   return `
-    <div class="battle-modal-overlay equip-slot-overlay" data-action="close-equip-slot-modal">
-      <div class="battle-modal equip-slot-sheet" role="dialog" aria-modal="true" aria-label="${SLOT_LABELS[slot]}を変更">
-        <div class="panel-head equip-sheet-head">
-          <span>${SLOT_LABELS[slot]}を変更</span>
-          <span class="equip-sheet-actions">
-            ${currentRes ? `<button class="btn is-sm" data-action="unequip-slot" data-slot="${slot}">外す</button>` : ""}
-            <button class="btn is-sm" data-action="close-equip-slot-modal" aria-label="閉じる">×</button>
-          </span>
-        </div>
-        <div class="equip-sheet-current num">現在：${currentRes ? `${esc(currentRes.name)}${currentRes.plus ? ` +${currentRes.plus}` : ""}（${esc(fmtStatsInline(currentRes.stats) || "—")}）` : "未装備"}</div>
-        ${typeChips}
-        <div class="equip-candidate-list" data-scroll-key="equip-slot-candidates">
-          ${candidateCards || `<p class="muted" style="font-size:12px;">この部位の所持装備がありません（鍛冶屋で作成できます）</p>`}
-        </div>
+    <div class="equip-grid-pane">
+      <div class="equip-grid-head">
+        <strong>${SLOT_LABELS[slot]}一覧</strong>
+        <span class="num muted">所持 ${totalCount}点</span>
+        <span class="equip-grid-current">現在：${currentRes ? `${esc(currentRes.name)}${currentRes.plus ? ` +${currentRes.plus}` : ""}` : "未装備"}</span>
+      </div>
+      ${typeChips}
+      <div class="equip-grid" data-scroll-key="equip-grid-${slot}" role="group" aria-label="${SLOT_LABELS[slot]}の所持装備">
+        ${cells}${emptyCells}
+      </div>
+      ${groups.length ? "" : `<p class="muted equip-grid-empty">この部位の所持装備がありません（鍛冶屋で作成できます）</p>`}
+      <div class="equip-detail" aria-live="polite">
+        ${selected
+          ? equipDetailHtml(app, slot, selected.inst, selected.res, curBuild, { count: selected.count })
+          : equipDetailHtml(app, slot, currentInst, currentRes, curBuild)}
+        ${detailActions}
       </div>
     </div>`;
 }

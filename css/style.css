@@ -3254,3 +3254,53 @@ button.item-pouch-slot:focus-visible { outline: 2px solid #93c5fd; outline-offse
 .growth-subtabs { display: flex; gap: 6px; margin-bottom: 8px; }
 .growth-subtabs + .growth-screen { height: calc(100% - 42px); }
 .growth-jobchange { max-width: 880px; margin: 0 auto; width: 100%; max-height: calc(100% - 42px); overflow-y: auto; }
+
+/* v1.2.2 AP割り振りをスクロールなしで全体表示。
+   育成タブは縦flexにして、切り替えタブの高さぶんを引いた残りを
+   割り振り画面が正確に使う（旧: height:calc(100%-42px) が実高とずれ、
+   確定欄が押し出されていた）。AP欄は内部スクロールをやめ、
+   立ち絵・レーダーが残り高さに合わせて縮む。 */
+.main-workspace.is-growth { display: flex; flex-direction: column; overflow: hidden; }
+.growth-subtabs { flex: none; margin-bottom: 6px; }
+.growth-subtabs + .growth-screen { flex: 1 1 auto; min-height: 0; height: auto; }
+.growth-jobchange { flex: 1 1 auto; min-height: 0; max-height: none; }
+
+.growth-stats-pane { overflow: hidden; display: flex; flex-direction: column; padding: 8px; }
+.growth-stat-list { flex: 1 1 auto; min-height: 0; gap: 3px; }
+.growth-stat-row { padding: 3px 6px; }
+.growth-stat-btns .btn { min-height: 30px; }
+.growth-portrait-radar { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+.growth-job-portrait { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+.growth-job-portrait img { flex: 1 1 auto; min-height: 0; width: auto; max-width: 100%; max-height: 210px; object-fit: contain; }
+.growth-radar { height: 100%; display: flex; align-items: flex-end; }
+.growth-radar svg { height: 100%; max-height: 200px; width: auto; max-width: 44vw; }
+.growth-metrics { flex: none; margin-top: 6px; padding-top: 6px; gap: 3px 14px; font-size: 12px; }
+.growth-alloc-bar { padding: 5px 8px; gap: 4px 12px; font-size: 12.5px; }
+.growth-alloc-bar .btn { min-height: 30px; }
+
+@media (max-width: 767px) {
+  /* スマホはAP欄を必要な高さで固定し、スキル欄が残りを受けてスクロールする */
+  .growth-screen { grid-template-rows: auto minmax(0, 1fr) auto; gap: 6px; }
+  .growth-stats-pane { padding: 6px; }
+  .growth-stat-row { padding: 2px 5px; }
+  .growth-stat-btns .btn { min-width: 36px; min-height: 34px; padding: 2px 3px; }
+  .growth-portrait-radar { flex: none; height: clamp(0px, calc(100dvh - 648px), 92px); }
+  .growth-job-portrait { flex-basis: 92px; }
+  .growth-job-portrait img { max-height: 76px; }
+  .growth-job-portrait figcaption { font-size: 10px; line-height: 1.2; }
+  .growth-radar svg { max-height: 92px; }
+  .growth-metrics { margin-top: 4px; padding-top: 4px; gap: 2px 10px; font-size: 11px; }
+  .growth-alloc-bar { padding: 4px 6px; gap: 3px 8px; font-size: 11.5px; }
+  .growth-alloc-bar .btn { min-height: 32px; padding: 2px 7px; }
+  .battle-growth-body .growth-screen { grid-template-rows: auto minmax(0, 1fr) auto; }
+  .battle-growth-body .growth-portrait-radar { height: clamp(0px, calc(100dvh - 700px), 92px); }
+}
+.growth-alloc-group { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+@media (max-width: 767px) {
+  .growth-alloc-bar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  .growth-alloc-group { gap: 3px 6px; }
+  .growth-portrait-radar { height: clamp(0px, calc(100dvh - 676px), 64px); }
+  .growth-job-portrait img { max-height: 52px; }
+  .growth-radar svg { max-height: 64px; }
+  .battle-growth-body .growth-portrait-radar { height: clamp(0px, calc(100dvh - 728px), 64px); }
+}

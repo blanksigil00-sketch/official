@@ -195,11 +195,15 @@ export function renderGrowthView(app) {
         <div class="growth-line-list">${lineCards}</div>
       </section>
       <div class="growth-alloc-bar">
-        <span class="num">能力振り分け　残りAP <strong class="c-warn">${freeAp}</strong>（振り済み${usedAp}／総量${totalAp}）</span>
-        ${!inBattleGrowth && hasUnconfirmed ? `<span class="tag is-warn">未確定の変更あり</span>` : ""}${inBattleGrowth ? "" : `<button class="btn is-sm" data-action="open-help-growth">育成の説明</button><button class="btn is-sm ${hasUnconfirmed ? "is-primary" : ""}" data-action="growth-confirm">確定する</button><button class="btn is-sm is-danger" data-action="ap-reset" ${p.gold < 10000 ? "disabled" : ""}>リセット (10,000G)</button>`}
-        <span class="num">スキルライン　残りSP <strong class="c-warn">${freeSp}</strong>（投資済み${usedSp}／総量${totalSp}${totalSp >= 240 ? "・上限240" : ""}）</span>
-        ${p.lv >= 69 ? `<span class="num muted">Lv.69以降はSPの代わりにAP+2/レベル</span>` : ""}
-        ${inBattleGrowth ? "" : `<button class="btn is-sm is-danger" data-action="sp-reset" ${p.gold < 10000 ? "disabled" : ""}>SP全リセット (10,000G)</button>`}
+        <div class="growth-alloc-group">
+          <span class="num">能力振り分け　残りAP <strong class="c-warn">${freeAp}</strong>（振り済み${usedAp}／総量${totalAp}）</span>
+          ${!inBattleGrowth && hasUnconfirmed ? `<span class="tag is-warn">未確定の変更あり</span>` : ""}${inBattleGrowth ? "" : `<button class="btn is-sm" data-action="open-help-growth">育成の説明</button><button class="btn is-sm ${hasUnconfirmed ? "is-primary" : ""}" data-action="growth-confirm">確定する</button><button class="btn is-sm is-danger" data-action="ap-reset" ${p.gold < 10000 ? "disabled" : ""}>リセット (10,000G)</button>`}
+        </div>
+        <div class="growth-alloc-group">
+          <span class="num">スキルライン　残りSP <strong class="c-warn">${freeSp}</strong>（投資済み${usedSp}／総量${totalSp}${totalSp >= 240 ? "・上限240" : ""}）</span>
+          ${p.lv >= 69 ? `<span class="num muted">Lv.69以降はSPの代わりにAP+2/レベル</span>` : ""}
+          ${inBattleGrowth ? "" : `<button class="btn is-sm is-danger" data-action="sp-reset" ${p.gold < 10000 ? "disabled" : ""}>SP全リセット (10,000G)</button>`}
+        </div>
       </div>
     </div>
   `;

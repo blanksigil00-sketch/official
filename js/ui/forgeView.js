@@ -107,8 +107,8 @@ export function renderForgeView(app, townSegHtml) {
     if (app.forgeOnlyCraftable && !canCraftEquip(eq, p)) return false;
     return true;
   });
-  // レア度順ソート（v1.1.14）。既定（標準）は従来のデータ順のまま。
-  const craftSort = ["rarity-desc", "rarity-asc"].includes(app.forgeCraftSort) ? app.forgeCraftSort : "standard";
+  // レア度順ソート（v1.1.14）。初期表示はレア度高い順（v1.2.2）。
+  const craftSort = ["standard", "rarity-desc", "rarity-asc"].includes(app.forgeCraftSort) ? app.forgeCraftSort : "rarity-desc";
   if (craftSort !== "standard") {
     filtered.sort((a, b) => compareEquipRarity(a, b, craftSort === "rarity-desc" ? 1 : -1));
   }
@@ -324,7 +324,8 @@ function renderEnhanceView(app) {
     kind === "weapon"
       ? res.slot === "weapon" && weaponTypeOf(res) === weaponType
       : res.slot === armorSlot);
-  const sort = app.forgeSort || "tier";
+  // 初期表示はレア度高い順（v1.2.2）。切替自体は従来どおり。
+  const sort = ["tier", "rarity-desc", "rarity-asc", "name", "enhance"].includes(app.forgeSort) ? app.forgeSort : "rarity-desc";
   // 装備中を絞り込み内の最上位に固定し、その中で既存ソートを適用する。
   items.sort((a, b) => {
     const byEquipped = Number(equippedUids.has(b.inst.uid)) - Number(equippedUids.has(a.inst.uid));

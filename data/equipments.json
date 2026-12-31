@@ -474,7 +474,7 @@
   },
   {
     "id": "eq_l_iron_greaves",
-    "name": "踏ん張りの鉄脛当て",
+    "name": "踏ん張りの鉄脚鎧",
     "slot": "legs",
     "tier": 1,
     "targetArchetype": "重騎士・パリィ型",
@@ -516,7 +516,7 @@
   },
   {
     "id": "eq_l_dash_boots",
-    "name": "荒野踏破の軽装脚絆",
+    "name": "荒野踏破の軽脚絆",
     "slot": "legs",
     "tier": 2,
     "targetArchetype": "アサシン・剣聖・加速",
@@ -833,7 +833,7 @@
   },
   {
     "id": "eq_l_diver_boots",
-    "name": "塹壕渡りの長靴",
+    "name": "塹壕渡りの脚鎧",
     "slot": "legs",
     "tier": 3,
     "rarity": "rare",
@@ -1118,7 +1118,7 @@
   },
   {
     "id": "eq_l_mycelium_boots",
-    "name": "検疫の長靴",
+    "name": "検疫の脚鎧",
     "slot": "legs",
     "tier": 4,
     "rarity": "epic",
@@ -1409,7 +1409,7 @@
   },
   {
     "id": "eq_l_dune_boots",
-    "name": "闘技場の長靴",
+    "name": "闘技場の脚鎧",
     "slot": "legs",
     "tier": 5,
     "rarity": "epic",
@@ -1700,7 +1700,7 @@
   },
   {
     "id": "eq_l_frost_boots",
-    "name": "鋳柱の長靴",
+    "name": "鋳柱の脚鎧",
     "slot": "legs",
     "tier": 6,
     "rarity": "epic",
@@ -2001,7 +2001,7 @@
   },
   {
     "id": "eq_l_wyvern_boots",
-    "name": "氷竜のブーツ",
+    "name": "氷竜の脚鎧",
     "slot": "legs",
     "tier": 7,
     "rarity": "epic",
@@ -2310,7 +2310,7 @@
   },
   {
     "id": "eq_l_miner_boots",
-    "name": "英霊の重靴",
+    "name": "英霊の重脚鎧",
     "slot": "legs",
     "tier": 8,
     "rarity": "epic",
@@ -2619,7 +2619,7 @@
   },
   {
     "id": "eq_l_mirror_boots",
-    "name": "白亜のブーツ",
+    "name": "白亜の脚鎧",
     "slot": "legs",
     "tier": 9,
     "rarity": "epic",
@@ -2930,7 +2930,7 @@
   },
   {
     "id": "eq_l_inquisitor_boots",
-    "name": "審問官の鉄靴",
+    "name": "審問官の鉄脚鎧",
     "slot": "legs",
     "tier": 10,
     "rarity": "epic",
@@ -4648,7 +4648,7 @@
   },
   {
     "id": "eq_l_pillar_greaves_v2",
-    "name": "鋳柱の重脛当て",
+    "name": "鋳柱の重脚鎧",
     "slot": "legs",
     "tier": 6,
     "rarity": "epic",
@@ -5890,7 +5890,7 @@
   },
   {
     "id": "eq_l_fortress_greaves",
-    "name": "要塞の重脛当て",
+    "name": "要塞の重脚鎧",
     "slot": "legs",
     "tier": 2,
     "targetArchetype": "アサシン・剣聖・加速",
@@ -5975,7 +5975,7 @@
   },
   {
     "id": "eq_l_arena_greaves",
-    "name": "闘技場の重脛当て",
+    "name": "闘技場の重脚鎧",
     "slot": "legs",
     "tier": 5,
     "rarity": "epic",
@@ -6018,7 +6018,7 @@
   },
   {
     "id": "eq_l_pillar_mageboots",
-    "name": "鋳柱の魔導靴",
+    "name": "鋳柱の魔導脚絆",
     "slot": "legs",
     "tier": 6,
     "rarity": "epic",
@@ -6106,7 +6106,7 @@
   },
   {
     "id": "eq_l_nameless_heavyboots",
-    "name": "無銘の重靴",
+    "name": "無銘の重脚鎧",
     "slot": "legs",
     "tier": 11,
     "rarity": "epic",

@@ -257,7 +257,7 @@ const app = {
   equipSelectedUid: null, // 装備グリッドで選択中の個体（詳細欄に出す）
   equipWeaponTypeFilter: "all", // 装備グリッド（武器）の武器種フィルタ
   equipSort: "standard", // standard | rarity-desc | rarity-asc（v1.1.14 装備一覧の並び順）
-  forgeCraftSort: "standard", // standard | rarity-desc | rarity-asc（v1.1.14 鍛造一覧の並び順）
+  forgeCraftSort: "rarity-desc", // standard | rarity-desc | rarity-asc（v1.1.14 鍛造一覧の並び順、v1.2.2 初期表示はレア度高い順）
   pouchBoxFilter: "all", // all | heal | support | hinder（v1.0.25 ポーチ右リスト）
   materialFilter: "all", // all | material | delivery（v1.0.25 素材タブ）
   shopMode: "buy", // buy | sell
@@ -318,7 +318,7 @@ function resetUiState() {
   app.forgeKind = "weapon";
   app.forgeArmorSlotFilter = "head";
   app.forgeEnhanceCat = undefined;
-  app.forgeSort = undefined;
+  app.forgeSort = "rarity-desc"; // 強化一覧の初期表示もレア度高い順（v1.2.2）
   app.baldoQuote = BALDO_QUOTES.enter;
   app.milkaQuote = null;
   app.storyReactions = [];
@@ -354,7 +354,7 @@ function resetUiState() {
   app.equipSelectedUid = null;
   app.equipWeaponTypeFilter = "all";
   app.equipSort = "standard";
-  app.forgeCraftSort = "standard";
+  app.forgeCraftSort = "rarity-desc";
   app.pouchBoxFilter = "all";
   app.materialFilter = "all";
   app.shopMode = "buy";

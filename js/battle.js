@@ -86,28 +86,36 @@ export function judgeJustParryInput(diffMs, windowMs = JUST_PARRY_CONFIG.justWin
 export function getPendingEnemyAttack(battle, player, data) {
   if (!battle || battle.phase === "victory" || battle.phase === "defeat") return null;
   if (battle.player.parryStance) return null; // スキル版パリィを優先実行
-  if (battle.enemy.hp <= 0 || battle.player.hp <= 0) return null;
-  if (battle.enemy.statuses?.stun) return null;
-  // C-11：継続ダメージ（毒・灼熱・凍傷・風圧・重圧・混乱・剥離・忘却）の合計で
-  // 敵ターン開始時に倒れるなら攻撃は来ない（tickUnitStartTurn と同じ計算）。
+  if (allEnemiesDead(battle) || battle.player.hp <= 0) return null;
+  const { pUnit, eUnits, build } = getLiveUnits(battle, player, data);
+  // 次の行動者を全ユニットから決める（AV同値はSPD、次にプレイヤー優先）。
+  const candidates = [
+    { unit: pUnit, isPlayer: true },
+    ...eUnits.filter((u) => u.hp > 0).map((u) => ({ unit: u, isPlayer: false })),
+  ].sort((a, b) =>
+    a.unit.av !== b.unit.av ? a.unit.av - b.unit.av
+    : b.unit.spd !== a.unit.spd ? b.unit.spd - a.unit.spd
+    : a.isPlayer === b.isPlayer ? String(a.unit.id).localeCompare(String(b.unit.id))
+    : a.isPlayer ? -1 : 1);
+  const next = candidates[0];
+  if (!next || next.isPlayer) return null;
+  const enemy = battle.enemies[next.unit.enemyIndex];
+  if (!enemy || enemy.statuses?.stun) return null;
+  // 継続ダメージで敵ターン開始時に倒れるなら攻撃は来ない。
   {
-    const dotBase = battle.isTraining ? TRAINING_REF_HP : battle.enemy.maxHp;
+    const dotBase = battle.isTraining ? TRAINING_REF_HP : enemy.maxHp;
     let dotTotal = 0;
     for (const statusId of ["poison", "burn", "frost", "gale", "pressure", "confusion", "peel", "oblivion"]) {
-      const st = battle.enemy.statuses?.[statusId];
+      const st = enemy.statuses?.[statusId];
       if (st) dotTotal += Math.max(1, Math.round(dotBase * (st.dotHpRate || 0.06)));
     }
-    if (dotTotal > 0 && battle.enemy.hp - dotTotal <= 0) return null;
+    if (dotTotal > 0 && enemy.hp - dotTotal <= 0) return null;
   }
-  const { pUnit, eUnit, build } = getLiveUnits(battle, player, data);
-  const actorIsPlayer = pUnit.av < eUnit.av || (pUnit.av === eUnit.av && pUnit.spd >= eUnit.spd);
-  if (actorIsPlayer) return null;
-  const intent = battle.enemy.nextIntent || battle.enemy.skills[0];
-  const cls = classifyJustParryAttack(intent, battle.enemy);
+  const intent = enemy.nextIntent || enemy.skills[0];
+  const cls = classifyJustParryAttack(intent, enemy);
   if (!cls) return null;
-  // 返し技48pt『縫い止めの眼』: ジャストパリィ受付時間を広げる
   cls.windowMs += build.effects.justParryWindowBonusMs || 0;
-  return { ...cls, intent };
+  return { ...cls, intent, enemyIndex: enemy.enemyIndex, enemyName: enemy.name };
 }
 
 // JUST時の被ダメージ倍率。既存の定数軽減（防御態勢・耐性・耐爆等、
@@ -250,8 +258,10 @@ export function createTrainingSession(player, data, opts = {}) {
     pendingLoot: { gold: 0, materials: {}, consumables: {}, equips: [] },
     branchResult: null, summary: null,
   };
+  const enemyCount = Math.max(1, Math.min(3, Math.floor(opts.enemyCount) || 1));
+  expedition.trainingEnemyCount = enemyCount;
   const battle = createBattle(player, expedition, TRAINING_MODES[mode].id, data, {
-    enemyDef: createTrainingDummyDef(mode, defChoice),
+    enemyDefs: Array.from({ length: enemyCount }, () => createTrainingDummyDef(mode, defChoice)),
   });
   return { expedition, battle };
 }
@@ -266,6 +276,7 @@ export function resetTrainingSession(player, expedition, data) {
     defChoice: expedition.trainingDefChoice,
     hpPreset: expedition.trainingHpPreset,
     pattern: expedition.trainingPattern,
+    enemyCount: expedition.trainingEnemyCount || 1,
   });
   // スナップショットは元の開始前状態を引き継ぐ（終了時の復元先を変えない）
   fresh.expedition.trainingSnapshot = expedition.trainingSnapshot;
@@ -290,7 +301,7 @@ export function recordTrainingParry(battle, result, diffMs = null) {
 }
 
 function trainingRefillEnemy(battle) {
-  if (battle?.isTraining) battle.enemy.hp = battle.enemy.maxHp;
+  if (battle?.isTraining) for (const e of battle.enemies) e.hp = e.maxHp;
 }
 
 // 訓練中の不死保証：HP0以下になってもHP1で踏みとどまる。
@@ -419,18 +430,65 @@ function emitBossVoice(battle, key, subtitle = null) {
   });
 }
 
+
+// --- v1.2 一対多数基盤 ---
+// battle.enemies が全敵ユニット。battle.enemy は「現在の対象／行動中の敵」
+// へのアクセサで、既存の単体前提コードはそのまま対象敵へ作用する。
+export function aliveEnemies(battle) {
+  return (battle?.enemies || []).filter((e) => e.hp > 0);
+}
+export function allEnemiesDead(battle) {
+  return aliveEnemies(battle).length === 0;
+}
+export function ensureBattleTarget(battle) {
+  if (!battle?.enemies?.length) return null;
+  const cur = battle.enemies[battle.targetIndex];
+  if (cur && cur.hp > 0) return cur;
+  const idx = battle.enemies.findIndex((e) => e.hp > 0);
+  battle.targetIndex = idx >= 0 ? idx : 0;
+  return battle.enemies[battle.targetIndex];
+}
+export function setBattleTarget(battle, index) {
+  const e = battle?.enemies?.[index];
+  if (!e || e.hp <= 0) return false;
+  battle.targetIndex = index;
+  return true;
+}
+function attachEnemyAccessor(battle) {
+  Object.defineProperty(battle, "enemy", {
+    enumerable: true,
+    configurable: true,
+    get() {
+      const idx = this.activeEnemyIndex != null ? this.activeEnemyIndex : this.targetIndex;
+      return this.enemies[idx] || this.enemies.find((e) => e.hp > 0) || this.enemies[0];
+    },
+    set(v) {
+      const idx = this.activeEnemyIndex != null ? this.activeEnemyIndex : this.targetIndex;
+      this.enemies[idx] = v;
+    },
+  });
+  return battle;
+}
+
 export function createBattle(player, expedition, enemyId, data, opts = {}) {
-  const enemyDef = opts.enemyDef || data.byId.enemies[enemyId];
+  // v1.2: opts.enemyIds / opts.enemyDefs で複数敵戦闘を作れる（迷宮用基盤）。
+  // 未指定時は従来どおり enemyId の単体戦闘。
+  const enemyIds = Array.isArray(opts.enemyIds) && opts.enemyIds.length ? opts.enemyIds : [enemyId];
+  const enemyDefs = Array.isArray(opts.enemyDefs) && opts.enemyDefs.length
+    ? opts.enemyDefs
+    : enemyIds.map((id, i) => (i === 0 && opts.enemyDef) || data.byId.enemies[id]);
+  const enemyDef = enemyDefs[0];
   // C-27：未知の敵ID・定義欠損は原因の分かるエラーにする（D-18で捕捉される）。
-  if (!enemyDef || !enemyDef.stats) {
-    throw new Error(`敵データが見つかりません: ${enemyId}`);
+  for (let i = 0; i < enemyDefs.length; i++) {
+    if (!enemyDefs[i] || !enemyDefs[i].stats) {
+      throw new Error(`敵データが見つかりません: ${enemyIds[i] || enemyId}`);
+    }
   }
   const build = computePlayerBuild(player, data, { meal: expedition.meal });
 
   const pInitAv =
     calcActionValue(build.stats.spd, 1.0, build.effects.ctbSpdBonus || 0) *
     (1 - (build.effects.initialAvReduce || 0));
-  const eInitAv = calcActionValue(enemyDef.stats.spd, 1.0);
 
   const battle = {
     isTraining: Boolean(expedition.isTraining),
@@ -493,8 +551,13 @@ export function createBattle(player, expedition, enemyId, data, opts = {}) {
       talismanStackCount: 0, // 呪符術・重ね符
       lastMagicMpSpent: 0, // 魔力増幅・増幅爆発用
     },
-    enemy: {
-      id: "enemy",
+    enemies: [],
+    targetIndex: 0,
+    activeEnemyIndex: null,
+  };
+  const makeEnemyUnit = (enemyDef, idx) => ({
+      id: `enemy_${idx}`,
+      enemyIndex: idx,
       name: enemyDef.name,
       tag: String(enemyDef.tag || "").replace("第1幕BOSS", "第1幕の魔将").replace(/BOSS/g, "魔将"),
       asset: enemyDef.asset || "enemy_hound",
@@ -525,7 +588,7 @@ export function createBattle(player, expedition, enemyId, data, opts = {}) {
       phase2Active: false,
       voices: enemyDef.voices || null,
       voicedBuildReact: false,
-      av: eInitAv,
+      av: calcActionValue(enemyDef.stats.spd, 1.0),
       delayRes: enemyDef.delayRes || 0,
       statusRes: enemyDef.statusRes || {},
       skills: enemyDef.skills,
@@ -539,16 +602,18 @@ export function createBattle(player, expedition, enemyId, data, opts = {}) {
       elementResistDown: 0, elementResistDownTurns: 0,
       guarding: false,
       nextIntent: null,
-    },
-  };
+  });
+  battle.enemies = enemyDefs.map((def, idx) => makeEnemyUnit(def, idx));
+  attachEnemyAccessor(battle);
 
-  battle.enemy.nextIntent = chooseNextEnemyIntent(battle.enemy, null, battle);
+  for (const e of battle.enemies) e.nextIntent = chooseNextEnemyIntent(e, null, battle);
   ensureBonusSlots(battle, 12);
   // スナイパー・先制照準: 戦闘開始時に次撃+25%バフを自動獲得する
   grantReactiveAim(battle, build, data, "戦闘開始");
   pushLog(battle, battle.isTraining
     ? `【訓練開始】${enemyDef.name}（${enemyDef.tag}）と向き合った。報酬・消費・敗北ペナルティなし。`
-    : `【遭遇】${enemyDef.name} (Lv.${enemyDef.lv} / ${enemyDef.tag}) が現れた。`, "sys");
+    : `【遭遇】${battle.enemies.map((e) => `${e.name} (Lv.${e.lv} / ${e.tag})`).join("、")} が現れた。`, "sys");
+  for (const _e of battle.enemies) { battle.activeEnemyIndex = _e.enemyIndex;
   if (battle.enemy.maxArmor > 0) {
     pushLog(
       battle,
@@ -563,6 +628,8 @@ export function createBattle(player, expedition, enemyId, data, opts = {}) {
       "warn"
     );
   }
+  }
+  battle.activeEnemyIndex = null;
   return battle;
 }
 
@@ -611,6 +678,31 @@ export function getLiveUnits(battle, player, data) {
   p.hp = Math.min(p.hp, p.maxHp);
   p.mp = Math.min(p.mp, p.maxMp);
 
+  const makeEUnit = (enemy) => {
+    const eStats = getEffectiveEnemyStats(enemy);
+    return {
+      ...eStats,
+      id: enemy.id,
+      enemyIndex: enemy.enemyIndex,
+      defId: enemy.defId,
+      name: enemy.name,
+      hp: enemy.hp,
+      mp: enemy.mp,
+      av: enemy.av,
+      ctbSpdBonus: 0,
+      isPlayer: false,
+      armor: enemy.armor,
+      magicalTakenRate: (enemy.buffs || []).reduce((sum, b) => sum + (b.magicalTakenRate || 0), 0),
+      magicResist: enemy.magicResist || 0,
+      magicResistArmorOnly: Boolean(enemy.magicResistArmorOnly),
+      isBoss: Boolean(enemy.isBoss),
+      elementWeak: enemy.elementWeak || null,
+      elementResist: enemy.elementResist || null,
+      elementCollapse: (enemy.elementCollapseTurns || 0) > 0,
+      elementResistDown: (enemy.elementResistDownTurns || 0) > 0 ? (enemy.elementResistDown || 0) : 0,
+    };
+  };
+  const eUnits = battle.enemies.map(makeEUnit);
   const eStats = getEffectiveEnemyStats(battle.enemy);
   const pUnit = {
     ...build.stats,
@@ -624,7 +716,9 @@ export function getLiveUnits(battle, player, data) {
   };
   const eUnit = {
     ...eStats,
-    id: "enemy",
+    id: battle.enemy.id,
+    enemyIndex: battle.enemy.enemyIndex,
+    defId: battle.enemy.defId,
     name: battle.enemy.name,
     hp: battle.enemy.hp,
     mp: battle.enemy.mp,
@@ -641,14 +735,14 @@ export function getLiveUnits(battle, player, data) {
     elementCollapse: (battle.enemy.elementCollapseTurns || 0) > 0,
     elementResistDown: (battle.enemy.elementResistDownTurns || 0) > 0 ? (battle.enemy.elementResistDown || 0) : 0,
   };
-  return { pUnit, eUnit, build };
+  return { pUnit, eUnit, eUnits, build };
 }
 
 export function getTimelinePreview(battle, player, data, hoverWeight = 1.0) {
   ensureBonusSlots(battle, 10);
-  const { pUnit, eUnit } = getLiveUnits(battle, player, data);
+  const { pUnit, eUnits } = getLiveUnits(battle, player, data);
   const activeId = battle.phase === "waiting_player" ? "player" : null;
-  const order = predictTurnOrder([pUnit, eUnit], 8, activeId, hoverWeight);
+  const order = predictTurnOrder([pUnit, ...eUnits], 8, activeId, hoverWeight);
   // C-08：自手番待ち中は turnCount が現在の手番を指すため、先頭は turnCount。
   // それ以外（次手番が未開始）は turnCount+1 から数える。
   const firstTurnNum = battle.phase === "waiting_player" ? battle.turnCount : battle.turnCount + 1;
@@ -799,37 +893,43 @@ function checkEnemyPhase2(battle) {
 //   main.js のジャストパリィ予兆フェーズの判定結果。敵のダメージ攻撃
 //   ステップでのみ意味を持つ。未指定（sim・自動テスト・2x/3x）は見送り扱い。
 export function advanceBattleStep(battle, player, expedition, data, opts = {}) {
-  // C-09: 自手番待ち中の二重呼び出しで手番開始処理を再実行しない。
-  // "animating" は main.js の演出ロック中でも敵ターンを進める正規経路のため許可する。
   if (battle.phase !== "running" && battle.phase !== "animating") {
     return { actor: null, phase: battle.phase };
   }
-  const { pUnit, eUnit } = getLiveUnits(battle, player, data);
   trainingRefillEnemy(battle);
   trainingProtectPlayer(battle);
-  // C-01: 相打ち（両者HP0）は敗北を優先する（HP0のまま勝利同期しない）。
   if (battle.player.hp <= 0) {
     handlePlayerDefeat(battle, expedition);
     return { actor: null, phase: battle.phase };
   }
-  if (battle.enemy.hp <= 0) {
+  if (allEnemiesDead(battle)) {
     finalizeVictory(battle, player, expedition, data);
     return { actor: null, phase: battle.phase };
   }
-
-  const actorIsPlayer = pUnit.av < eUnit.av || (pUnit.av === eUnit.av && pUnit.spd >= eUnit.spd);
-  const delta = actorIsPlayer ? pUnit.av : eUnit.av;
+  ensureBattleTarget(battle);
+  const { pUnit, eUnits } = getLiveUnits(battle, player, data);
+  const candidates = [
+    { unit: pUnit, isPlayer: true },
+    ...eUnits.filter((u) => u.hp > 0).map((u) => ({ unit: u, isPlayer: false })),
+  ].sort((a, b) =>
+    a.unit.av !== b.unit.av ? a.unit.av - b.unit.av
+    : b.unit.spd !== a.unit.spd ? b.unit.spd - a.unit.spd
+    : a.isPlayer === b.isPlayer ? String(a.unit.id).localeCompare(String(b.unit.id))
+    : a.isPlayer ? -1 : 1);
+  const next = candidates[0];
+  const delta = next.unit.av;
   battle.player.av = Math.max(0, battle.player.av - delta);
-  battle.enemy.av = Math.max(0, battle.enemy.av - delta);
+  for (const e of battle.enemies) if (e.hp > 0) e.av = Math.max(0, e.av - delta);
   battle.turnCount += 1;
   ensureBonusSlots(battle, 10);
 
-  if (actorIsPlayer) {
+  if (next.isPlayer) {
+    battle.activeEnemyIndex = null;
     battle.player.parryStance = null;
     tickUnitStartTurn(battle, "player", player, data);
     if ((battle.player.stunTurns || 0) > 0) {
       battle.player.stunTurns -= 1;
-      battle.player.actedDefensiveWindow = false; // C-15: 硬直で自手番を失ったら迎撃条件も失効
+      battle.player.actedDefensiveWindow = false;
       pushLog(battle, `${battle.player.name}は硬直して動けない！（残り${battle.player.stunTurns}ターン）`, "danger");
       emitVfx(battle, { type: "popup", target: "player", text: "硬直!", style: "danger" });
       const { build: stunBuild } = getLiveUnits(battle, player, data);
@@ -843,26 +943,34 @@ export function advanceBattleStep(battle, player, expedition, data, opts = {}) {
       handlePlayerDefeat(battle, expedition);
       return { actor: "player", phase: battle.phase };
     }
+    ensureBattleTarget(battle);
     battle.phase = "waiting_player";
     syncBattleToExpedition(battle, expedition);
     return { actor: "player", phase: battle.phase };
   }
 
-  executeEnemyTurn(battle, player, data, opts);
+  // 敵の手番：行動中の敵を battle.enemy として既存処理へ渡す。
+  battle.activeEnemyIndex = next.unit.enemyIndex;
+  try {
+    executeEnemyTurn(battle, player, data, opts);
+  } finally {
+    battle.activeEnemyIndex = null;
+  }
   updateDragonState(battle, player, data);
   trainingRefillEnemy(battle);
   trainingProtectPlayer(battle);
   if (battle.player.hp <= 0) {
     handlePlayerDefeat(battle, expedition);
-    return { actor: "enemy", phase: battle.phase };
+    return { actor: "enemy", enemyIndex: next.unit.enemyIndex, phase: battle.phase };
   }
-  if (battle.enemy.hp <= 0) {
+  if (allEnemiesDead(battle)) {
     finalizeVictory(battle, player, expedition, data);
-    return { actor: "enemy", phase: battle.phase };
+    return { actor: "enemy", enemyIndex: next.unit.enemyIndex, phase: battle.phase };
   }
+  ensureBattleTarget(battle);
   battle.phase = "running";
   syncBattleToExpedition(battle, expedition);
-  return { actor: "enemy", phase: battle.phase };
+  return { actor: "enemy", enemyIndex: next.unit.enemyIndex, phase: battle.phase };
 }
 
 // 同期版（戦闘開始直後の即時進行やスモークテスト用に維持）。
@@ -1343,6 +1451,18 @@ function releaseChant(battle, player, data, multOverride = null) {
   e.hp = Math.max(0, e.hp - res.damage);
   pushLog(battle, `[${chant.name}] 詠唱完成——魔法${Math.round((multOverride ?? chant.mult) * 100)}%で ${res.damage} ダメージ！`, "highlight");
   emitVfx(battle, { type: "popup", target: "enemy", text: `${res.damage}`, label: chant.name, style: "crit" });
+  if (chant.aoe && battle.enemies.length > 1) {
+    for (const other of battle.enemies) {
+      if (other === e || other.hp <= 0) continue;
+      const oUnit = getLiveUnits(battle, player, data).eUnits[other.enemyIndex];
+      const oRes = calcAttack(pUnit, oUnit, { id: "chant_release", name: chant.name, damageType: "magical", scaling: { mag: 1.0 }, mult: multOverride ?? chant.mult, sureHit: true, defPen: chant.defPen || 0 },
+        { atkEffects: build.effects, targetBroken: other.breakTurns > 0 });
+      other.hp = Math.max(0, other.hp - oRes.damage);
+      pushLog(battle, `[${chant.name}・全体] ${other.name}に ${oRes.damage} ダメージ！`, "highlight");
+      emitVfx(battle, { type: "popup", target: "enemy", enemyIndex: other.enemyIndex, text: `${oRes.damage}`, label: chant.name, style: "crit" });
+      if (other.hp <= 0) pushLog(battle, `【撃破】${other.name}を倒した！`, "highlight");
+    }
+  }
   emitVfx(battle, { type: "shake" });
   if (build.effects.chantMastery) p.mp = Math.min(p.maxMp, p.mp + 5);
   checkEnemyPhase2(battle);
@@ -1354,6 +1474,9 @@ function releaseChant(battle, player, data, multOverride = null) {
 // advanceBattleStep を呼ぶ）。既定は従来どおり同期で次手番まで進める。
 export function executePlayerAction(battle, action, player, expedition, data, opts = {}) {
   if (battle.phase !== "waiting_player") return;
+  // v1.2: 単体技の対象選択（タップ／キー）。全体技は全敵命中。
+  if (action && Number.isInteger(action.targetIndex)) setBattleTarget(battle, action.targetIndex);
+  ensureBattleTarget(battle);
   // C-18/C-27：却下される行動では恩恵枠の確保（drop_up確定等）や増幅MP消費
   // などの副作用を先に走らせない。副作用の前に行動の妥当性を検証する。
   {
@@ -1418,7 +1541,7 @@ export function executePlayerAction(battle, action, player, expedition, data, op
   }
 
   let avWeight = 1.0;
-  const trainingHpBefore = battle.isTraining ? e.hp : null;
+  const trainingHpBefore = battle.isTraining ? battle.enemies.reduce((sum, x) => sum + x.hp, 0) : null;
   let avShortenFromHpCost = false;
   let avReduceRate = 0; // 双刻の構え等: 次行動AV短縮率
   let instantExtraTurn = false;
@@ -1915,7 +2038,7 @@ export function executePlayerAction(battle, action, player, expedition, data, op
       emitVfx(battle, { type: "popup", target: "player", text: `詠唱 ${turns}手番`, style: "shield" });
     }
     if (skill.chantApocalypse) {
-      p.chant = { turnsTotal: 2, turnsLeft: 2, mult: 4.0, name: "アポカリプス", defPen: 0.5 };
+      p.chant = { turnsTotal: 2, turnsLeft: 2, mult: 4.0, name: "アポカリプス", defPen: 0.5, aoe: true };
       pushLog(battle, `[アポカリプス] 2手番詠唱を開始（完成で魔法400%・必中・防御貫通50%）。詠唱中は被ダメージ+25%、被弾ごとに20%で中断。`, "highlight");
       emitVfx(battle, { type: "popup", target: "player", text: "詠唱 2手番", style: "shield" });
     }
@@ -2080,6 +2203,38 @@ export function executePlayerAction(battle, action, player, expedition, data, op
           style: res.isCrit || res.lowHpActive || e.breakTurns > 0 ? "crit" : "normal",
         });
 
+        // v1.2 全体攻撃：対象以外の生存敵にも同じ技で命中判定・ダメージ。
+        if (skill.aoe && battle.enemies.length > 1) {
+          for (const other of battle.enemies) {
+            if (other === e || other.hp <= 0) continue;
+            const oUnit = getLiveUnits(battle, player, data).eUnits[other.enemyIndex];
+            const oRes = calcAttack(liveNow.pUnit, oUnit, hitSkill, {
+              atkEffects: liveNow.build.effects,
+              forceCrit,
+              extraMult: extraMult * (other.guarding ? 0.65 : 1.0),
+              targetBroken: other.breakTurns > 0,
+              targetArmorMit: other.armor > 0 ? other.armorPhysMit : 0,
+            });
+            if (oRes.isEvaded) {
+              pushLog(battle, `[${skill.name}・全体] ${other.name}には回避された！`, "muted");
+              emitVfx(battle, { type: "popup", target: "enemy", enemyIndex: other.enemyIndex, text: "MISS", style: "miss" });
+              continue;
+            }
+            other.hp = Math.max(0, other.hp - oRes.damage);
+            totalSkillDamage += oRes.damage;
+            pushLog(battle, `[${skill.name}・全体] ${oRes.isCrit ? "[会心] " : ""}${oRes.isWeak ? "[弱点] " : ""}${other.name}に ${oRes.damage} ダメージ！`, oRes.isCrit ? "highlight" : "normal");
+            emitVfx(battle, { type: "hit", target: "enemy", enemyIndex: other.enemyIndex, flash: "white" });
+            emitVfx(battle, { type: "effect", kind: resolveEffectKind({ ...skill, element: hitSkill.element || skill.element }), target: "enemy", enemyIndex: other.enemyIndex, weak: oRes.isWeak, crit: oRes.isCrit, ultimate: isUltimateSkill(skill) });
+            emitVfx(battle, { type: "popup", target: "enemy", enemyIndex: other.enemyIndex, text: `${oRes.damage}`, label: oRes.isWeak ? "弱点!" : oRes.isCrit ? "会心!" : "", style: oRes.isCrit ? "crit" : "normal" });
+            if (other.hp <= 0) pushLog(battle, `【撃破】${other.name}を倒した！`, "highlight");
+            else {
+              const prevIdx = battle.activeEnemyIndex;
+              battle.activeEnemyIndex = other.enemyIndex;
+              checkEnemyPhase2(battle);
+              battle.activeEnemyIndex = prevIdx;
+            }
+          }
+        }
         // 重剣撃: 1回ごとにスタン付与判定
         if (skill.inflictPerHit && e.hp > 0) {
           const inf = skill.inflictPerHit;
@@ -2264,6 +2419,34 @@ export function executePlayerAction(battle, action, player, expedition, data, op
             firePlayerTriggers("onKillOrStatus", battle, player, data);
           }
         }
+        // v1.2 全体攻撃の付随効果（デバフ・状態異常・遅延・予兆中断・属性崩壊）も全敵へ。
+        if (skill.aoe && battle.enemies.length > 1) {
+          for (const other of battle.enemies) {
+            if (other === e || other.hp <= 0) continue;
+            if (skill.elementCollapse) other.elementCollapseTurns = 5;
+            if (skill.elementResistDown) { other.elementResistDown = Math.max(other.elementResistDown || 0, skill.elementResistDown); other.elementResistDownTurns = 3; }
+            if (skill.enemyDebuff) applyBuff(other, skill.enemyDebuff, { appliedByOpponent: true });
+            if (skill.inflict) {
+              const inf = skill.inflict;
+              const chance = calcStatusChance(inf.baseRate, liveNow.pUnit.tec, other.baseStats.tec || 0, other.statusRes[inf.status] || 0, liveNow.build.effects.statusRateBonus || 0);
+              if (Math.random() < chance) {
+                other.statuses[inf.status] = { turns: inf.duration || 2, dotHpRate: inf.dotHpRate || 0.06 };
+                pushLog(battle, `${other.name}に [${inf.status === "poison" ? "毒" : "スタン"}] を付与！`, "highlight");
+              }
+            }
+            if (skill.delay) other.av += Math.round(skill.delay * (skill.delayIgnoreRes ? 1 : (1 - other.delayRes)));
+            if (skill.shockRelease) {
+              other.av += Math.round((20 + 60 * shockRate) * (1 - other.delayRes));
+              if (Math.random() < 0.2 + 0.5 * shockRate) other.statuses.stun = { turns: 1, dotHpRate: 0 };
+            }
+            if (skill.cancelCharge && (other.chargeBonus > 0 || other.nextIntent?.kind === "charge" || other.nextIntent?.isHeavy)) {
+              other.chargeBonus = 0;
+              other.nextIntent = other.skills[0];
+              pushLog(battle, `[${skill.name}] ${other.name}のタメ・強撃をキャンセルした！`, "highlight");
+            }
+            if (skill.talismanAll) other.buffs = (other.buffs || []).filter((b) => b.appliedByOpponent);
+          }
+        }
         applyRandomInflict(battle, player, data, nextBuff.randomInflict);
         if (skill.delay && build.effects.delayHitAvReduce) {
           avReduceRate = Math.min(0.6, avReduceRate + build.effects.delayHitAvReduce);
@@ -2384,7 +2567,7 @@ export function executePlayerAction(battle, action, player, expedition, data, op
   p.av = nextAv;
 
   if (battle.isTraining && battle.training) {
-    const dealt = Math.max(0, trainingHpBefore - e.hp);
+    const dealt = Math.max(0, trainingHpBefore - battle.enemies.reduce((sum, x) => sum + x.hp, 0));
     const t = battle.training;
     t.totalDamage += dealt;
     t.maxHit = Math.max(t.maxHit, dealt);
@@ -2394,11 +2577,17 @@ export function executePlayerAction(battle, action, player, expedition, data, op
     trainingProtectPlayer(battle);
   }
 
-  if (e.hp <= 0) {
+  if (e.hp <= 0 && battle.enemies.length > 1 && !allEnemiesDead(battle)) {
+    pushLog(battle, `【撃破】${e.name}を倒した！`, "highlight");
+    fireOnKillOrStatusIfDead(battle, player, data);
+    ensureBattleTarget(battle);
+  }
+  if (allEnemiesDead(battle)) {
     fireOnKillOrStatusIfDead(battle, player, data);
     finalizeVictory(battle, player, expedition, data);
     return;
   }
+  ensureBattleTarget(battle);
 
   if (opts.deferAdvance) {
     battle.phase = "animating"; // 操作ロック。敵ターンは main.js が間を置いて実行
@@ -2916,15 +3105,18 @@ function finalizeVictory(battle, player, expedition, data) {
   battle.player.buffs = battle.player.buffs.filter((b) => !b.permanent); // 暴竜化は戦闘終了で解除
   battle.phase = "victory";
   emitVfx(battle, { type: "enemy_defeat" });
-  if (battle.enemy.isBoss) emitVfx(battle, { type: "shake" });
+  if (battle.enemies.some((x) => x.isBoss)) emitVfx(battle, { type: "shake" });
   const e = battle.enemy;
   const { pUnit, build } = getLiveUnits(battle, player, data);
 
   const rewardMult = expedition.rewardMult || 1;
-  const gold = Math.round((e.gold + battle.bonusGold) * rewardMult * (expedition.goldMult || 1) * chapterGoldScale(expedition.act || 1));
-  const expGain = Math.round(e.exp * (expedition.expMult || 1));
+  const totalGoldBase = battle.enemies.reduce((sum, x) => sum + (x.gold || 0), 0);
+  const gold = Math.round((totalGoldBase + battle.bonusGold) * rewardMult * (expedition.goldMult || 1) * chapterGoldScale(expedition.act || 1));
+  const expGain = Math.round(battle.enemies.reduce((sum, x) => sum + (x.exp || 0), 0) * (expedition.expMult || 1));
   const leveledUp = gainExp(player, expGain);
-  const prevKills = player.defeatedEnemies[battle.enemyId] || 0;
+  const prevKillsById = {};
+  for (const x of battle.enemies) if (x.defId) prevKillsById[x.defId] = player.defeatedEnemies[x.defId] || 0;
+  const prevKills = prevKillsById[battle.enemyId] || 0;
 
   // Material drops go into expedition pendingLoot (confirmed on base return / clear)
   // 剥ぎ取りの香油（v1.0.07）：残り戦闘数がある間だけ加算し、合計上昇に上限65%を設ける
@@ -2939,9 +3131,10 @@ function finalizeVictory(battle, player, expedition, data) {
   const droppedMats = [];
   let firstKillGuaranteed = false;
   const rollDrops = (isExtra = false) => {
-    for (const d of e.drops) {
+   for (const enemyUnit of battle.enemies) {
+    for (const d of enemyUnit.drops) {
       // ボス固有素材などは初回撃破時のみ確定（追加抽選では重複しない）
-      if (d.firstKillGuaranteed && prevKills === 0) {
+      if (d.firstKillGuaranteed && (prevKillsById[enemyUnit.defId] || 0) === 0) {
         if (!isExtra) {
           droppedMats.push(d.itemId);
           firstKillGuaranteed = true;
@@ -2951,6 +3144,7 @@ function finalizeVictory(battle, player, expedition, data) {
       const rate = calcDropRate(d.baseRate * materialDropMult, pUnit.luk, dropMult);
       if (Math.random() < rate) droppedMats.push(d.itemId);
     }
+   }
   };
   rollDrops();
   const extraChance = calcExtraDropChance(pUnit.luk, build.effects.extraDropBonus || 0);
@@ -2962,8 +3156,9 @@ function finalizeVictory(battle, player, expedition, data) {
 
   // v1.0.26 補助導線：章ボス15%（銀箱テーブル）／中ボス8%（木箱テーブル）で
   // 換金アイテム1枠を低確率ドロップする。
-  if (e.isBoss) {
-    const isChapterBoss = Boolean(e.isChapterBoss); // B-28：明示フラグで判定
+  for (const enemyUnit of battle.enemies) {
+    if (!enemyUnit.isBoss) continue;
+    const isChapterBoss = Boolean(enemyUnit.isChapterBoss);
     if (Math.random() < (isChapterBoss ? 0.15 : 0.08)) {
       droppedMats.push(rollValuable(isChapterBoss ? "silver" : "wood"));
     }
@@ -2984,12 +3179,15 @@ function finalizeVictory(battle, player, expedition, data) {
   }
   syncBattleToExpedition(battle, expedition);
 
-  player.defeatedEnemies[battle.enemyId] = prevKills + 1;
-  const questUpdates = recordQuestKill(player, battle.enemyId, data);
-
+  const questUpdates = [];
   const pendingScenarios = [];
-  if (prevKills === 0) {
-    pendingScenarios.push(...checkPendingScenarios(player, { type: "onFirstClear", targetId: battle.enemyId }, data));
+  for (const enemyUnit of battle.enemies) {
+    if (!enemyUnit.defId) continue;
+    player.defeatedEnemies[enemyUnit.defId] = (player.defeatedEnemies[enemyUnit.defId] || 0) + 1;
+    questUpdates.push(...recordQuestKill(player, enemyUnit.defId, data));
+    if ((prevKillsById[enemyUnit.defId] || 0) === 0) {
+      pendingScenarios.push(...checkPendingScenarios(player, { type: "onFirstClear", targetId: enemyUnit.defId }, data));
+    }
   }
   if (leveledUp.length > 0) {
     pendingScenarios.push(...checkPendingScenarios(player, { type: "onReachLv" }, data));
@@ -3006,7 +3204,7 @@ function finalizeVictory(battle, player, expedition, data) {
     pendingScenarios,
   };
 
-  pushLog(battle, `【撃破】${e.name}を解体！ EXP+${expGain} / 未確定戦利品 +${gold}G`, "highlight");
+  pushLog(battle, `【撃破】${battle.enemies.map((x) => x.name).join("、")}を解体！ EXP+${expGain} / 未確定戦利品 +${gold}G`, "highlight");
   if (firstKillGuaranteed) {
     pushLog(battle, `【初回撃破】固有素材を確実に回収した。`, "highlight");
   }

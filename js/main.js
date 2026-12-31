@@ -199,6 +199,7 @@ const app = {
   trainingMode: "normal", // normal | armored | parry
   trainingDefChoice: "standard", // soft | standard | hard
   trainingHpPreset: 100, // 100 | 30 | 15
+  trainingEnemyCount: 1, // v1.2 一対多数の訓練用 1〜3体
   trainingPrevSpeed: null, // 模擬戦人形で1xへ寄せた速度の復元用
   battleSpeed: loadBattleSpeed(), // 1 | 2 | 3
   saveCopyMsg: "",
@@ -871,7 +872,7 @@ async function runBattleSequence(token, initialWaitMs, opts = {}) {
   } catch (err) {
     console.error("battle sequence error", err);
     if (token === app.battleSeq && app.battle && app.battle.phase === "animating") {
-      app.battle.phase = app.battle.player.hp > 0 && app.battle.enemy.hp > 0 ? "waiting_player" : app.battle.phase;
+      app.battle.phase = app.battle.player.hp > 0 && (app.battle.enemies || []).some((x) => x.hp > 0) ? "waiting_player" : app.battle.phase;
       app.battleAnimating = false;
       render(false);
     }
@@ -1077,6 +1078,7 @@ function startTraining() {
     mode: app.trainingMode,
     defChoice: app.trainingDefChoice,
     hpPreset: app.trainingHpPreset,
+    enemyCount: app.trainingEnemyCount,
   });
   app.expedition = session.expedition;
   app.battle = session.battle;
@@ -1760,6 +1762,12 @@ function handleAction(el) {
     render(false);
     return;
   }
+  if (act === "set-training-count") {
+    if (app.expedition && !app.expedition.isTraining) return;
+    app.trainingEnemyCount = Math.max(1, Math.min(3, Number(el.dataset.count) || 1));
+    render(false);
+    return;
+  }
   if (act === "start-training") {
     startTraining();
     return;
@@ -1914,6 +1922,13 @@ function handleAction(el) {
     return;
   }
 
+  if (act === "battle-target") {
+    if (!app.battle || app.battleAnimating || app.battle.phase !== "waiting_player") return;
+    const idx = Number(el.dataset.index);
+    const e = app.battle.enemies?.[idx];
+    if (e && e.hp > 0) { app.battle.targetIndex = idx; render(false); }
+    return;
+  }
   if (act === "battle-basic") return runBattleAction({ type: "basic" });
   if (act === "battle-guard") return runBattleAction({ type: "guard" });
   if (act === "set-sonic-element") { app.sonicElement = el.dataset.element || "fire"; render(false); return; }
@@ -2926,6 +2941,18 @@ window.addEventListener("keydown", (e) => {
           app.showItemMenu = false;
           runBattleAction({ type: "skill", skillId: "sk_al_amplify", pouchIndex });
         }
+      }
+      return;
+    }
+    if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+      // v1.2: 単体技の対象切替（生存敵のみ循環）。
+      const alive = (app.battle.enemies || []).filter((x) => x.hp > 0);
+      if (alive.length > 1) {
+        const cur = alive.findIndex((x) => x.enemyIndex === app.battle.targetIndex);
+        const dir = e.key === "ArrowDown" ? 1 : -1;
+        const next = alive[((cur < 0 ? 0 : cur) + dir + alive.length) % alive.length];
+        app.battle.targetIndex = next.enemyIndex;
+        render(false);
       }
       return;
     }

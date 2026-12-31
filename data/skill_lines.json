@@ -32,7 +32,9 @@
         "effects": {
           "physAccBonus": 0.1,
           "critMultFlat": 0.2
-        }
+        },
+        "sigilId": "ps_job_sword_saint_20",
+        "sigilRarity": "uncommon"
       },
       {
         "reqSp": 28,
@@ -60,7 +62,9 @@
         "label": "剣意集中 （技の25%を攻撃加算）",
         "effects": {
           "tecToAtkRatio": 0.25
-        }
+        },
+        "sigilId": "ps_job_sword_saint_58",
+        "sigilRarity": "epic"
       },
       {
         "reqSp": 72,
@@ -118,7 +122,9 @@
           "physMitFlat": 0.12,
           "counterMultBonus": 0.15,
           "shockGainBonus": 0.25
-        }
+        },
+        "sigilId": "ps_job_heavy_knight_20",
+        "sigilRarity": "uncommon"
       },
       {
         "reqSp": 28,
@@ -161,7 +167,9 @@
         "effects": {
           "defToAtkRatio": 0.3,
           "maxHpRate": 0.15
-        }
+        },
+        "sigilId": "ps_job_heavy_knight_86",
+        "sigilRarity": "mythic"
       },
       {
         "reqSp": 100,
@@ -204,7 +212,9 @@
         "effects": {
           "magicalDmgMult": 0.12,
           "turnEndMpRegenRate": 0.02
-        }
+        },
+        "sigilId": "ps_job_sage_20",
+        "sigilRarity": "uncommon"
       },
       {
         "reqSp": 30,
@@ -228,7 +238,9 @@
         "effects": {
           "maxMpRate": 0.2,
           "mpCostReduce": 0.1
-        }
+        },
+        "sigilId": "ps_job_sage_56",
+        "sigilRarity": "epic"
       },
       {
         "reqSp": 70,
@@ -286,7 +298,9 @@
         "effects": {
           "initialAvReduce": 0.25,
           "statusTargetDmgMult": 0.18
-        }
+        },
+        "sigilId": "ps_job_assassin_20",
+        "sigilRarity": "uncommon"
       },
       {
         "reqSp": 28,
@@ -315,7 +329,9 @@
         "effects": {
           "statusRateBonus": 0.18,
           "critBonus": 0.08
-        }
+        },
+        "sigilId": "ps_job_assassin_58",
+        "sigilRarity": "epic"
       },
       {
         "reqSp": 72,
@@ -374,7 +390,9 @@
           "dropRateMult": 0.15,
           "triggerBonus": 0.08,
           "gambleMinFloorBonus": 0.2
-        }
+        },
+        "sigilId": "ps_job_gambler_20",
+        "sigilRarity": "uncommon"
       },
       {
         "reqSp": 28,
@@ -404,7 +422,9 @@
           "lukFlat": 12,
           "extraDropBonus": 0.12,
           "critDmgBonus": 0.15
-        }
+        },
+        "sigilId": "ps_job_gambler_58",
+        "sigilRarity": "epic"
       },
       {
         "reqSp": 72,
@@ -463,7 +483,9 @@
         "effects": {
           "breakDmgBonus": 0.15,
           "physDmgMult": 0.06
-        }
+        },
+        "sigilId": "ps_main_greatsword_20",
+        "sigilRarity": "uncommon"
       },
       {
         "reqSp": 28,
@@ -506,7 +528,9 @@
         "label": "双刻共鳴 （陽6で攻撃+15%・陰6で会心率+18%）",
         "effects": {
           "sunMoonResonance": true
-        }
+        },
+        "sigilId": "ps_main_greatsword_86",
+        "sigilRarity": "mythic"
       },
       {
         "reqSp": 100,
@@ -550,7 +574,9 @@
           "critDmgBonus": 0.2,
           "physAccBonus": 0.1,
           "aimDefPen": 0.1
-        }
+        },
+        "sigilId": "ps_main_sniper_20",
+        "sigilRarity": "uncommon"
       },
       {
         "reqSp": 28,
@@ -599,7 +625,9 @@
         "effects": {
           "armorMitIgnoreRate": 0.5,
           "aimArmorIgnore": true
-        }
+        },
+        "sigilId": "ps_main_sniper_86",
+        "sigilRarity": "mythic"
       },
       {
         "reqSp": 100,
@@ -643,7 +671,9 @@
           "normalAttackHits": 2,
           "normalAttackMult": 0.6,
           "normalAttackHpBonus": 5
-        }
+        },
+        "sigilId": "ps_main_monk_20",
+        "sigilRarity": "uncommon"
       },
       {
         "reqSp": 28,
@@ -686,7 +716,9 @@
         "label": "闘神の呼吸 （攻撃ごとに与ダメ+8%累積・最大4重、防御/スタンでリセット）",
         "effects": {
           "attackStackDmg": 0.08
-        }
+        },
+        "sigilId": "ps_main_monk_86",
+        "sigilRarity": "mythic"
       },
       {
         "reqSp": 100,
@@ -733,7 +765,9 @@
         "effects": {
           "multiHitMpRecover": 2,
           "critBonus": 0.05
-        }
+        },
+        "sigilId": "ps_main_dual_swords_20",
+        "sigilRarity": "uncommon"
       },
       {
         "reqSp": 28,
@@ -766,7 +800,9 @@
         "effects": {
           "critAvReduce": 0.15,
           "lowEnemyHpPhysDmg": 0.1
-        }
+        },
+        "sigilId": "ps_main_dual_swords_58",
+        "sigilRarity": "epic"
       },
       {
         "reqSp": 72,
@@ -829,7 +865,9 @@
         "effects": {
           "afterFallPhysDmg": 0.12,
           "spearSpdToAtk": 0.15
-        }
+        },
+        "sigilId": "ps_main_dragoon_20",
+        "sigilRarity": "uncommon"
       },
       {
         "reqSp": 28,
@@ -867,7 +905,9 @@
         "effects": {
           "fallCritFollowUp": 1,
           "jumpMpCostReduce": 2
-        }
+        },
+        "sigilId": "ps_main_dragoon_58",
+        "sigilRarity": "epic"
       },
       {
         "reqSp": 72,
@@ -875,7 +915,9 @@
         "label": "落下技「流星」解放（追加MP8・再使用まで3手番・落下威力+90%・会心率+30%）",
         "effects": {
           "fallSkillMeteor": 1
-        }
+        },
+        "sigilId": "ps_main_dragoon_72",
+        "sigilRarity": "epic"
       },
       {
         "reqSp": 86,
@@ -884,7 +926,9 @@
         "effects": {
           "afterFallMit": 0.2,
           "fallCritBonus": 0.1
-        }
+        },
+        "sigilId": "ps_main_dragoon_86",
+        "sigilRarity": "mythic"
       },
       {
         "reqSp": 100,
@@ -921,7 +965,9 @@
         "label": "痛覚変換 （HP消費スキル使用後、次AV-20%）",
         "effects": {
           "hpCostAvReduce": 0.2
-        }
+        },
+        "sigilId": "ps_sub_desperation_20",
+        "sigilRarity": "uncommon"
       },
       {
         "reqSp": 28,
@@ -939,7 +985,9 @@
         "label": "死線の暴竜 （HP20%以下で攻撃・速200%。回復で20%を超えると解除）",
         "effects": {
           "lowHpDragon": true
-        }
+        },
+        "sigilId": "ps_sub_desperation_38",
+        "sigilRarity": "rare"
       },
       {
         "reqSp": 48,
@@ -991,7 +1039,9 @@
         "label": "剛力 （物理与ダメ+12%）",
         "effects": {
           "physDmgMult": 0.12
-        }
+        },
+        "sigilId": "ps_sub_brawn_20",
+        "sigilRarity": "uncommon"
       },
       {
         "reqSp": 28,
@@ -1058,7 +1108,9 @@
         "effects": {
           "maxHpRate": 0.12,
           "magMitFlat": 0.08
-        }
+        },
+        "sigilId": "ps_sub_iron_20",
+        "sigilRarity": "uncommon"
       },
       {
         "reqSp": 28,
@@ -1098,7 +1150,9 @@
         "label": "不落の要塞 （アクティブスキルを撃つたび防御+10、戦闘中累積・上限+100）",
         "effects": {
           "fortressDefPerActive": 10
-        }
+        },
+        "sigilId": "ps_sub_iron_70",
+        "sigilRarity": "epic"
       }
     ],
     "shortDesc": "耐久補強・不落・HP・防御依存打撃・防御累積"
@@ -1131,7 +1185,9 @@
         "effects": {
           "mpRegenBonus": 4,
           "magicalDmgMult": 0.1
-        }
+        },
+        "sigilId": "ps_sub_arcane_20",
+        "sigilRarity": "uncommon"
       },
       {
         "reqSp": 28,
@@ -1198,7 +1254,9 @@
           "evadeFlat": 0.05,
           "evadeCapBonus": 0.05,
           "ctbSpdBonus": 10
-        }
+        },
+        "sigilId": "ps_sub_gale_20",
+        "sigilRarity": "uncommon"
       },
       {
         "reqSp": 28,
@@ -1265,7 +1323,9 @@
         "effects": {
           "defPen": 0.12,
           "statusRateBonus": 0.12
-        }
+        },
+        "sigilId": "ps_sub_assassination_20",
+        "sigilRarity": "uncommon"
       },
       {
         "reqSp": 28,
@@ -1331,7 +1391,9 @@
         "effects": {
           "critBonus": 0.07,
           "triggerBonus": 0.08
-        }
+        },
+        "sigilId": "ps_sub_gamble_20",
+        "sigilRarity": "uncommon"
       },
       {
         "reqSp": 28,
@@ -1397,7 +1459,9 @@
         "label": "慈愛の心得 （全回復効果+10%）",
         "effects": {
           "healMultBonus": 0.1
-        }
+        },
+        "sigilId": "ps_sub_recovery_20",
+        "sigilRarity": "uncommon"
       },
       {
         "reqSp": 28,
@@ -1465,7 +1529,9 @@
         "effects": {
           "dropRateMult": 0.2,
           "extraDropBonus": 0.1
-        }
+        },
+        "sigilId": "ps_sub_hunter_20",
+        "sigilRarity": "uncommon"
       },
       {
         "reqSp": 28,
@@ -1533,7 +1599,9 @@
         "effects": {
           "breakDmgBonus": 0.2,
           "physAccBonus": 0.05
-        }
+        },
+        "sigilId": "ps_sub_dismantle_20",
+        "sigilRarity": "uncommon"
       },
       {
         "reqSp": 28,
@@ -1600,7 +1668,9 @@
         "effects": {
           "counterMultBonus": 0.2,
           "parryArmorBreak": 1
-        }
+        },
+        "sigilId": "ps_sub_counter_20",
+        "sigilRarity": "uncommon"
       },
       {
         "reqSp": 28,
@@ -1624,7 +1694,9 @@
         "effects": {
           "justParryWindowBonusMs": 25,
           "justParryEnemyDelay": 40
-        }
+        },
+        "sigilId": "ps_sub_counter_48",
+        "sigilRarity": "epic"
       },
       {
         "reqSp": 60,
@@ -1686,7 +1758,9 @@
         "label": "時渡り （遅延技命中時、自分の次行動までの待ち時間-30%）",
         "effects": {
           "delayHitAvReduce": 0.3
-        }
+        },
+        "sigilId": "ps_sub_chronobind_38",
+        "sigilRarity": "rare"
       },
       {
         "reqSp": 48,
@@ -1740,7 +1814,9 @@
         "effects": {
           "mpCostReduce": 0.1,
           "mpRegenBonus": 2
-        }
+        },
+        "sigilId": "ps_sub_hybrid_20",
+        "sigilRarity": "uncommon"
       },
       {
         "reqSp": 28,
@@ -1808,7 +1884,9 @@
         "effects": {
           "critBonus": 0.06,
           "critMultFlat": 0.12
-        }
+        },
+        "sigilId": "ps_sub_critical_20",
+        "sigilRarity": "uncommon"
       },
       {
         "reqSp": 28,
@@ -1875,7 +1953,9 @@
         "effects": {
           "healMultBonus": 0.15,
           "maxHpRate": 0.06
-        }
+        },
+        "sigilId": "ps_sub_vampiric_20",
+        "sigilRarity": "uncommon"
       },
       {
         "reqSp": 28,
@@ -1943,7 +2023,9 @@
         "effects": {
           "maxMpRate": 0.05,
           "magMitFlat": 0.04
-        }
+        },
+        "sigilId": "ps_sub_barrier_20",
+        "sigilRarity": "uncommon"
       },
       {
         "reqSp": 28,
@@ -2011,7 +2093,9 @@
         "effects": {
           "physDmgMult": 0.08,
           "ctbSpdBonus": 5
-        }
+        },
+        "sigilId": "ps_sub_aura_20",
+        "sigilRarity": "uncommon"
       },
       {
         "reqSp": 28,
@@ -2093,7 +2177,9 @@
         "effects": {
           "physAccBonus": 0.08,
           "triggerBonus": 0.05
-        }
+        },
+        "sigilId": "ps_sub_combo_38",
+        "sigilRarity": "rare"
       },
       {
         "reqSp": 48,
@@ -2689,7 +2775,9 @@
         "label": "魔剣の呼吸（物理命中でMP+2、魔法命中で次の物理威力+10%）",
         "effects": {
           "magicBreath": true
-        }
+        },
+        "sigilId": "ps_main_magic_swordsman_20",
+        "sigilRarity": "uncommon"
       },
       {
         "reqSp": 28,
@@ -2717,7 +2805,9 @@
         "label": "魔剣連撃（剣印の追撃が2回、2回目は威力50%）",
         "effects": {
           "sealDoublePursuit": true
-        }
+        },
+        "sigilId": "ps_main_magic_swordsman_58",
+        "sigilRarity": "epic"
       },
       {
         "reqSp": 72,
@@ -2774,7 +2864,9 @@
         "label": "五行相生（相生順に貼ると札2枚分進む）",
         "effects": {
           "talismanSosei": true
-        }
+        },
+        "sigilId": "ps_main_onmyoji_20",
+        "sigilRarity": "uncommon"
       },
       {
         "reqSp": 28,
@@ -2802,7 +2894,9 @@
         "label": "盤の読み（札を貼るたびMP+3、敵の予兆中は札+1枚）",
         "effects": {
           "talismanReading": true
-        }
+        },
+        "sigilId": "ps_main_onmyoji_58",
+        "sigilRarity": "epic"
       },
       {
         "reqSp": 72,
@@ -2858,7 +2952,9 @@
         "label": "チャントマスタリー（詠唱中の被ダメージ増加を半減、完成時にMP+5）",
         "effects": {
           "chantMastery": true
-        }
+        },
+        "sigilId": "ps_main_mage_20",
+        "sigilRarity": "uncommon"
       },
       {
         "reqSp": 28,
@@ -2886,7 +2982,9 @@
         "label": "マナコンプレッション（詠唱上限4手番・中断率半減）",
         "effects": {
           "chantCompression": true
-        }
+        },
+        "sigilId": "ps_main_mage_58",
+        "sigilRarity": "epic"
       },
       {
         "reqSp": 72,
@@ -2938,7 +3036,9 @@
         "effects": {
           "weakMpRecover": 3,
           "weakDmgBonus": 0.1
-        }
+        },
+        "sigilId": "ps_sub_element_20",
+        "sigilRarity": "uncommon"
       },
       {
         "reqSp": 28,
@@ -2955,7 +3055,9 @@
         "label": "属性浸透 （弱点命中時、敵の属性耐性を2手番低下）",
         "effects": {
           "elementPenetration": 0.1
-        }
+        },
+        "sigilId": "ps_sub_element_38",
+        "sigilRarity": "rare"
       },
       {
         "reqSp": 48,
@@ -3007,7 +3109,9 @@
         "label": "魔力圧 （消費MP10以上の魔法威力+10%、20以上で+20%）",
         "effects": {
           "magicAmpByMp": true
-        }
+        },
+        "sigilId": "ps_sub_amp_20",
+        "sigilRarity": "uncommon"
       },
       {
         "reqSp": 28,
@@ -3024,7 +3128,9 @@
         "label": "魔力過負荷 （魔法の消費MPが150%になる代わりに威力+25%）",
         "effects": {
           "overcharge": true
-        }
+        },
+        "sigilId": "ps_sub_amp_38",
+        "sigilRarity": "rare"
       },
       {
         "reqSp": 48,
@@ -3077,7 +3183,9 @@
         "effects": {
           "talismanDmgBonus": 0.15,
           "statusRateBonus": 0.1
-        }
+        },
+        "sigilId": "ps_sub_talisman_20",
+        "sigilRarity": "uncommon"
       },
       {
         "reqSp": 28,
@@ -3094,7 +3202,9 @@
         "label": "重ね符 （札技を重ねるたび威力+10%、最大+30%）",
         "effects": {
           "talismanStack": true
-        }
+        },
+        "sigilId": "ps_sub_talisman_38",
+        "sigilRarity": "rare"
       },
       {
         "reqSp": 48,

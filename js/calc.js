@@ -97,6 +97,8 @@ export function predictTurnOrder(units, count = 8, activeId = null, hoverWeight 
       ctbSpdBonus: u.ctbSpdBonus || 0,
       tec: u.tec,
       isPlayer: u.isPlayer,
+      enemyIndex: u.enemyIndex,
+      defId: u.defId,
     }));
 
   const order = [];
@@ -119,7 +121,7 @@ export function predictTurnOrder(units, count = 8, activeId = null, hoverWeight 
     const actor = sim[0];
     const delta = actor.av;
     for (const u of sim) u.av -= delta;
-    order.push({ id: actor.id, name: actor.name, isPlayer: actor.isPlayer });
+    order.push({ id: actor.id, name: actor.name, isPlayer: actor.isPlayer, enemyIndex: actor.enemyIndex, defId: actor.defId });
 
     const w = i === 0 && actor.id === activeId ? hoverWeight : 1.0;
     actor.av = calcActionValue(actor.spd, w, actor.ctbSpdBonus);

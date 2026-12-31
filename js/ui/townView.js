@@ -76,6 +76,9 @@ export function renderTrainingSettings(app) {
         ${trainingMode === "normal" ? `<span class="course-select-label">木馬DEF</span>
         ${Object.entries(TRAINING_DEF_CHOICES).map(([key, d]) =>
           `<button class="btn is-sm ${trainingDef === key ? "is-primary" : ""}" data-action="set-training-def" data-def="${key}" ${settingsDisabled}>${esc(d.label)}</button>`).join("")}` : ""}
+        <span class="course-select-label">敵の数</span>
+        ${[1, 2, 3].map((v) =>
+          `<button class="btn is-sm ${(app.trainingEnemyCount || 1) === v ? "is-primary" : ""}" data-action="set-training-count" data-count="${v}" ${settingsDisabled}>${v}体</button>`).join("")}
         <span class="course-select-label">開始HP</span>
         ${TRAINING_HP_PRESETS.map((v) =>
           `<button class="btn is-sm ${trainingHp === v ? "is-primary" : ""}" data-action="set-training-hp" data-hp="${v}" ${settingsDisabled}>HP ${v}%</button>`).join("")}

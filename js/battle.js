@@ -13,7 +13,7 @@ import {
   rescaleAV,
 } from "./calc.js";
 import { SIGIL_MAX_OWNED, computePlayerBuild, gainExp, rollSigilDef } from "./growth.js";
-import { checkPendingScenarios, createSigilInstance, recordQuestKill } from "./state.js";
+import { checkPendingScenarios, createSigilInstance, grantMysterySigil, recordQuestKill } from "./state.js";
 import { LABYRINTH_SIGIL_DROP_RATE, addPendingLoot, labyrinthTierDef, rollValuable, virtualClearKey, virtualReward } from "./expedition.js";
 import { chapterGoldScale } from "./economy.js";
 import { resolveEffectKind, isUltimateSkill } from "./effectKinds.js";
@@ -150,6 +150,12 @@ export const TRAINING_DEF_CHOICES = {
   hard: { label: "硬 DEF90", def: 90 },
 };
 export const TRAINING_HP_PRESETS = [100, 30, 15];
+// v1.2.05：訓練詳細で木馬の弱点属性を設定できる（なし＋7属性）。
+// 弱点倍率は通常敵と同じ140%（calc.js elementMultiplier、isBoss=false）。
+// 耐性設定は付けない。設定は訓練セッション内だけに効く。
+export function normalizeTrainingWeakElement(v) {
+  return ELEMENT_LABELS[v] ? v : null;
+}
 export const TRAINING_PARRY_PATTERNS = {
   rotate: "ローテ", random: "ランダム", fast: "速攻のみ", standard: "標準のみ", heavy: "ディレイのみ",
 };
@@ -173,27 +179,30 @@ const TRAINING_PARRY_SKILLS = {
     isHeavy: true, isUltimate: true, bossSureHit: true },
 };
 
-export function createTrainingDummyDef(mode = "normal", defChoice = "standard") {
+export function createTrainingDummyDef(mode = "normal", defChoice = "standard", weakElement = null) {
+  const weak = normalizeTrainingWeakElement(weakElement);
   const base = {
     tag: "訓練用", asset: "dummy_normal", isBoss: false, isTrainingDummy: true,
+    elementWeak: weak, elementResist: null,
     lv: 1, exp: 0, gold: 0, maxArmor: 0, armorPhysMit: 0,
     delayRes: 0, statusRes: { poison: 0, stun: 0 },
     drops: [],
     stats: { maxHp: 999999, maxMp: 999, atk: 1, mag: 1, def: 40, spd: 40, tec: 10, luk: 1 },
   };
+  const weakTag = weak ? `・弱点${ELEMENT_LABELS[weak]}` : "";
   if (mode === "armored") {
-    return { ...base, id: "dummy_armored", asset: "dummy_armored", name: "重装甲木馬", tag: "訓練用・装甲3",
+    return { ...base, id: "dummy_armored", asset: "dummy_armored", name: "重装甲木馬", tag: `訓練用・装甲3${weakTag}`,
       maxArmor: 3, armorPhysMit: 0.6,
       stats: { ...base.stats, def: 55 },
       skills: [TRAINING_POKE, TRAINING_CHARGE, TRAINING_HEAVY] };
   }
   if (mode === "parry") {
-    return { ...base, id: "dummy_parry_bot", asset: "dummy_parry_bot", name: "模擬戦人形", tag: "訓練用・ジャストパリィ練習",
+    return { ...base, id: "dummy_parry_bot", asset: "dummy_parry_bot", name: "模擬戦人形", tag: `訓練用・ジャストパリィ練習${weakTag}`,
       stats: { ...base.stats, def: 40 },
       skills: Object.values(TRAINING_PARRY_SKILLS) };
   }
   const def = TRAINING_DEF_CHOICES[defChoice]?.def ?? 40;
-  return { ...base, id: "dummy_normal", name: "訓練木馬", tag: `訓練用・防御${def}`,
+  return { ...base, id: "dummy_normal", name: "訓練木馬", tag: `訓練用・防御${def}${weakTag}`,
     stats: { ...base.stats, def }, skills: [TRAINING_POKE] };
 }
 
@@ -236,12 +245,14 @@ export function createTrainingSession(player, data, opts = {}) {
   const defChoice = TRAINING_DEF_CHOICES[opts.defChoice] ? opts.defChoice : "standard";
   const hpPreset = TRAINING_HP_PRESETS.includes(Number(opts.hpPreset)) ? Number(opts.hpPreset) : 100;
   const pattern = TRAINING_PARRY_PATTERNS[opts.pattern] ? opts.pattern : "rotate";
+  const weakElement = normalizeTrainingWeakElement(opts.weakElement);
   const build = computePlayerBuild(player, data, {});
   const expedition = {
     isTraining: true,
     trainingMode: mode,
     trainingDefChoice: defChoice,
     trainingHpPreset: hpPreset,
+    trainingWeakElement: weakElement,
     trainingPattern: pattern,
     trainingSnapshot: snapshotPlayerForTraining(player),
     mapId: "training_ground",
@@ -261,7 +272,7 @@ export function createTrainingSession(player, data, opts = {}) {
   const enemyCount = Math.max(1, Math.min(3, Math.floor(opts.enemyCount) || 1));
   expedition.trainingEnemyCount = enemyCount;
   const battle = createBattle(player, expedition, TRAINING_MODES[mode].id, data, {
-    enemyDefs: Array.from({ length: enemyCount }, () => createTrainingDummyDef(mode, defChoice)),
+    enemyDefs: Array.from({ length: enemyCount }, () => createTrainingDummyDef(mode, defChoice, weakElement)),
   });
   return { expedition, battle };
 }
@@ -277,6 +288,7 @@ export function resetTrainingSession(player, expedition, data) {
     hpPreset: expedition.trainingHpPreset,
     pattern: expedition.trainingPattern,
     enemyCount: expedition.trainingEnemyCount || 1,
+    weakElement: expedition.trainingWeakElement || null,
   });
   // スナップショットは元の開始前状態を引き継ぐ（終了時の復元先を変えない）
   fresh.expedition.trainingSnapshot = expedition.trainingSnapshot;
@@ -3169,6 +3181,15 @@ function finalizeVictory(battle, player, expedition, data) {
   // 装備ドロップは全マップ撤去（装備は素材で鍛造＋強化する）
   const droppedEquip = null;
 
+  // 謎の刻印（v1.2.02）：ラスボス『アスモダイ』初回撃破の確定ドロップ。
+  // 仮想戦闘はこの経路に入らず、再戦では初回判定にならないため重複しない。
+  let mysterySigilDropped = false;
+  if (!expedition.isLabyrinth
+      && battle.enemies.some((x) => x.defId === "mob_boss_nameless_king"
+        && (prevKillsById[x.defId] || 0) === 0)) {
+    mysterySigilDropped = grantMysterySigil(player).granted;
+  }
+
   addPendingLoot(expedition, { gold, materials: droppedMats, equip: droppedEquip });
 
   // 刻印ドロップ（v1.2第4段階）：迷宮のみ。通常・属性特化戦は20%で1個、
@@ -3228,6 +3249,7 @@ function finalizeVictory(battle, player, expedition, data) {
     pendingScenarios,
     sigilDrops,
     sigilDropCapped,
+    mysterySigilDropped,
     unidentifiedSigils: expedition.isLabyrinth ? expedition.unidentifiedSigils.length : 0,
   };
 
@@ -3240,6 +3262,9 @@ function finalizeVictory(battle, player, expedition, data) {
   }
   if (firstKillGuaranteed) {
     pushLog(battle, `【初回撃破】固有素材を確実に回収した。`, "highlight");
+  }
+  if (mysterySigilDropped) {
+    pushLog(battle, `【ドロップ】謎の刻印を手に入れた！（最大HP・MP+20%／最初のパッシブ枠専用、効果はLv.100で枠が解放されてから）`, "highlight");
   }
 }
 

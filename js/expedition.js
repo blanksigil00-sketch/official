@@ -1034,9 +1034,18 @@ const LABYRINTH_BONUS_MATS = [
   "mat_abyss_iron", "mat_throne_shard", "mat_judgment_ink", "mat_memory_plate",
 ];
 
+// v1.2.01 迷宮の解放条件：本編クリア（第10章ボス撃破）まで鍵をかける。
+// 判定は仮想戦闘の解放（isVirtualUnlocked）と同じ基準に、最終マップ
+// 「白紙の玉座」の踏破記録を加えたもの。クリア済みセーブは即解放。
+export function isLabyrinthUnlocked(player) {
+  if (!player) return false;
+  return isVirtualUnlocked(player)
+    || (player.clearedMaps || []).includes("exp_blank_throne");
+}
+
 export function createLabyrinthExpedition(player, data, { tier = 1, rng = Math.random } = {}) {
   const pools = labyrinthPools(data);
-  if (!player || pools.normal.length < 10 || pools.elementSpecial.length < 3
+  if (!player || !isLabyrinthUnlocked(player) || pools.normal.length < 10 || pools.elementSpecial.length < 3
       || !pools.bossPassive || !pools.bossActive) return null;
   const t = labyrinthTierDef(tier);
   player.labyrinthRecords = player.labyrinthRecords

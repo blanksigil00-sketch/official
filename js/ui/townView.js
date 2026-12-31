@@ -13,7 +13,8 @@ import {
   getQuestProgress,
   pouchItemLimit,
 } from "../state.js";
-import { TRAINING_DEF_CHOICES, TRAINING_HP_PRESETS, TRAINING_MODES } from "../battle.js";
+import { TRAINING_DEF_CHOICES, TRAINING_HP_PRESETS, TRAINING_MODES, normalizeTrainingWeakElement } from "../battle.js";
+import { ELEMENT_DEFS } from "../calc.js";
 import { esc, fmtStatsInline, formatDialogText, rarityLabel, sortConsumables } from "./common.js";
 import { renderForgeView } from "./forgeView.js";
 import { preloadBattleBackground, renderItemSprite } from "./svgAssets.js";
@@ -56,7 +57,7 @@ export function renderTownView(app) {
   return renderDinerView(app, seg);
 }
 
-// 訓練設定UI（モード／木馬DEF／開始HP）。v1.0.24で切り出し、
+// 訓練設定UI（モード／木馬DEF／開始HP／敵の数／弱点属性）。v1.0.24で切り出し、
 // 訓練場画面と戦闘中モーダル（訓練詳細）で共用する。開始ボタンは含まない。
 export function renderTrainingSettings(app) {
   // D-33：訓練中は設定変更を受け付けない（次回訓練から反映される誤解を防ぐ）。
@@ -64,6 +65,7 @@ export function renderTrainingSettings(app) {
   const trainingMode = TRAINING_MODES[app.trainingMode] ? app.trainingMode : "normal";
   const trainingDef = TRAINING_DEF_CHOICES[app.trainingDefChoice] ? app.trainingDefChoice : "standard";
   const trainingHp = TRAINING_HP_PRESETS.includes(Number(app.trainingHpPreset)) ? Number(app.trainingHpPreset) : 100;
+  const trainingWeak = normalizeTrainingWeakElement(app.trainingWeakElement);
   return `
     <div class="v24-training-settings">
       <div class="training-row">
@@ -82,6 +84,13 @@ export function renderTrainingSettings(app) {
         <span class="course-select-label">開始HP</span>
         ${TRAINING_HP_PRESETS.map((v) =>
           `<button class="btn is-sm ${trainingHp === v ? "is-primary" : ""}" data-action="set-training-hp" data-hp="${v}" ${settingsDisabled}>HP ${v}%</button>`).join("")}
+      </div>
+      <div class="training-row">
+        <span class="course-select-label">弱点属性</span>
+        <button class="btn is-sm ${trainingWeak === null ? "is-primary" : ""}" data-action="set-training-weak" data-element="" aria-pressed="${trainingWeak === null}" title="弱点なし（属性攻撃も等倍）">なし</button>
+        ${ELEMENT_DEFS.map((el) =>
+          `<button class="btn is-sm element-select-btn ${trainingWeak === el.id ? "is-primary" : ""}" data-action="set-training-weak" data-element="${el.id}" aria-pressed="${trainingWeak === el.id}" title="弱点：${el.label}属性（${el.label}属性攻撃のダメージ140%）"><img src="assets/elements/element_${el.id}.webp" alt="" loading="lazy">${el.label}</button>`).join("")}
+        <span class="muted training-mode-desc">弱点属性の攻撃はダメージ140%（全敵共通・訓練中は「適用して計測リセット」で反映）</span>
       </div>
     </div>`;
 }

@@ -190,7 +190,7 @@ function renderSigilView(app) {
         aria-label="${inst.identified ? `${esc(name)}（${esc(SIGIL_RARITY_LABELS[res?.rarity] || "")}・${sigilKindLabel(inst.kind)}）` : "未鑑定のルーン石"}${equipped ? "（装備中）" : ""}">
         <img class="sigil-grid-icon" src="${sigilIconPath(inst.kind, res?.rarity || inst.rarity, inst.identified)}" alt="" loading="lazy" onerror="this.remove()">
         ${inst.locked ? `<span class="equip-grid-lock">錠</span>` : ""}
-        ${equipped ? `<span class="equip-grid-badge" aria-hidden="true">E</span>` : ""}
+        ${equipped ? `<span class="equip-grid-badge" aria-hidden="true">装</span>` : ""}
         ${inst.identified && learned.has(inst.sigilId) ? `<span class="sigil-learned-badge" aria-hidden="true">習</span>` : ""}
       </button>`;
   }).join("");
@@ -228,7 +228,7 @@ function renderSigilView(app) {
         <span>刻印枠（5枠：アクティブ3・パッシブ2）</span>
         <span class="num muted">Lv.${p.lv}／所持 ${(p.sigils || []).length}/${SIGIL_MAX_OWNED}</span>
       </div>
-      <p class="muted sigil-note">枠はLv.100／200／300／400／500で順に解放されます。謎の刻印（HP・MP+20%）は最初のパッシブ枠に入っており、Lv.100で効果が有効になります。アクティブ刻印は借りた技を戦闘で使え、パッシブ刻印は常在効果が付きます。習得済みの技・常在と重なる刻印は効果が重なりません。</p>
+      <p class="muted sigil-note">枠はLv.100／200／300／400／500で順に解放されます。謎の刻印（HP・MP+20%）はラスボス『アスモダイ』を初めて倒すと手に入り、最初のパッシブ枠専用です。Lv.100で効果が有効になります。アクティブ刻印は借りた技を戦闘で使え、パッシブ刻印は常在効果が付きます。習得済みの技・常在と重なる刻印は効果が重なりません。</p>
       <div class="sigil-slots" role="group" aria-label="刻印枠">${slotButtons}</div>
       ${slotDetail}
     </div>

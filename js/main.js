@@ -43,6 +43,7 @@ import {
   applyEquipPreset,
   changeMainJob,
   changeSubLine,
+  hasClearedMainStory,
   clearEquipPreset,
   renameEquipPreset,
   saveEquipPreset,
@@ -78,6 +79,7 @@ import {
   finalizeVirtualExpedition,
   virtualEnemyDef,
   createLabyrinthExpedition,
+  isLabyrinthUnlocked,
   finalizeLabyrinthExpedition,
   labyrinthEnemyDef,
   normalizeLabyrinthTier,
@@ -94,6 +96,7 @@ import {
   applySwordSeal,
   getPendingEnemyAttack,
   judgeJustParryInput,
+  normalizeTrainingWeakElement,
   resetTrainingSession,
   restoreTrainingSnapshot,
   syncBattleToExpedition,
@@ -217,6 +220,7 @@ const app = {
   trainingDefChoice: "standard", // soft | standard | hard
   trainingHpPreset: 100, // 100 | 30 | 15
   trainingEnemyCount: 1, // v1.2 一対多数の訓練用 1〜3体
+  trainingWeakElement: null, // v1.2.05 木馬の弱点属性 null=なし | fire/water/wind/thunder/earth/dark/light
   trainingPrevSpeed: null, // 模擬戦人形で1xへ寄せた速度の復元用
   battleSpeed: loadBattleSpeed(), // 1 | 2 | 3
   saveCopyMsg: "",
@@ -1133,6 +1137,7 @@ function startTraining() {
     defChoice: app.trainingDefChoice,
     hpPreset: app.trainingHpPreset,
     enemyCount: app.trainingEnemyCount,
+    weakElement: app.trainingWeakElement,
   });
   app.expedition = session.expedition;
   app.battle = session.battle;
@@ -1178,6 +1183,7 @@ function resetTraining() {
   app.expedition.trainingMode = app.trainingMode;
   app.expedition.trainingDefChoice = app.trainingDefChoice;
   app.expedition.trainingHpPreset = app.trainingHpPreset;
+  app.expedition.trainingWeakElement = app.trainingWeakElement;
   if (app.trainingMode === "parry" && app.battleSpeed !== 1) {
     if (app.trainingPrevSpeed == null) app.trainingPrevSpeed = app.battleSpeed;
     app.battleSpeed = 1;
@@ -1213,6 +1219,12 @@ function startVirtual(opts) {
 // v1.1.17 迷宮の開始（迷宮タブから。入場前チェックは入れない）。
 function startLabyrinth(tier = app.labyrinthTier) {
   if (!app.player || app.expedition) return;
+  // v1.2.01 本編クリアまでは迷宮へ入場できない。
+  if (!isLabyrinthUnlocked(app.player)) {
+    app.labyrinthMsg = "迷宮には鍵がかかっている。本編クリア（第10章「白紙の玉座」の主を倒す）で解放される。";
+    render(false);
+    return;
+  }
   const exp = createLabyrinthExpedition(app.player, app.data, { tier: normalizeLabyrinthTier(tier) });
   if (!exp) { app.labyrinthMsg = "迷宮へ入場できませんでした（敵データが見つかりません）。"; render(false); return; }
   app.labyrinthMsg = "";
@@ -1955,6 +1967,12 @@ function handleAction(el) {
   if (act === "set-training-count") {
     if (app.expedition && !app.expedition.isTraining) return;
     app.trainingEnemyCount = Math.max(1, Math.min(3, Number(el.dataset.count) || 1));
+    render(false);
+    return;
+  }
+  if (act === "set-training-weak") {
+    if (app.expedition && !app.expedition.isTraining) return;
+    app.trainingWeakElement = normalizeTrainingWeakElement(el.dataset.element || null);
     render(false);
     return;
   }
@@ -2719,25 +2737,40 @@ function handleAction(el) {
     return;
   }
 
+  if (act === "growth-subtab") {
+    app.growthSubTab = el.dataset.subtab === "jobchange" ? "jobchange" : "alloc";
+    render(false);
+    return;
+  }
   if (act === "change-main-job") {
+    if (!hasClearedMainStory(app.player)) {
+      app.jobChangeMsg = "転職には鍵がかかっている。本編クリア（第10章「白紙の玉座」の主を倒す）で解放される。";
+      render(false);
+      return;
+    }
     const sel = document.getElementById("change-main-job");
     const line = app.data.byId.skillLines[sel?.value];
     if (!line || line.id === app.player.mainJobId) return;
     if (!confirm(`主職を「${line.name}」へ変更しますか？（100,000G、現在の主職SPは全返却）`)) return;
     const res = changeMainJob(app.player, line.id, app.data);
-    app.jobChangeMsg = res.ok ? `主職を「${line.name}」へ変更した。SP${res.refunded}が戻ったので育成タブで振り直そう。` : res.msg;
+    app.jobChangeMsg = res.ok ? `主職を「${line.name}」へ変更した。SP${res.refunded}が戻ったので「割り振り」で振り直そう。` : res.msg;
     if (res.ok) persist();
     render(false);
     return;
   }
   if (act === "change-sub-line") {
+    if (!hasClearedMainStory(app.player)) {
+      app.jobChangeMsg = "転職には鍵がかかっている。本編クリア（第10章「白紙の玉座」の主を倒す）で解放される。";
+      render(false);
+      return;
+    }
     const idx = Number(el.dataset.index);
     const sel = document.getElementById(`change-sub-${idx}`);
     const line = app.data.byId.skillLines[sel?.value];
     if (!line || app.player.subLineIds[idx] === line.id) return;
     if (!confirm(`サブ${idx + 1}を「${line.name}」へ変更しますか？（50,000G、現在のサブSPは全返却）`)) return;
     const res = changeSubLine(app.player, idx, line.id, app.data);
-    app.jobChangeMsg = res.ok ? `サブ${idx + 1}を「${line.name}」へ変更した。SP${res.refunded}が戻ったので育成タブで振り直そう。` : res.msg;
+    app.jobChangeMsg = res.ok ? `サブ${idx + 1}を「${line.name}」へ変更した。SP${res.refunded}が戻ったので「割り振り」で振り直そう。` : res.msg;
     if (res.ok) persist();
     render(false);
     return;

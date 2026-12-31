@@ -16,11 +16,72 @@ import {
   computePlayerBuild,
 } from "../growth.js";
 import { esc } from "./common.js";
+import { hasClearedMainStory } from "../state.js";
 import { radarSvg } from "./radar.js";
 
+// v1.2.03 転職（主職／サブ変更）は拠点タブから育成タブ内の「転職」へ移動し、
+// 本編クリア後（迷宮解放と同じ基準）まで鍵をかける。
+function renderJobChangeView(app) {
+  const p = app.player;
+  const data = app.data;
+  if (!hasClearedMainStory(p)) {
+    return `
+    <div class="growth-jobchange">
+      <section class="panel labyrinth-locked">
+        <div class="panel-head"><span>転職</span><span class="tag is-danger">未解放</span></div>
+        <p class="labyrinth-lock-mark" aria-hidden="true">鍵</p>
+        <p style="font-size:13px; margin-top:0;">
+          主職とサブの変更には、まだ鍵がかかっている。
+        </p>
+        <p style="font-size:13px;">
+          解放条件：<strong>本編クリア</strong>（第10章「白紙の玉座」の主を倒す）
+        </p>
+        <p class="muted" style="font-size:12px;">
+          クリア後、主職変更100,000G・サブ変更50,000Gで変更できる。変更すると、そのラインに振ったSPは全て戻る。
+        </p>
+        ${app.jobChangeMsg ? `<p class="item-msg" role="status">${esc(app.jobChangeMsg)}</p>` : ""}
+        <div class="btn-row">
+          <button class="btn map-start-btn" disabled aria-disabled="true">鍵がかかっている（本編クリアで解放）</button>
+        </div>
+      </section>
+    </div>`;
+  }
+  return `
+    <div class="growth-jobchange">
+      <section class="panel">
+        <div class="panel-head"><span>転職 — 主職／サブ変更</span><span class="num muted">所持金 ${p.gold.toLocaleString("ja-JP")}G</span></div>
+        <div class="card">
+          <div style="font-size:12px;" class="muted">変更すると、そのラインに振ったSPは全て戻ります。「割り振り」で振り直してください。新しい主職で持てないオフハンドは外れます（消えません）。</div>
+          <div class="btn-row" style="margin-top:6px; align-items:center;">
+            <select id="change-main-job" class="input" aria-label="変更先の主職">${data.skillLines.filter((l) => l.category === "main").map((l) => `<option value="${l.id}" ${l.id === p.mainJobId ? "selected" : ""}>${esc(l.name)}</option>`).join("")}</select>
+            <button class="btn is-sm" data-action="change-main-job">主職変更 100,000G</button>
+          </div>
+          ${(p.subLineIds || []).map((sid, i) => `
+          <div class="btn-row" style="margin-top:6px; align-items:center;">
+            <select id="change-sub-${i}" class="input" aria-label="変更先のサブ${i + 1}">${data.subLines.map((l) => `<option value="${l.id}" ${l.id === sid ? "selected" : ""}>${esc(l.name)}</option>`).join("")}</select>
+            <button class="btn is-sm" data-action="change-sub-line" data-index="${i}">サブ${i + 1}変更 50,000G</button>
+          </div>`).join("")}
+          ${app.jobChangeMsg ? `<p class="item-msg" role="status">${esc(app.jobChangeMsg)}</p>` : ""}
+        </div>
+      </section>
+    </div>`;
+}
+
+function growthSubTabs(app) {
+  const sub = app.growthSubTab === "jobchange" ? "jobchange" : "alloc";
+  const locked = !hasClearedMainStory(app.player);
+  return `<div class="growth-subtabs" role="tablist" aria-label="育成の切り替え">
+    <button class="btn is-sm ${sub === "alloc" ? "is-primary" : ""}" data-action="growth-subtab" data-subtab="alloc" role="tab" aria-selected="${sub === "alloc"}">割り振り</button>
+    <button class="btn is-sm ${sub === "jobchange" ? "is-primary" : ""}" data-action="growth-subtab" data-subtab="jobchange" role="tab" aria-selected="${sub === "jobchange"}">転職${locked ? ` <span class="tag is-danger">未解放</span>` : ""}</button>
+  </div>`;
+}
+
 // 育成画面：左にステータス直接振り（AP）、右にスキルライン（SP）を置き、
-// レベルアップ時の育成を1画面で完結させる。
+// レベルアップ時の育成を1画面で完結させる。戦闘中割り振りでは転職タブを出さない。
 export function renderGrowthView(app) {
+  if (!app.battleGrowthOpen && app.growthSubTab === "jobchange") {
+    return `${growthSubTabs(app)}${renderJobChangeView(app)}`;
+  }
   const p = app.player;
   const data = app.data;
   const build = computePlayerBuild(p, data);
@@ -117,6 +178,7 @@ export function renderGrowthView(app) {
     .join("");
 
   return `
+    ${inBattleGrowth ? "" : growthSubTabs(app)}
     <div class="growth-screen">
       <section class="panel growth-pane growth-stats-pane" data-scroll-key="growth-stats-pane">
         <div class="growth-stat-list"><div class="growth-stat-row growth-stat-head" aria-hidden="true"><span>能力</span><span>振り分け</span><span>現在値</span><span style="text-align:right;">APを増減</span></div>${statRows}<div class="growth-portrait-radar"><figure class="growth-job-portrait"><img src="assets/jobs/${p.mainJobId}.webp" alt="" decoding="async" onerror="this.closest('figure').remove()"><figcaption>${esc(data.byId.skillLines[p.mainJobId]?.name || "")}</figcaption></figure><div class="growth-radar">${radarSvg(build.stats, 210)}</div></div></div>

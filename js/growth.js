@@ -80,7 +80,8 @@ export function calcTotalSp(lv, bonusSp = 0) {
 
 // --- 刻印（v1.2第2段階） ---
 // 5枠は解放順に P(Lv100)→A(Lv200)→P(Lv300)→A(Lv400)→A(Lv500)。
-// 謎の刻印は最初のパッシブ枠へ最初から入っているが、効果は枠解放後（Lv100〜）に効く。
+// 謎の刻印はラスボス（アスモダイ）初回撃破のドロップ品。最初のパッシブ枠専用で、
+// 効果は枠解放後（Lv100〜）に効く。
 export const SIGIL_MAX_OWNED = 500;
 export const MYSTERY_SIGIL_ID = "sigil_mystery";
 export const MYSTERY_SIGIL_UID = "sigil_mystery_instance";
@@ -136,7 +137,7 @@ export function getSigilCatalog(data) {
   const catalog = new Map();
   catalog.set(MYSTERY_SIGIL_ID, {
     id: MYSTERY_SIGIL_ID, kind: "passive", rarity: "mystery", name: "謎の刻印",
-    description: "最大HP+20%・最大MP+20%。最初のパッシブ枠に最初から入っている（効果はLv100で枠が解放されてから）。",
+    description: "最大HP+20%・最大MP+20%。ラスボス『アスモダイ』を初めて倒すと手に入る。最初のパッシブ枠専用（効果はLv100で枠が解放されてから）。",
     lineId: null, lineName: "謎", reqSp: null, effects: { maxHpRate: 0.2, maxMpRate: 0.2 }, stats: null,
   });
   const skillOrigin = new Map();

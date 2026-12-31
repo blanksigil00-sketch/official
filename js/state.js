@@ -270,7 +270,8 @@ function normalizeInventoryItem(raw, seenUids) {
 // --- 刻印石（v1.2第2段階） ---
 // player.sigils = [{uid, sigilId, kind, rarity, locked, identified, obtainedAt}]
 // player.sigilEquips = {passive1, active1, passive2, active2, active3}（値はuidかnull）
-// 追加フィールドのみ。旧セーブは謎の刻印1個（最初のパッシブ枠に装備済み）で初期化する。
+// 追加フィールドのみ。謎の刻印はラスボス（アスモダイ）初回撃破のドロップ品で、
+// 未入手の間は所持にも枠にも入らない（移行時の付与・除去は migratePlayerSave）。
 export function createMysterySigilInstance() {
   return {
     uid: MYSTERY_SIGIL_UID, sigilId: MYSTERY_SIGIL_ID, kind: "passive", rarity: "mystery",
@@ -317,9 +318,6 @@ export function normalizeSigilState(rawSigils, rawEquips) {
       obtainedAt: toFiniteInt(raw.obtainedAt, 0, 0, Number.MAX_SAFE_INTEGER),
     });
   }
-  if (!mysterySeen) list.unshift(createMysterySigilInstance());
-  const mystery = list.find((it) => it.sigilId === MYSTERY_SIGIL_ID);
-
   const byUid = new Map(list.map((it) => [it.uid, it]));
   const equips = Object.fromEntries(SIGIL_SLOT_IDS.map((id) => [id, null]));
   if (isPlainObject(rawEquips)) {
@@ -332,9 +330,6 @@ export function normalizeSigilState(rawSigils, rawEquips) {
         usedUids.add(uid);
       }
     }
-  } else {
-    // 旧セーブ（刻印フィールド自体が無い）：謎の刻印を最初のパッシブ枠へ入れておく。
-    equips.passive1 = mystery.uid;
   }
 
   // 所持上限500。超過する壊れたセーブでは、謎・装備中・ロック中を優先して残す。
@@ -363,6 +358,39 @@ function ensureSigilState(player) {
     player.sigilEquips = normalized.sigilEquips;
   }
   return player;
+}
+
+// 本編クリア判定（迷宮・仮想戦闘の解放と同じ基準＋最終マップ踏破）。
+// セーブ移行では正規化前の生フィールドも読めるよう、形の防御を入れてある。
+export function hasClearedMainStory(player) {
+  if (!player || typeof player !== "object") return false;
+  const defeated = isPlainObject(player.defeatedEnemies) ? player.defeatedEnemies : {};
+  const read = new Set(Array.isArray(player.readScenarios) ? player.readScenarios : []);
+  const cleared = new Set(Array.isArray(player.clearedMaps) ? player.clearedMaps : []);
+  return Number(defeated.mob_boss_nameless_king) > 0
+    || read.has("sc_52_king_clear") || read.has("sc_62_post_clear")
+    || cleared.has("exp_blank_throne");
+}
+
+export function hasMysterySigil(player) {
+  return Array.isArray(player?.sigils)
+    && player.sigils.some((it) => it?.sigilId === MYSTERY_SIGIL_ID);
+}
+
+// 謎の刻印の付与（ラスボス初回撃破ドロップ／クリア済みセーブ移行）。
+// 既に持っていれば重複させない。最初のパッシブ枠が空いていれば装備しておく。
+export function grantMysterySigil(player) {
+  if (!player) return { ok: false, granted: false, msg: "謎の刻印を渡せません" };
+  ensureSigilState(player);
+  const existing = player.sigils.find((it) => it.sigilId === MYSTERY_SIGIL_ID);
+  if (existing) return { ok: true, granted: false, inst: existing, msg: "謎の刻印はすでに持っています" };
+  const normalized = normalizeSigilState(
+    [createMysterySigilInstance(), ...player.sigils], player.sigilEquips);
+  player.sigils = normalized.sigils;
+  player.sigilEquips = normalized.sigilEquips;
+  const inst = player.sigils.find((it) => it.sigilId === MYSTERY_SIGIL_ID);
+  if (inst && !player.sigilEquips.passive1) player.sigilEquips.passive1 = inst.uid;
+  return { ok: true, granted: Boolean(inst), inst };
 }
 
 export function sigilEquippedSlot(player, uid) {
@@ -606,11 +634,29 @@ export function migratePlayerSave(raw, data = null) {
   }
   // 装備マイセット5枠。旧セーブは空スロット5枠で初期化する。
   p.equipPresets = normalizeEquipPresets(p.equipPresets);
-  // v1.2刻印石（追加フィールドのみ）。旧セーブは謎の刻印を最初のパッシブ枠へ入れて初期化する。
+  // v1.2刻印石（追加フィールドのみ）。謎の刻印はラスボス初回撃破のドロップ品：
+  // クリア済みセーブは所持を維持し、持っていなければ付与する。未クリアの
+  // セーブで旧仕様により既に持っている場合は取り除く（枠・マイセット参照も外す）。
   {
     const normalized = normalizeSigilState(p.sigils, p.sigilEquips);
     p.sigils = normalized.sigils;
     p.sigilEquips = normalized.sigilEquips;
+    if (hasClearedMainStory({ ...raw, clearedMaps: p.clearedMaps })) {
+      grantMysterySigil(p);
+    } else {
+      const mysteryUids = new Set([MYSTERY_SIGIL_UID, ...p.sigils
+        .filter((it) => it.sigilId === MYSTERY_SIGIL_ID).map((it) => it.uid)]);
+      p.sigils = p.sigils.filter((it) => it.sigilId !== MYSTERY_SIGIL_ID);
+      for (const slotId of SIGIL_SLOT_IDS) {
+        if (mysteryUids.has(p.sigilEquips[slotId])) p.sigilEquips[slotId] = null;
+      }
+      for (const preset of p.equipPresets || []) {
+        if (!isPlainObject(preset?.sigils)) continue;
+        for (const slotId of SIGIL_SLOT_IDS) {
+          if (mysteryUids.has(preset.sigils[slotId])) preset.sigils[slotId] = null;
+        }
+      }
+    }
     // 未鑑定が所持に残るのは「ボス撃破後の鑑定画面の途中で再読み込みした」
     // 場合だけ（拠点鑑定はない）。鑑定は無料で必須の流れなので、ロード時に
     // 鑑定済みへ進めて詰みを防ぐ（特級は自動ロック）。
@@ -1761,10 +1807,13 @@ export function markScenarioRead(player, scenarioId) {
   }
 }
 
-// 主職／サブ変更（v1.1第3段階）：変更時はそのラインのSPを全返却する。
+// 主職／サブ変更（v1.1第3段階、v1.2.03で本編クリア後解放・育成タブの転職へ移動）：
+// 変更時はそのラインのSPを全返却する。
 export const MAIN_JOB_CHANGE_COST = 100000;
 export const SUB_LINE_CHANGE_COST = 50000;
 export function changeMainJob(player, newJobId, data) {
+  // v1.2.03 転職は本編クリア後のみ（迷宮解放と同じ基準）。
+  if (!hasClearedMainStory(player)) return { ok: false, msg: "転職には鍵がかかっている。本編クリア（第10章「白紙の玉座」の主を倒す）で解放される。" };
   const line = data?.byId?.skillLines?.[newJobId];
   if (!line || line.category !== "main") return { ok: false, msg: "主職が見つかりません" };
   if (player.mainJobId === newJobId) return { ok: false, msg: "すでにその主職です" };
@@ -1784,6 +1833,7 @@ export function changeMainJob(player, newJobId, data) {
   return { ok: true, refunded, cost: MAIN_JOB_CHANGE_COST };
 }
 export function changeSubLine(player, index, newLineId, data) {
+  if (!hasClearedMainStory(player)) return { ok: false, msg: "転職には鍵がかかっている。本編クリア（第10章「白紙の玉座」の主を倒す）で解放される。" };
   const line = data?.byId?.skillLines?.[newLineId];
   if (!line || line.category !== "sub") return { ok: false, msg: "サブが見つかりません" };
   if (!Array.isArray(player.subLineIds) || index < 0 || index >= player.subLineIds.length) return { ok: false, msg: "サブ枠が不正です" };

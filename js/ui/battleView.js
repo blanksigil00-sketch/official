@@ -1,6 +1,6 @@
 import { ELEMENT_DEFS, calcDropRate, normalizeBattleSpeed } from "../calc.js";
 import { JUST_PARRY_CONFIG, TRAINING_PARRY_PATTERNS, canUseSkill, getLiveUnits, getTimelinePreview } from "../battle.js";
-import { COURSE_DEFS, LABYRINTH_TIERS, STORY_MAP_ORDER, getOrderedMeal, getPendingLootCount, isMapCleared, isMapUnlocked, labyrinthExpectedReward, labyrinthPools, normalizeCourse, normalizeLabyrinthTier } from "../expedition.js";
+import { COURSE_DEFS, LABYRINTH_TIERS, STORY_MAP_ORDER, getOrderedMeal, getPendingLootCount, isLabyrinthUnlocked, isMapCleared, isMapUnlocked, labyrinthExpectedReward, labyrinthPools, normalizeCourse, normalizeLabyrinthTier } from "../expedition.js";
 import { MAX_ACTIVE_QUESTS, getPouchCapacity, getQuestProgress, pouchItemLimit } from "../state.js";
 import { battleSkillEntries, elementChip, esc, getSkillRoleClass, rarityLabel, sortConsumables } from "./common.js";
 import { renderBattleBackground, renderItemSprite, renderVisualSlot } from "./svgAssets.js";
@@ -218,8 +218,31 @@ export function resolveExploreChapter(app) {
 
 
 // v1.1.17 迷宮タブ：難易度帯を選んで7戦周回へ入る。入場前チェックは入れない。
+// v1.2.01 本編クリアまでは鍵をかけ、存在と解放条件だけを見せる。
 export function renderLabyrinthView(app) {
   const p = app.player;
+  if (!isLabyrinthUnlocked(p)) {
+    return `
+  <div class="labyrinth-screen">
+    <div class="panel labyrinth-panel labyrinth-locked">
+      <div class="panel-head"><span>古代竜と精霊の迷宮</span><span class="tag is-danger">未解放</span></div>
+      <p class="labyrinth-lock-mark" aria-hidden="true">鍵</p>
+      <p style="font-size:13px; margin-top:0;">
+        滝と吊り橋の奥に、古代竜と精霊が棲む迷宮への入口がある。だが今は固く閉ざされ、入ることはできない。
+      </p>
+      <p style="font-size:13px;">
+        解放条件：<strong>本編クリア</strong>（第10章「白紙の玉座」の主を倒す）
+      </p>
+      <p class="muted" style="font-size:12px;">
+        クリア後の周回ダンジョン。刻印石はこの迷宮で手に入る。装備タブの刻印石・再刻印は未解放でも確認できる。
+      </p>
+      ${app.labyrinthMsg ? `<p class="item-msg" role="status">${esc(app.labyrinthMsg)}</p>` : ""}
+      <div class="btn-row">
+        <button class="btn map-start-btn" disabled aria-disabled="true">鍵がかかっている（本編クリアで解放）</button>
+      </div>
+    </div>
+  </div>`;
+  }
   const data = app.data;
   const tier = normalizeLabyrinthTier(app.labyrinthTier || p.settings?.labyrinthTier || 1);
   const rec = p.labyrinthRecords || { runs: 0, clears: 0, clearsByTier: {}, bossClears: { passive: 0, active: 0 }, bestTierCleared: 0 };
@@ -915,6 +938,7 @@ function renderCombatView(app) {
             ${res.droppedEquip ? `<span><span class="drop-badge">戦利品</span> <strong class="equip-name-drop">${esc(res.droppedEquip.name)}</strong></span>` : ""}
             ${exp.isLabyrinth && res.sigilDrops ? `<span class="c-warn"><img class="sigil-result-icon" src="${sigilIconPath(null, null, false)}" alt="" loading="lazy" onerror="this.remove()">未鑑定のルーン石 +${res.sigilDrops}個（所持 ${res.unidentifiedSigils || 0}個・鑑定は主を倒した後）</span>` : ""}
             ${exp.isLabyrinth && res.sigilDropCapped ? `<span class="muted">刻印石の所持上限（500個）でルーン石を持ちきれなかった</span>` : ""}
+            ${res.mysterySigilDropped ? `<span class="c-warn"><img class="sigil-result-icon" src="${sigilIconPath("passive", "mystery", true)}" alt="" loading="lazy" onerror="this.remove()">【ドロップ】謎の刻印を手に入れた！（最大HP・MP+20%／最初のパッシブ枠専用）</span>` : ""}
             ${res.questUpdates.map((qu) => `<span class="c-hp">[依頼進行] ${esc(qu.quest.title)} (${qu.progress}/${qu.quest.required})</span>`).join("")}
           </div>
         </div>
@@ -1090,7 +1114,7 @@ function renderCombatView(app) {
             <span class="tag is-strong">${esc(b.enemy.tag)}</span>
             <span class="num muted">Lv.${b.enemy.lv}</span>
             <span class="enemy-hud-hp num">HP ${b.isTraining ? "∞" : `${b.enemy.hp}/${b.enemy.maxHp}`}</span>
-            ${(p.codexSeen?.enemies || []).includes(b.enemy.defId) || (p.defeatedEnemies?.[b.enemy.defId] || 0) > 0
+            ${exp.isTraining || (p.codexSeen?.enemies || []).includes(b.enemy.defId) || (p.defeatedEnemies?.[b.enemy.defId] || 0) > 0
               ? `${elementChip(b.enemy.elementWeak, "弱点")}${elementChip(b.enemy.elementResist, "耐性")}` : ""}
           </div>
           <div class="bar-track is-lg"><div class="bar-fill is-enemy" style="width:${eHpPct}%"></div></div>

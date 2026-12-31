@@ -74,22 +74,6 @@ export function renderBaseView(app) {
           </div>
         </div>
 
-        <div class="panel-head" style="margin-top:12px;"><span>主職／サブ変更</span><span class="num muted">所持金 ${p.gold.toLocaleString("ja-JP")}G</span></div>
-        <div class="card">
-          <div style="font-size:12px;" class="muted">変更すると、そのラインに振ったSPは全て戻ります。育成タブで振り直してください。</div>
-          <div class="btn-row" style="margin-top:6px; align-items:center;">
-            <select id="change-main-job" class="input" aria-label="変更先の主職">${data.skillLines.filter((l) => l.category === "main").map((l) => `<option value="${l.id}" ${l.id === p.mainJobId ? "selected" : ""}>${esc(l.name)}</option>`).join("")}</select>
-            <button class="btn is-sm" data-action="change-main-job">主職変更 100,000G</button>
-          </div>
-          ${(p.subLineIds || []).map((sid, i) => `
-          <div class="btn-row" style="margin-top:6px; align-items:center;">
-            <select id="change-sub-${i}" class="input" aria-label="変更先のサブ${i + 1}">${data.subLines.map((l) => `<option value="${l.id}" ${l.id === sid ? "selected" : ""}>${esc(l.name)}</option>`).join("")}</select>
-            <button class="btn is-sm" data-action="change-sub-line" data-index="${i}">サブ${i + 1}変更 50,000G</button>
-          </div>`).join("")}
-          ${app.jobChangeMsg ? `<p class="item-msg" role="status">${esc(app.jobChangeMsg)}</p>` : ""}
-        </div>
-
-
         <div class="panel-head" style="margin-top:12px;"><span>仮想戦闘 — 古代の記録装置</span><span class="num muted">クリア後</span></div>
         ${isVirtualUnlocked(p) ? `
         <div class="card">

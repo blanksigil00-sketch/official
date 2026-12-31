@@ -2107,11 +2107,11 @@ body[data-theme="light"] .chapter-tab { background: #e2e8f0; color: #334155; }
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
-/* スロット内側を不透明地色で覆い、背景画像に焼き込まれた旧アイコンを消す（v1.1.05） */
+/* スロット内側の地色。背景画像の焼き込みアイコンはv1.1.08で画像側から除去済み */
 .paperdoll-slot::before {
   content: "";
   position: absolute;
-  inset: 4%;
+  inset: 2%;
   background: #0a1226;
   border: 1px solid rgba(148, 184, 255, 0.14);
   pointer-events: none;
@@ -2138,6 +2138,7 @@ body[data-theme="light"] .chapter-tab { background: #e2e8f0; color: #334155; }
 .paperdoll-slot .paperdoll-slot-icon img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .paperdoll-slot .paperdoll-slot-icon.is-ghost { opacity: 0.30; filter: grayscale(0.5); }
 .paperdoll-slot .paperdoll-slot-icon.is-ghost svg { width: 72%; height: 72%; }
+.paperdoll-slot.is-filled .paperdoll-slot-label { display: none; }
 .paperdoll-slot-label {
   position: absolute;
   left: 3px;

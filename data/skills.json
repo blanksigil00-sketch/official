@@ -148,71 +148,6 @@
     "shockCost": 40
   },
   {
-    "id": "sk_hk_jguard",
-    "name": "ジャストガード",
-    "type": "active",
-    "damageType": "none",
-    "mpCost": 8,
-    "avWeight": 0.75,
-    "cooldownTurns": 2,
-    "parryStance": {
-      "label": "盾パリィ",
-      "acceptTypes": [
-        "physical",
-        "magical",
-        "hybrid"
-      ],
-      "allowSureHit": true,
-      "mitigate": 0.9,
-      "enemyDelay": 45,
-      "counter": {
-        "damageType": "physical",
-        "scaling": {
-          "def": 0.8,
-          "atk": 0.25
-        },
-        "mult": 1.15,
-        "sureHit": true
-      }
-    },
-    "description": "次の全種攻撃（必中/魔法可）を90%軽減し、防御依存反撃＋敵45遅延（再使用まで2手番）。"
-  },
-  {
-    "id": "sk_hk_iron_wall",
-    "name": "鉄壁の構え",
-    "type": "active",
-    "damageType": "none",
-    "mpCost": 0,
-    "avWeight": 0.85,
-    "mpRecoverRate": 0.18,
-    "selfBuff": {
-      "id": "buff_iron_wall",
-      "label": "鉄壁",
-      "durationTurns": 1,
-      "allMitFlat": 0.45,
-      "counterMultBonus": 0.35
-    },
-    "description": "次手番まで全被ダメ45%軽減・反撃+35%・MP18%回復。"
-  },
-  {
-    "id": "sk_hk_retaliate",
-    "name": "報復の盾",
-    "type": "trigger",
-    "hook": "onDamaged",
-    "maxPerAction": 1,
-    "baseRate": 1.0,
-    "counter": {
-      "damageType": "physical",
-      "scaling": {
-        "def": 0.65,
-        "atk": 0.2
-      },
-      "mult": 0.95,
-      "sureHit": true
-    },
-    "description": "被弾時、確定で防御依存の必中カウンターを放つ。"
-  },
-  {
     "id": "sk_hk_heavy_blade",
     "name": "重剣撃",
     "type": "active",
@@ -609,29 +544,6 @@
     "description": "HP25%以上からの致死ダメージをHP1で耐える（1戦1回）。HP50%以下では全被ダメージ-15%。"
   },
   {
-    "id": "sk_sub_crushing",
-    "name": "圧殺",
-    "type": "active",
-    "damageType": "physical",
-    "mpCost": 14,
-    "avWeight": 1.15,
-    "scaling": {
-      "hp": 0.12,
-      "def": 0.5
-    },
-    "mult": 1.15,
-    "armorBreak": 2,
-    "enemyDebuff": {
-      "id": "debuff_atk_down",
-      "label": "攻撃低下-10%",
-      "durationTurns": 1,
-      "atkRate": -0.1,
-      "stackable": true,
-      "maxStacks": 4
-    },
-    "description": "最大HP・防御依存の圧し潰す打撃。相手の攻撃-10%（相手の2手番まで、盾撃と同枠で合計最大-40%）。装甲-2。"
-  },
-  {
     "id": "sk_sub_rampart_blow",
     "name": "城塞の一撃",
     "type": "active",
@@ -764,28 +676,6 @@
       "dotHpRate": 0.08
     },
     "description": "高確率で猛毒（毎行動最大HP8%ダメ）を付与。"
-  },
-  {
-    "id": "sk_sub_armor_strip",
-    "name": "装甲剥ぎ",
-    "type": "active",
-    "damageType": "physical",
-    "mpCost": 12,
-    "avWeight": 0.95,
-    "scaling": {
-      "atk": 0.85,
-      "tec": 0.3
-    },
-    "mult": 1.1,
-    "enemyDebuff": {
-      "id": "debuff_fragile",
-      "label": "防御低下",
-      "durationTurns": 3,
-      "defRate": -0.25,
-      "magRate": -0.25
-    },
-    "description": "敵4手番、敵の防御と魔力を25%低下させる。 装甲-2。",
-    "armorBreak": 2
   },
   {
     "id": "sk_sub_venom_burst",
@@ -977,34 +867,6 @@
     "description": "最大HP15%を消費（残HP不足時は使用不可）し、敵攻撃を1回完全無効化する障壁+1（最大1枚）。障壁系スキルとクールダウンを共有する（再使用まで3手番）。"
   },
   {
-    "id": "sk_desp_break_armor",
-    "name": "死線の暴竜",
-    "type": "active",
-    "damageType": "physical",
-    "mpCost": 16,
-    "avWeight": 1.1,
-    "cooldownTurns": 2,
-    "scaling": {
-      "atk": 0.95,
-      "def": 0.45
-    },
-    "mult": 1.5,
-    "defPen": 0.25,
-    "armorBreak": 1,
-    "requireHpRateAtMost": 0.15,
-    "postAttackBuff": {
-      "id": "buff_berserk_dragon",
-      "label": "暴竜化",
-      "durationTurns": 999,
-      "permanent": true,
-      "overrideDefTo": 1,
-      "atkMult": 2.0,
-      "spdMult": 2.0,
-      "description": "攻撃の200% / 速の200% / 防御=1・戦闘終了まで継続"
-    },
-    "description": "HP15%以下限定。攻撃・防御参照の貫通打撃＋装甲-1。攻撃後、戦闘終了まで暴竜化（攻撃・速200%／防御=1）。回復しても解除されない。"
-  },
-  {
     "id": "sk_desp_death_counter",
     "name": "死線の反応",
     "type": "trigger",
@@ -1163,28 +1025,6 @@
     "delay": 35,
     "description": "魔法弾。敵の行動を35遅延させる。",
     "element": "thunder"
-  },
-  {
-    "id": "sk_sub_omen_break",
-    "name": "予兆断ち",
-    "type": "active",
-    "damageType": "physical",
-    "mpCost": 14,
-    "avWeight": 0.95,
-    "scaling": {
-      "atk": 0.5,
-      "tec": 0.6
-    },
-    "mult": 1.0,
-    "delay": 25,
-    "cancelCharge": true,
-    "armorBreak": 1,
-    "inflict": {
-      "status": "stun",
-      "baseRate": 0.38,
-      "duration": 1
-    },
-    "description": "敵25遅延＋タメ・強撃の予兆を解除し、確率（基礎38%）でスタン付与。装甲-1。"
   },
   {
     "id": "sk_sub_stasis_field",
@@ -1865,22 +1705,6 @@
     "defPen": 0.2,
     "armorBreak": 2,
     "description": "防御20%貫通の打撃。装甲-2。"
-  },
-  {
-    "id": "sk_sub_counter_stitch",
-    "name": "返し縫い",
-    "type": "active",
-    "damageType": "physical",
-    "mpCost": 12,
-    "avWeight": 0.85,
-    "scaling": {
-      "tec": 0.7,
-      "atk": 0.5
-    },
-    "mult": 1.1,
-    "delay": 40,
-    "armorBreak": 1,
-    "description": "敵40遅延の縫い止め。装甲-1。"
   },
   {
     "id": "sk_sub_time_chain",

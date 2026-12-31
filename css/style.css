@@ -3207,6 +3207,27 @@ button.item-pouch-slot:focus-visible { outline: 2px solid #93c5fd; outline-offse
   border-color: #f5c542; color: #fde68a; background: rgba(120, 80, 10, 0.55);
 }
 .sigil-preview-icon { object-fit: contain; }
+/* v1.2.00 刻印鑑定画面：特級は金枠＋発光 */
+.sigil-identify-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.sigil-identify-icon { width: 56px; height: 56px; object-fit: contain; }
+.sigil-result-icon { width: 20px; height: 20px; object-fit: contain; vertical-align: -4px; margin-right: 4px; }
+.sigil-identify-result {
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.4));
+  border-radius: 10px; padding: 8px 10px; margin-top: 8px;
+}
+.sigil-identify-result.is-mythic, .sigil-reforge-result.is-mythic {
+  border-color: rgba(245, 197, 66, 0.95);
+  box-shadow: 0 0 14px rgba(245, 197, 66, 0.45), inset 0 0 12px rgba(245, 197, 66, 0.22);
+  animation: sigil-mythic-glow 1.6s ease-in-out infinite alternate;
+}
+.sigil-identify-mythic-label { color: #f5c542; font-weight: 800; margin-bottom: 4px; }
+@keyframes sigil-mythic-glow {
+  from { box-shadow: 0 0 8px rgba(245, 197, 66, 0.3), inset 0 0 8px rgba(245, 197, 66, 0.15); }
+  to { box-shadow: 0 0 20px rgba(245, 197, 66, 0.65), inset 0 0 16px rgba(245, 197, 66, 0.3); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sigil-identify-result.is-mythic, .sigil-reforge-result.is-mythic { animation: none; }
+}
 @media (max-width: 860px) {
   .sigil-slots { gap: 4px; }
   .sigil-slot { padding: 6px 2px; }

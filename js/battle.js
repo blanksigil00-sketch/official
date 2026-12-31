@@ -12,9 +12,9 @@ import {
   predictTurnOrder,
   rescaleAV,
 } from "./calc.js";
-import { computePlayerBuild, gainExp } from "./growth.js";
-import { checkPendingScenarios, recordQuestKill } from "./state.js";
-import { addPendingLoot, rollValuable, virtualClearKey, virtualReward } from "./expedition.js";
+import { SIGIL_MAX_OWNED, computePlayerBuild, gainExp, rollSigilDef } from "./growth.js";
+import { checkPendingScenarios, createSigilInstance, recordQuestKill } from "./state.js";
+import { LABYRINTH_SIGIL_DROP_RATE, addPendingLoot, labyrinthTierDef, rollValuable, virtualClearKey, virtualReward } from "./expedition.js";
 import { chapterGoldScale } from "./economy.js";
 import { resolveEffectKind, isUltimateSkill } from "./effectKinds.js";
 
@@ -2049,13 +2049,6 @@ export function executePlayerAction(battle, action, player, expedition, data, op
       chantReleased = true;
     }
     if (skill.damageType && skill.damageType !== "none" && !skill.chantApocalypse && !chantReleased) {
-      // 重剣撃: 3〜6回のランダム多段
-      const shockMinHits = skill.randomHits && shockRate > 0
-        ? Math.round(skill.randomHits.min + (skill.randomHits.max - skill.randomHits.min) * shockRate)
-        : skill.randomHits?.min;
-      const hits = skill.randomHits
-        ? shockMinHits + Math.floor(Math.random() * (skill.randomHits.max - shockMinHits + 1))
-        : skill.hits || 1;
       let anyHit = false;
       let allCrit = true;
       let totalSkillDamage = 0;
@@ -2079,6 +2072,14 @@ export function executePlayerAction(battle, action, player, expedition, data, op
         p.shock = Math.max(0, (p.shock || 0) - spent);
         if (spent > 0) pushLog(battle, `[衝撃] 衝撃${Math.floor(spent)}を消費（残り${Math.floor(p.shock)}）。`, "highlight");
       }
+      // 重剣撃・五月雨斬: ランダム多段（衝撃消費後の shockRate で下限が上がる）。
+      // v1.2.00: shockRate 宣言前に参照して例外になっていたため、消費処理の後へ移動。
+      const shockMinHits = skill.randomHits && shockRate > 0
+        ? Math.round(skill.randomHits.min + (skill.randomHits.max - skill.randomHits.min) * shockRate)
+        : skill.randomHits?.min;
+      const hits = skill.randomHits
+        ? shockMinHits + Math.floor(Math.random() * (skill.randomHits.max - shockMinHits + 1))
+        : skill.hits || 1;
       const hasStatus = Object.keys(e.statuses).length > 0;
       const nextBuff = consumeNextAttackBuffs(battle);
       let effSkill = nextBuff.defPenBonus
@@ -3170,6 +3171,28 @@ function finalizeVictory(battle, player, expedition, data) {
 
   addPendingLoot(expedition, { gold, materials: droppedMats, equip: droppedEquip });
 
+  // 刻印ドロップ（v1.2第4段階）：迷宮のみ。通常・属性特化戦は20%で1個、
+  // ボス戦は1〜2個確定。中身はドロップ時点で確定して未鑑定ルーン石として
+  // 隠し、完走後の鑑定画面で開く。未鑑定も所持上限500に数える。
+  let sigilDrops = 0;
+  let sigilDropCapped = 0;
+  if (expedition.isLabyrinth) {
+    const stepKind = expedition.steps?.[expedition.stepIdx]?.labyrinthKind;
+    const wanted = stepKind === "boss"
+      ? 1 + (Math.random() < 0.5 ? 1 : 0)
+      : (Math.random() < LABYRINTH_SIGIL_DROP_RATE ? 1 : 0);
+    expedition.unidentifiedSigils = Array.isArray(expedition.unidentifiedSigils)
+      ? expedition.unidentifiedSigils : [];
+    const weights = labyrinthTierDef(expedition.labyrinthTier).sigilWeights;
+    for (let i = 0; i < wanted; i++) {
+      const owned = (player.sigils?.length || 0) + expedition.unidentifiedSigils.length;
+      if (owned >= SIGIL_MAX_OWNED) { sigilDropCapped += 1; continue; }
+      const def = rollSigilDef(data, { weights });
+      const inst = def ? createSigilInstance(def, { identified: false, locked: false }) : null;
+      if (inst) { expedition.unidentifiedSigils.push(inst); sigilDrops += 1; }
+    }
+  }
+
   // Heal small amount on level-up during expedition so leveling feels good
   if (leveledUp.length > 0) {
     const newBuild = computePlayerBuild(player, data, { meal: expedition.meal });
@@ -3203,9 +3226,18 @@ function finalizeVictory(battle, player, expedition, data) {
     extraTriggered,
     questUpdates,
     pendingScenarios,
+    sigilDrops,
+    sigilDropCapped,
+    unidentifiedSigils: expedition.isLabyrinth ? expedition.unidentifiedSigils.length : 0,
   };
 
   pushLog(battle, `【撃破】${battle.enemies.map((x) => x.name).join("、")}を解体！ EXP+${expGain} / 未確定戦利品 +${gold}G`, "highlight");
+  if (sigilDrops > 0) {
+    pushLog(battle, `【刻印】未鑑定のルーン石を${sigilDrops}個拾った（所持 ${expedition.unidentifiedSigils.length}個。鑑定は迷宮の主を倒した後）。`, "highlight");
+  }
+  if (sigilDropCapped > 0) {
+    pushLog(battle, `【刻印】刻印石の所持上限（${SIGIL_MAX_OWNED}個）に達しているため、ルーン石を持ちきれなかった。`, "muted");
+  }
   if (firstKillGuaranteed) {
     pushLog(battle, `【初回撃破】固有素材を確実に回収した。`, "highlight");
   }

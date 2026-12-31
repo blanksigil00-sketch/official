@@ -1,7 +1,8 @@
 import {
   ENHANCE_GOLD_COSTS, ENHANCE_MAX, EQUIP_SLOTS, STAT_KEYS, canEquipOffhand, normalizeStartBonus,
   MYSTERY_SIGIL_ID, MYSTERY_SIGIL_UID, SIGIL_MAX_OWNED, SIGIL_RARITIES, SIGIL_SLOTS, SIGIL_SLOT_IDS,
-  getSigilCatalog, isSigilSlotUnlocked,
+  SIGIL_REFORGE_GOLD_COST, SIGIL_REFORGE_MATERIAL_COUNT,
+  getSigilCatalog, isSigilSlotUnlocked, rollSigilDef,
 } from "./growth.js";
 import { STORY_MAP_IDS, consumableBuyPrice, consumableSellPriceFor, deliverySellPrice, enhanceGoldCost, questRewardGold, reachedChapter } from "./economy.js";
 
@@ -436,6 +437,57 @@ export function toggleSigilLock(player, uid) {
   return { ok: true, inst };
 }
 
+// 鑑定（v1.2第4段階）：未鑑定の刻印石をまとめて鑑定する（無料）。
+// 特級（ミシック）は鑑定時に自動ロックする。uids 省略時は所持中の未鑑定全部。
+export function identifySigils(player, uids = null) {
+  if (!player) return { ok: false, msg: "刻印石が見つかりません", identified: [] };
+  ensureSigilState(player);
+  const targets = player.sigils.filter((it) => it.identified === false
+    && (!Array.isArray(uids) || uids.includes(it.uid)));
+  for (const inst of targets) {
+    inst.identified = true;
+    if (inst.rarity === "mythic") inst.locked = true;
+  }
+  return { ok: true, identified: targets };
+}
+
+// 再刻印（v1.2第4段階）：不要な刻印石5個＋50,000Gで新しい刻印石1個を作る。
+// レア帯は基準比率（通常60／実用30／希少8／特級2）で抽選し、鑑定済みで渡す。
+// ロック中・装備中・未鑑定・謎の刻印は材料にできない。検証を全部通ってから
+// 材料と金を引くので、失敗時に一部だけ消費されることはない。
+export function reforgeSigils(player, uids, data, rng = Math.random) {
+  if (!player || !data) return { ok: false, msg: "再刻印できません" };
+  ensureSigilState(player);
+  const unique = [...new Set(Array.isArray(uids) ? uids : [])];
+  if (unique.length !== SIGIL_REFORGE_MATERIAL_COUNT) {
+    return { ok: false, msg: `材料は刻印石${SIGIL_REFORGE_MATERIAL_COUNT}個ちょうど選んでください` };
+  }
+  const materials = unique.map((uid) => player.sigils.find((it) => it.uid === uid));
+  if (materials.some((it) => !it)) return { ok: false, msg: "材料の刻印石が見つかりません" };
+  if (materials.some((it) => it.sigilId === MYSTERY_SIGIL_ID)) {
+    return { ok: false, msg: "謎の刻印は材料にできません" };
+  }
+  if (materials.some((it) => it.identified === false)) {
+    return { ok: false, msg: "未鑑定の刻印石は材料にできません" };
+  }
+  if (materials.some((it) => it.locked)) {
+    return { ok: false, msg: "ロック中の刻印石は材料にできません" };
+  }
+  if (materials.some((it) => sigilEquippedSlot(player, it.uid))) {
+    return { ok: false, msg: "装備中の刻印石は材料にできません" };
+  }
+  if ((player.gold || 0) < SIGIL_REFORGE_GOLD_COST) {
+    return { ok: false, msg: `再刻印には${SIGIL_REFORGE_GOLD_COST.toLocaleString("ja-JP")}G必要です` };
+  }
+  const def = rollSigilDef(data, { rng });
+  if (!def) return { ok: false, msg: "再刻印できませんでした" };
+  const inst = createSigilInstance(def);
+  player.gold -= SIGIL_REFORGE_GOLD_COST;
+  player.sigils = player.sigils.filter((it) => !unique.includes(it.uid));
+  player.sigils.push(inst);
+  return { ok: true, inst, def };
+}
+
 // Save migration: ensures old saves (3-slot equips.armor) migrate cleanly to 5-slot equips.body & pouch
 // 監査バッチ2（B-01/B-02系）：型崩れセーブでも例外・NaNを出さず、壊れた値だけを
 // 安全側へ丸める。data を渡すと実在ID（マップ・スキルライン）で剪定できる。
@@ -559,6 +611,15 @@ export function migratePlayerSave(raw, data = null) {
     const normalized = normalizeSigilState(p.sigils, p.sigilEquips);
     p.sigils = normalized.sigils;
     p.sigilEquips = normalized.sigilEquips;
+    // 未鑑定が所持に残るのは「ボス撃破後の鑑定画面の途中で再読み込みした」
+    // 場合だけ（拠点鑑定はない）。鑑定は無料で必須の流れなので、ロード時に
+    // 鑑定済みへ進めて詰みを防ぐ（特級は自動ロック）。
+    for (const inst of p.sigils) {
+      if (inst.identified === false) {
+        inst.identified = true;
+        if (inst.rarity === "mythic") inst.locked = true;
+      }
+    }
   }
   // 食事処の注文（次回探索で自動適用）：旧セーブは注文なし扱い。
   // 献立IDの妥当性は expedition.js 側で判定する（不明IDは注文なしとして片付けられる）。

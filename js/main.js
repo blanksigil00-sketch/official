@@ -53,6 +53,9 @@ import {
   normalizeEquipPresets,
   addSigilInstance,
   createSigilInstance,
+  identifySigils,
+  reforgeSigils,
+  sigilEquippedSlot,
   equipSigil,
   toggleSigilLock,
   unequipSigil,
@@ -243,7 +246,8 @@ const app = {
   sigilKindFilter: "all", // all | active | passive
   sigilRarityFilter: "all", // all | uncommon | rare | epic | mythic | mystery
   sigilMsg: "", // 刻印画面の1行フィードバック
-  reforgeSelectedUids: [], // 再刻印の材料選択（実行は第4段階）
+  reforgeSelectedUids: [], // 再刻印の材料選択
+  reforgeResultUid: null, // 再刻印で生まれた刻印石（結果表示用）
   exploreChapter: null, // 探索タブで前回選択した章（null=解放済み最新章）
   exploreSelectedMapId: null, // 探索2段階UIで展開中のダンジョンID（null=未展開）
   equipSelectedUid: null, // 装備グリッドで選択中の個体（詳細欄に出す）
@@ -340,6 +344,7 @@ function resetUiState() {
   app.sigilRarityFilter = "all";
   app.sigilMsg = "";
   app.reforgeSelectedUids = [];
+  app.reforgeResultUid = null;
   app.exploreChapter = null;
   app.exploreSelectedMapId = null;
   app.equipSelectedUid = null;
@@ -1531,8 +1536,14 @@ function handleAction(el) {
     } else if (list.length >= 5) {
       app.sigilMsg = "再刻印の材料は5個までです。";
     } else {
-      app.reforgeSelectedUids = [...list, uid];
-      app.sigilMsg = "";
+      const inst = (app.player.sigils || []).find((it) => it.uid === uid);
+      if (!inst || inst.identified === false || inst.locked
+          || inst.sigilId === MYSTERY_SIGIL_ID || sigilEquippedSlot(app.player, uid)) {
+        app.sigilMsg = "その刻印石は材料にできません（ロック中・装備中・未鑑定・謎の刻印は除きます）。";
+      } else {
+        app.reforgeSelectedUids = [...list, uid];
+        app.sigilMsg = "";
+      }
     }
     render(false);
     return;
@@ -1540,6 +1551,40 @@ function handleAction(el) {
   if (act === "clear-reforge-selection") {
     app.reforgeSelectedUids = [];
     app.sigilMsg = "";
+    render(false);
+    return;
+  }
+  // 再刻印の実行（v1.2第4段階）：材料5個＋50,000Gで新しい刻印石1個。
+  if (act === "execute-reforge") {
+    const uids = Array.isArray(app.reforgeSelectedUids) ? app.reforgeSelectedUids : [];
+    const names = uids.map((uid) => {
+      const inst = (app.player.sigils || []).find((it) => it.uid === uid);
+      return inst ? getSigilCatalog(app.data).get(inst.sigilId)?.name : null;
+    }).filter(Boolean);
+    if (!confirm(`刻印石5個（${names.join("／")}）と50,000Gを使って再刻印しますか？\n材料は戻りません。新しい石のレア帯は通常60%／実用30%／希少8%／特級2%で抽選されます。`)) return;
+    const res = reforgeSigils(app.player, uids, app.data);
+    if (res.ok) {
+      app.reforgeSelectedUids = [];
+      app.reforgeResultUid = res.inst.uid;
+      app.sigilSelectedUid = res.inst.uid;
+      const rarityLabel = { uncommon: "アンコモン", rare: "レア", epic: "エピック", mythic: "ミシック" }[res.def.rarity] || "";
+      app.sigilMsg = `再刻印で「${res.def.name}」（${rarityLabel}・${res.def.kind === "passive" ? "パッシブ" : "アクティブ"}）が生まれた。${res.inst.locked ? "特級のため自動ロック済み。" : ""}`;
+      playSe("forge");
+      persist();
+    } else {
+      app.sigilMsg = res.msg;
+    }
+    render(false);
+    return;
+  }
+  // 刻印鑑定（v1.2第4段階）：迷宮完走後の報酬確認から全部まとめて鑑定する。
+  if (act === "identify-sigils") {
+    const lab = app.expedition?.summary?.labyrinth;
+    if (!app.expedition?.isLabyrinth || app.expedition.mode !== "summary_clear" || !lab) return;
+    const res = identifySigils(app.player, lab.identifyUids || []);
+    lab.identified = true;
+    if (res.identified.length) playSe(res.identified.some((it) => it.rarity === "mythic") ? "levelup" : "equip");
+    persist();
     render(false);
     return;
   }
@@ -2030,6 +2075,10 @@ function handleAction(el) {
   }
   if (act === "exp-redeploy") {
     if (!app.expedition) return;
+    // 鑑定が終わるまで次へ進めない（拠点鑑定なし）。
+    if (app.expedition?.summary?.labyrinth?.identifyUids?.length
+        && !app.expedition.summary.labyrinth.identified) return;
+
     const prev = app.expedition;
     cancelBattleSequence();
     app.expedition = null;
@@ -2055,6 +2104,9 @@ function handleAction(el) {
     return;
   }
   if (act === "exp-close" || act === "exp-close-to-forge") {
+    // 鑑定が終わるまで次へ進めない（拠点鑑定なし）。
+    if (app.expedition?.summary?.labyrinth?.identifyUids?.length
+        && !app.expedition.summary.labyrinth.identified) return;
     const wasVirtual = Boolean(app.expedition?.isVirtual);
     const wasLabyrinth = Boolean(app.expedition?.isLabyrinth);
     cancelBattleSequence();

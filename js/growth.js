@@ -183,6 +183,41 @@ export function resolveSigilInstance(inst, data) {
   return { ...inst, ...def, uid: inst.uid, locked: Boolean(inst.locked), identified: true };
 }
 
+// --- 刻印ドロップ抽選（v1.2第4段階） ---
+// レア帯比率の基準は正本どおり通常60%／実用30%／希少8%／特級2%
+// （表示名：アンコモン／レア／エピック／ミシック）。迷宮の難易度帯が
+// 上がるほど比率が上振れる（帯別値は expedition.js の LABYRINTH_TIERS）。
+// 種類は枠構成（アクティブ3・パッシブ2）に合わせてアクティブ60%／
+// パッシブ40%。帯の中では候補を等確率で引く（習得済みも除外しない。
+// 重なった石は再刻印の材料になる）。
+export const SIGIL_RARITY_WEIGHTS_BASE = { uncommon: 0.60, rare: 0.30, epic: 0.08, mythic: 0.02 };
+export const SIGIL_ACTIVE_RATE = 0.6;
+export const SIGIL_REFORGE_MATERIAL_COUNT = 5;
+export const SIGIL_REFORGE_GOLD_COST = 50000;
+
+export function rollSigilRarity(weights = SIGIL_RARITY_WEIGHTS_BASE, rng = Math.random) {
+  const total = SIGIL_RARITIES.reduce((sum, r) => sum + Math.max(0, Number(weights?.[r]) || 0), 0);
+  if (total <= 0) return "uncommon";
+  let roll = rng() * total;
+  for (const rarity of SIGIL_RARITIES) {
+    roll -= Math.max(0, Number(weights?.[rarity]) || 0);
+    if (roll < 0) return rarity;
+  }
+  return "mythic";
+}
+
+// 刻印候補を1件抽選して定義を返す（個体化は state.js の createSigilInstance）。
+export function rollSigilDef(data, { weights = SIGIL_RARITY_WEIGHTS_BASE, rng = Math.random } = {}) {
+  const catalog = [...getSigilCatalog(data).values()].filter((d) => d.id !== MYSTERY_SIGIL_ID);
+  if (!catalog.length) return null;
+  const kind = rng() < SIGIL_ACTIVE_RATE ? "active" : "passive";
+  const rarity = rollSigilRarity(weights, rng);
+  let pool = catalog.filter((d) => d.kind === kind && d.rarity === rarity);
+  if (!pool.length) pool = catalog.filter((d) => d.rarity === rarity);
+  if (!pool.length) pool = catalog;
+  return pool[Math.min(pool.length - 1, Math.floor(rng() * pool.length))];
+}
+
 // 装備中刻印のうち「今効いている」ものだけを返す。
 // 未解放枠・種類不一致・未鑑定・未知IDは効かせない。同じ刻印IDの重複装備は先勝ち。
 export function getActiveSigils(player, data) {

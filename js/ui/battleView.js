@@ -7,8 +7,8 @@ import { renderBattleBackground, renderItemSprite, renderVisualSlot } from "./sv
 import { CUSTOM_ENEMY_SPRITE_IDS, renderEnemyVisual, spriteForEnemy } from "./enemySvg.js";
 import { renderGrowthView } from "./skillsView.js";
 import { renderItemPouchBoard, renderTrainingSettings } from "./townView.js";
-import { renderPresetQuickBar } from "./equipView.js";
-import { calcFreeAp, calcFreeSp } from "../growth.js";
+import { learnedSigilIds, renderPresetQuickBar, sigilDetailHtml } from "./equipView.js";
+import { calcFreeAp, calcFreeSp, resolveSigilInstance, sigilIconPath, sigilRarityRank } from "../growth.js";
 
 
 const STATUS_ICON_LABELS = {
@@ -246,15 +246,16 @@ export function renderLabyrinthView(app) {
         最後に迷宮の主と戦う7戦固定の周回ダンジョン。HP・MP・ポーチは戦闘間で持ち越す。
         主は入場ごとに精霊王とマスタードラゴンが交互に現れる（次回：${esc(nextBoss?.name || "？？？")}）。
       </p>
-      <div class="course-select-label">難易度帯（敵の強さ・経験値・金・素材が上がる）</div>
+      <div class="course-select-label">難易度帯（敵の強さ・経験値・金・素材・刻印のレア帯率が上がる）</div>
       <div class="labyrinth-tier-row">${tierButtons}</div>
       <div class="num" style="font-size:12px; margin-top:8px;">
         現在Lv.${p.lv}／ポーチ ${p.pouch.length}/${getPouchCapacity(p)}／食事：${orderedMeal ? esc(orderedMeal.name) : "未設定"}／
         入場 ${rec.runs || 0}回・踏破 ${rec.clears || 0}回（精霊王 ${rec.bossClears?.passive || 0}回・マスタードラゴン ${rec.bossClears?.active || 0}回）
       </div>
       <p class="muted" style="font-size:12px;">
-        Lv.${LABYRINTH_TIERS[tier - 1].lv}帯の完走目安は経験値約${reward.exp.toLocaleString("ja-JP")}・金約${reward.gold.toLocaleString("ja-JP")}G＋素材。
-        刻印石のドロップと鑑定は次の段階で入る。途中帰還・敗北では未鑑定のルーン石を持ち帰れない。
+        Lv.${LABYRINTH_TIERS[tier - 1].lv}帯の完走目安は経験値約${reward.exp.toLocaleString("ja-JP")}・金約${reward.gold.toLocaleString("ja-JP")}G＋素材＋未鑑定のルーン石約${reward.sigilExpected.toFixed(1)}個
+        （通常・属性特化戦20%／主は1〜2個確定。レア帯率はアンコモン${Math.round(reward.sigilWeights.uncommon * 100)}%／レア${Math.round(reward.sigilWeights.rare * 100)}%／エピック${Math.round(reward.sigilWeights.epic * 100)}%／ミシック${(reward.sigilWeights.mythic * 100).toFixed(1).replace(/\.0$/, "")}%）。
+        鑑定は主を倒した後の報酬確認で全部まとめて行う。途中帰還・敗北では未鑑定を持ち帰れない。
       </p>
       ${app.labyrinthMsg ? `<p class="item-msg" role="status">${esc(app.labyrinthMsg)}</p>` : ""}
       <div class="btn-row">
@@ -692,6 +693,48 @@ function renderExpeditionSummary(app) {
     .map(([id, qty]) => `<span class="tag is-danger">${esc(data.byId.consumables[id]?.name || id)} x${qty}</span>`)
     .join("");
 
+  // 刻印鑑定（v1.2第4段階）：完走時のみ、報酬確認の後に全部まとめて鑑定する。
+  // 鑑定が終わるまで再出撃・帰還ボタンは出さない（拠点鑑定なし）。
+  const lab = exp.isLabyrinth ? sum.labyrinth : null;
+  const identifyUids = Array.isArray(lab?.identifyUids) ? lab.identifyUids : [];
+  const identifyStones = identifyUids
+    .map((uid) => (app.player.sigils || []).find((it) => it.uid === uid))
+    .filter(Boolean);
+  const pendingIdentify = exp.mode === "summary_clear" && identifyStones.some((it) => it.identified === false);
+  let identifyHtml = "";
+  if (lab && exp.mode === "summary_clear" && identifyStones.length) {
+    if (pendingIdentify) {
+      identifyHtml = `
+      <div class="card sigil-identify-card" style="margin-top:10px;">
+        <div style="font-weight:700; margin-bottom:6px;">刻印鑑定 — 未鑑定のルーン石 ${identifyStones.length}個</div>
+        <div class="sigil-identify-row">${identifyStones.map(() => `<img class="sigil-identify-icon" src="${sigilIconPath(null, null, false)}" alt="未鑑定のルーン石" loading="lazy" onerror="this.remove()">`).join("")}</div>
+        <p class="muted" style="font-size:12px; margin:6px 0;">中身は拾った時点で決まっている。鑑定は無料で、全部まとめて開く。特級（ミシック）は自動でロックされる。</p>
+        <button class="btn is-primary" data-action="identify-sigils">全部まとめて鑑定する（無料）</button>
+      </div>`;
+    } else {
+      const learned = learnedSigilIds(app);
+      const sorted = identifyStones.slice().sort((a, b) =>
+        sigilRarityRank(b.rarity) - sigilRarityRank(a.rarity));
+      identifyHtml = `
+      <div class="card sigil-identify-card" style="margin-top:10px;">
+        <div style="font-weight:700; margin-bottom:6px;">刻印鑑定の結果 — ${identifyStones.length}個（性能チェックとロックはここで）</div>
+        ${sorted.map((inst) => {
+          const res = resolveSigilInstance(inst, data);
+          const isMythic = inst.rarity === "mythic";
+          return `
+          <div class="sigil-identify-result sigil-rarity-${inst.rarity} ${isMythic ? "is-mythic" : ""}">
+            ${isMythic ? `<div class="sigil-identify-mythic-label">特級（ミシック）— 自動ロック済み</div>` : ""}
+            <div class="equip-detail">${sigilDetailHtml(app, inst, learned)}</div>
+            <div class="btn-row equip-detail-actions">
+              <button class="btn is-sm" data-action="toggle-sigil-lock" data-uid="${esc(inst.uid)}">${inst.locked ? "ロック解除" : "ロックする（再刻印の材料にしない）"}</button>
+            </div>
+          </div>`;
+        }).join("")}
+        <p class="muted" style="font-size:12px; margin:6px 0 0;">装備は装備タブの「刻印石」から。不要な石は再刻印（5個＋50,000G）の材料にできる。</p>
+      </div>`;
+    }
+  }
+
   return `
     <div class="panel exp-main-panel">
       <div class="panel-head"><span class="${cls}">${titleMap[exp.mode]}</span></div>
@@ -734,14 +777,17 @@ function renderExpeditionSummary(app) {
       <div class="card" style="margin-top:10px;">
         <div style="font-weight:700; margin-bottom:6px;">迷宮の報酬確認</div>
         <div class="num">獲得経験値: +${(sum.labyrinth.expTotal || 0).toLocaleString("ja-JP")} EXP</div>
-        <div class="num" style="margin-top:4px;">未鑑定のルーン石: ${exp.mode === "summary_clear" ? `${sum.labyrinth.unidentifiedKept || 0}個（鑑定は次の段階で実装）` : `${sum.labyrinth.unidentifiedLost || 0}個を失った（途中帰還・敗北では持ち帰れない）`}</div>
-        <div class="muted" style="font-size:12px; margin-top:4px;">ボス撃破後の報酬確認→刻印鑑定の流れは第4段階で入ります。今回は経験値・金・素材のみ確定します。</div>
+        <div class="num" style="margin-top:4px;">未鑑定のルーン石: ${exp.mode === "summary_clear"
+          ? `${sum.labyrinth.unidentifiedKept || 0}個を持ち帰った${sum.labyrinth.unidentifiedLost ? `（所持上限で${sum.labyrinth.unidentifiedLost}個は持ちきれなかった）` : ""}`
+          : `${sum.labyrinth.unidentifiedLost || 0}個を失った（途中帰還・敗北では持ち帰れない）`}</div>
       </div>` : ""}
+      ${identifyHtml}
+      ${pendingIdentify ? `<p class="muted" style="font-size:12px; margin-top:8px;">鑑定を終えるまで次へ進めない（拠点での鑑定はない）。</p>` : `
       <div class="btn-row" style="margin-top:10px;">
         <button class="btn is-primary" data-action="exp-redeploy">${exp.isLabyrinth ? `同条件でもう一周（Lv.${sum.labyrinth?.tierLv || ""}帯・7戦）` : exp.isVirtual ? "同条件でもう一度" : `同条件で再出撃（${exp.course || 3}戦）`}</button>
         <button class="btn" data-action="exp-close">${exp.isLabyrinth ? "迷宮タブへ戻る" : exp.isVirtual ? "拠点へ戻る" : "狩場一覧へ戻る"}</button>
         <button class="btn btn-forge-primary" data-action="exp-close-to-forge">鍛冶屋へ直行</button>
-      </div>
+      </div>`}
     </div>
   `;
 }
@@ -867,6 +913,8 @@ function renderCombatView(app) {
             ${res.leveledUp.length ? `<span class="c-warn"><strong>レベルアップ！ Lv.${p.lv}（HP・MPを3割回復）</strong></span> ` : ""}
             <span>戦利品: ${res.droppedMats.length ? res.droppedMats.map((id) => esc(data.byId.materials[id]?.name || id)).join("、") : "なし"}${res.extraTriggered ? " <span class='c-hp'>[追加抽選!]</span>" : ""}</span>
             ${res.droppedEquip ? `<span><span class="drop-badge">戦利品</span> <strong class="equip-name-drop">${esc(res.droppedEquip.name)}</strong></span>` : ""}
+            ${exp.isLabyrinth && res.sigilDrops ? `<span class="c-warn"><img class="sigil-result-icon" src="${sigilIconPath(null, null, false)}" alt="" loading="lazy" onerror="this.remove()">未鑑定のルーン石 +${res.sigilDrops}個（所持 ${res.unidentifiedSigils || 0}個・鑑定は主を倒した後）</span>` : ""}
+            ${exp.isLabyrinth && res.sigilDropCapped ? `<span class="muted">刻印石の所持上限（500個）でルーン石を持ちきれなかった</span>` : ""}
             ${res.questUpdates.map((qu) => `<span class="c-hp">[依頼進行] ${esc(qu.quest.title)} (${qu.progress}/${qu.quest.required})</span>`).join("")}
           </div>
         </div>

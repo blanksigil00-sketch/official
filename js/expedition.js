@@ -1,5 +1,5 @@
 import { computePlayerBuild } from "./growth.js";
-import { recordQuestDeliverGain, recordQuestGather, sanitizePouch } from "./state.js";
+import { addSigilInstance, recordQuestDeliverGain, recordQuestGather, sanitizePouch } from "./state.js";
 import { mealPrice } from "./economy.js";
 
 export { mealPrice };
@@ -927,9 +927,9 @@ export function finalizeVirtualExpedition(exp, player, mode = "summary_clear", d
 // ボス1戦（精霊王／マスタードラゴン）。ボスは入場回数の偶奇で交互に出す
 // （初回はマスタードラゴン。敗北・途中帰還でも次回は反対側になるため、
 // 両ボスと図鑑が偏らず埋まる）。難易度帯は入場前に5段階から選ぶ。
-// 刻印ドロップ・鑑定・再刻印の実行は第4段階。未鑑定の持ち帰り不可という
-// 正本ルールに合わせ、未鑑定置き場（unidentifiedSigils）だけ用意し、
-// 途中帰還・敗北では失う形にしておく（第3段階では中身は常に空）。
+// 刻印ドロップは戦闘勝利時に battle.js が未鑑定置き場（unidentifiedSigils）
+// へ入れ、中身はドロップ時点で確定して隠す。完走時のみ所持へ移して
+// 報酬確認→鑑定画面へ回し、途中帰還・敗北では失う（拠点鑑定なし）。
 // ============================================================================
 export const LABYRINTH_MAP_ID = "labyrinth_ancient";
 export const LABYRINTH_BG = {
@@ -943,12 +943,22 @@ export const LABYRINTH_BG = {
 // （帯1×3周→Lv101、帯2×8周→Lv171、帯3×13周→Lv252）で計24周になる。
 // 金は帯1完走で約6.2万G（通常平均1.5体×5戦×3,500＋属性3体×6,000＋
 // ボス18,000）、素材はドロップ率倍率と完走ボーナス個数で段階的に増やす。
+// 刻印レア帯比率（sigilWeights）：帯1は正本の通常60／実用30／希少8／特級2。
+// 帯が上がるほど上振れるが、特級の伸びは緩やかにした（2→2.5→3→4→6%）。
+// 1周の期待個数は通常・属性特化6戦×20%＋ボス平均1.5個＝2.7個で、
+// 「約25周でLv250、その頃に特級1個程度」の目安に対し、帯を上げながら
+// 25周した時点の特級期待値は約1.7個（相方必須や職に合わない特級も含む）。
+// 帯5はLv500到達後の周回帯なので、特級6%まで上げて掘る理由を作る。
+// 敵スケーリングはv1.2.00 simで調整した。初期値（帯4 HP3.9倍・攻撃2.05倍／
+// 帯5 HP5.5倍・攻撃2.5倍）では対策装備でも帯4勝率0〜18%・帯5ほぼ0%と
+// 崖になっていたため、AP総量の伸び（Lv100=406→Lv500=2,566。ただし基礎値と
+// 装備分が固定のため実効火力の伸びは約2.6倍）に合わせて帯4・5を緩めた。
 export const LABYRINTH_TIERS = [
-  { tier: 1, lv: 100, hpMult: 1, atkMult: 1, defMult: 1, spdMult: 1, expMult: 1, goldMult: 1, materialDropMult: 1, clearBonusMats: 2 },
-  { tier: 2, lv: 200, hpMult: 1.65, atkMult: 1.3, defMult: 1.18, spdMult: 1.08, expMult: 3.2, goldMult: 1.8, materialDropMult: 1.15, clearBonusMats: 3 },
-  { tier: 3, lv: 300, hpMult: 2.6, atkMult: 1.65, defMult: 1.4, spdMult: 1.18, expMult: 7.5, goldMult: 3.2, materialDropMult: 1.3, clearBonusMats: 4 },
-  { tier: 4, lv: 400, hpMult: 3.9, atkMult: 2.05, defMult: 1.65, spdMult: 1.3, expMult: 16, goldMult: 5.5, materialDropMult: 1.45, clearBonusMats: 6 },
-  { tier: 5, lv: 500, hpMult: 5.5, atkMult: 2.5, defMult: 1.95, spdMult: 1.45, expMult: 32, goldMult: 9, materialDropMult: 1.6, clearBonusMats: 8 },
+  { tier: 1, lv: 100, hpMult: 1, atkMult: 1, defMult: 1, spdMult: 1, expMult: 1, goldMult: 1, materialDropMult: 1, clearBonusMats: 2, sigilWeights: { uncommon: 0.60, rare: 0.30, epic: 0.08, mythic: 0.02 } },
+  { tier: 2, lv: 200, hpMult: 1.55, atkMult: 1.25, defMult: 1.15, spdMult: 1.06, expMult: 3.2, goldMult: 1.8, materialDropMult: 1.15, clearBonusMats: 3, sigilWeights: { uncommon: 0.555, rare: 0.32, epic: 0.10, mythic: 0.025 } },
+  { tier: 3, lv: 300, hpMult: 2.3, atkMult: 1.5, defMult: 1.3, spdMult: 1.12, expMult: 7.5, goldMult: 3.2, materialDropMult: 1.3, clearBonusMats: 4, sigilWeights: { uncommon: 0.51, rare: 0.34, epic: 0.12, mythic: 0.03 } },
+  { tier: 4, lv: 400, hpMult: 3.0, atkMult: 1.75, defMult: 1.45, spdMult: 1.2, expMult: 16, goldMult: 5.5, materialDropMult: 1.45, clearBonusMats: 6, sigilWeights: { uncommon: 0.45, rare: 0.36, epic: 0.15, mythic: 0.04 } },
+  { tier: 5, lv: 500, hpMult: 3.8, atkMult: 2.0, defMult: 1.6, spdMult: 1.28, expMult: 32, goldMult: 9, materialDropMult: 1.6, clearBonusMats: 8, sigilWeights: { uncommon: 0.36, rare: 0.38, epic: 0.20, mythic: 0.06 } },
 ];
 
 export function normalizeLabyrinthTier(tier) {
@@ -961,12 +971,16 @@ export function labyrinthTierDef(tier) {
 }
 
 // 完走時の期待報酬（表示用。敵数の乱れで前後する）。
+// 刻印は通常・属性特化6戦×20%＋ボス1〜2個で期待2.7個。
+export const LABYRINTH_SIGIL_DROP_RATE = 0.2;
 export function labyrinthExpectedReward(tier) {
   const t = labyrinthTierDef(tier);
   return {
     exp: Math.round(1515000 * t.expMult),
     gold: Math.round(62250 * t.goldMult),
     clearBonusMats: t.clearBonusMats,
+    sigilExpected: 6 * LABYRINTH_SIGIL_DROP_RATE + 1.5,
+    sigilWeights: t.sigilWeights,
   };
 }
 
@@ -1099,14 +1113,15 @@ export function createLabyrinthExpedition(player, data, { tier = 1, rng = Math.r
     pendingLoot: { gold: 0, materials: {}, consumables: {}, equips: [] },
     branchResult: null,
     summary: null,
-    // 第4段階（ドロップ・鑑定）用。未鑑定は途中帰還・敗北で持ち帰れない。
+    // 未鑑定ルーン石の置き場。途中帰還・敗北で持ち帰れない。
     unidentifiedSigils: [],
     labyrinthExpTotal: 0,
   };
 }
 
-// 迷宮の確定。完走時のみ完走ボーナス素材と記録更新が付き、
-// 未鑑定刻印は完走時だけ鑑定へ回せる（第3段階では常に0個）。
+// 迷宮の確定。完走時のみ完走ボーナス素材と記録更新が付く。
+// 未鑑定刻印は完走時だけ所持へ移して報酬確認→鑑定画面へ回す。
+// 途中帰還・敗北では未鑑定を持ち帰れず消える（拠点鑑定なし）。
 // 途中帰還は戦利品確定、敗北は通常探索と同じく半分喪失。
 export function finalizeLabyrinthExpedition(exp, player, mode = "summary_clear", data = null, rng = Math.random) {
   if (!exp?.isLabyrinth || String(exp.mode || "").startsWith("summary_")) return;
@@ -1131,14 +1146,27 @@ export function finalizeLabyrinthExpedition(exp, player, mode = "summary_clear",
   }
   if (mode === "summary_defeat") finalizeExpeditionDefeat(exp, player, data);
   else finalizeExpeditionSafe(exp, player, mode, data);
+  // 完走時のみ未鑑定を所持へ移す（所持上限500に数える。ドロップ時点で
+  // 上限を見ているため通常は溢れないが、溢れた分は失ったものとして数える）。
+  const identifyUids = [];
+  let unidentifiedOverflow = 0;
+  if (mode === "summary_clear") {
+    for (const inst of unidentified) {
+      const res = addSigilInstance(player, inst);
+      if (res.ok) identifyUids.push(res.inst.uid);
+      else unidentifiedOverflow += 1;
+    }
+  }
   exp.summary.labyrinth = {
     tier: t.tier,
     tierLv: t.lv,
     bossSide: exp.labyrinthBossSide,
     expTotal: exp.labyrinthExpTotal || 0,
     clearBonusMats: clearBonus,
-    unidentifiedKept: mode === "summary_clear" ? unidentified.length : 0,
-    unidentifiedLost: mode === "summary_clear" ? 0 : unidentified.length,
+    unidentifiedKept: identifyUids.length,
+    unidentifiedLost: mode === "summary_clear" ? unidentifiedOverflow : unidentified.length,
+    identifyUids,
+    identified: identifyUids.length === 0,
   };
   exp.unidentifiedSigils = [];
 }

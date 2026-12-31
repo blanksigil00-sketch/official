@@ -80,6 +80,40 @@ function equipDetailHtml(app, slot, inst, res, curBuild, opts = {}) {
     return `<span class="${d > 0 ? "c-hp" : "c-danger"}">${STAT_LABELS[k]}${d > 0 ? "+" : ""}${d}</span>`;
   }).filter(Boolean).join("・");
   const statText = fmtStatsInline(shownEquipStats(slot, res)) || "—";
+  // 詳細欄の下部比較（v1.1.12）。ホバー表示には出さず、詳細欄だけに置く。
+  let compareHtml = "";
+  if (opts.compare && !isEquipped) {
+    const curRes = opts.currentRes || null;
+    const rows = STAT_KEYS.map((k) => {
+      const cur = curBuild.stats[k];
+      const next = preview.stats[k];
+      const d = next - cur;
+      const dCls = d > 0 ? "c-hp" : d < 0 ? "c-danger" : "muted";
+      const dText = d === 0 ? "±0" : `${d > 0 ? "+" : ""}${d}`;
+      return `<tr><th scope="row">${STAT_LABELS[k]}</th><td class="num">${cur}</td><td class="num" aria-hidden="true">→</td><td class="num">${next}</td><td class="num ${dCls}">${dText}</td></tr>`;
+    }).join("");
+    const curTraits = (curRes?.traits || []).map((t) => cleanTraitText(t.label));
+    const selTraits = (res.traits || []).map((t) => cleanTraitText(t.label));
+    const traitList = (list, other, mark, cls) => list.length
+      ? list.map((t) => `<span class="tag ${other.includes(t) ? "" : cls}">${other.includes(t) ? "" : mark}${esc(t)}</span>`).join("")
+      : `<span class="muted">特性なし</span>`;
+    compareHtml = `
+    <span class="equip-compare">
+      <span class="equip-compare-head">
+        <span>現在：${curRes ? `${esc(curRes.name)}${curRes.plus ? ` +${curRes.plus}` : ""}` : "未装備"}</span>
+        <span aria-hidden="true">→</span>
+        <span>選択中：${esc(res.name)}${res.plus ? ` +${res.plus}` : ""}</span>
+      </span>
+      <table class="equip-compare-table">
+        <thead><tr><th scope="col">能力</th><th scope="col">現在</th><th scope="col"><span class="sr-only">変化</span></th><th scope="col">装備後</th><th scope="col">増減</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+      <span class="equip-compare-traits">
+        <span class="equip-compare-trait-row"><span class="equip-compare-trait-label">現在の特性</span>${traitList(curTraits, selTraits, "−", "is-danger")}</span>
+        <span class="equip-compare-trait-row"><span class="equip-compare-trait-label">選択中の特性</span>${traitList(selTraits, curTraits, "＋", "is-hp")}</span>
+      </span>
+    </span>`;
+  }
   return `
     <span class="equip-detail-head">
       ${renderItemSprite(res.icon, `slot_${res.slot}`, "vs-icon equip-detail-icon", res.name)}
@@ -97,6 +131,7 @@ function equipDetailHtml(app, slot, inst, res, curBuild, opts = {}) {
     <span class="equip-detail-line num">性能：${esc(statText)}${slot === "offhand" && res.slot === "weapon" ? "（左手30%反映）" : ""}</span>
     ${(res.traits || []).length ? `<span class="equip-detail-traits">${res.traits.map((t) => `<span class="tag is-mp">${esc(cleanTraitText(t.label))}</span>`).join("")}</span>` : ""}
     <span class="equip-detail-line num">${isEquipped ? "現在装備中" : `現在装備との差分：${diffHtml || "ステータス差なし"}`}</span>
+    ${compareHtml}
     ${res.flavor ? `<span class="equip-detail-flavor">「${esc(res.flavor)}」</span>` : ""}`;
 }
 
@@ -296,11 +331,56 @@ function renderEquipGrid(app, slot, invByUid, curBuild) {
       ${groups.length ? "" : `<p class="muted equip-grid-empty">この部位の所持装備がありません（鍛冶屋で作成できます）</p>`}
       <div class="equip-detail" aria-live="polite">
         ${selected
-          ? equipDetailHtml(app, slot, selected.inst, selected.res, curBuild, { count: selected.count })
+          ? equipDetailHtml(app, slot, selected.inst, selected.res, curBuild, { count: selected.count, compare: true, currentRes })
           : equipDetailHtml(app, slot, currentInst, currentRes, curBuild)}
         ${detailActions}
       </div>
     </div>`;
+}
+
+// マイセット内容プレビュー（v1.1.12）：装備6枠のアイコン＋名前を小さく並べる。
+// 装備タブのマイセット欄と探索タブのクイック準備バーで共用する。
+export function renderPresetPreviewHtml(app, preset, invByUid = null) {
+  const p = app.player;
+  const byUid = invByUid || Object.fromEntries(p.inventory.map((it) => [it.uid, it]));
+  if (!preset?.saved) return `<span class="preset-preview-empty muted">未保存</span>`;
+  const items = EQUIP_SLOT_ORDER.map((slot) => {
+    const uid = preset.equips[slot];
+    const inst = uid ? byUid[uid] : null;
+    const res = inst ? resolveEquipmentInstance(inst, app.data) : null;
+    const name = !uid ? "空き" : res ? `${res.name}${res.plus ? ` +${res.plus}` : ""}` : "売却済み";
+    return `<span class="preset-preview-item">
+      ${renderItemSprite(res?.icon, `slot_${slot}`, "preset-preview-icon", name)}
+      <span class="preset-preview-text"><span class="preset-preview-slot">${SLOT_LABELS[slot]}</span><span class="preset-preview-name">${esc(name)}</span></span>
+    </span>`;
+  }).join("");
+  return `<span class="preset-preview"><span class="preset-preview-title">${esc(preset.name)}</span><span class="preset-preview-grid">${items}</span></span>`;
+}
+
+// 探索タブのクイック準備バー用マイセット行（v1.1.12）。
+// ボタン選択でプレビューを開き（ホバーでも表示）、切替はプレビュー内のボタンで確定する。
+export function renderPresetQuickBar(app) {
+  const presets = normalizeEquipPresets(app.player.equipPresets);
+  const invByUid = Object.fromEntries(app.player.inventory.map((it) => [it.uid, it]));
+  const selIdx = Number.isInteger(app.presetPreviewIndex) ? app.presetPreviewIndex : null;
+  const buttons = presets.map((preset, idx) => `
+    <button type="button" class="btn is-sm preset-quick-btn ${selIdx === idx ? "is-primary" : ""}"
+      data-action="preset-preview" data-index="${idx}" data-equip-tip aria-pressed="${selIdx === idx}"
+      ${preset.saved ? "" : "disabled"}>${idx + 1} ${esc(preset.name)}${preset.saved ? "" : "（未保存）"}
+      <span class="equip-tip-source" hidden>${renderPresetPreviewHtml(app, preset, invByUid)}</span>
+    </button>`).join("");
+  const sel = selIdx !== null ? presets[selIdx] : null;
+  return `
+    <div class="preset-quick-bar">
+      <span class="preset-quick-label">マイセット</span>
+      <span class="preset-quick-btns">${buttons}</span>
+      ${app.presetMsg ? `<span class="preset-msg" role="status">${esc(app.presetMsg)}</span>` : ""}
+    </div>
+    ${sel?.saved ? `<div class="preset-quick-preview">
+      ${renderPresetPreviewHtml(app, sel, invByUid)}
+      <button type="button" class="btn is-sm is-primary" data-action="preset-apply" data-index="${selIdx}">このセットに切替</button>
+    </div>` : ""}
+    <div id="equip-hover-tip" class="equip-hover-tip" role="tooltip" hidden></div>`;
 }
 
 // 装備マイセット（5枠）：保存・呼出・名前変更・消去をコンパクトに集約する。
@@ -327,9 +407,9 @@ function renderEquipPresets(app, invByUid) {
         <input class="input preset-name-input" id="preset-name-${idx}" type="text"
                maxlength="${EQUIP_PRESET_NAME_MAX}" value="${esc(app.presetNameDrafts?.[idx] ?? preset.name)}"
                aria-label="マイセット${idx + 1}の名前" />
-        <span class="preset-summary muted" title="${esc(summary)}">${esc(summary)}</span>
+        <span class="preset-summary">${preset.saved ? renderPresetPreviewHtml(app, preset, invByUid) : `<span class="muted">未保存</span>`}</span>
         <span class="preset-actions">
-          <button class="btn is-sm is-primary" data-action="preset-apply" data-index="${idx}" ${preset.saved ? "" : "disabled"}>呼出</button>
+          <button class="btn is-sm is-primary" data-action="preset-apply" data-index="${idx}" data-equip-tip ${preset.saved ? "" : "disabled"}>呼出<span class="equip-tip-source" hidden>${renderPresetPreviewHtml(app, preset, invByUid)}</span></button>
           <button class="btn is-sm" data-action="preset-save" data-index="${idx}">保存</button>
           <button class="btn is-sm" data-action="preset-rename" data-index="${idx}">名前変更</button>
           <button class="btn is-sm is-danger" data-action="preset-clear" data-index="${idx}" ${preset.saved ? "" : "disabled"}>消去</button>

@@ -4,9 +4,10 @@ import { COURSE_DEFS, STORY_MAP_ORDER, getOrderedMeal, getPendingLootCount, isMa
 import { MAX_ACTIVE_QUESTS, getPouchCapacity, getQuestProgress, pouchItemLimit } from "../state.js";
 import { battleSkillEntries, elementChip, esc, getSkillRoleClass, rarityLabel, sortConsumables } from "./common.js";
 import { renderBattleBackground, renderItemSprite, renderVisualSlot } from "./svgAssets.js";
-import { renderEnemyVisual } from "./enemySvg.js";
+import { CUSTOM_ENEMY_SPRITE_IDS, renderEnemyVisual, spriteForEnemy } from "./enemySvg.js";
 import { renderGrowthView } from "./skillsView.js";
 import { renderItemPouchBoard, renderTrainingSettings } from "./townView.js";
+import { renderPresetQuickBar } from "./equipView.js";
 import { calcFreeAp, calcFreeSp } from "../growth.js";
 
 
@@ -90,13 +91,23 @@ export function renderTimelineCells(app) {
   const b = app.battle;
   if (!b) return "";
   const timeline = getTimelinePreview(b, app.player, app.data, app.hoverAvWeight || 1.0);
+  // 行動順バー（v1.1.12）：自はジョブ立ち絵、敵は敵スプライトの小アイコン＋名前。
+  const enemy = b.enemy || {};
+  const enemyId = enemy.defId || enemy.id || "";
+  const enemySprite = spriteForEnemy(enemy);
+  const enemySrc = enemy.image || (CUSTOM_ENEMY_SPRITE_IDS.has(enemyId) ? `assets/enemies/${enemyId}.webp` : enemySprite.src);
+  const enemyFilter = enemy.image || CUSTOM_ENEMY_SPRITE_IDS.has(enemyId) ? "" : (enemySprite.filter || "").replace(/drop-shadow\([^)]*\)/, "").trim();
   return timeline
-    .map(
-      (t, idx) => `
-      <div class="tl-cell ${t.isPlayer ? "is-player" : "is-enemy"} ${idx === 0 ? "is-first" : ""}" title="${t.turnNum}手目${t.bonus ? `・恩恵：${esc(t.bonus.label)}` : ""}">
-        ${t.isPlayer ? "自" : "敵"}${t.bonus ? `<span class="tl-bonus">${esc(t.bonus.short)}</span>` : ""}
-      </div>`
-    )
+    .map((t, idx) => {
+      const name = t.isPlayer ? (app.player.name || "自分") : (enemy.name || "敵");
+      const icon = t.isPlayer
+        ? `<img class="tl-icon" src="assets/jobs/${esc(app.player.mainJobId)}.webp" alt="" decoding="async" onerror="this.remove()">`
+        : `<img class="tl-icon" src="${esc(enemySrc)}" alt="" decoding="async"${enemyFilter ? ` style="filter:${esc(enemyFilter)}"` : ""} onerror="this.remove()">`;
+      return `
+      <div class="tl-cell ${t.isPlayer ? "is-player" : "is-enemy"} ${idx === 0 ? "is-first" : ""}" title="${idx === 0 ? "現在の手番・" : ""}${t.turnNum}手目：${esc(name)}${t.bonus ? `・恩恵：${esc(t.bonus.label)}` : ""}" aria-label="${idx === 0 ? "現在の手番、" : ""}${t.turnNum}手目 ${esc(name)}${t.bonus ? `、恩恵 ${esc(t.bonus.label)}` : ""}">
+        <span class="tl-main">${icon}<span class="tl-name">${esc(name)}</span></span>${t.bonus ? `<span class="tl-bonus">${esc(t.bonus.short)}</span>` : ""}
+      </div>`;
+    })
     .join("");
 }
 
@@ -421,6 +432,7 @@ function renderExpeditionSelect(app) {
           <button type="button" class="btn is-sm" data-action="goto-equip">装備・武具</button>
         </span>
       </div>
+      ${renderPresetQuickBar(app)}
       <div class="pouch-prep-body">
         ${pouchBoardHtml}
         <div class="pouch-prep-controls">
@@ -686,6 +698,23 @@ function renderCombatView(app) {
   const { pUnit, eUnit, build } = getLiveUnits(b, p, data);
   const intent = b.enemy.nextIntent;
   const isHeavyIntent = Boolean(b.enemy.chargeBonus > 0 || intent?.isHeavy || intent?.kind === "charge");
+  // 予兆カウント（v1.1.12・表示のみ）：大技が来るまでに自分があと何回行動できるか。
+  // 溜め中（chargeBonus>0）・大技予兆は次の敵手番、タメ予兆はその次の敵手番が大技。
+  let omenCountHtml = "";
+  if (isHeavyIntent) {
+    const enemyActionsUntilHeavy = intent?.kind === "charge" && !(b.enemy.chargeBonus > 0) ? 2 : 1;
+    const order = getTimelinePreview(b, p, data, 1.0);
+    let enemySeen = 0;
+    let playerActions = 0;
+    for (const entry of order) {
+      if (entry.isPlayer) { playerActions += 1; continue; }
+      enemySeen += 1;
+      if (enemySeen >= enemyActionsUntilHeavy) {
+        omenCountHtml = `<span class="tag is-danger num" title="大技が来るまでに自分が行動できる回数">あと${playerActions}手</span>`;
+        break;
+      }
+    }
+  }
   const isAlert = Boolean(b.enemy.chargeBonus > 0 || b.enemy.phase2Active);
   const curBonus = b.phase === "waiting_player" ? b.bonusQueue[b.turnCount] : null;
   const locked = b.phase !== "waiting_player"; // animating / victory / defeat
@@ -944,7 +973,7 @@ function renderCombatView(app) {
       <div class="enemy-status-band">
         <span class="intent-badge ${isHeavyIntent ? "is-heavy" : ""}">
           <span><strong>次手予兆:</strong> ${esc(intent?.name || "不明")}</span>
-          <span class="tag ${isHeavyIntent ? "is-danger" : "is-warn"}">${esc(intent?.intent || "攻撃")}${intent?.sureHit ? "・必中" : ""}</span>${intent?.doubleHit || intent?.hitSpecs ? `<span class="tag is-danger">[2連撃]</span>` : ""}${intent?.barrierPierce ? `<span class="tag is-danger">[障壁貫通]</span>` : ""}${intent?.kind === "charge" ? `<span class="tag is-warn">[予兆中断可]</span>` : ""}${intent?.conditionReason ? `<span class="tag">${esc(intent.conditionReason)}</span>` : ""}
+          <span class="tag ${isHeavyIntent ? "is-danger" : "is-warn"}">${esc(intent?.intent || "攻撃")}${intent?.sureHit ? "・必中" : ""}</span>${intent?.doubleHit || intent?.hitSpecs ? `<span class="tag is-danger">[2連撃]</span>` : ""}${intent?.barrierPierce ? `<span class="tag is-danger">[障壁貫通]</span>` : ""}${intent?.kind === "charge" ? `<span class="tag is-warn">[予兆中断可]</span>` : ""}${omenCountHtml}${intent?.conditionReason ? `<span class="tag">${esc(intent.conditionReason)}</span>` : ""}
         </span>
       </div>
 

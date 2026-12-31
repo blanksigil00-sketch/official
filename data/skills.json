@@ -12,7 +12,7 @@
     },
     "mult": 1.15,
     "accBonus": 0.15,
-    "description": "軽AV（0.80）の高速斬撃。命中+15%。",
+    "description": "命中+15%の高速斬撃。行動の重さ80%。",
     "element": "light"
   },
   {
@@ -42,7 +42,7 @@
       },
       "selfAvReduceRate": 0.35
     },
-    "description": "次の物理攻撃（必中可）を完全無効化し、確定会心の反撃＋自身AV35%短縮（再使用まで2手番）。非攻撃には空振り。"
+    "description": "次の物理攻撃（必中可）を完全無効化し、確定会心の反撃＋自身の行動の重さ35%短縮。非攻撃には空振り。再使用まで2手番。"
   },
   {
     "id": "sk_ss_mubyoshi",
@@ -58,7 +58,7 @@
     },
     "mult": 0.52,
     "defPen": 0.2,
-    "description": "防御20%貫通の物理3連撃。各段で会心判定。 装甲-1。",
+    "description": "防御20%貫通の物理3連撃＋装甲-1。各段で会心判定。",
     "armorBreak": 1
   },
   {
@@ -79,7 +79,7 @@
       "mult": 0.9,
       "sureHit": true
     },
-    "description": "被弾時、確率（基礎30%）で被ダメ半減＋必中反撃＋MP5回復。"
+    "description": "被ダメ半減＋必中反撃＋MP5回復。被弾時に確率（基礎30%）で発動。"
   },
   {
     "id": "sk_ss_zekku",
@@ -116,7 +116,7 @@
       "baseRate": 0.3,
       "duration": 1
     },
-    "description": "防御依存打撃。敵を遅延し、確率でスタン付与。相手の攻撃-20%（重複で最大-40%）。衝撃30を消費すると遅延とスタン率が上がる。装甲-1。",
+    "description": "防御依存打撃＋装甲-1。敵を遅延し、確率でスタン付与。相手の攻撃-20%（重複で最大-40%）。衝撃30を消費すると遅延とスタン率が上がる。",
     "armorBreak": 1,
     "enemyDebuff": {
       "id": "debuff_atk_down",
@@ -168,7 +168,7 @@
       "duration": 1
     },
     "armorBreak": 1,
-    "description": "攻撃80%の重い斬撃を3〜6回繰り出す。衝撃50を消費すると回数の下限が上がる。1回ごとに確率20%でスタン付与。装甲-1（合計）。",
+    "description": "攻撃80%の重い斬撃を3〜6回繰り出す＋装甲-1（合計）。1回ごとに確率20%でスタン付与。衝撃50を消費すると回数の下限が上がる。",
     "shockCost": 50
   },
   {
@@ -226,7 +226,7 @@
     "maxPerAction": 1,
     "baseRate": 1.0,
     "mpRecoverRate": 0.1,
-    "description": "異なる3属性の魔法を当てると最大MPの10%を回復し、次の魔法の威力が125%になる。履歴は戦闘内のみで、発動でリセットされる。"
+    "description": "最大MPの10%を回復し、次の魔法の威力が125%になる。異なる3属性の魔法を当てると発動。履歴は戦闘内のみで、発動でリセットされる。"
   },
   {
     "id": "sk_sg_astral_nova",
@@ -264,7 +264,7 @@
       "duration": 3,
       "dotHpRate": 0.06
     },
-    "description": "超軽AV（0.70）の毒付与・敵20遅延攻撃。"
+    "description": "毒付与＋敵20遅延の攻撃。行動の重さ70%。"
   },
   {
     "id": "sk_as_utsusemi",
@@ -295,7 +295,7 @@
         "defPenBonus": 0.5
       }
     },
-    "description": "次の非必中攻撃を完全回避し、基礎90%で敵に猛毒＋次の2手番の貫通+50%（再使用まで2手番）。"
+    "description": "次の非必中攻撃を完全回避し、基礎90%で敵に猛毒＋次の2手番の貫通+50%。再使用まで2手番。"
   },
   {
     "id": "sk_as_vital_strike",
@@ -311,7 +311,7 @@
     "mult": 1.3,
     "defPen": 0.35,
     "statusBonusMult": 1.6,
-    "description": "防御35%貫通。状態異常中の敵へ威力160%。 装甲-1。",
+    "description": "防御35%貫通＋装甲-1。状態異常中の敵へ威力160%。",
     "armorBreak": 1
   },
   {
@@ -331,7 +331,7 @@
       "mult": 1.1,
       "sureHit": true
     },
-    "description": "回避成功時に確定必中反撃＋MP6回復。"
+    "description": "確定必中反撃＋MP6回復。回避成功時に発動。"
   },
   {
     "id": "sk_as_phantom_kill",
@@ -371,7 +371,7 @@
       "min": 0.35,
       "max": 2.8
     },
-    "description": "威力35%〜2.80の博打撃ち。運が高いほど上振れ。"
+    "description": "威力35%〜280%の博打撃ち。運が高いほど上振れ。"
   },
   {
     "id": "sk_gm_russian_counter",
@@ -405,7 +405,7 @@
       "gambleParryCap": 0.8,
       "failStunTurns": 1
     },
-    "description": "基礎33%（運補正・成功率上限80%）で次攻撃を完全無効・超倍率反撃。失敗時は125%被弾＋1手番行動不能（再使用まで2手番）。"
+    "description": "次攻撃を完全無効化し、超倍率で反撃する。基礎33%（運補正・成功率上限80%）で発動。失敗時は125%被弾＋1手番行動不能。再使用まで2手番。"
   },
   {
     "id": "sk_gm_all_in",
@@ -426,7 +426,7 @@
       "min": 0.4,
       "max": 3.3
     },
-    "description": "残MP40%を追加賭けする（威力は消費後の残MPで計算）複合ロマン砲（振れ幅40%〜330%）。"
+    "description": "複合ロマン砲（振れ幅40%〜330%）。残MP40%を追加で賭け、威力は消費後の残MPで計算する。"
   },
   {
     "id": "sk_gm_double_up",
@@ -446,7 +446,7 @@
       "mult": 0.85,
       "sureHit": true
     },
-    "description": "攻撃命中時、確率（基礎28%）で消費MP半還＋必中追撃。"
+    "description": "消費MP半還＋必中追撃。攻撃命中時に確率（基礎28%）で発動。"
   },
   {
     "id": "sk_gm_royal_flush",
@@ -467,7 +467,7 @@
       "max": 2.2
     },
     "allCritBonus": true,
-    "description": "複合5連博打（威力45%・MP32）。全段会心で消費MP全額返還・即再行動（次手番扱いのため敵に先を越される場合がある）。全段会心でなければ発動後2手番硬直。",
+    "description": "複合5連博打（威力45%・MP32）。全段会心で消費MP全額返還＋即再行動（次手番扱いのため敵に先を越される場合がある）。全段会心でなければ発動後2手番硬直。",
     "failStunTurns": 2
   },
   {
@@ -482,7 +482,7 @@
     },
     "mult": 1.3,
     "defPen": 0.15,
-    "description": "重く硬い敵にも通る防御15%貫通の剛撃。 装甲-2。",
+    "description": "防御15%貫通の剛撃＋装甲-2。重く硬い敵にも通る。",
     "armorBreak": 2,
     "element": "earth"
   },
@@ -500,7 +500,7 @@
       "durationTurns": 1,
       "dmgMultBonus": 0.3
     },
-    "description": "被弾後にHP50%以下なら、次の2手番の与ダメ+30%。"
+    "description": "次の2手番、与ダメ+30%。被弾後にHP50%以下で発動。"
   },
   {
     "id": "sk_sub_full_swing",
@@ -514,7 +514,7 @@
     },
     "mult": 2.4,
     "defPen": 0.2,
-    "description": "重AV（1.45）と引き換えに叩き込む高倍率物理技。 装甲-2。",
+    "description": "高倍率の物理技＋装甲-2。行動の重さ145%。",
     "armorBreak": 2
   },
   {
@@ -541,7 +541,7 @@
     "maxPerBattle": 1,
     "baseRate": 1.0,
     "requirePrevHpRateAbove": 0.25,
-    "description": "HP25%以上からの致死ダメージをHP1で耐える（1戦1回）。HP50%以下では全被ダメージ-15%。"
+    "description": "致死ダメージをHP1で耐える（1戦1回）。HP25%以上から発動。HP50%以下では全被ダメージ-15%。"
   },
   {
     "id": "sk_sub_rampart_blow",
@@ -556,7 +556,7 @@
     },
     "mult": 1.25,
     "cancelCharge": true,
-    "description": "最大HP・防御依存の打撃。敵のタメ予兆を解除する。 装甲-2。",
+    "description": "最大HP・防御依存の打撃＋装甲-2。敵のタメ予兆を解除する。",
     "armorBreak": 2
   },
   {
@@ -601,7 +601,7 @@
     "maxPerAction": 1,
     "baseRate": 0.32,
     "echoMult": 0.65,
-    "description": "魔法攻撃時、確率（基礎32%）でMP0・威力65%の自動追撃。"
+    "description": "MP0・威力65%の自動追撃。魔法攻撃時に確率（基礎32%）で発動。"
   },
   {
     "id": "sk_sub_gale_slash",
@@ -615,7 +615,7 @@
       "spd": 0.45
     },
     "mult": 0.9,
-    "description": "最速AV（0.62）。CTBボーナススロット奪取に最適。"
+    "description": "最速の斬撃。行動の重さ62%。CTBボーナススロット奪取に最適。"
   },
   {
     "id": "sk_sub_tailwind",
@@ -641,7 +641,7 @@
     "maxPerAction": 1,
     "baseRate": 1.0,
     "selfAvReduceRate": 0.25,
-    "description": "回避成功時、自身の残りAVを25%即時短縮。"
+    "description": "自身の残り行動の重さを25%即時短縮。回避成功時に発動。"
   },
   {
     "id": "sk_sub_flash_combo",
@@ -720,7 +720,7 @@
     "baseRate": 0.22,
     "mitigateOnTrigger": 0.5,
     "bonusGoldPerLv": 5,
-    "description": "被弾時、確率（基礎22%）で被ダメ半減＋敵Lvの500%G獲得。"
+    "description": "被ダメ半減＋敵Lvの500%G獲得。被弾時に確率（基礎22%）で発動。"
   },
   {
     "id": "sk_sub_risk_bet",
@@ -741,7 +741,7 @@
       "min": 0.85,
       "max": 3.0
     },
-    "description": "現在HP20%消費の必中博打砲（振れ幅85%〜300%）。"
+    "description": "必中博打砲（振れ幅85%〜300%）。現在HP20%を消費する。"
   },
   {
     "id": "sk_sub_heal",
@@ -779,7 +779,7 @@
     "baseRate": 1.0,
     "requirePostHpRateBelow": 0.35,
     "healHpRate": 0.3,
-    "description": "被弾後にHP35%以下で自動HP30%回復（1戦1回）。"
+    "description": "HP30%を自動回復する（1戦1回）。被弾後にHP35%以下で発動。"
   },
   {
     "id": "sk_sub_sanctuary",
@@ -833,7 +833,7 @@
     "mult": 0.85,
     "delay": 45,
     "cancelCharge": true,
-    "description": "敵を45遅延し、タメ・強撃の予兆をキャンセルする。 装甲-2。",
+    "description": "敵を45遅延し、タメ・強撃の予兆をキャンセルする。装甲-2。",
     "armorBreak": 2,
     "element": "light"
   },
@@ -851,7 +851,7 @@
     "mult": 1.2,
     "executeHpRate": 0.4,
     "executeMult": 2.2,
-    "description": "敵HP40%以下なら威力220%・確定会心。"
+    "description": "威力220%・確定会心。敵HP40%以下で発動。"
   },
   {
     "id": "sk_desp_blood_shield",
@@ -864,7 +864,7 @@
     "avWeight": 0.75,
     "addHitShield": 1,
     "maxHitShield": 1,
-    "description": "最大HP15%を消費（残HP不足時は使用不可）し、敵攻撃を1回完全無効化する障壁+1（最大1枚）。障壁系スキルとクールダウンを共有する（再使用まで3手番）。"
+    "description": "敵攻撃を1回完全無効化する障壁+1（最大1枚）。最大HP15%を消費し、残HP不足時は使用不可。障壁系スキルとクールダウンを共有する。再使用まで3手番。"
   },
   {
     "id": "sk_desp_death_counter",
@@ -882,7 +882,7 @@
       "mult": 1.45,
       "sureHit": true
     },
-    "description": "ライフシールドが剥がれた瞬間、確定で必中反撃（攻撃145%）＋MP10回復。"
+    "description": "確定必中反撃（攻撃145%）＋MP10回復。ライフシールドが剥がれた瞬間に発動。"
   },
   {
     "id": "sk_sub_wedge_strike",
@@ -960,7 +960,7 @@
       },
       "selfAvReduceRate": 0.25
     },
-    "description": "次の物理・魔法攻撃（非必中）を90%軽減し、必中反撃＋自身AV25%短縮（再使用まで2手番）。非攻撃には空振り。"
+    "description": "次の物理・魔法攻撃（非必中）を90%軽減し、必中反撃＋自身の行動の重さ25%短縮。非攻撃には空振り。再使用まで2手番。"
   },
   {
     "id": "sk_sub_counter_stance",
@@ -977,7 +977,7 @@
       "allMitFlat": 0.2,
       "counterMultBonus": 0.35
     },
-    "description": "2手番、全被ダメ20%軽減・反撃威力+3500%%。MP15%回復。"
+    "description": "2手番、全被ダメ20%軽減・反撃威力+35%。MP15%回復。"
   },
   {
     "id": "sk_sub_absolute_counter",
@@ -1009,7 +1009,7 @@
       },
       "selfAvReduceRate": 0.25
     },
-    "description": "次の全種攻撃（必中・魔法・複合可）を完全無効化し、高倍率必中反撃＋敵55遅延＋自身AV25%短縮（再使用まで3手番）。非攻撃には空振り。"
+    "description": "次の全種攻撃（必中・魔法・複合可）を完全無効化し、高倍率必中反撃＋敵55遅延＋自身の行動の重さ25%短縮。非攻撃には空振り。再使用まで3手番。"
   },
   {
     "id": "sk_sub_delay_bolt",
@@ -1040,7 +1040,7 @@
     "mult": 1.55,
     "delay": 400,
     "cancelCharge": true,
-    "description": "1戦闘1回の奥義。必中魔法攻撃＋敵400遅延（約5手番先制）＋予兆解除。スタンなし。",
+    "description": "必中魔法攻撃＋敵400遅延（約5手番先制）＋予兆解除。スタンなし。1戦闘1回。",
     "maxUsesPerBattle": 1,
     "sureHit": true,
     "element": "dark"
@@ -1200,7 +1200,7 @@
     "cooldownTurns": 2,
     "addHitShield": 1,
     "maxHitShield": 1,
-    "description": "最大HPの10%を消費し、敵攻撃を1回完全無効化する障壁+1（最大1枚・再使用まで2手番）。ライフシールドと障壁を共有する。",
+    "description": "敵攻撃を1回完全無効化する障壁+1（最大1枚）。最大HPの10%を消費する。ライフシールドと障壁を共有する。再使用まで2手番。",
     "hpCostMaxRate": 0.1
   },
   {
@@ -1210,7 +1210,7 @@
     "damageType": "none",
     "mpCost": 20,
     "avWeight": 0.9,
-    "description": "最大HPの15%を消費し、敵攻撃を1回無効化する障壁+1（最大1枚・再使用まで3手番）を張り、自分の魔力の10%分のHPを相手から吸収する。結界がある間は張れない。障壁系スキルとクールダウンを共有する。",
+    "description": "敵攻撃を1回無効化する障壁+1（最大1枚）を張り、自分の魔力の10%分のHPを相手から吸収する。最大HPの15%を消費する。結界がある間は張れない。障壁系スキルとクールダウンを共有する。再使用まで3手番。",
     "addHitShield": 1,
     "maxHitShield": 1,
     "drainMagRatio": 0.1,
@@ -1222,7 +1222,7 @@
     "name": "結界反転",
     "type": "active",
     "mpRecover": 6,
-    "description": "結界があるときに使用可能。結界を消費して魔力の100%分の必中複合反撃＋MP6回復。",
+    "description": "結界を消費して魔力の100%分の必中複合反撃＋MP6回復。結界があるときに使用可能。",
     "damageType": "hybrid",
     "mpCost": 0,
     "avWeight": 0.8,
@@ -1317,7 +1317,7 @@
       "sureHit": true
     },
     "mpRecover": 2,
-    "description": "攻撃命中時、確率（基礎20%）で通常攻撃20%相当の必中追撃＋MP2回復。1行動につき最大1回、とどめ時は発動しない。"
+    "description": "通常攻撃20%相当の必中追撃＋MP2回復。攻撃命中時に確率（基礎20%）で発動。1行動につき最大1回、とどめ時は発動しない。"
   },
   {
     "id": "sk_sub_thousand_strikes",
@@ -1332,7 +1332,7 @@
     },
     "mult": 0.4,
     "hits": 15,
-    "description": "物理15連撃（威力40%）＋命中後3手番会心率+20%。再使用まで3手番待ち（再使用まで3手番）。各段ごとに回避・会心・装甲軽減を判定する。",
+    "description": "物理15連撃（威力40%）＋命中後3手番会心率+20%。各段ごとに回避・会心・装甲軽減を判定する。再使用まで3手番。",
     "cooldownTurns": 3,
     "postHitBuff": {
       "id": "buff_spiral_crit",
@@ -1354,7 +1354,7 @@
     "mult": 1.05,
     "armorBreak": 1,
     "sunCountGain": 1,
-    "description": "物理斬撃＋装甲-1。命中で陽カウント+1（上限6）。 装甲-1。"
+    "description": "物理斬撃＋装甲-1。命中で陽カウント+1（上限6）。"
   },
   {
     "id": "sk_gs_moon_slash",
@@ -1404,7 +1404,7 @@
       "sureHit": true
     },
     "gainLesserCount": true,
-    "description": "被弾時35%で必中物理反撃＋少ない方の刻印カウント+1（同数は陽優先）。"
+    "description": "必中物理反撃＋少ない方の刻印カウント+1（同数は陽優先）。被弾時に35%で発動。"
   },
   {
     "id": "sk_gs_final_cleave",
@@ -1423,7 +1423,7 @@
     "ignoreArmorMit": true,
     "requireSunMoon": 6,
     "maxUsesPerBattle": 1,
-    "description": "陽・陰カウント両方6で解禁、1戦闘1回限定。必中・防御完全無視・装甲軽減無視の終極の一閃。発動後カウントは0に戻る。"
+    "description": "必中・防御完全無視・装甲軽減無視の終極の一閃。陽・陰カウント両方6で解禁。発動後カウントは0に戻る。1戦闘1回。"
   },
   {
     "id": "sk_snp_precise_shot",
@@ -1506,7 +1506,7 @@
     "condMult": 1.35,
     "condMultHpRate": 0.5,
     "condMultOnBreak": true,
-    "description": "必中・防御50%貫通の奥義（再使用まで2手番）。照準を全消費し、1段ごとに威力+20%・防御貫通+15%。敵HP50%以下またはブレイク中は最終ダメージの135%。",
+    "description": "必中・防御50%貫通の奥義。照準を全消費し、1段ごとに威力+20%・防御貫通+15%。敵HP50%以下またはブレイク中は最終ダメージの135%。再使用まで2手番。",
     "aimConsume": true
   },
   {
@@ -1523,7 +1523,7 @@
     "mult": 0.58,
     "hits": 2,
     "armorBreak": 1,
-    "description": "軽AVの物理2連撃。各段で会心判定。 装甲-1。"
+    "description": "物理2連撃＋装甲-1。各段で会心判定。行動の重さは軽い。"
   },
   {
     "id": "sk_mnk_qi_breath",
@@ -1541,7 +1541,7 @@
       "consumeOnAttack": true,
       "nextAttackDmgBonus": 0.15
     },
-    "description": "HP15%回復＋次の攻撃のダメージ+15%（再使用まで3手番）。"
+    "description": "HP15%回復＋次の攻撃のダメージ+15%。再使用まで3手番。"
   },
   {
     "id": "sk_mnk_crushing_fist",
@@ -1561,7 +1561,7 @@
       "baseRate": 0.3,
       "duration": 1
     },
-    "description": "防御25%貫通の崩拳。装甲-2＋確率スタン。 装甲-2。"
+    "description": "防御25%貫通の崩拳＋装甲-2＋確率スタン。"
   },
   {
     "id": "sk_mnk_chain_kick",
@@ -1578,7 +1578,7 @@
       "mult": 0.7,
       "sureHit": true
     },
-    "description": "攻撃命中時20%で必中の追加蹴り。1行動最大1回、とどめ時は発動しない。"
+    "description": "必中の追加蹴り。攻撃命中時に20%で発動。1行動最大1回、とどめ時は発動しない。"
   },
   {
     "id": "sk_mnk_hundred_palms",
@@ -1615,7 +1615,7 @@
       "mpDrainPerTurn": 2,
       "description": "装備分を除く防御を0にして攻撃に加算。毎手番MP-2、MPが尽きると終了"
     },
-    "description": "残りHP50%以下で発動可。消費MP0。装備分を除いた防御を0にし、その分を攻撃力に加算する（死線の暴竜の攻撃200%より前に加算）。維持中は毎手番MP-2、MPが尽きると終了。重複なし。"
+    "description": "装備分を除いた防御を0にし、その分を攻撃力に加算する（死線の暴竜の攻撃200%より前に加算）。残りHP50%以下で発動可。消費MP0。維持中は毎手番MP-2、MPが尽きると終了。重複なし。"
   },
   {
     "id": "sk_sub_castle_break",
@@ -1914,7 +1914,7 @@
     "hits": 5,
     "defPen": 0.2,
     "sureHit": true,
-    "description": "二刀の奥義。必中物理5段（各威力50%、合計2.50）。防御貫通20%。"
+    "description": "必中物理5段（各威力50%、合計250%）の二刀の奥義。防御貫通20%。"
   },
   {
     "id": "sk_dr_jump",
@@ -1931,7 +1931,7 @@
       "fallMult": 1.55,
       "defPen": 0.2
     },
-    "description": "空へ跳ぶ。滞空中は被ダメ50%軽減、次の自手番に落下攻撃（威力155%・防御貫通20%・命中時MP+3）。敵必殺で撃ち落とされる。"
+    "description": "滞空中は被ダメ50%軽減、次の自手番に落下攻撃（威力155%・防御貫通20%・命中時MP+3）。空へ跳んで発動。敵必殺で撃ち落とされる。"
   },
   {
     "id": "sk_dr_ground",
@@ -1965,7 +1965,7 @@
       "armorBreak": 2,
       "cancelCharge": true
     },
-    "description": "高く跳ぶ。最大2手番滞空（ノーダメージ）、落下威力235%・防御貫通35%・装甲-2・予兆中断可。早く落ちるほど威力+30%。敵必殺で撃ち落とされる。"
+    "description": "最大2手番滞空（ノーダメージ）、落下威力235%・防御貫通35%・装甲-2・予兆中断可。早く落ちるほど威力+30%。高く跳んで発動。敵必殺で撃ち落とされる。"
   },
   {
     "id": "sk_dr_tenkyu",
@@ -1985,7 +1985,7 @@
       "sureHit": true,
       "landingAvRate": 0.3
     },
-    "description": "天から墜ちる奥義。最大3手番滞空（ノーダメージ）、必中落下威力290%・防御貫通50%・装甲-3。落下後、次行動AV+30%。再使用まで6手番。敵必殺で撃ち落とされる。"
+    "description": "最大3手番滞空（ノーダメージ）、必中落下威力290%・防御貫通50%・装甲-3の奥義。落下後、次行動の重さ+30%。天から墜ちて発動。敵必殺で撃ち落とされる。再使用まで6手番。"
   },
   {
     "id": "sk_al_weapon",
@@ -2041,7 +2041,7 @@
     "alchemy": true,
     "gainFlask": 1,
     "amplifyItem": true,
-    "description": "ポーチの消耗品1つを増幅発動（効果は品目ごとに固定値で強化され、回復系は160%が基準）（回復上限は最大HP70%、特効回復薬は対象外、同じ品の連続錬金は逓減）。魔法瓶+1生成。"
+    "description": "ポーチの消耗品1つを増幅発動する（効果は品目ごとに固定値で強化され、回復系は160%が基準）。魔法瓶+1生成。回復上限は最大HP70%、特効回復薬は対象外、同じ品の連続錬金は逓減。"
   },
   {
     "id": "sk_al_convert",
@@ -2054,7 +2054,7 @@
     "alchemy": true,
     "gainFlask": 1,
     "convertStance": true,
-    "description": "敵の次の攻撃1回を転換する構え（敵2手番持続・再使用まで5手番）。物理はダメージを受けず50%をHP回復、魔法は50%をMP回復（上限は最大MP30%）。必殺は転換不可。魔法瓶+1生成。"
+    "description": "敵の次の攻撃1回を転換する構え（敵2手番持続）。物理はダメージを受けず50%をHP回復、魔法は50%をMP回復（上限は最大MP30%）。魔法瓶+1生成。必殺は転換不可。再使用まで5手番。"
   },
   {
     "id": "sk_al_philosopher",
@@ -2067,7 +2067,7 @@
     "requireFlasks": 3,
     "maxUsesPerBattle": 1,
     "philosopherStone": true,
-    "description": "最大MPの70%＋魔法瓶3個を消費する奥義（1戦闘1回）。発動後、毎手番HP最大3%＋MP5を自動回復し、攻撃・魔力+15%（戦闘終了まで）。",
+    "description": "発動後、毎手番HP最大3%＋MP5を自動回復し、攻撃・魔力+15%（戦闘終了まで）の奥義。最大MPの70%＋魔法瓶3個を消費する。1戦闘1回。",
     "mpCostMaxRate": 0.7
   },
   {
@@ -2096,7 +2096,7 @@
     "avWeight": 1.0,
     "maxUsesPerBattle": 1,
     "assassinUltimate": true,
-    "description": "最大MPの40%を消費する奥義（1戦闘1回）。通常敵は即死。ボス戦では現在HPの半分を削り、2手番スタンさせる。"
+    "description": "通常敵は即死。ボス戦では現在HPの半分を削り、2手番スタンさせる奥義。最大MPの40%を消費する。1戦闘1回。"
   },
   {
     "id": "sk_ms_sword_seal",
@@ -2107,7 +2107,7 @@
     "avWeight": 0.1,
     "swordSeal": true,
     "elementSelectable": true,
-    "description": "行動を消費せず剣に属性を宿す（維持型）。通常攻撃と物理技に魔法追撃（魔力の60%）。切替直後の1撃は追撃200%。切替後2手番は再切替不可。"
+    "description": "通常攻撃と物理技に魔法追撃（魔力の60%）を付ける。行動を消費せず剣に属性を宿す（維持型）。切替直後の1撃は追撃200%。切替後2手番は再切替不可。"
   },
   {
     "id": "sk_ms_element_slash",
@@ -2157,7 +2157,7 @@
       "sureHit": true
     },
     "counterElementFromSeal": true,
-    "description": "被弾時30%で被ダメージ50%軽減＋剣印属性の魔法反撃（魔力の80%）＋MP+4。"
+    "description": "被ダメージ50%軽減＋剣印属性の魔法反撃（魔力の80%）＋MP+4。被弾時に30%で発動。"
   },
   {
     "id": "sk_ms_sword_magic",
@@ -2173,7 +2173,7 @@
     "mult": 1.0,
     "elementFromSeal": true,
     "weakAsSeal": true,
-    "description": "MP消費なし。物理200%＋魔法200%の連撃。剣印中はその属性で弱点を突いた扱いになる。"
+    "description": "物理200%＋魔法200%の連撃。剣印中はその属性で弱点を突いた扱いになる。MP消費なし。"
   },
   {
     "id": "sk_on_shikigami",
@@ -2250,7 +2250,7 @@
       "mult": 1.0,
       "sureHit": true
     },
-    "description": "被弾時25%で札1枚を消費してダメージを無効化し、魔法反撃（魔力の90%）。起爆用の札と競合する。"
+    "description": "札1枚を消費してダメージを無効化し、魔法反撃（魔力の90%）。被弾時に25%で発動。起爆用の札と競合する。"
   },
   {
     "id": "sk_on_tenchi",
@@ -2321,7 +2321,7 @@
       "element": "thunder",
       "sureHit": true
     },
-    "description": "魔法命中時20%でMP消費なしのアークボルト（雷・魔法110%）が追撃する。"
+    "description": "MP消費なしのアークボルト（雷・魔法110%）が追撃する。魔法命中時に20%で発動。"
   },
   {
     "id": "sk_mg_apocalypse",

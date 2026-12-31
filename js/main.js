@@ -220,6 +220,7 @@ const app = {
   saveNotice: "", // 保存失敗・別タブ競合の警告（設定タブに表示）
   saveWarned: false, // 保存失敗アラートは解消するまで1回だけ
   presetMsg: "",
+  presetPreviewIndex: null, // 探索タブでプレビュー中のマイセット枠（v1.1.12）
   equipSubTab: "gear", // gear（武具・マイセット）| pouch（ポーチ）| materials（素材）
   exploreChapter: null, // 探索タブで前回選択した章（null=解放済み最新章）
   exploreSelectedMapId: null, // 探索2段階UIで展開中のダンジョンID（null=未展開）
@@ -2341,6 +2342,12 @@ function handleAction(el) {
     app.player.gold -= 10000;
     app.player.allocAp = Object.fromEntries(STAT_KEYS.map((k) => [k, 0])); app.player.lineSp = {}; app.growthSnapshot = null;
     persist();
+    render(false);
+    return;
+  }
+  if (act === "preset-preview") {
+    const idx = Number(el.dataset.index);
+    app.presetPreviewIndex = app.presetPreviewIndex === idx ? null : idx;
     render(false);
     return;
   }

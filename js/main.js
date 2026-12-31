@@ -7,6 +7,9 @@ import {
   getRecommendedStartBonus,
   normalizeStartBonus,
   computePlayerBuild,
+  MYSTERY_SIGIL_ID,
+  SIGIL_SLOTS,
+  getSigilCatalog,
 } from "./growth.js";
 import {
   abandonQuest,
@@ -48,6 +51,11 @@ import {
   saveSlot,
   getQuestProgress,
   normalizeEquipPresets,
+  addSigilInstance,
+  createSigilInstance,
+  equipSigil,
+  toggleSigilLock,
+  unequipSigil,
   STORAGE_KEY,
 } from "./state.js";
 import {
@@ -222,7 +230,14 @@ const app = {
   saveWarned: false, // 保存失敗アラートは解消するまで1回だけ
   presetMsg: "",
   presetPreviewIndex: null, // 探索タブでプレビュー中のマイセット枠（v1.1.12）
-  equipSubTab: "gear", // gear（武具・マイセット）| pouch（ポーチ）| materials（素材）
+  equipSubTab: "gear", // gear（武具・マイセット）| sigil（刻印石）| reforge（再刻印）
+  itemBoxSubTab: "pouch", // pouch（ポーチ）| materials（素材）
+  sigilSelectedSlot: "passive1", // 刻印画面で選択中の枠
+  sigilSelectedUid: null, // 刻印一覧で選択中の個体
+  sigilKindFilter: "all", // all | active | passive
+  sigilRarityFilter: "all", // all | uncommon | rare | epic | mythic | mystery
+  sigilMsg: "", // 刻印画面の1行フィードバック
+  reforgeSelectedUids: [], // 再刻印の材料選択（実行は第4段階）
   exploreChapter: null, // 探索タブで前回選択した章（null=解放済み最新章）
   exploreSelectedMapId: null, // 探索2段階UIで展開中のダンジョンID（null=未展開）
   equipSelectedUid: null, // 装備グリッドで選択中の個体（詳細欄に出す）
@@ -311,6 +326,13 @@ function resetUiState() {
   app.presetMsg = "";
   app.itemMsg = "";
   app.equipSubTab = "gear";
+  app.itemBoxSubTab = "pouch";
+  app.sigilSelectedSlot = "passive1";
+  app.sigilSelectedUid = null;
+  app.sigilKindFilter = "all";
+  app.sigilRarityFilter = "all";
+  app.sigilMsg = "";
+  app.reforgeSelectedUids = [];
   app.exploreChapter = null;
   app.exploreSelectedMapId = null;
   app.equipSelectedUid = null;
@@ -1366,10 +1388,10 @@ function handleAction(el) {
     return;
   }
   if (act === "pouch-edit") {
-    // ポーチ編成は装備タブ→ポーチ（探索の[編成へ]・道具屋の[ポーチ編成へ]共通）
+    // ポーチ編成はアイテムボックスタブ→ポーチ（探索の[編成へ]・道具屋の[ポーチ編成へ]共通）
     if (app.expedition) return;
-    app.tab = "equip";
-    app.equipSubTab = "pouch";
+    app.tab = "items";
+    app.itemBoxSubTab = "pouch";
     render(false);
     return;
   }
@@ -1394,7 +1416,84 @@ function handleAction(el) {
     return;
   }
   if (act === "set-equip-sub") {
-    app.equipSubTab = ["gear", "pouch", "materials"].includes(el.dataset.sub) ? el.dataset.sub : "gear";
+    app.equipSubTab = ["gear", "sigil", "reforge"].includes(el.dataset.sub) ? el.dataset.sub : "gear";
+    render(false);
+    return;
+  }
+  if (act === "set-itembox-sub") {
+    app.itemBoxSubTab = ["pouch", "materials"].includes(el.dataset.sub) ? el.dataset.sub : "pouch";
+    render(false);
+    return;
+  }
+  // --- 刻印石（v1.2第2段階） ---
+  if (act === "select-sigil-slot") {
+    app.sigilSelectedSlot = el.dataset.slot;
+    const uid = app.player.sigilEquips?.[el.dataset.slot];
+    if (uid) app.sigilSelectedUid = uid;
+    render(false);
+    return;
+  }
+  if (act === "select-sigil") {
+    app.sigilSelectedUid = el.dataset.uid || null;
+    render(false);
+    return;
+  }
+  if (act === "set-sigil-kind-filter") { app.sigilKindFilter = el.dataset.filter; render(false); return; }
+  if (act === "set-sigil-rarity-filter") { app.sigilRarityFilter = el.dataset.filter; render(false); return; }
+  if (act === "equip-sigil") {
+    const res = equipSigil(app.player, el.dataset.slot, el.dataset.uid, app.data);
+    const slot = SIGIL_SLOTS.find((x) => x.id === el.dataset.slot);
+    if (res.ok) {
+      app.sigilSelectedSlot = el.dataset.slot;
+      app.sigilSelectedUid = el.dataset.uid;
+      const def = getSigilCatalog(app.data).get(res.inst.sigilId);
+      app.sigilMsg = `「${def?.name || "刻印石"}」を${slot?.label || ""}枠に装備した。`;
+      playSe("equip");
+      persist();
+    } else {
+      app.sigilMsg = res.msg;
+    }
+    render(false);
+    return;
+  }
+  if (act === "unequip-sigil") {
+    const res = unequipSigil(app.player, el.dataset.slot);
+    const slot = SIGIL_SLOTS.find((x) => x.id === el.dataset.slot);
+    app.sigilMsg = res.ok ? `${slot?.label || ""}枠の刻印を外した。` : res.msg;
+    if (res.ok) persist();
+    render(false);
+    return;
+  }
+  if (act === "toggle-sigil-lock") {
+    const res = toggleSigilLock(app.player, el.dataset.uid);
+    if (res.ok) {
+      const def = getSigilCatalog(app.data).get(res.inst.sigilId);
+      app.sigilMsg = `「${def?.name || "刻印石"}」を${res.inst.locked ? "ロックした（再刻印の材料にならない）" : "ロック解除した"}。`;
+      persist();
+    } else {
+      app.sigilMsg = res.msg;
+    }
+    render(false);
+    return;
+  }
+  if (act === "toggle-reforge-sigil") {
+    const uid = el.dataset.uid;
+    const list = Array.isArray(app.reforgeSelectedUids) ? app.reforgeSelectedUids : [];
+    if (list.includes(uid)) {
+      app.reforgeSelectedUids = list.filter((x) => x !== uid);
+      app.sigilMsg = "";
+    } else if (list.length >= 5) {
+      app.sigilMsg = "再刻印の材料は5個までです。";
+    } else {
+      app.reforgeSelectedUids = [...list, uid];
+      app.sigilMsg = "";
+    }
+    render(false);
+    return;
+  }
+  if (act === "clear-reforge-selection") {
+    app.reforgeSelectedUids = [];
+    app.sigilMsg = "";
     render(false);
     return;
   }
@@ -2388,7 +2487,7 @@ function handleAction(el) {
     // D-24：保存済みマイセットの上書き・消去は確認する（未保存枠への保存は確認なし）。
     const existingPreset = normalizeEquipPresets(app.player.equipPresets)[idx];
     if (act === "preset-save" && existingPreset?.saved &&
-        !confirm(`マイセット${idx + 1}「${existingPreset.name}」は保存済みです。現在の装備で上書きしますか？`)) {
+        !confirm(`マイセット${idx + 1}「${existingPreset.name}」は保存済みです。現在の装備と刻印で上書きしますか？`)) {
       clearGuardedAction(act, el);
       return;
     }
@@ -2405,9 +2504,14 @@ function handleAction(el) {
       if (!res.ok) {
         app.presetMsg = res.msg;
       } else {
+        const sigilSlotLabels = Object.fromEntries(SIGIL_SLOTS.map((x) => [x.id, `刻印${x.label}`]));
+        const skippedLabels = [
+          ...res.skipped.map((s) => slotLabels[s]),
+          ...(res.skippedSigils || []).map((s) => sigilSlotLabels[s]),
+        ];
         app.presetMsg =
-          res.skipped.length > 0
-            ? `「${res.preset.name}」を装着した。売却済みのため ${res.skipped.map((s) => slotLabels[s]).join("・")} は現在の装備のまま。`
+          skippedLabels.length > 0
+            ? `「${res.preset.name}」を装着した。所持なし・未解放のため ${skippedLabels.join("・")} は現在のまま。`
             : `「${res.preset.name}」を装着した。`;
         playSe("equip");
       }
@@ -2560,6 +2664,15 @@ function handleAction(el) {
       app.player.materials[m.id] = (app.player.materials[m.id] || 0) + 3;
     }
     persist();
+    render(false);
+    return;
+  }
+  if (act === "dev-sigil") {
+    const pool = [...getSigilCatalog(app.data).values()].filter((d) => d.id !== MYSTERY_SIGIL_ID);
+    const def = pool[Math.floor(Math.random() * pool.length)];
+    const res = addSigilInstance(app.player, createSigilInstance(def));
+    alert(res.ok ? `刻印石を生成しました：${def.name}（${def.kind === "passive" ? "パッシブ" : "アクティブ"}）` : res.msg);
+    if (res.ok) persist();
     render(false);
     return;
   }
@@ -2987,7 +3100,7 @@ window.addEventListener("keydown", (e) => {
   if (!app.expedition) {
     // D-05：数字キーのタブ切替も通常のswitch-tab処理を通す
     // （育成未確定確認・ジャストパリィ取消・モーダル初期化・鍛冶屋入口初期化）。
-    const tabMap = { "1": "hunt", "2": "town", "3": "equip", "4": "growth", "5": "base", "6": "settings" };
+    const tabMap = { "1": "hunt", "2": "town", "3": "equip", "4": "items", "5": "growth", "6": "base", "7": "settings" };
     if (tabMap[digitKey]) handleAction({ dataset: { action: "switch-tab", tab: tabMap[digitKey] } });
   }
 });

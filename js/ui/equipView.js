@@ -5,33 +5,289 @@ import {
   canEquipOffhand,
   computePlayerBuild,
   resolveEquipmentInstance,
+  MYSTERY_SIGIL_ID,
+  SIGIL_MAX_OWNED,
+  SIGIL_RARITIES,
+  SIGIL_RARITY_LABELS,
+  SIGIL_SLOTS,
+  getSigilCatalog,
+  isSigilSlotUnlocked,
+  resolveSigilInstance,
+  sigilIconPath,
+  sigilRarityRank,
 } from "../growth.js";
-import { EQUIP_PRESET_NAME_MAX, getPouchCapacity, normalizeEquipPresets } from "../state.js";
+import { EQUIP_PRESET_NAME_MAX, getPouchCapacity, normalizeEquipPresets, sigilEquippedSlot } from "../state.js";
 import { renderMaterialsView, renderPouchBoxView } from "./townView.js";
 import { WEAPON_TYPES, esc, fmtStatsInline, getEquipRarity, getEquipRarityClasses, isDropEquip, cleanTraitText, compareEquipRarity, rarityLabel, weaponTypeLabel, weaponTypeOf } from "./common.js";
 import { renderItemSprite, renderVisualSlot } from "./svgAssets.js";
 
-// 装備画面：[武具・マイセット]／[ポーチ]／[素材] の3サブ切替（v1.0.25）。
-// 素材・納品品はポーチ画面から分離し、[素材]タブで確認する。
+// 装備画面：[武具・マイセット]／[刻印石]／[再刻印] の3サブ切替（v1.2第2段階）。
+// ポーチ・素材はアイテムボックスタブ（renderItemBoxView）へ移動した。
 export function renderBuildView(app) {
-  const sub = ["gear", "pouch", "materials"].includes(app.equipSubTab) ? app.equipSubTab : "gear";
+  const sub = ["gear", "sigil", "reforge"].includes(app.equipSubTab) ? app.equipSubTab : "gear";
   const p = app.player;
   const seg = `
     <div class="seg-bar seg-bar-equip-sub">
       <button class="seg-btn ${sub === "gear" ? "is-active" : ""}" data-action="set-equip-sub" data-sub="gear">武具・マイセット</button>
-      <button class="seg-btn ${sub === "pouch" ? "is-active" : ""}" data-action="set-equip-sub" data-sub="pouch">ポーチ <span class="num">${(p.pouch || []).length}/${getPouchCapacity(p)}</span></button>
-      <button class="seg-btn ${sub === "materials" ? "is-active" : ""}" data-action="set-equip-sub" data-sub="materials">素材</button>
+      <button class="seg-btn ${sub === "sigil" ? "is-active" : ""}" data-action="set-equip-sub" data-sub="sigil">刻印石 <span class="num">${(p.sigils || []).length}/${SIGIL_MAX_OWNED}</span></button>
+      <button class="seg-btn ${sub === "reforge" ? "is-active" : ""}" data-action="set-equip-sub" data-sub="reforge">再刻印</button>
     </div>`;
-  if (sub === "pouch") {
-    const msgHtml = app.itemMsg ? `<p class="item-msg" role="status">${esc(app.itemMsg)}</p>` : "";
-    return `<div style="grid-column: 1 / -1;">${seg}${msgHtml}</div>${renderPouchBoxView(app)}`;
+  if (sub === "sigil") {
+    const msgHtml = app.sigilMsg ? `<p class="item-msg" role="status">${esc(app.sigilMsg)}</p>` : "";
+    return `<div style="grid-column: 1 / -1;">${seg}${msgHtml}</div>${renderSigilView(app)}`;
   }
-  if (sub === "materials") {
-    return `<div style="grid-column: 1 / -1;">${seg}</div>${renderMaterialsView(app)}`;
+  if (sub === "reforge") {
+    const msgHtml = app.sigilMsg ? `<p class="item-msg" role="status">${esc(app.sigilMsg)}</p>` : "";
+    return `<div style="grid-column: 1 / -1;">${seg}${msgHtml}</div>${renderReforgeView(app)}`;
   }
   return `<div style="grid-column: 1 / -1;">${seg}</div>${renderPaperdollSubView(app)}`;
 }
 export const renderEquipView = renderBuildView;
+
+// アイテムボックスタブ：[ポーチ]／[素材]（v1.2第2段階で装備タブから移動）。
+export function renderItemBoxView(app) {
+  const sub = ["pouch", "materials"].includes(app.itemBoxSubTab) ? app.itemBoxSubTab : "pouch";
+  const p = app.player;
+  const seg = `
+    <div class="seg-bar seg-bar-equip-sub">
+      <button class="seg-btn ${sub === "pouch" ? "is-active" : ""}" data-action="set-itembox-sub" data-sub="pouch">ポーチ <span class="num">${(p.pouch || []).length}/${getPouchCapacity(p)}</span></button>
+      <button class="seg-btn ${sub === "materials" ? "is-active" : ""}" data-action="set-itembox-sub" data-sub="materials">素材</button>
+    </div>`;
+  if (sub === "materials") {
+    return `<div style="grid-column: 1 / -1;">${seg}</div>${renderMaterialsView(app)}`;
+  }
+  const msgHtml = app.itemMsg ? `<p class="item-msg" role="status">${esc(app.itemMsg)}</p>` : "";
+  return `<div style="grid-column: 1 / -1;">${seg}${msgHtml}</div>${renderPouchBoxView(app)}`;
+}
+
+// --- 刻印石（v1.2第2段階） ---
+function sigilKindLabel(kind) {
+  return kind === "passive" ? "パッシブ" : kind === "active" ? "アクティブ" : "未鑑定";
+}
+
+// SPで習得済みの技／常在ノードの刻印ID集合（重複警告用）。
+function learnedSigilIds(app) {
+  const p = app.player;
+  const ids = new Set();
+  for (const lineId of [p.mainJobId, ...(p.subLineIds || [])]) {
+    const line = app.data.byId.skillLines[lineId];
+    if (!line) continue;
+    const spent = Math.max(0, Math.floor(Number(p.lineSp?.[lineId])) || 0);
+    for (const node of line.nodes) {
+      if (spent < node.reqSp) continue;
+      if ((node.kind === "active" || node.kind === "trigger") && node.skillId) ids.add(node.skillId);
+      if (node.kind === "passive" && node.sigilId) ids.add(node.sigilId);
+    }
+  }
+  return ids;
+}
+
+function sigilShapeSvg(kind, locked) {
+  // 空きスロットは同形の点線（アクティブ=縦長六角形・橙、パッシブ=八角形・黄緑、未解放=灰色）。
+  const stroke = locked ? "#8a8f98" : kind === "passive" ? "#a3c14a" : "#e08a3c";
+  const points = kind === "passive"
+    ? "30,4 70,4 96,30 96,70 70,96 30,96 4,70 4,30"
+    : "50,3 88,25 88,75 50,97 12,75 12,25";
+  return `<svg class="sigil-slot-shape" viewBox="0 0 100 100" aria-hidden="true"><polygon points="${points}" fill="none" stroke="${stroke}" stroke-width="3" stroke-dasharray="7 6"/></svg>`;
+}
+
+function sigilDetailHtml(app, inst, learned) {
+  if (!inst) return `<span class="muted">刻印石を選ぶと詳細が出ます。</span>`;
+  const res = resolveSigilInstance(inst, app.data);
+  const equippedSlot = sigilEquippedSlot(app.player, inst.uid);
+  const slotLabel = SIGIL_SLOTS.find((s) => s.id === equippedSlot)?.label;
+  const isLearned = learned.has(inst.sigilId);
+  const costText = res.kind === "active" && inst.identified
+    ? `<span class="equip-detail-line num">消費MP：${res.mpCost ?? 0}${res.cooldownTurns ? `／再使用まで${res.cooldownTurns}手番` : ""}（元スキル準拠）</span>`
+    : "";
+  return `
+    <span class="equip-detail-head">
+      <img class="sigil-detail-icon" src="${sigilIconPath(res.kind, res.rarity, inst.identified)}" alt="" loading="lazy" onerror="this.remove()">
+      <span class="equip-detail-title">
+        <span class="equip-detail-name sigil-rarity-text-${res.rarity || "uncommon"}">${esc(res.name)}</span>
+        <span class="equip-detail-meta">
+          <span class="tag sigil-rarity-tag-${res.rarity || "uncommon"}">${esc(SIGIL_RARITY_LABELS[res.rarity] || "未鑑定")}</span>
+          <span class="tag">${sigilKindLabel(res.kind)}</span>
+          ${res.lineName ? `<span class="tag">${esc(res.lineName)}${res.reqSp != null ? ` ${res.reqSp}pt` : ""}</span>` : ""}
+          ${equippedSlot ? `<span class="tag is-strong">${esc(slotLabel)}枠に装備中</span>` : ""}
+          ${inst.locked ? `<span class="tag">ロック中</span>` : ""}
+          ${isLearned ? `<span class="tag is-warn">習得済み（効果は重ならない）</span>` : ""}
+        </span>
+      </span>
+    </span>
+    <span class="equip-detail-line">${esc(res.description)}</span>
+    ${res.partnerNote ? `<span class="equip-detail-line c-warn">${esc(res.partnerNote)}</span>` : ""}
+    ${costText}
+    ${isLearned ? `<span class="equip-detail-line muted">すでにSPで習得しているため、この刻印を付けても効果は重なりません。別の刻印を付けるのがおすすめです。</span>` : ""}`;
+}
+
+function renderSigilView(app) {
+  const p = app.player;
+  const learned = learnedSigilIds(app);
+  const byUid = new Map((p.sigils || []).map((it) => [it.uid, it]));
+  const selectedSlotId = SIGIL_SLOTS.some((s) => s.id === app.sigilSelectedSlot) ? app.sigilSelectedSlot : "passive1";
+  const selectedSlot = SIGIL_SLOTS.find((s) => s.id === selectedSlotId);
+
+  const slotButtons = SIGIL_SLOTS.map((slot) => {
+    const unlocked = isSigilSlotUnlocked(p, slot.id);
+    const inst = byUid.get(p.sigilEquips?.[slot.id]);
+    const res = inst ? resolveSigilInstance(inst, app.data) : null;
+    const label = !unlocked
+      ? `${slot.label}枠（Lv.${slot.unlockLv}で解放）${res ? `：${res.name}` : ""}`
+      : `${slot.label}枠：${res ? res.name : "空き"}`;
+    return `
+      <button type="button" class="sigil-slot ${unlocked ? "" : "is-locked"} ${selectedSlotId === slot.id ? "is-selected" : ""}"
+        data-action="select-sigil-slot" data-slot="${slot.id}" aria-pressed="${selectedSlotId === slot.id}" aria-label="${esc(label)}">
+        <span class="sigil-slot-frame">
+          ${res
+            ? `<img class="sigil-slot-icon ${unlocked ? "" : "is-dim"}" src="${sigilIconPath(res.kind, res.rarity, inst.identified)}" alt="" loading="lazy" onerror="this.remove()">`
+            : sigilShapeSvg(slot.kind, !unlocked)}
+          ${unlocked ? "" : `<span class="sigil-slot-key" aria-hidden="true">鍵</span>`}
+        </span>
+        <span class="sigil-slot-label">${slot.label}</span>
+        <span class="sigil-slot-name">${res ? esc(res.name) : unlocked ? "空き" : `Lv.${slot.unlockLv}で解放`}</span>
+      </button>`;
+  }).join("");
+
+  const slotInst = byUid.get(p.sigilEquips?.[selectedSlotId]);
+  const slotUnlocked = isSigilSlotUnlocked(p, selectedSlotId);
+  const slotDetail = `
+    <div class="equip-detail" aria-live="polite">
+      <strong>${selectedSlot.label}枠</strong>
+      <span class="muted num">（${sigilKindLabel(selectedSlot.kind)}／Lv.${selectedSlot.unlockLv}解放${slotUnlocked ? "済み" : ""}）</span>
+      ${slotInst ? sigilDetailHtml(app, slotInst, learned) : `<span class="equip-detail-line muted">${slotUnlocked ? "空きスロット。下の一覧から刻印石を選んで装備できます。" : `Lv.${selectedSlot.unlockLv}になると解放されます。`}</span>`}
+      ${slotInst && slotUnlocked ? `<div class="btn-row equip-detail-actions"><button class="btn is-sm" data-action="unequip-sigil" data-slot="${selectedSlotId}">この枠から外す</button></div>` : ""}
+    </div>`;
+
+  const kindFilter = ["all", "active", "passive"].includes(app.sigilKindFilter) ? app.sigilKindFilter : "all";
+  const rarityFilter = ["all", ...SIGIL_RARITIES, "mystery"].includes(app.sigilRarityFilter) ? app.sigilRarityFilter : "all";
+  const resolved = (p.sigils || []).map((inst) => ({ inst, res: resolveSigilInstance(inst, app.data) }));
+  const filtered = resolved
+    .filter(({ inst, res }) => {
+      if (kindFilter !== "all" && inst.kind !== kindFilter) return false;
+      if (rarityFilter !== "all" && (res?.rarity || inst.rarity) !== rarityFilter) return false;
+      return true;
+    })
+    .sort((a, b) =>
+      sigilRarityRank(b.res?.rarity || b.inst.rarity) - sigilRarityRank(a.res?.rarity || a.inst.rarity) ||
+      String(a.res?.name || "").localeCompare(String(b.res?.name || ""), "ja") ||
+      (a.inst.obtainedAt || 0) - (b.inst.obtainedAt || 0));
+
+  const selected = filtered.find(({ inst }) => inst.uid === app.sigilSelectedUid)
+    || resolved.find(({ inst }) => inst.uid === app.sigilSelectedUid)
+    || filtered[0] || null;
+
+  const cells = filtered.map(({ inst, res }) => {
+    const equipped = Boolean(sigilEquippedSlot(p, inst.uid));
+    const isSelected = selected?.inst.uid === inst.uid;
+    const name = res?.name || "不明な刻印石";
+    return `
+      <button type="button" class="equip-grid-cell sigil-grid-cell sigil-rarity-${res?.rarity || inst.rarity || "uncommon"} ${equipped ? "is-equipped" : ""} ${isSelected ? "is-selected" : ""}"
+        data-action="select-sigil" data-uid="${esc(inst.uid)}" aria-pressed="${isSelected}"
+        aria-label="${esc(name)}（${esc(SIGIL_RARITY_LABELS[res?.rarity] || "")}・${sigilKindLabel(inst.kind)}）${equipped ? "（装備中）" : ""}">
+        <img class="sigil-grid-icon" src="${sigilIconPath(inst.kind, res?.rarity || inst.rarity, inst.identified)}" alt="" loading="lazy" onerror="this.remove()">
+        ${inst.locked ? `<span class="equip-grid-lock">錠</span>` : ""}
+        ${equipped ? `<span class="equip-grid-badge" aria-hidden="true">E</span>` : ""}
+        ${learned.has(inst.sigilId) ? `<span class="sigil-learned-badge" aria-hidden="true">習</span>` : ""}
+      </button>`;
+  }).join("");
+
+  const kindChips = [["all", "すべて"], ["active", "アクティブ"], ["passive", "パッシブ"]]
+    .map(([v, l]) => `<button class="btn is-sm equip-type-chip ${kindFilter === v ? "is-primary" : ""}" data-action="set-sigil-kind-filter" data-filter="${v}" aria-pressed="${kindFilter === v}">${l}</button>`).join("");
+  const rarityChips = [["all", "全レア帯"], ...SIGIL_RARITIES.map((r) => [r, SIGIL_RARITY_LABELS[r]]), ["mystery", "謎"]]
+    .map(([v, l]) => `<button class="btn is-sm equip-type-chip ${rarityFilter === v ? "is-primary" : ""}" data-action="set-sigil-rarity-filter" data-filter="${v}" aria-pressed="${rarityFilter === v}">${l}</button>`).join("");
+
+  let detailActions = "";
+  if (selected) {
+    const inst = selected.inst;
+    const equippedSlot = sigilEquippedSlot(p, inst.uid);
+    const equipButtons = SIGIL_SLOTS
+      .filter((slot) => slot.kind === inst.kind)
+      .map((slot) => {
+        const unlocked = isSigilSlotUnlocked(p, slot.id);
+        const isHere = equippedSlot === slot.id;
+        const disabled = !unlocked || isHere || !inst.identified || Boolean(equippedSlot && !isHere) ||
+          (inst.sigilId === MYSTERY_SIGIL_ID && slot.id !== "passive1");
+        const suffix = isHere ? "（装備中）" : !unlocked ? `（Lv.${slot.unlockLv}）` : "";
+        return `<button class="btn is-sm ${slot.id === selectedSlotId && !disabled ? "is-primary" : ""}" data-action="equip-sigil" data-slot="${slot.id}" data-uid="${esc(inst.uid)}" ${disabled ? "disabled" : ""}>${slot.label}枠へ${suffix}</button>`;
+      }).join("");
+    detailActions = `
+      <div class="btn-row equip-detail-actions">
+        ${equipButtons}
+        <button class="btn is-sm" data-action="toggle-sigil-lock" data-uid="${esc(inst.uid)}" ${inst.sigilId === MYSTERY_SIGIL_ID ? "disabled" : ""}>${inst.locked ? "ロック解除" : "ロック"}</button>
+      </div>
+      ${equippedSlot ? `<span class="equip-detail-line muted">付け替えるときは、先に装備中の枠から外してください。</span>` : ""}`;
+  }
+
+  return `
+    <div class="panel sigil-panel" style="grid-column: 1 / -1;">
+      <div class="panel-head">
+        <span>刻印枠（5枠：アクティブ3・パッシブ2）</span>
+        <span class="num muted">Lv.${p.lv}／所持 ${(p.sigils || []).length}/${SIGIL_MAX_OWNED}</span>
+      </div>
+      <p class="muted sigil-note">枠はLv.100／200／300／400／500で順に解放されます。謎の刻印（HP・MP+20%）は最初のパッシブ枠に入っており、Lv.100で効果が有効になります。アクティブ刻印は借りた技を戦闘で使え、パッシブ刻印は常在効果が付きます。習得済みの技・常在と重なる刻印は効果が重なりません。</p>
+      <div class="sigil-slots" role="group" aria-label="刻印枠">${slotButtons}</div>
+      ${slotDetail}
+    </div>
+    <div class="panel sigil-panel" style="grid-column: 1 / -1;">
+      <div class="panel-head">
+        <span>所持刻印石（レア帯順）</span>
+        <span class="num muted">表示 ${filtered.length}個</span>
+      </div>
+      <div class="equip-type-chips" role="group" aria-label="種類の絞り込み">${kindChips}</div>
+      <div class="equip-type-chips" role="group" aria-label="レア帯の絞り込み">${rarityChips}</div>
+      <div class="equip-grid sigil-grid" data-scroll-key="sigil-grid" role="group" aria-label="所持刻印石">${cells}</div>
+      ${filtered.length ? "" : `<p class="muted equip-grid-empty">条件に合う刻印石がありません。</p>`}
+      <div class="equip-detail" aria-live="polite">
+        ${selected ? sigilDetailHtml(app, selected.inst, learned) : `<span class="muted">刻印石がありません。</span>`}
+        ${detailActions}
+      </div>
+    </div>`;
+}
+
+// 再刻印（骨格のみ。実行処理はv1.2第4段階）。
+function renderReforgeView(app) {
+  const p = app.player;
+  const learned = learnedSigilIds(app);
+  const selectedUids = Array.isArray(app.reforgeSelectedUids) ? app.reforgeSelectedUids : [];
+  const candidates = (p.sigils || [])
+    .filter((inst) => inst.identified && !inst.locked && inst.sigilId !== MYSTERY_SIGIL_ID && !sigilEquippedSlot(p, inst.uid))
+    .map((inst) => ({ inst, res: resolveSigilInstance(inst, app.data) }))
+    .sort((a, b) => sigilRarityRank(a.res?.rarity) - sigilRarityRank(b.res?.rarity) ||
+      String(a.res?.name || "").localeCompare(String(b.res?.name || ""), "ja"));
+  const validSelected = selectedUids.filter((uid) => candidates.some(({ inst }) => inst.uid === uid)).slice(0, 5);
+  const cells = candidates.map(({ inst, res }) => {
+    const isSelected = validSelected.includes(inst.uid);
+    return `
+      <button type="button" class="equip-grid-cell sigil-grid-cell sigil-rarity-${res?.rarity || "uncommon"} ${isSelected ? "is-selected" : ""}"
+        data-action="toggle-reforge-sigil" data-uid="${esc(inst.uid)}" aria-pressed="${isSelected}"
+        aria-label="${esc(res?.name || "")}を再刻印の材料に${isSelected ? "選択中" : "選ぶ"}">
+        <img class="sigil-grid-icon" src="${sigilIconPath(inst.kind, res?.rarity || inst.rarity, inst.identified)}" alt="" loading="lazy" onerror="this.remove()">
+        ${learned.has(inst.sigilId) ? `<span class="sigil-learned-badge" aria-hidden="true">習</span>` : ""}
+      </button>`;
+  }).join("");
+  const selectedNames = validSelected.map((uid) => {
+    const inst = (p.sigils || []).find((it) => it.uid === uid);
+    return inst ? resolveSigilInstance(inst, app.data)?.name : null;
+  }).filter(Boolean);
+  return `
+    <div class="panel sigil-panel" style="grid-column: 1 / -1;">
+      <div class="panel-head">
+        <span>再刻印</span>
+        <span class="num muted">材料 ${validSelected.length}/5個・費用 50,000G（所持 ${p.gold}G）</span>
+      </div>
+      <p class="muted sigil-note">不要な刻印石5個＋50,000Gで、新しい刻印石1個を作り直す場所です。ロック中・装備中・謎の刻印は材料にできません。実行処理は迷宮と一緒に次の段階で入るため、今は材料の選択だけできます。</p>
+      <div class="equip-grid sigil-grid" data-scroll-key="reforge-grid" role="group" aria-label="再刻印の材料候補">${cells}</div>
+      ${candidates.length ? "" : `<p class="muted equip-grid-empty">材料にできる刻印石がありません（ロック中・装備中は除きます）。</p>`}
+      <div class="equip-detail" aria-live="polite">
+        <span class="equip-detail-line">選択中：${selectedNames.length ? esc(selectedNames.join("／")) : "なし"}</span>
+        <div class="btn-row equip-detail-actions">
+          <button class="btn is-sm is-primary" disabled>再刻印する（次の段階で実装）</button>
+          <button class="btn is-sm" data-action="clear-reforge-selection" ${validSelected.length ? "" : "disabled"}>選択を解除</button>
+        </div>
+      </div>
+    </div>`;
+}
 
 // [武具・マイセット]：ステータス要約 → ペーパードール＋装備グリッド → マイセット。
 // スロット選択で右（スマホは下）に該当部位の所持装備を5列グリッドで出す。
@@ -360,7 +616,21 @@ export function renderPresetPreviewHtml(app, preset, invByUid = null) {
       <span class="preset-preview-text"><span class="preset-preview-slot">${SLOT_LABELS[slot]}</span><span class="preset-preview-name">${esc(name)}</span></span>
     </span>`;
   }).join("");
-  return `<span class="preset-preview"><span class="preset-preview-title">${esc(preset.name)}</span><span class="preset-preview-grid">${items}</span></span>`;
+  let sigilItems = "";
+  if (preset.hasSigils) {
+    const sigilByUid = new Map((p.sigils || []).map((it) => [it.uid, it]));
+    sigilItems = SIGIL_SLOTS.map((slot) => {
+      const uid = preset.sigils?.[slot.id];
+      const inst = uid ? sigilByUid.get(uid) : null;
+      const res = inst ? resolveSigilInstance(inst, app.data) : null;
+      const name = !uid ? "空き" : res ? res.name : "所持なし";
+      return `<span class="preset-preview-item">
+        ${inst ? `<img class="preset-preview-icon sigil-preview-icon" src="${sigilIconPath(slot.kind, res?.rarity || "uncommon", inst.identified)}" alt="" loading="lazy" onerror="this.remove()">` : `<span class="preset-preview-icon sigil-preview-empty" aria-hidden="true"></span>`}
+        <span class="preset-preview-text"><span class="preset-preview-slot">刻印・${slot.label}</span><span class="preset-preview-name">${esc(name)}</span></span>
+      </span>`;
+    }).join("");
+  }
+  return `<span class="preset-preview"><span class="preset-preview-title">${esc(preset.name)}</span><span class="preset-preview-grid">${items}${sigilItems}</span></span>`;
 }
 
 // 探索タブのクイック準備バー用マイセット行（v1.1.12）。
@@ -406,7 +676,13 @@ function renderEquipPresets(app, invByUid) {
         const res = resolveEquipmentInstance(inst, data);
         return `${SLOT_LABELS[slot]}:${res?.name || inst.name || uid}`;
       });
-      const summary = preset.saved ? names.join("／") : "未保存";
+      const sigilNames = preset.hasSigils ? SIGIL_SLOTS.map((slot) => {
+        const uid = preset.sigils?.[slot.id];
+        const inst = uid ? (p.sigils || []).find((it) => it.uid === uid) : null;
+        const res = inst ? resolveSigilInstance(inst, data) : null;
+        return `刻印${slot.label}:${!uid ? "空き" : res ? res.name : "所持なし"}`;
+      }) : [];
+      const summary = preset.saved ? [...names, ...sigilNames].join("／") : "未保存";
       return `
       <div class="preset-row" title="${esc(summary)}">
         <span class="tag is-strong num">${idx + 1}</span>
@@ -426,8 +702,8 @@ function renderEquipPresets(app, invByUid) {
   return `
     <div class="panel preset-panel">
       <div class="panel-head">
-        <span>装備マイセット（1〜5）</span>
-        <span class="muted" style="font-size:11px;">全身6部位を一括切替。名前は${EQUIP_PRESET_NAME_MAX}文字まで</span>
+        <span>マイセット（1〜5）</span>
+        <span class="muted" style="font-size:11px;">全身6部位＋刻印5枠を一括切替。名前は${EQUIP_PRESET_NAME_MAX}文字まで</span>
       </div>
       ${rows}
       ${app.presetMsg ? `<p class="preset-msg" role="status">${esc(app.presetMsg)}</p>` : ""}

@@ -51,14 +51,161 @@ export function calcNeedExp(lv) {
   return Math.round(raw / 10) * 10;
 }
 
+// v1.2成長：SP総量は240で打ち止め（主職100＋サブ70＋サブ70）。
+// 旧式はLv68で239、Lv69で242となり上限を超えるため、Lv69以降は
+// SPが止まった分の代わりにレベルごとにAP+2する（Lv69で+2、Lv500で+864）。
+// 既存セーブの振り済みAP/SPは剥奪しない。超過SPは総量側で240に丸める。
+export const SP_TOTAL_CAP = 240;
+export const AP_BONUS_START_LV = 69;
+export const AP_BONUS_PER_LV = 2;
+
+export function calcApBonus(lv) {
+  const level = Math.max(1, Math.floor(Number(lv)) || 1);
+  return Math.max(0, level - (AP_BONUS_START_LV - 1)) * AP_BONUS_PER_LV;
+}
+
 export function calcTotalAp(lv) {
   const milestones = Math.floor(lv / GROWTH_CONFIG.apMilestoneStep);
-  return GROWTH_CONFIG.initAp + (lv - 1) * GROWTH_CONFIG.apPerLv + milestones * GROWTH_CONFIG.apMilestoneBonus;
+  return GROWTH_CONFIG.initAp + (lv - 1) * GROWTH_CONFIG.apPerLv + milestones * GROWTH_CONFIG.apMilestoneBonus + calcApBonus(lv);
+}
+
+export function calcRawTotalSp(lv, bonusSp = 0) {
+  const milestones = Math.floor(lv / GROWTH_CONFIG.spMilestoneStep);
+  return GROWTH_CONFIG.initSp + (lv - 1) * GROWTH_CONFIG.spPerLv + milestones * GROWTH_CONFIG.spMilestoneBonus + (bonusSp || 0);
 }
 
 export function calcTotalSp(lv, bonusSp = 0) {
-  const milestones = Math.floor(lv / GROWTH_CONFIG.spMilestoneStep);
-  return GROWTH_CONFIG.initSp + (lv - 1) * GROWTH_CONFIG.spPerLv + milestones * GROWTH_CONFIG.spMilestoneBonus + (bonusSp || 0);
+  return Math.min(SP_TOTAL_CAP, calcRawTotalSp(lv, bonusSp));
+}
+
+// --- 刻印（v1.2第2段階） ---
+// 5枠は解放順に P(Lv100)→A(Lv200)→P(Lv300)→A(Lv400)→A(Lv500)。
+// 謎の刻印は最初のパッシブ枠へ最初から入っているが、効果は枠解放後（Lv100〜）に効く。
+export const SIGIL_MAX_OWNED = 500;
+export const MYSTERY_SIGIL_ID = "sigil_mystery";
+export const MYSTERY_SIGIL_UID = "sigil_mystery_instance";
+export const SIGIL_SLOTS = [
+  { id: "passive1", kind: "passive", unlockLv: 100, label: "パッシブ1" },
+  { id: "active1", kind: "active", unlockLv: 200, label: "アクティブ1" },
+  { id: "passive2", kind: "passive", unlockLv: 300, label: "パッシブ2" },
+  { id: "active2", kind: "active", unlockLv: 400, label: "アクティブ2" },
+  { id: "active3", kind: "active", unlockLv: 500, label: "アクティブ3" },
+];
+export const SIGIL_SLOT_IDS = SIGIL_SLOTS.map((s) => s.id);
+export const SIGIL_RARITIES = ["uncommon", "rare", "epic", "mythic"];
+export const SIGIL_RARITY_LABELS = {
+  uncommon: "アンコモン", rare: "レア", epic: "エピック", mythic: "ミシック", mystery: "謎",
+};
+// アイコン素材の帯名（通常／実用／希少／特級）への対応。
+export const SIGIL_RARITY_ICON_TIER = {
+  uncommon: "common", rare: "practical", epic: "rare", mythic: "special", mystery: "special",
+};
+export function sigilRarityRank(rarity) {
+  const i = SIGIL_RARITIES.indexOf(rarity);
+  return i >= 0 ? i : (rarity === "mystery" ? SIGIL_RARITIES.length : -1);
+}
+export function sigilIconPath(kind, rarity, identified = true) {
+  if (!identified) return "assets/ui/rune_stone_unidentified.webp";
+  const tier = SIGIL_RARITY_ICON_TIER[rarity] || "common";
+  return kind === "passive"
+    ? `assets/ui/sigil_oct_passive_${tier}.webp`
+    : `assets/ui/sigil_hex_active_${tier}.webp`;
+}
+export function isSigilSlotUnlocked(player, slotId) {
+  const slot = SIGIL_SLOTS.find((s) => s.id === slotId);
+  if (!slot || !player) return false;
+  return (Math.floor(Number(player.lv)) || 1) >= slot.unlockLv;
+}
+// 要・相方の6種（単体では資源を貯められず撃てない技）。説明に相方を明記する。
+export const SIGIL_PARTNER_NOTES = {
+  sk_gs_final_cleave: "要・相方：陽の刻印斬＋陰の刻印斬（陽6＋陰6が必要）",
+  sk_on_tenchi: "要・相方：式神符（札1枚以上が必要）",
+  sk_on_pentagram: "要・相方：式神符（札5枚が必要）",
+  sk_al_flask: "要・相方：武器練成／錬金・増幅／錬金転換（魔法瓶が必要）",
+  sk_al_philosopher: "要・相方：武器練成／錬金・増幅／錬金転換（魔法瓶3個が必要）",
+  sk_sub_barrier_counter: "要・相方：薄膜結界／吸収結界／ライフシールド（結界が必要）",
+};
+
+const sigilCatalogCache = new WeakMap();
+// 刻印候補カタログ：アクティブ146件（技126＋反応20、sigilRarity付きスキル）＋
+// パッシブ55件（常在ノード、sigilId付き）＋謎の刻印。dataごとにキャッシュする。
+export function getSigilCatalog(data) {
+  if (!data || typeof data !== "object") return new Map();
+  const cached = sigilCatalogCache.get(data);
+  if (cached) return cached;
+  const catalog = new Map();
+  catalog.set(MYSTERY_SIGIL_ID, {
+    id: MYSTERY_SIGIL_ID, kind: "passive", rarity: "mystery", name: "謎の刻印",
+    description: "最大HP+20%・最大MP+20%。最初のパッシブ枠に最初から入っている（効果はLv100で枠が解放されてから）。",
+    lineId: null, lineName: "謎", reqSp: null, effects: { maxHpRate: 0.2, maxMpRate: 0.2 }, stats: null,
+  });
+  const skillOrigin = new Map();
+  for (const line of data.skillLines || []) {
+    for (const node of line.nodes || []) {
+      if ((node.kind === "active" || node.kind === "trigger") && node.skillId && !skillOrigin.has(node.skillId)) {
+        skillOrigin.set(node.skillId, { line, node });
+      }
+      if (node.kind === "passive" && node.sigilId) {
+        const label = String(node.label || node.sigilId);
+        const name = label.split(/[（(]/)[0].trim() || label;
+        catalog.set(node.sigilId, {
+          id: node.sigilId, kind: "passive", rarity: node.sigilRarity || "uncommon",
+          name, description: label, lineId: line.id, lineName: line.name, reqSp: node.reqSp,
+          effects: node.effects || {}, stats: node.stats || null,
+        });
+      }
+    }
+  }
+  for (const sk of data.skills || []) {
+    if (!sk.sigilRarity) continue;
+    const origin = skillOrigin.get(sk.id);
+    catalog.set(sk.id, {
+      id: sk.id, kind: "active", rarity: sk.sigilRarity, name: sk.name,
+      description: sk.description || "", skillId: sk.id, skillType: sk.type,
+      lineId: origin?.line?.id || null, lineName: origin?.line?.name || "",
+      reqSp: origin?.node?.reqSp ?? null,
+      partnerNote: SIGIL_PARTNER_NOTES[sk.id] || null,
+      mpCost: sk.mpCost ?? null, cooldownTurns: sk.cooldownTurns ?? null,
+    });
+  }
+  sigilCatalogCache.set(data, catalog);
+  return catalog;
+}
+
+export function resolveSigilInstance(inst, data) {
+  if (!inst || typeof inst !== "object") return null;
+  if (inst.identified === false) {
+    return { ...inst, kind: inst.kind || null, rarity: inst.rarity || null, name: "未鑑定のルーン石",
+      description: "鑑定するまで中身は分からない。", lineName: "", reqSp: null, partnerNote: null };
+  }
+  const def = getSigilCatalog(data).get(inst.sigilId);
+  if (!def) return null;
+  return { ...inst, ...def, uid: inst.uid, locked: Boolean(inst.locked), identified: true };
+}
+
+// 装備中刻印のうち「今効いている」ものだけを返す。
+// 未解放枠・種類不一致・未鑑定・未知IDは効かせない。同じ刻印IDの重複装備は先勝ち。
+export function getActiveSigils(player, data) {
+  const out = [];
+  if (!player || !data) return out;
+  const byUid = new Map((Array.isArray(player.sigils) ? player.sigils : [])
+    .filter((it) => it && typeof it === "object").map((it) => [it.uid, it]));
+  const seenSigilIds = new Set();
+  const seenUids = new Set();
+  for (const slot of SIGIL_SLOTS) {
+    if (!isSigilSlotUnlocked(player, slot.id)) continue;
+    const uid = player.sigilEquips?.[slot.id];
+    if (!uid || seenUids.has(uid)) continue;
+    const inst = byUid.get(uid);
+    if (!inst || inst.identified === false) continue;
+    const def = getSigilCatalog(data).get(inst.sigilId);
+    if (!def || def.kind !== slot.kind) continue;
+    if (seenSigilIds.has(def.id)) continue;
+    seenUids.add(uid);
+    seenSigilIds.add(def.id);
+    out.push({ slotId: slot.id, inst, def });
+  }
+  return out;
 }
 
 // B-20：負値・小数・NaNが混ざっても使用量が水増し／目減りしないよう、
@@ -206,6 +353,39 @@ export function collectLineUnlocks(player, data) {
         }
       } else if (node.kind === "trigger" && node.skillId) {
         if (!triggerSkillIds.includes(node.skillId)) triggerSkillIds.push(node.skillId);
+      }
+    }
+  }
+
+  // 刻印（v1.2）：アクティブは借りた技／反応を習得リストへ、パッシブは常在効果へ。
+  // 安全側の重複扱い：既にSPで習得済みの技・常在ノードと重なる刻印は重ねて効かせない
+  // （デッキに同じ技が2枚出たり、常在効果が二重に乗ったりしない）。装備自体は可能で、
+  // UI側で「習得済み（重ならない）」と表示する。
+  const learnedPassiveIds = new Set();
+  for (const lineId of lineIds) {
+    const line = data.byId.skillLines[lineId];
+    if (!line) continue;
+    const spent = usedPoints(player.lineSp?.[lineId]);
+    for (const node of line.nodes) {
+      if (node.kind === "passive" && node.sigilId && spent >= node.reqSp) learnedPassiveIds.add(node.sigilId);
+    }
+  }
+  for (const { def } of getActiveSigils(player, data)) {
+    if (def.kind === "active") {
+      if (def.skillType === "trigger") {
+        if (!triggerSkillIds.includes(def.skillId)) triggerSkillIds.push(def.skillId);
+      } else if (!activeSkillIds.includes(def.skillId)) {
+        activeSkillIds.push(def.skillId);
+      }
+    } else {
+      if (learnedPassiveIds.has(def.id)) continue;
+      if (def.effects) {
+        for (const [k, v] of Object.entries(def.effects)) addEffect(effects, k, v);
+      }
+      if (def.stats) {
+        for (const [k, v] of Object.entries(def.stats)) {
+          if (k in lineStats) lineStats[k] += v;
+        }
       }
     }
   }

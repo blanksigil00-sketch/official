@@ -1,4 +1,8 @@
-import { ENHANCE_GOLD_COSTS, ENHANCE_MAX, EQUIP_SLOTS, STAT_KEYS, canEquipOffhand, normalizeStartBonus } from "./growth.js";
+import {
+  ENHANCE_GOLD_COSTS, ENHANCE_MAX, EQUIP_SLOTS, STAT_KEYS, canEquipOffhand, normalizeStartBonus,
+  MYSTERY_SIGIL_ID, MYSTERY_SIGIL_UID, SIGIL_MAX_OWNED, SIGIL_RARITIES, SIGIL_SLOTS, SIGIL_SLOT_IDS,
+  getSigilCatalog, isSigilSlotUnlocked,
+} from "./growth.js";
 import { STORY_MAP_IDS, consumableBuyPrice, consumableSellPriceFor, deliverySellPrice, enhanceGoldCost, questRewardGold, reachedChapter } from "./economy.js";
 
 export const STORAGE_KEY = "blank_sigil_act1_slots_v2";
@@ -262,6 +266,176 @@ function normalizeInventoryItem(raw, seenUids) {
   return item;
 }
 
+// --- 刻印石（v1.2第2段階） ---
+// player.sigils = [{uid, sigilId, kind, rarity, locked, identified, obtainedAt}]
+// player.sigilEquips = {passive1, active1, passive2, active2, active3}（値はuidかnull）
+// 追加フィールドのみ。旧セーブは謎の刻印1個（最初のパッシブ枠に装備済み）で初期化する。
+export function createMysterySigilInstance() {
+  return {
+    uid: MYSTERY_SIGIL_UID, sigilId: MYSTERY_SIGIL_ID, kind: "passive", rarity: "mystery",
+    locked: true, identified: true, obtainedAt: 0,
+  };
+}
+
+export function createSigilInstance(def, opts = {}) {
+  if (!def || !isSafeId(def.id) || !["active", "passive"].includes(def.kind)) return null;
+  const rarity = SIGIL_RARITIES.includes(def.rarity) ? def.rarity : "uncommon";
+  return {
+    uid: isSafeId(opts.uid) ? opts.uid : generateUid("sigil"),
+    sigilId: def.id,
+    kind: def.kind,
+    rarity,
+    // 特級（ミシック）は取得時に自動ロックする（後から手動で解除は可能）。
+    locked: opts.locked !== undefined ? Boolean(opts.locked) : rarity === "mythic",
+    identified: opts.identified !== false,
+    obtainedAt: toFiniteInt(opts.obtainedAt, Date.now(), 0, Number.MAX_SAFE_INTEGER),
+  };
+}
+
+export function normalizeSigilState(rawSigils, rawEquips) {
+  const seenUids = new Set();
+  let mysterySeen = false;
+  const list = [];
+  for (const raw of Array.isArray(rawSigils) ? rawSigils : []) {
+    if (!isPlainObject(raw) || !isSafeId(raw.sigilId)) continue;
+    const isMystery = raw.sigilId === MYSTERY_SIGIL_ID;
+    if (isMystery && mysterySeen) continue; // 謎の刻印は1個だけ
+    const kind = isMystery ? "passive" : raw.kind;
+    if (!["active", "passive"].includes(kind)) continue;
+    let uid = isSafeId(raw.uid) ? raw.uid : (isMystery ? MYSTERY_SIGIL_UID : generateUid("sigil"));
+    while (seenUids.has(uid)) uid = generateUid("sigil");
+    seenUids.add(uid);
+    if (isMystery) mysterySeen = true;
+    list.push({
+      uid,
+      sigilId: raw.sigilId,
+      kind,
+      rarity: isMystery ? "mystery" : (SIGIL_RARITIES.includes(raw.rarity) ? raw.rarity : "uncommon"),
+      locked: isMystery ? true : Boolean(raw.locked),
+      identified: isMystery ? true : raw.identified !== false,
+      obtainedAt: toFiniteInt(raw.obtainedAt, 0, 0, Number.MAX_SAFE_INTEGER),
+    });
+  }
+  if (!mysterySeen) list.unshift(createMysterySigilInstance());
+  const mystery = list.find((it) => it.sigilId === MYSTERY_SIGIL_ID);
+
+  const byUid = new Map(list.map((it) => [it.uid, it]));
+  const equips = Object.fromEntries(SIGIL_SLOT_IDS.map((id) => [id, null]));
+  if (isPlainObject(rawEquips)) {
+    const usedUids = new Set();
+    for (const slot of SIGIL_SLOTS) {
+      const uid = rawEquips[slot.id];
+      const inst = isSafeId(uid) ? byUid.get(uid) : null;
+      if (inst && inst.kind === slot.kind && inst.identified && !usedUids.has(uid)) {
+        equips[slot.id] = uid;
+        usedUids.add(uid);
+      }
+    }
+  } else {
+    // 旧セーブ（刻印フィールド自体が無い）：謎の刻印を最初のパッシブ枠へ入れておく。
+    equips.passive1 = mystery.uid;
+  }
+
+  // 所持上限500。超過する壊れたセーブでは、謎・装備中・ロック中を優先して残す。
+  let sigils = list;
+  if (list.length > SIGIL_MAX_OWNED) {
+    const equippedUids = new Set(Object.values(equips).filter(Boolean));
+    const priority = (it) => (it.sigilId === MYSTERY_SIGIL_ID ? 0 : equippedUids.has(it.uid) ? 1 : it.locked ? 2 : 3);
+    sigils = list
+      .map((it, i) => ({ it, i }))
+      .sort((a, b) => priority(a.it) - priority(b.it) || a.i - b.i)
+      .slice(0, SIGIL_MAX_OWNED)
+      .sort((a, b) => a.i - b.i)
+      .map(({ it }) => it);
+    const kept = new Set(sigils.map((it) => it.uid));
+    for (const slotId of SIGIL_SLOT_IDS) {
+      if (equips[slotId] && !kept.has(equips[slotId])) equips[slotId] = null;
+    }
+  }
+  return { sigils, sigilEquips: equips };
+}
+
+function ensureSigilState(player) {
+  if (!Array.isArray(player.sigils) || !isPlainObject(player.sigilEquips)) {
+    const normalized = normalizeSigilState(player.sigils, player.sigilEquips);
+    player.sigils = normalized.sigils;
+    player.sigilEquips = normalized.sigilEquips;
+  }
+  return player;
+}
+
+export function sigilEquippedSlot(player, uid) {
+  if (!player || !uid) return null;
+  for (const slotId of SIGIL_SLOT_IDS) {
+    if (player.sigilEquips?.[slotId] === uid) return slotId;
+  }
+  return null;
+}
+
+// 刻印石を所持へ加える（第3・4段階のドロップ／鑑定／再刻印から使う入口）。
+// 所持上限500に達していたら加えずに失敗を返す（呼び出し側で溢れ処理を決める）。
+export function addSigilInstance(player, inst) {
+  if (!player || !inst || !isSafeId(inst.sigilId)) return { ok: false, msg: "刻印石が不正です" };
+  ensureSigilState(player);
+  if (inst.sigilId === MYSTERY_SIGIL_ID && player.sigils.some((it) => it.sigilId === MYSTERY_SIGIL_ID)) {
+    return { ok: false, msg: "謎の刻印はすでに持っています" };
+  }
+  if (player.sigils.length >= SIGIL_MAX_OWNED) {
+    return { ok: false, msg: `刻印石の所持上限（${SIGIL_MAX_OWNED}個）に達しています` };
+  }
+  const normalized = normalizeSigilState([...player.sigils, inst], player.sigilEquips);
+  player.sigils = normalized.sigils;
+  player.sigilEquips = normalized.sigilEquips;
+  const added = player.sigils[player.sigils.length - 1];
+  return { ok: true, inst: added };
+}
+
+export function equipSigil(player, slotId, uid, data = null) {
+  const slot = SIGIL_SLOTS.find((s) => s.id === slotId);
+  if (!player || !slot) return { ok: false, msg: "刻印枠が見つかりません" };
+  ensureSigilState(player);
+  if (!isSigilSlotUnlocked(player, slotId)) {
+    return { ok: false, msg: `${slot.label}枠はLv.${slot.unlockLv}で解放されます` };
+  }
+  const inst = player.sigils.find((it) => it.uid === uid);
+  if (!inst) return { ok: false, msg: "刻印石が見つかりません" };
+  if (!inst.identified) return { ok: false, msg: "未鑑定の刻印石は装備できません" };
+  if (inst.kind !== slot.kind) return { ok: false, msg: "この枠には種類の違う刻印石は入りません" };
+  if (inst.sigilId === MYSTERY_SIGIL_ID && slotId !== "passive1") {
+    return { ok: false, msg: "謎の刻印は最初のパッシブ枠専用です" };
+  }
+  if (data && !getSigilCatalog(data).has(inst.sigilId)) return { ok: false, msg: "不明な刻印石です" };
+  const currentSlot = sigilEquippedSlot(player, uid);
+  if (currentSlot && currentSlot !== slotId) {
+    return { ok: false, msg: "その刻印石は別の枠に装備中です" };
+  }
+  player.sigilEquips[slotId] = uid;
+  return { ok: true, inst, slot };
+}
+
+export function unequipSigil(player, slotId) {
+  const slot = SIGIL_SLOTS.find((s) => s.id === slotId);
+  if (!player || !slot) return { ok: false, msg: "刻印枠が見つかりません" };
+  ensureSigilState(player);
+  if (!isSigilSlotUnlocked(player, slotId)) {
+    return { ok: false, msg: `${slot.label}枠はLv.${slot.unlockLv}で解放されます` };
+  }
+  player.sigilEquips[slotId] = null;
+  return { ok: true, slot };
+}
+
+export function toggleSigilLock(player, uid) {
+  if (!player) return { ok: false, msg: "刻印石が見つかりません" };
+  ensureSigilState(player);
+  const inst = player.sigils.find((it) => it.uid === uid);
+  if (!inst) return { ok: false, msg: "刻印石が見つかりません" };
+  if (inst.sigilId === MYSTERY_SIGIL_ID) {
+    return { ok: false, msg: "謎の刻印のロックは解除できません" };
+  }
+  inst.locked = !inst.locked;
+  return { ok: true, inst };
+}
+
 // Save migration: ensures old saves (3-slot equips.armor) migrate cleanly to 5-slot equips.body & pouch
 // 監査バッチ2（B-01/B-02系）：型崩れセーブでも例外・NaNを出さず、壊れた値だけを
 // 安全側へ丸める。data を渡すと実在ID（マップ・スキルライン）で剪定できる。
@@ -380,6 +554,12 @@ export function migratePlayerSave(raw, data = null) {
   }
   // 装備マイセット5枠。旧セーブは空スロット5枠で初期化する。
   p.equipPresets = normalizeEquipPresets(p.equipPresets);
+  // v1.2刻印石（追加フィールドのみ）。旧セーブは謎の刻印を最初のパッシブ枠へ入れて初期化する。
+  {
+    const normalized = normalizeSigilState(p.sigils, p.sigilEquips);
+    p.sigils = normalized.sigils;
+    p.sigilEquips = normalized.sigilEquips;
+  }
   // 食事処の注文（次回探索で自動適用）：旧セーブは注文なし扱い。
   // 献立IDの妥当性は expedition.js 側で判定する（不明IDは注文なしとして片付けられる）。
   if (!isSafeId(p.nextMealId)) p.nextMealId = null;
@@ -880,6 +1060,10 @@ export function createEmptyEquipPreset(index) {
   return {
     name: `マイセット${index + 1}`,
     equips: Object.fromEntries(EQUIP_SLOTS.map((s) => [s, null])),
+    // v1.2：刻印5枠もマイセットに含める。hasSigils=false は刻印導入前の保存で、
+    // 呼出時に刻印を変えない（空きで上書きしない）。
+    sigils: Object.fromEntries(SIGIL_SLOT_IDS.map((s) => [s, null])),
+    hasSigils: false,
     saved: false,
   };
 }
@@ -896,9 +1080,19 @@ export function normalizeEquipPresets(raw) {
       const uid = src.equips?.[slot];
       equips[slot] = isSafeId(uid) ? uid : null;
     }
+    const sigils = { ...base.sigils };
+    const hasSigils = isPlainObject(src.sigils);
+    if (hasSigils) {
+      for (const slotId of SIGIL_SLOT_IDS) {
+        const uid = src.sigils[slotId];
+        sigils[slotId] = isSafeId(uid) ? uid : null;
+      }
+    }
     return {
       name: name || base.name,
       equips,
+      sigils,
+      hasSigils,
       // 旧形式（saved未定義）でも装備uidが入っていれば保存済みとみなす
       saved: typeof src.saved === "boolean" ? src.saved : Object.values(equips).some(Boolean),
     };
@@ -919,6 +1113,9 @@ export function saveEquipPreset(player, index) {
   const preset = presetAt(player, index);
   if (!preset) return { ok: false, msg: "マイセット枠が見つかりません" };
   for (const slot of EQUIP_SLOTS) preset.equips[slot] = player.equips?.[slot] || null;
+  ensureSigilState(player);
+  for (const slotId of SIGIL_SLOT_IDS) preset.sigils[slotId] = player.sigilEquips?.[slotId] || null;
+  preset.hasSigils = true;
   preset.saved = true;
   return { ok: true, preset };
 }
@@ -927,8 +1124,8 @@ export function saveEquipPreset(player, index) {
 // （現在の装備を維持）、skipped に部位キーを返す。空きで保存した部位は外す。
 export function applyEquipPreset(player, index) {
   const preset = presetAt(player, index);
-  if (!preset) return { ok: false, msg: "マイセット枠が見つかりません", applied: [], skipped: [] };
-  if (!preset.saved) return { ok: false, msg: "この枠はまだ保存されていません", applied: [], skipped: [] };
+  if (!preset) return { ok: false, msg: "マイセット枠が見つかりません", applied: [], skipped: [], appliedSigils: [], skippedSigils: [] };
+  if (!preset.saved) return { ok: false, msg: "この枠はまだ保存されていません", applied: [], skipped: [], appliedSigils: [], skippedSigils: [] };
   const invByUid = Object.fromEntries((player.inventory || []).map((it) => [it.uid, it]));
   const applied = [];
   const skipped = [];
@@ -948,7 +1145,42 @@ export function applyEquipPreset(player, index) {
     player.equips[slot] = uid;
     applied.push(slot);
   }
-  return { ok: true, preset, applied, skipped };
+  // 刻印5枠（v1.2）。刻印導入前の保存（hasSigils=false）では刻印を変えない。
+  // 未解放枠・消えた石・種類不一致はその枠だけスキップし現在の刻印を維持する。
+  const appliedSigils = [];
+  const skippedSigils = [];
+  if (preset.hasSigils) {
+    ensureSigilState(player);
+    const sigilByUid = new Map(player.sigils.map((it) => [it.uid, it]));
+    const usedSigilUids = new Set();
+    for (const slot of SIGIL_SLOTS) {
+      const uid = preset.sigils[slot.id];
+      if (!isSigilSlotUnlocked(player, slot.id)) {
+        // 未解放枠は保存内容と現在が同じ（謎の刻印など）なら問題なしとして扱う。
+        if ((player.sigilEquips[slot.id] || null) !== (uid || null)) skippedSigils.push(slot.id);
+        continue;
+      }
+      if (!uid) {
+        player.sigilEquips[slot.id] = null;
+        appliedSigils.push(slot.id);
+        continue;
+      }
+      const inst = sigilByUid.get(uid);
+      if (!inst || !inst.identified || inst.kind !== slot.kind || usedSigilUids.has(uid) ||
+          (inst.sigilId === MYSTERY_SIGIL_ID && slot.id !== "passive1")) {
+        skippedSigils.push(slot.id);
+        continue;
+      }
+      // 同じ石が別枠に残っていたらそちらを空ける（二重装備にしない）。
+      for (const otherId of SIGIL_SLOT_IDS) {
+        if (otherId !== slot.id && player.sigilEquips[otherId] === uid) player.sigilEquips[otherId] = null;
+      }
+      player.sigilEquips[slot.id] = uid;
+      usedSigilUids.add(uid);
+      appliedSigils.push(slot.id);
+    }
+  }
+  return { ok: true, preset, applied, skipped, appliedSigils, skippedSigils };
 }
 
 export function renameEquipPreset(player, index, name) {

@@ -20,7 +20,7 @@ import { preloadBattleBackground, renderItemSprite } from "./svgAssets.js";
 
 // 街は5施設に再編する（すべて3文字表記）：
 //   鍛冶屋（旧工房）／道具屋（売買専用）／掲示板（旧ギルド）／食事処／訓練場（探索タブから移設）。
-// ポーチ＆ボックス統合管理は装備タブへ移設した（renderPouchBoxView を equipView が使う）。
+// ポーチ＆ボックス統合管理はアイテムボックスタブへ移設した（renderPouchBoxView を equipView が使う）。
 // 旧タブID（guild / itembox / box 等）や未知値は安全に鍛冶屋へフォールバックする。
 const TOWN_SUBS = ["forge", "shop", "board", "diner", "training"];
 
@@ -263,7 +263,7 @@ function renderGuildBoardView(app, seg) {
         <div class="notice-grid">
           ${cards || `<p class="muted v24-empty-note">${boardFilter === "collect" ? "採取依頼は現在ありません。" : "この種別の依頼は現在ありません。"}</p>`}
         </div>
-        <p class="muted" style="font-size:11px; margin:8px 0 0;">ポーチ編成は装備タブの[ポーチ]、素材・納品品は装備タブの[素材]、売買は道具屋へ。</p>
+        <p class="muted" style="font-size:11px; margin:8px 0 0;">ポーチ編成はアイテムボックスタブの[ポーチ]、素材・納品品は同タブの[素材]、売買は道具屋へ。</p>
       </div>
     </div>
   `;
@@ -418,7 +418,7 @@ export function renderItemPouchBoard({
 }
 
 // ポーチ＆ボックス（出撃準備）と道具屋（売買専用）は役割分離を維持する。
-// ポーチ＆ボックスは装備タブへ移設（equipView が renderPouchBoxView を描画）、
+// ポーチ＆ボックスはアイテムボックスタブへ移設（equipView が renderPouchBoxView を描画）、
 // 道具屋は街の5施設のひとつとしてここに置く。売買UIと出し入れUIは混ぜない。
 // --- ポーチ（出撃準備・売買なし） ---
 // v1.0.36：左は添付イメージ型の10列×5行・50枠ボード（1枠＝1個、
@@ -647,7 +647,7 @@ export function renderShopView(app) {
         <div class="pb-list">${expandRow}</div>
         ${shopBuyTabHtml}
         <div class="pb-list">${itemRows || `<p class="muted v24-empty-note">この分類の品は現在ありません。</p>`}</div>
-        <p class="muted" style="font-size:11px; margin:6px 0 0;">購入品はすべてアイテムボックスへ格納される。出撃準備は装備タブの[ポーチ]の[一括補充]で。</p>
+        <p class="muted" style="font-size:11px; margin:6px 0 0;">購入品はすべてアイテムボックスへ格納される。出撃準備はアイテムボックスタブの[ポーチ]の[一括補充]で。</p>
       </div>`;
   }
 

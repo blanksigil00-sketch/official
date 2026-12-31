@@ -122,6 +122,7 @@ ${renderStoryReplay(app)}
                      <button class="btn is-sm" data-action="dev-gold">+500G</button>
                      <button class="btn is-sm" data-action="dev-mats">素材を一式</button>
                      <button class="btn is-sm" data-action="dev-drop-equip">補正付き装備を生成</button>
+                     <button class="btn is-sm" data-action="dev-sigil">刻印石をランダム生成</button>
                    </div>
                  </div>`
               : ""

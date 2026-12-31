@@ -214,7 +214,7 @@ function snapshotPlayerForTraining(player) {
   const fields = ["gold", "lv", "exp", "pouch", "pouchPreset", "consumables", "materials", "inventory",
     "defeatedEnemies", "quests", "flags", "readScenarios", "clearedMaps", "visitedMaps",
     "nextMealId", "nextMealPaidPrice", "settings", "lineSp", "allocAp", "equips",
-    "codexSeen", "expeditionGuard", "bonusSp", "blueprintUnlocked"];
+    "codexSeen", "expeditionGuard", "bonusSp", "blueprintUnlocked", "sigils", "sigilEquips", "equipPresets"];
   const snap = {};
   for (const f of fields) snap[f] = JSON.parse(JSON.stringify(player[f] ?? null));
   return snap;

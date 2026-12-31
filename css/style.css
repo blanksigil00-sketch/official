@@ -2590,7 +2590,10 @@ button, .cmd-btn {line-height:1.32}
 
 .item-sprite { position: relative; display: inline-flex; flex: none; align-items: center; justify-content: center; overflow: hidden; }
 .item-sprite .item-sprite-fallback { width: 100%; height: 100%; padding: 0; border: 0; background: transparent; }
-.item-sprite img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+/* 画像がある間はフォールバック旧アイコンを透けさせない（読み込み失敗時はimgが消えて表示に戻る） */
+.item-sprite:has(> img) .item-sprite-fallback { visibility: hidden; }
+/* 256pxアイコンを小さいセルへ縮小表示するため、pixelatedだと輪郭が荒れる。滑らかな縮小にする */
+.item-sprite img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; image-rendering: auto; }
 .vs-meal { width: 48px; height: 48px; }
 .vs-facility { width: 20px; height: 20px; vertical-align: -5px; margin-right: 3px; }
 .vs-status { width: 16px; height: 16px; vertical-align: -3px; margin-right: 2px; }

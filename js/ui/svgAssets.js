@@ -659,9 +659,10 @@ export function renderVisualSlot(assetKey, extraClass = "") {
 }
 
 // アイテム絵（WebPスプライト）。読み込めない場合は下のSVG表示がそのまま残る。
+// 画像がある間はフォールバックSVGを隠す。隠さないと透明部分から旧アイコンが透けて見える。
 export function renderItemSprite(iconPath, fallbackKey = "blank_sigil", extraClass = "vs-icon", alt = "") {
   if (!iconPath) return renderVisualSlot(fallbackKey, extraClass);
-  return `<span class="item-sprite ${escAttr(extraClass)}">${renderVisualSlot(fallbackKey, "item-sprite-fallback")}<img src="${escAttr(iconPath)}" alt="${escAttr(alt)}" loading="lazy" onerror="this.remove()"></span>`;
+  return `<span class="item-sprite ${escAttr(extraClass)}">${renderVisualSlot(fallbackKey, "item-sprite-fallback")}<img src="${escAttr(iconPath)}" alt="${escAttr(alt)}" loading="lazy" onload="this.previousElementSibling.style.display='none'" onerror="this.remove()"></span>`;
 }
 
 // ============================================================================

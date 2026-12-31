@@ -118,7 +118,7 @@ export function renderBaseView(app) {
   `;
 }
 
-// 図鑑（v1.0.24）：敵／アイテム／装備／素材。収集済み判定は player.codexSeen が正で、
+// 図鑑（v1.0.24）：敵／アイテム／装備／オフハンド／素材。収集済み判定は player.codexSeen が正で、
 // 描画時点の所持・撃破済みも合流させる（同期タイミングに依存しない表示にするため）。
 // 未収集は名前・絵・詳細を伏せ、検索にも一致させない。
 function codexState(app) {
@@ -143,7 +143,9 @@ function codexState(app) {
     offhand: (data.equipments || []).filter((x) => x.slot === "offhand"),
     materials: data.materials || [],
   };
-  const category = CODEX_CATEGORIES.some((c) => c.id === app.codexCategory) ? app.codexCategory : "enemies";
+  // v1.1.13：拠点タブを開いた直後は入口だけを出し、カテゴリ選択後に
+  // そのカテゴリだけを描画する。未選択・不正値は閉じた状態（null）として扱う。
+  const category = CODEX_CATEGORIES.some((c) => c.id === app.codexCategory) ? app.codexCategory : null;
   const query = String(app.codexQuery || "").trim().toLowerCase();
   return { seen, masters, category, query };
 }
@@ -152,6 +154,7 @@ function codexState(app) {
 // 画面全体を再描画せず、この部分だけを差し替えてフォーカスを守る）。
 export function renderCodexBody(app) {
   const { seen, masters, category, query } = codexState(app);
+  if (!category) return "";
   return category === "enemies"
     ? renderCodexEnemies(app, seen.enemies, query)
     : renderCodexItems(app, category, masters[category], seen[category], query);
@@ -164,6 +167,12 @@ function renderCodex(app) {
     <button type="button" class="btn is-sm v24-codex-tab ${c.id === category ? "is-primary is-active" : ""}"
       data-action="set-codex-category" data-category="${c.id}" data-id="${c.id}"
       aria-pressed="${c.id === category}">${c.label} <span class="num">${collectedOf(c.id)}/${masters[c.id].length}</span></button>`).join("");
+  if (!category) {
+    return `
+    <div class="panel-head"><span>図鑑</span><span class="tag">カテゴリを選択</span></div>
+    <div class="v24-codex-tabs" role="tablist" aria-label="図鑑カテゴリ">${tabs}</div>
+    <p class="muted v24-codex-empty">カテゴリを選ぶと図鑑を開きます。</p>`;
+  }
   return `
     <div class="panel-head"><span>図鑑</span><span class="tag num">収集 ${collectedOf(category)}/${masters[category].length}</span></div>
     <div class="v24-codex-tabs" role="tablist" aria-label="図鑑カテゴリ">${tabs}</div>

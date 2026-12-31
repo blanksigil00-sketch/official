@@ -243,7 +243,7 @@ const app = {
   pendingStoryReactions: [], // v1.0.38 初回進入小反応（最初の戦闘ログへ入れる）
   forgeKind: "weapon", // weapon | armor（v1.0.24 鍛冶屋1段目）
   forgeArmorSlotFilter: "head", // head | body | legs | accessory（v1.0.24 鍛冶屋2段目・防具）
-  codexCategory: "enemies", // enemies | consumables | equipments | materials（v1.0.24 図鑑）
+  codexCategory: null, // null（入口のみ）| enemies | consumables | equipments | offhand | materials（v1.1.13 図鑑の遅延描画）
   codexQuery: "", // v1.0.24 図鑑検索
   trainingDetailOpen: false, // v1.0.24 戦闘中「訓練詳細」モーダル
   itemMsg: "", // ポーチ＆ボックス／道具屋の1行フィードバック
@@ -323,7 +323,7 @@ function resetUiState() {
   app.pouchPrepFilter = "all";
   app.pouchPrepSelectedId = null;
   app.battlePouchSelectedId = null;
-  app.codexCategory = "enemies";
+  app.codexCategory = null;
   app.codexQuery = "";
   app.growthSnapshot = null;
   app.battleGrowthSnapshot = null;
@@ -1717,6 +1717,11 @@ function handleAction(el) {
     const tabAlias = { build: "equip", skills: "growth" };
     const prevTab = app.tab;
     app.tab = tabAlias[el.dataset.tab] || el.dataset.tab;
+    if (app.tab === "base" && prevTab !== "base") {
+      // v1.1.13：拠点タブへ入るたび図鑑は入口だけに戻し、全件描画を避ける。
+      app.codexCategory = null;
+      app.codexQuery = "";
+    }
     if (app.tab === "town" && app.townSubTab === "forge") {
       app.baldoQuote = BALDO_QUOTES.enter;
       // D-22：他タブから街（鍛冶屋）へ戻ったときも未選択から始める。
@@ -1886,7 +1891,11 @@ function handleAction(el) {
     app.showItemMenu = false;
     app.storyReactions = [];
     app.pendingStoryReactions = [];
-    if (wasVirtual && act === "exp-close") app.tab = "base";
+    if (wasVirtual && act === "exp-close") {
+      app.tab = "base";
+      app.codexCategory = null;
+      app.codexQuery = "";
+    }
     if (act === "exp-close-to-forge") {
       app.tab = "town";
       app.townSubTab = "forge";
@@ -2206,7 +2215,8 @@ function handleAction(el) {
     return;
   }
   if (act === "set-codex-category") {
-    app.codexCategory = el.dataset.category || "enemies";
+    const categories = ["enemies", "consumables", "equipments", "offhand", "materials"];
+    app.codexCategory = categories.includes(el.dataset.category) ? el.dataset.category : null;
     render(false);
     return;
   }
@@ -2616,6 +2626,7 @@ root.addEventListener("click", (e) => {
 // 差し替える。input要素自体は触らないためフォーカス・カーソルが落ちない。
 let codexComposing = false;
 function updateCodexResultsOnly(value) {
+  if (!app.codexCategory) return;
   app.codexQuery = value;
   const body = document.getElementById("codex-body");
   if (body && app.player && app.data) body.innerHTML = renderCodexBody(app);

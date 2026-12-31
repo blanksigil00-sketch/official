@@ -2228,6 +2228,9 @@ body[data-theme="light"] .chapter-tab { background: #e2e8f0; color: #334155; }
 }
 .equip-grid-current { margin-left: auto; color: var(--ink-muted); font-size: 12px; overflow-wrap: anywhere; }
 .equip-type-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 7px; }
+.equip-sort-row { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 7px; }
+.v24-codex-source { margin-top: 3px; font-size: 12px; line-height: 1.5; }
+.v24-codex-source-label { font-weight: 700; }
 .equip-type-chip { min-height: 32px; }
 .equip-grid {
   display: grid;

@@ -8,7 +8,7 @@ import {
 } from "../growth.js";
 import { EQUIP_PRESET_NAME_MAX, getPouchCapacity, normalizeEquipPresets } from "../state.js";
 import { renderMaterialsView, renderPouchBoxView } from "./townView.js";
-import { WEAPON_TYPES, esc, fmtStatsInline, getEquipRarity, getEquipRarityClasses, isDropEquip, cleanTraitText, rarityLabel, weaponTypeLabel, weaponTypeOf } from "./common.js";
+import { WEAPON_TYPES, esc, fmtStatsInline, getEquipRarity, getEquipRarityClasses, isDropEquip, cleanTraitText, compareEquipRarity, rarityLabel, weaponTypeLabel, weaponTypeOf } from "./common.js";
 import { renderItemSprite, renderVisualSlot } from "./svgAssets.js";
 
 // 装備画面：[武具・マイセット]／[ポーチ]／[素材] の3サブ切替（v1.0.25）。
@@ -143,11 +143,14 @@ function candidatesForSlot(app, slot) {
     .filter(({ inst, res }) => res && (slot === "offhand"
       ? canEquipOffhand(p.mainJobId, res) && inst.uid !== p.equips.weapon
       : res.slot === slot));
-  // 装備中を左上へ。次に階位の高い順、同階位は強化値・名前順。
+  // 装備中を左上へ（Eバッジ位置は固定）。残りは既定で階位の高い順、
+  // レア度順ソート（v1.1.14）選択時はレア度→階位→強化値→名前順。
+  const sortMode = ["rarity-desc", "rarity-asc"].includes(app.equipSort) ? app.equipSort : "standard";
   list.sort((a, b) => {
     const ea = p.equips[slot] === a.inst.uid ? 0 : 1;
     const eb = p.equips[slot] === b.inst.uid ? 0 : 1;
     if (ea !== eb) return ea - eb;
+    if (sortMode !== "standard") return compareEquipRarity(a.res, b.res, sortMode === "rarity-desc" ? 1 : -1);
     if ((b.res.tier || 0) !== (a.res.tier || 0)) return (b.res.tier || 0) - (a.res.tier || 0);
     if ((b.res.plus || 0) !== (a.res.plus || 0)) return (b.res.plus || 0) - (a.res.plus || 0);
     return String(a.res.name).localeCompare(String(b.res.name), "ja");
@@ -325,6 +328,9 @@ function renderEquipGrid(app, slot, invByUid, curBuild) {
         <span class="equip-grid-current">現在：${currentRes ? `${esc(currentRes.name)}${currentRes.plus ? ` +${currentRes.plus}` : ""}` : "未装備"}</span>
       </div>
       ${typeChips}
+      <div class="equip-sort-row" role="group" aria-label="装備一覧の並び順">
+        ${[["standard", "標準順"], ["rarity-desc", "レア度高い順"], ["rarity-asc", "レア度低い順"]].map(([v, l]) => `<button class="btn is-sm equip-sort-chip ${(app.equipSort || "standard") === v ? "is-primary" : ""}" data-action="set-equip-sort" data-sort="${v}" aria-pressed="${(app.equipSort || "standard") === v}">${l}</button>`).join("")}
+      </div>
       <div class="equip-grid" data-scroll-key="equip-grid-${slot}" role="group" aria-label="${SLOT_LABELS[slot]}の所持装備">
         ${cells}
       </div>

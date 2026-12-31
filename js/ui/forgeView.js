@@ -5,7 +5,7 @@ import {
   computePlayerBuild,
   resolveEquipmentInstance,
 } from "../growth.js";
-import { WEAPON_TYPES, canCraftEquip, esc, formatDialogText, getEquipRarity, getEquipRarityClasses, isBlueprintUnlocked, cleanTraitText, rarityLabel, weaponTypeLabel, weaponTypeOf } from "./common.js";
+import { WEAPON_TYPES, canCraftEquip, esc, formatDialogText, getEquipRarity, getEquipRarityClasses, isBlueprintUnlocked, cleanTraitText, compareEquipRarity, rarityLabel, weaponTypeLabel, weaponTypeOf } from "./common.js";
 import { BLUEPRINT_PRICE, getEnhanceCost } from "../state.js";
 import { renderItemSprite } from "./svgAssets.js";
 
@@ -107,6 +107,11 @@ export function renderForgeView(app, townSegHtml) {
     if (app.forgeOnlyCraftable && !canCraftEquip(eq, p)) return false;
     return true;
   });
+  // レア度順ソート（v1.1.14）。既定（標準）は従来のデータ順のまま。
+  const craftSort = ["rarity-desc", "rarity-asc"].includes(app.forgeCraftSort) ? app.forgeCraftSort : "standard";
+  if (craftSort !== "standard") {
+    filtered.sort((a, b) => compareEquipRarity(a, b, craftSort === "rarity-desc" ? 1 : -1));
+  }
 
   // v1.0.26 初期状態・フィルタ切替時は未選択（先頭を自動選択しない）。
   // 行クリックで forgeSelectedId が入ったときだけ詳細を展開する。
@@ -279,6 +284,9 @@ export function renderForgeView(app, townSegHtml) {
     <div class="panel v24-forge-panel" style="grid-column: 1 / -1;">
       <div class="panel-head"><span>鍛造レシピ一覧</span><span class="num muted">${filtered.length}件</span></div>
       ${filterBar}
+      <div class="btn-row v24-forge-sort-row" role="group" aria-label="鍛造一覧の並び順">
+        ${[["standard", "標準順"], ["rarity-desc", "レア度高い順"], ["rarity-asc", "レア度低い順"]].map(([v, l]) => `<button class="btn is-sm ${craftSort === v ? "is-primary" : ""}" data-action="set-forge-craft-sort" data-sort="${v}" aria-pressed="${craftSort === v}">${l}</button>`).join("")}
+      </div>
       ${!selectedEq && filtered.length ? `<p class="muted v24-empty-note">一覧から装備を選択してください。</p>` : ""}
       <div class="forge-recipe-list v24-forge-list" data-scroll-key="forge-recipe-list">
         ${recipeCards || `<p class="muted v24-empty-note">条件に合うレシピがありません。</p>`}
@@ -323,6 +331,8 @@ function renderEnhanceView(app) {
     if (byEquipped) return byEquipped;
     return sort === "name" ? a.res.name.localeCompare(b.res.name, "ja")
       : sort === "enhance" ? b.res.enhanceLv - a.res.enhanceLv
+      : sort === "rarity-desc" ? compareEquipRarity(a.res, b.res, 1)
+      : sort === "rarity-asc" ? compareEquipRarity(a.res, b.res, -1)
       : (b.res.tier || 0) - (a.res.tier || 0);
   });
   // v1.0.26 初期状態・フィルタ切替時は未選択（先頭を自動選択しない）。
@@ -392,7 +402,7 @@ function renderEnhanceView(app) {
       <div class="panel-head"><span>所持装備一覧</span><span class="num muted">${items.length}点</span></div>
       ${filterBar}
       <div class="btn-row v24-forge-sort-row">
-        ${[["tier", "Tier順"], ["name", "名前順"], ["enhance", "強化値順"]].map(([v, l]) => `<button class="btn is-sm ${sort === v ? "is-primary" : ""}" data-action="set-forge-sort" data-sort="${v}">${l}</button>`).join("")}
+        ${[["tier", "階位順"], ["rarity-desc", "レア度高い順"], ["rarity-asc", "レア度低い順"], ["name", "名前順"], ["enhance", "強化値順"]].map(([v, l]) => `<button class="btn is-sm ${sort === v ? "is-primary" : ""}" data-action="set-forge-sort" data-sort="${v}">${l}</button>`).join("")}
       </div>
       ${!selected && items.length ? `<p class="muted v24-empty-note">一覧から装備を選択してください。</p>` : ""}
       <div class="forge-recipe-list v24-forge-list" data-scroll-key="forge-recipe-list">${listHtml || `<p class="muted v24-empty-note">この分類の所持装備がありません。</p>`}</div>

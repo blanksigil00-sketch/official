@@ -157,7 +157,7 @@ export function renderCodexBody(app) {
   if (!category) return "";
   return category === "enemies"
     ? renderCodexEnemies(app, seen.enemies, query)
-    : renderCodexItems(app, category, masters[category], seen[category], query);
+    : renderCodexItems(app, category, masters[category], seen[category], query, seen.enemies);
 }
 
 function renderCodex(app) {
@@ -207,6 +207,12 @@ function renderCodexEnemies(app, seenSet, query) {
     const ch = Number(String(m.storyNo || "1-1").split("-")[0]) || 1;
     for (const st of m.steps || []) for (const enc of st.encounters || []) chapterOf[enc.enemyId] ??= ch;
   }
+  const enemyPlaces = {};
+  for (const m of data.maps) {
+    for (const st of m.steps || []) for (const enc of st.encounters || []) {
+      (enemyPlaces[enc.enemyId] ||= []).push(`${m.storyNo} ${m.name}`);
+    }
+  }
   const rowOf = (e) => {
     if (!seenSet.has(e.id)) return renderCodexUnknown("未遭遇");
     const drops = (e.drops || []).map((d) => {
@@ -228,6 +234,7 @@ function renderCodexEnemies(app, seenSet, query) {
       <div class="v24-codex-card-main">
         <div class="v24-codex-name">${esc(e.name)} <span class="tag">${kind}</span> <span class="num muted">Lv.${e.lv}</span></div>
         <div class="muted v24-codex-detail">${esc(e.tag)}</div>
+        <div class="v24-codex-detail">出現: ${esc([...new Set(enemyPlaces[e.id] || [])].join(" / ") || "不明")}</div>
         <div class="v24-codex-detail">ドロップ: ${drops}</div>
         <div class="v24-codex-detail">属性: ${elementChip(e.elementWeak, "弱点")}${elementChip(e.elementResist, "耐性")}</div>
         <div class="v24-codex-detail">耐性: ${resists.length ? esc(resists.join(" / ")) : "特になし"}　危険行動: ${dangers.length ? esc(dangers.join(" / ")) : "特になし"}</div>
@@ -249,13 +256,98 @@ function renderCodexEnemies(app, seenSet, query) {
   }).join("");
 }
 
-function renderCodexItems(app, category, master, seenSet, query) {
+// 素材の入手先（v1.1.14）：敵ドロップ／採取／宝箱／依頼報酬／換金品の補助導線を
+// データから逆引きする。未撃破の敵は名前・出現場所を出さず体数だけ示す。
+const VALUABLE_KINDS_BY_RANK = {
+  wood: ["copper_coin", "silver_coin"],
+  silver: ["copper_coin", "silver_coin", "gold_coin", "silver_bar"],
+  gold: ["silver_coin", "gold_coin", "silver_bar", "gold_bar"],
+};
+const TREASURE_RANK_LABELS = { wood: "木箱", silver: "銀箱", gold: "金箱" };
+
+function materialSourceInfo(app, mat, seenEnemies) {
+  const data = app.data;
+  const lines = [];
+  const searchTexts = [];
+  const enemyPlaces = {};
+  for (const m of data.maps) {
+    for (const st of m.steps || []) for (const enc of st.encounters || []) {
+      (enemyPlaces[enc.enemyId] ||= new Set()).add(`${m.storyNo} ${m.name}`);
+    }
+  }
+
+  // 敵ドロップ
+  const droppers = (data.enemies || [])
+    .map((e) => ({ e, drop: (e.drops || []).find((d) => d.itemId === mat.id) }))
+    .filter(({ drop }) => drop);
+  const seenDroppers = droppers.filter(({ e }) => seenEnemies.has(e.id));
+  const unseenCount = droppers.length - seenDroppers.length;
+  if (droppers.length) {
+    const parts = seenDroppers.map(({ e, drop }) => {
+      const places = [...(enemyPlaces[e.id] || [])].join("・");
+      searchTexts.push(e.name, places);
+      return `${e.name}（${Math.round(drop.baseRate * 100)}%${places ? `／${places}` : ""}）`;
+    });
+    if (unseenCount > 0) parts.push(`未遭遇の敵${unseenCount}体（撃破すると名前が出ます）`);
+    lines.push({ label: "ドロップ", text: parts.join("、") });
+  }
+
+  // 採取（分岐の資材漁り）
+  const gatherMaps = (data.maps || []).filter((m) => (m.scavengePool || []).includes(mat.id));
+  if (gatherMaps.length) {
+    const places = gatherMaps.map((m) => `${m.storyNo} ${m.name}`);
+    searchTexts.push(...places);
+    lines.push({ label: "採取", text: places.join("、") });
+  }
+
+  if (mat.kind === "valuable") {
+    // 換金品：宝箱（ランク別テーブル）＋採取のレア枠＋ボス補助ドロップ。
+    const kind = Object.values(VALUABLE_KINDS_BY_RANK).flat()
+      .find((k) => mat.id.startsWith(`val_${k}_`));
+    const ranks = Object.entries(VALUABLE_KINDS_BY_RANK)
+      .filter(([, kinds]) => kinds.includes(kind)).map(([rank]) => rank);
+    const parts = [`宝箱（${ranks.map((r) => TREASURE_RANK_LABELS[r]).join("・")}）`];
+    if (ranks.includes("wood")) parts.push("採取のレア枠（4%・木箱テーブル）", "中ボスの補助ドロップ（8%・木箱テーブル）");
+    if (ranks.includes("silver")) parts.push("章ボスの補助ドロップ（15%・銀箱テーブル）");
+    lines.push({ label: "入手先", text: parts.join("、") });
+    searchTexts.push("宝箱", "換金品");
+  } else if (droppers.length || gatherMaps.length) {
+    // 宝箱の素材枠は、その章の敵ドロップ＋採取プールから抽選される。
+    const chapters = new Set();
+    for (const m of gatherMaps) chapters.add(m.act || Number(String(m.storyNo).split("-")[0]));
+    for (const { e } of droppers) {
+      for (const m of data.maps) {
+        if ((m.steps || []).some((st) => (st.encounters || []).some((enc) => enc.enemyId === e.id))) {
+          chapters.add(m.act || Number(String(m.storyNo).split("-")[0]));
+        }
+      }
+    }
+    if (chapters.size) {
+      lines.push({ label: "宝箱", text: `${[...chapters].sort((a, b) => a - b).map((c) => `第${c}章`).join("・")}の宝箱からも出ることがある` });
+    }
+  }
+
+  // 依頼報酬（現行データに素材報酬はないが、将来追加されても拾う）
+  const questRewards = (data.quests || []).filter((q) => {
+    const r = q.rewards?.materials;
+    return r && (Array.isArray(r) ? r.includes(mat.id) : mat.id in r);
+  });
+  if (questRewards.length) {
+    lines.push({ label: "依頼報酬", text: questRewards.map((q) => q.title).join("、") });
+    searchTexts.push(...questRewards.map((q) => q.title));
+  }
+
+  if (!lines.length) lines.push({ label: "入手先", text: "不明（データ上の入手経路がありません）" });
+  return { lines, searchTexts };
+}
+
+function renderCodexItems(app, category, master, seenSet, query, seenEnemies = new Set()) {
   const unknownNote = { consumables: "未取得", equipments: "未取得", offhand: "未取得", materials: "未取得" }[category];
   const searchTexts = (it) => category === "consumables"
     ? [it.name, it.shortName, it.description]
     : category === "equipments" || category === "offhand"
       ? [it.name, SLOT_LABELS[it.slot], it.slot === "weapon" ? weaponTypeLabel(it) : "", it.flavor]
-      : [it.name, it.desc];
+      : [it.name, it.desc, ...materialSourceInfo(app, it, seenEnemies).searchTexts];
 
   const rowOf = (it) => {
     if (!seenSet.has(it.id)) return renderCodexUnknown(unknownNote);
@@ -285,6 +377,8 @@ function renderCodexItems(app, category, master, seenSet, query) {
       <div class="v24-codex-card-main">
         <div class="v24-codex-name">${esc(it.name)} <span class="tag rarity-tag-${esc(it.rarity || "common")}">${rarityLabel(it.rarity)}</span> <span class="tag">${it.kind === "delivery" ? "納品品" : it.kind === "valuable" ? "換金品" : "鍛造素材"}</span>${it.kind === "valuable" ? ` <span class="num muted">売値 ${(it.sellPrice || 0).toLocaleString("ja-JP")}G</span>` : ""}</div>
         <div class="muted v24-codex-detail">${esc(it.desc)}</div>
+        ${materialSourceInfo(app, it, seenEnemies).lines.map((l) =>
+          `<div class="v24-codex-detail v24-codex-source"><span class="v24-codex-source-label">${esc(l.label)}：</span>${esc(l.text)}</div>`).join("")}
       </div>
     </div>`;
   };

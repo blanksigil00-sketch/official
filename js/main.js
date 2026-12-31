@@ -226,6 +226,8 @@ const app = {
   exploreSelectedMapId: null, // 探索2段階UIで展開中のダンジョンID（null=未展開）
   equipSelectedUid: null, // 装備グリッドで選択中の個体（詳細欄に出す）
   equipWeaponTypeFilter: "all", // 装備グリッド（武器）の武器種フィルタ
+  equipSort: "standard", // standard | rarity-desc | rarity-asc（v1.1.14 装備一覧の並び順）
+  forgeCraftSort: "standard", // standard | rarity-desc | rarity-asc（v1.1.14 鍛造一覧の並び順）
   pouchBoxFilter: "all", // all | heal | support | hinder（v1.0.25 ポーチ右リスト）
   materialFilter: "all", // all | material | delivery（v1.0.25 素材タブ）
   shopMode: "buy", // buy | sell
@@ -312,6 +314,8 @@ function resetUiState() {
   app.exploreSelectedMapId = null;
   app.equipSelectedUid = null;
   app.equipWeaponTypeFilter = "all";
+  app.equipSort = "standard";
+  app.forgeCraftSort = "standard";
   app.pouchBoxFilter = "all";
   app.materialFilter = "all";
   app.shopMode = "buy";
@@ -1368,6 +1372,8 @@ function handleAction(el) {
     return;
   }
   if (act === "set-forge-sort") { app.forgeSort = el.dataset.sort; render(false); return; }
+  if (act === "set-forge-craft-sort") { app.forgeCraftSort = el.dataset.sort; render(false); return; }
+  if (act === "set-equip-sort") { app.equipSort = el.dataset.sort; render(false); return; }
   if (act === "goto-equip") { app.tab = "equip"; render(); return; }
   if (act === "goto-board") {
     if (app.expedition) return;

@@ -85,6 +85,20 @@ export function getEquipRarity(eq) {
   return "common";
 }
 
+// レア度順ソート（v1.1.14）：レア度→階位→強化値→名前の順で比べる。
+// dir=1で高い順、dir=-1で低い順。
+export function equipRarityRank(eq) {
+  return { common: 0, rare: 1, epic: 2 }[getEquipRarity(eq)] ?? 0;
+}
+
+export function compareEquipRarity(a, b, dir = 1) {
+  const d = (equipRarityRank(b) - equipRarityRank(a))
+    || ((b.tier || 0) - (a.tier || 0))
+    || ((b.plus || b.enhanceLv || 0) - (a.plus || a.enhanceLv || 0));
+  if (d) return d * dir;
+  return String(a.name).localeCompare(String(b.name), "ja");
+}
+
 export function isDropEquip(eq) {
   return Boolean(eq && eq.source === "drop");
 }

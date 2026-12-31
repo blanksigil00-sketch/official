@@ -3114,6 +3114,7 @@ function finalizeVictory(battle, player, expedition, data) {
   const gold = Math.round((totalGoldBase + battle.bonusGold) * rewardMult * (expedition.goldMult || 1) * chapterGoldScale(expedition.act || 1));
   const expGain = Math.round(battle.enemies.reduce((sum, x) => sum + (x.exp || 0), 0) * (expedition.expMult || 1));
   const leveledUp = gainExp(player, expGain);
+  if (expedition.isLabyrinth) expedition.labyrinthExpTotal = (expedition.labyrinthExpTotal || 0) + expGain;
   const prevKillsById = {};
   for (const x of battle.enemies) if (x.defId) prevKillsById[x.defId] = player.defeatedEnemies[x.defId] || 0;
   const prevKills = prevKillsById[battle.enemyId] || 0;

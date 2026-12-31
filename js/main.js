@@ -74,6 +74,10 @@ import {
   createVirtualExpedition,
   finalizeVirtualExpedition,
   virtualEnemyDef,
+  createLabyrinthExpedition,
+  finalizeLabyrinthExpedition,
+  labyrinthEnemyDef,
+  normalizeLabyrinthTier,
 } from "./expedition.js";
 import { battleSpeedDef, battleWaitFor, normalizeBattleSpeed } from "./calc.js";
 import {
@@ -204,6 +208,8 @@ const app = {
   forgeOnlyCraftable: false,
   baldoQuote: BALDO_QUOTES.enter,
   selectedCourse: 3,
+  labyrinthTier: 1, // v1.1.17 迷宮の難易度帯 1〜5
+  labyrinthMsg: "",
   trainingMode: "normal", // normal | armored | parry
   trainingDefChoice: "standard", // soft | standard | hard
   trainingHpPreset: 100, // 100 | 30 | 15
@@ -292,6 +298,7 @@ function resetSaveCodeState() {
 // 環境設定と、呼び出し側が設定する screen・slotIdx・player は触らない。
 function resetUiState() {
   app.tab = "hunt";
+  app.labyrinthMsg = "";
   app.townSubTab = "forge";
   app.equipSelectedSlot = "weapon";
   app.forgeSlotFilter = "weapon";
@@ -413,6 +420,7 @@ function guardedActionKey(act, el) {
     case "exp-next-step":
     case "exp-redeploy":
     case "start-expedition":
+    case "start-labyrinth":
       return act;
     default:
       return null;
@@ -497,6 +505,7 @@ function checkFirstReturnTutorial() {
 function syncPlayerSettings() {
   if (!app.player) return;
   app.selectedCourse = normalizeCourse(app.player.settings?.expeditionCourse || 3);
+  app.labyrinthTier = normalizeLabyrinthTier(app.player.settings?.labyrinthTier || 1);
   // 速度はセーブ側の設定を優先し、無ければlocalStorageの保持値を使う
   app.battleSpeed = normalizeBattleSpeed(app.player.settings?.battleSpeed ?? loadBattleSpeed());
   applyBattleSpeed();
@@ -514,6 +523,7 @@ function savePlayerSettings() {
   if (!app.player) return;
   if (!app.player.settings) app.player.settings = {};
   app.player.settings.expeditionCourse = normalizeCourse(app.selectedCourse);
+  app.player.settings.labyrinthTier = normalizeLabyrinthTier(app.labyrinthTier);
   delete app.player.settings.autoBranchPolicy;
   app.player.settings.battleSpeed = normalizeBattleSpeed(app.battleSpeed);
   app.player.settings.theme = app.theme;
@@ -829,7 +839,7 @@ async function runBattleSequence(token, initialWaitMs, opts = {}) {
       const jpPending =
         app.battleSpeed === 1 &&
         app.justParryEnabled &&
-        app.tab === "hunt" &&
+        (app.tab === "hunt" || app.tab === "labyrinth") &&
         !app.battleModal &&
         !document.hidden
           ? getPendingEnemyAttack(app.battle, app.player, app.data)
@@ -942,7 +952,7 @@ const STORY_LEON_RETURN = {
 
 function queueReturnStoryReactions(exp, mode) {
   app.storyReactions = [];
-  if (!exp || exp.isTraining || exp.isVirtual || !app.player) return;
+  if (!exp || exp.isTraining || exp.isVirtual || exp.isLabyrinth || !app.player) return;
   app.player.flags = app.player.flags || {};
   const read = new Set(app.player.readScenarios || []);
   const mapDef = app.data?.byId?.maps?.[exp.mapId];
@@ -981,14 +991,23 @@ function queueLeonReturnBeforeEarthCore(mapId) {
   }
 }
 
+// 確定処理の振り分け（通常探索／仮想戦闘／迷宮）。
+function finalizeCurrentExpedition(mode) {
+  const exp = app.expedition;
+  if (!exp) return;
+  if (exp.isVirtual) finalizeVirtualExpedition(exp, app.player, mode, app.data);
+  else if (exp.isLabyrinth) finalizeLabyrinthExpedition(exp, app.player, mode, app.data);
+  else if (mode === "summary_defeat") finalizeExpeditionDefeat(exp, app.player, app.data);
+  else finalizeExpeditionSafe(exp, app.player, mode, app.data);
+}
+
 // --- Expedition Step Runner ---
 function enterCurrentExpeditionStep() {
   const exp = app.expedition;
   if (!exp) return;
   const step = exp.steps[exp.stepIdx];
   if (!step) {
-    if (exp.isVirtual) finalizeVirtualExpedition(exp, app.player, "summary_clear", app.data);
-    else finalizeExpeditionSafe(exp, app.player, "summary_clear", app.data);
+    finalizeCurrentExpedition("summary_clear");
     queueReturnStoryReactions(exp, "summary_clear");
     app.battle = null;
     checkFirstReturnTutorial();
@@ -1034,24 +1053,30 @@ function enterCurrentExpeditionStep() {
   app.showItemMenu = false;
   app.hoverAvWeight = 1.0;
   // 道中は重み付き抽選（直前の敵は除外して連続を避ける）。最終戦は候補1件で固定。
-  const enemyId = pickStepEnemyId(step, Math.random, step.isFinal ? null : exp.lastEnemyId);
+  // 迷宮は入場時に決めた複数敵（step.enemyIds）をそのまま使う。
+  const enemyIds = exp.isLabyrinth && Array.isArray(step.enemyIds) && step.enemyIds.length
+    ? step.enemyIds : null;
+  const enemyId = enemyIds ? enemyIds[0]
+    : pickStepEnemyId(step, Math.random, step.isFinal ? null : exp.lastEnemyId);
   exp.lastEnemyId = enemyId;
 
-  if (step.isBossNode && !exp.isVirtual) {
+  if (step.isBossNode && !exp.isVirtual && !exp.isLabyrinth) {
     const preBoss = checkPendingScenarios(app.player, { type: "onBeforeBoss", targetId: enemyId }, app.data);
     enqueueScenarios(preBoss);
   }
 
   const enemyDef = exp.isVirtual
     ? virtualEnemyDef(app.data.byId.enemies[enemyId], exp.virtualTier)
-    : app.data.byId.enemies[enemyId];
-  if (!exp.isVirtual && !app.player.flags?.tut_first_battle) {
+    : exp.isLabyrinth
+      ? labyrinthEnemyDef(app.data.byId.enemies[enemyId], exp.labyrinthTier)
+      : app.data.byId.enemies[enemyId];
+  if (!exp.isVirtual && !exp.isLabyrinth && !app.player.flags?.tut_first_battle) {
     maybeShowTutorial(
       "tut_first_battle",
       "初戦闘",
       "「{{name}}、上のタイムラインが行動順だ。スキルボタンで攻撃し、予兆を見て防御やパリィを選べ。速度1xでは敵の着弾に合わせて画面をタップ（またはSpace）するジャストパリィが使える。早押しは禁物だ。まずは一匹、解体してみな」"
     );
-  } else if (!exp.isVirtual && (enemyDef?.maxArmor || 0) > 0) {
+  } else if (!exp.isVirtual && !exp.isLabyrinth && (enemyDef?.maxArmor || 0) > 0) {
     maybeShowTutorial(
       "tut_first_armor",
       "鉄鋼装甲",
@@ -1060,7 +1085,9 @@ function enterCurrentExpeditionStep() {
   }
   app.battleModal = null;
   app.battle = createBattle(app.player, exp, enemyId, app.data,
-    exp.isVirtual ? { enemyDef } : {});
+    exp.isVirtual ? { enemyDef }
+      : enemyIds ? { enemyIds, enemyDefs: enemyIds.map((id) => labyrinthEnemyDef(app.data.byId.enemies[id], exp.labyrinthTier)) }
+      : {});
   if (app.pendingStoryReactions.length) {
     for (const reaction of app.pendingStoryReactions) {
       app.battle.logs.push({ text: `【${reaction.speaker}】${reaction.text}`, tone: "highlight" });
@@ -1079,7 +1106,7 @@ function enterCurrentExpeditionStep() {
   const isBossLike = Boolean(enemyDef?.isBoss);
   const gate = isBossLike && app.battleSpeed === 1;
   app.encounterBanner = {
-    text: `${enemyDef?.name || ""} 出現！`,
+    text: `${app.battle.enemies.map((e) => e.name).join("、")} 出現！`,
     gate,
   };
   const token = ++app.battleSeq;
@@ -1175,6 +1202,25 @@ function startVirtual(opts) {
   app.tab = "hunt";
   app.showItemMenu = false;
   app.battleModal = null;
+  enterCurrentExpeditionStep();
+}
+
+// v1.1.17 迷宮の開始（迷宮タブから。入場前チェックは入れない）。
+function startLabyrinth(tier = app.labyrinthTier) {
+  if (!app.player || app.expedition) return;
+  const exp = createLabyrinthExpedition(app.player, app.data, { tier: normalizeLabyrinthTier(tier) });
+  if (!exp) { app.labyrinthMsg = "迷宮へ入場できませんでした（敵データが見つかりません）。"; render(false); return; }
+  app.labyrinthMsg = "";
+  app.labyrinthTier = exp.labyrinthTier;
+  if ((app.player.pouch || []).length > 0) syncPouchPreset(app.player);
+  app.storyReactions = [];
+  app.pendingStoryReactions = [];
+  app.expedition = exp;
+  app.tab = "labyrinth";
+  app.showItemMenu = false;
+  app.battleModal = null;
+  savePlayerSettings();
+  persist();
   enterCurrentExpeditionStep();
 }
 
@@ -1813,14 +1859,14 @@ function handleAction(el) {
   // --- Main Navigation ---
   if (act === "switch-tab") {
     // 探索中は探索／設定のみ（設定からタイトルへ戻る確認へ到達できるように）
-    if (app.expedition && el.dataset.tab !== "hunt" && el.dataset.tab !== "settings") return;
+    if (app.expedition && el.dataset.tab !== (app.expedition.isLabyrinth ? "labyrinth" : "hunt") && el.dataset.tab !== "settings") return;
     if (app.tab === "growth" && el.dataset.tab !== "growth" && app.growthSnapshot &&
         Object.keys(app.player.allocAp).some((k) => (app.player.allocAp[k] || 0) !== (app.growthSnapshot.allocAp[k] || 0))) {
       if (!confirm("未確定の割り振りがあります。仮振りを破棄して移動しますか？")) return;
       app.player.allocAp = { ...app.growthSnapshot.allocAp };
       persist();
     }
-    if (el.dataset.tab !== "hunt") cancelJustParry(); // 予兆中に画面を離れたら見送り
+    if (el.dataset.tab !== "hunt" && el.dataset.tab !== "labyrinth") cancelJustParry(); // 予兆中に画面を離れたら見送り
     const tabAlias = { build: "equip", skills: "growth" };
     const prevTab = app.tab;
     app.tab = tabAlias[el.dataset.tab] || el.dataset.tab;
@@ -1908,6 +1954,18 @@ function handleAction(el) {
     startExpedition(el.dataset.map, app.selectedCourse);
     return;
   }
+  if (act === "set-labyrinth-tier") {
+    if (app.expedition) return;
+    app.labyrinthTier = normalizeLabyrinthTier(el.dataset.tier);
+    app.labyrinthMsg = "";
+    savePlayerSettings();
+    render(false);
+    return;
+  }
+  if (act === "start-labyrinth") {
+    startLabyrinth(el.dataset.tier || app.labyrinthTier);
+    return;
+  }
   if (act === "open-treasure") {
     if (!app.expedition || app.expedition.mode !== "treasure") return;
     const reward = openTreasureStep(app.expedition, app.data);
@@ -1940,7 +1998,7 @@ function handleAction(el) {
     return;
   }
   if (act === "exp-retreat-confirm") {
-    if (confirm(app.expedition?.isVirtual ? "記録を中断しますか？（報酬は確定し、消費は戻ります）" : "撤退しますか？（戦利品を持ち帰る）")) handleAction({ dataset: { action: "exp-retreat-safe" } });
+    if (confirm(app.expedition?.isVirtual ? "記録を中断しますか？（報酬は確定し、消費は戻ります）" : app.expedition?.isLabyrinth ? "途中帰還しますか？（戦利品は確定しますが、未鑑定のルーン石は持ち帰れません）" : "撤退しますか？（戦利品を持ち帰る）")) handleAction({ dataset: { action: "exp-retreat-safe" } });
     return;
   }
   if (act === "exp-retreat-safe") {
@@ -1951,8 +2009,7 @@ function handleAction(el) {
       app.battle.player.buffs = app.battle.player.buffs.filter((b) => !b.permanent); // 暴竜化は撤退で解除
       syncBattleToExpedition(app.battle, app.expedition);
     }
-    if (app.expedition.isVirtual) finalizeVirtualExpedition(app.expedition, app.player, "summary_retreat", app.data);
-    else finalizeExpeditionSafe(app.expedition, app.player, "summary_retreat", app.data);
+    finalizeCurrentExpedition("summary_retreat");
     queueReturnStoryReactions(app.expedition, "summary_retreat");
     app.battle = null;
     checkFirstReturnTutorial();
@@ -1963,8 +2020,7 @@ function handleAction(el) {
   if (act === "exp-confirm-defeat") {
     if (!app.expedition || app.battleAnimating) return;
     cancelBattleSequence();
-    if (app.expedition.isVirtual) finalizeVirtualExpedition(app.expedition, app.player, "summary_defeat", app.data);
-    else finalizeExpeditionDefeat(app.expedition, app.player, app.data);
+    finalizeCurrentExpedition("summary_defeat");
     queueReturnStoryReactions(app.expedition, "summary_defeat");
     app.battle = null;
     checkFirstReturnTutorial();
@@ -1983,6 +2039,8 @@ function handleAction(el) {
       startVirtual(prev.virtualMode === "rush"
         ? { mode: "rush" }
         : { mode: "single", enemyId: prev.steps[0]?.encounters?.[0]?.enemyId, tier: prev.virtualTier });
+    } else if (prev.isLabyrinth) {
+      startLabyrinth(prev.labyrinthTier);
     } else {
       startExpedition(prev.mapId, prev.course);
     }
@@ -1998,6 +2056,7 @@ function handleAction(el) {
   }
   if (act === "exp-close" || act === "exp-close-to-forge") {
     const wasVirtual = Boolean(app.expedition?.isVirtual);
+    const wasLabyrinth = Boolean(app.expedition?.isLabyrinth);
     cancelBattleSequence();
     app.expedition = null;
     app.battle = null;
@@ -2008,6 +2067,9 @@ function handleAction(el) {
       app.tab = "base";
       app.codexCategory = null;
       app.codexQuery = "";
+    }
+    if (wasLabyrinth && act === "exp-close") {
+      app.tab = "labyrinth";
     }
     if (act === "exp-close-to-forge") {
       app.tab = "town";
@@ -2995,7 +3057,7 @@ window.addEventListener("keydown", (e) => {
     e.preventDefault(); handleAction({ dataset: { action: "exp-next-step" } }); return;
   }
   if (app.battle) {
-    if (app.tab !== "hunt") return;
+    if (app.tab !== "hunt" && app.tab !== "labyrinth") return;
     if ([" ", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Tab"].includes(e.key)) e.preventDefault();
     // モーダル優先
     if (app.battleModal) {
@@ -3026,7 +3088,7 @@ window.addEventListener("keydown", (e) => {
     if (app.battle.phase !== "waiting_player" || app.battleAnimating) return;
     if (performance.now() < app.battleInputLockUntil) return;
     if (key === "b") {
-      if (confirm(app.expedition?.isVirtual ? "記録を中断しますか？（報酬は確定し、消費は戻ります）" : "撤退しますか？（戦利品を持ち帰る）")) handleAction({ dataset: { action: "exp-retreat-safe" } });
+      if (confirm(app.expedition?.isVirtual ? "記録を中断しますか？（報酬は確定し、消費は戻ります）" : app.expedition?.isLabyrinth ? "途中帰還しますか？（戦利品は確定しますが、未鑑定のルーン石は持ち帰れません）" : "撤退しますか？（戦利品を持ち帰る）")) handleAction({ dataset: { action: "exp-retreat-safe" } });
       return;
     }
     if (key === "k" && app.expedition?.isTraining) { handleAction({ dataset: { action: "training-reset" } }); return; }
@@ -3100,7 +3162,7 @@ window.addEventListener("keydown", (e) => {
   if (!app.expedition) {
     // D-05：数字キーのタブ切替も通常のswitch-tab処理を通す
     // （育成未確定確認・ジャストパリィ取消・モーダル初期化・鍛冶屋入口初期化）。
-    const tabMap = { "1": "hunt", "2": "town", "3": "equip", "4": "items", "5": "growth", "6": "base", "7": "settings" };
+    const tabMap = { "1": "hunt", "2": "labyrinth", "3": "town", "4": "equip", "5": "items", "6": "growth", "7": "base", "8": "settings" };
     if (tabMap[digitKey]) handleAction({ dataset: { action: "switch-tab", tab: tabMap[digitKey] } });
   }
 });

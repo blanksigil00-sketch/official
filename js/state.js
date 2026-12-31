@@ -682,8 +682,24 @@ export function migratePlayerSave(raw, data = null) {
       rushClears: toFiniteInt(vr.rushClears, 0, 0, MAX_COUNT),
     };
   }
+  // v1.1.17 迷宮の記録（追加フィールドのみ。旧セーブは空で初期化）。
+  {
+    const lr = isPlainObject(p.labyrinthRecords) ? p.labyrinthRecords : {};
+    const bc = isPlainObject(lr.bossClears) ? lr.bossClears : {};
+    p.labyrinthRecords = {
+      runs: toFiniteInt(lr.runs, 0, 0, MAX_COUNT),
+      clears: toFiniteInt(lr.clears, 0, 0, MAX_COUNT),
+      clearsByTier: normalizeCountMap(lr.clearsByTier),
+      bossClears: {
+        passive: toFiniteInt(bc.passive, 0, 0, MAX_COUNT),
+        active: toFiniteInt(bc.active, 0, 0, MAX_COUNT),
+      },
+      bestTierCleared: toFiniteInt(lr.bestTierCleared, 0, 0, 5),
+    };
+  }
   if (!isPlainObject(p.settings)) p.settings = {};
   if (![3, 5, 10].includes(Number(p.settings.expeditionCourse))) p.settings.expeditionCourse = 3;
+  if (![1, 2, 3, 4, 5].includes(Number(p.settings.labyrinthTier))) p.settings.labyrinthTier = 1;
   // AUTO廃止に伴い旧設定は破棄する（旧版で読み直しても既定値に戻るだけ）
   delete p.settings.autoBranchPolicy;
   // 戦闘速度は 1 / 2 / 3。旧値 "normal" / "fast" は 1 / 2 へ移行する
@@ -771,6 +787,7 @@ export function createNewPlayer({ name, mainJobId, subLineIds, bonusStartStats }
     visitedMaps: [],
     defeatedEnemies: {},
     virtualRecords: { clears: {}, rushBest: 0, rushClears: 0 },
+    labyrinthRecords: { runs: 0, clears: 0, clearsByTier: {}, bossClears: { passive: 0, active: 0 }, bestTierCleared: 0 },
     updatedAt: Date.now(),
   }, data);
 }

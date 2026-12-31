@@ -213,13 +213,19 @@ function renderCodexEnemies(app, seenSet, query) {
       (enemyPlaces[enc.enemyId] ||= []).push(`${m.storyNo} ${m.name}`);
     }
   }
+  for (const e of data.enemies) {
+    if (!e.labyrinth) continue;
+    enemyPlaces[e.id] = [e.isBoss ? "古代竜と精霊の迷宮・最奥（主）"
+      : e.labyrinth.elementSpecial ? "古代竜と精霊の迷宮・ボス前の三体戦"
+      : "古代竜と精霊の迷宮・通常戦"];
+  }
   const rowOf = (e) => {
     if (!seenSet.has(e.id)) return renderCodexUnknown("未遭遇");
     const drops = (e.drops || []).map((d) => {
       const mat = data.byId.materials[d.itemId];
       return `${esc(mat?.name || d.itemId)} ${Math.round(d.baseRate * 100)}%`;
     }).join(" / ") || "なし";
-    const kind = e.isChapterBoss || e.id === "mob_leon" ? "章ボス" : e.isBoss ? "中ボス" : "通常"; // B-28：明示フラグ
+    const kind = e.labyrinth ? (e.isBoss ? "迷宮の主" : e.labyrinth.elementSpecial ? "迷宮・属性特化" : "迷宮") : e.isChapterBoss || e.id === "mob_leon" ? "章ボス" : e.isBoss ? "中ボス" : "通常"; // B-28：明示フラグ
     const statusLabels = { poison: "毒", burn: "灼熱", frost: "凍傷", pressure: "重圧", confusion: "混乱", peel: "剥離", oblivion: "忘却", seal: "封印", stun: "スタン", blind: "盲目", sleep: "睡眠", curse: "呪い", gale: "風圧" };
     const resists = Object.entries(e.statusRes || {}).filter(([, v]) => v > 0).map(([k, v]) => `${statusLabels[k] || k}耐性${Math.round(v * 100)}%`);
     if (e.delayRes > 0) resists.push(`遅延耐性${Math.round(e.delayRes * 100)}%`);
@@ -232,7 +238,7 @@ function renderCodexEnemies(app, seenSet, query) {
     return `<div class="card v24-codex-card">
       ${renderEnemyVisual(e, "vs-sm", { lazy: true })}
       <div class="v24-codex-card-main">
-        <div class="v24-codex-name">${esc(e.name)} <span class="tag">${kind}</span> <span class="num muted">Lv.${e.lv}</span></div>
+        <div class="v24-codex-name">${esc(e.name)} <span class="tag">${kind}</span> <span class="num muted">${e.labyrinth ? `Lv.${e.lv}帯〜` : `Lv.${e.lv}`}</span></div>
         <div class="muted v24-codex-detail">${esc(e.tag)}</div>
         <div class="v24-codex-detail">出現: ${esc([...new Set(enemyPlaces[e.id] || [])].join(" / ") || "不明")}</div>
         <div class="v24-codex-detail">ドロップ: ${drops}</div>
@@ -249,11 +255,21 @@ function renderCodexEnemies(app, seenSet, query) {
       : `<p class="muted v24-codex-empty">該当なし（未遭遇の敵は検索対象外）</p>`;
   }
 
-  return Array.from({ length: 10 }, (_, i) => i + 1).map((chapter) => {
+  const chaptersHtml = Array.from({ length: 10 }, (_, i) => i + 1).map((chapter) => {
     const list = data.enemies.filter((e) => chapterOf[e.id] === chapter);
     const got = list.filter((e) => seenSet.has(e.id)).length;
     return `<details class="v24-codex-chapter" data-details-key="codex-enemies-${chapter}"><summary class="v24-codex-chapter-summary">第${chapter}章：${esc(CHAPTER_NAMES[chapter] || "")}（${got}/${list.length}体）</summary>${list.map(rowOf).join("")}</details>`;
   }).join("");
+  // v1.1.17：迷宮敵50体（パッシブ側25・アクティブ側25）を章の後に並べる。
+  // 開示は従来どおり撃破基準（未撃破は伏せ字・検索対象外）。
+  const labyrinthHtml = [["passive", "精霊側"], ["active", "古代竜側"]].map(([side, label]) => {
+    const list = data.enemies
+      .filter((e) => e.labyrinth?.side === side)
+      .sort((a, b) => (a.labyrinth.number || 0) - (b.labyrinth.number || 0));
+    const got = list.filter((e) => seenSet.has(e.id)).length;
+    return `<details class="v24-codex-chapter" data-details-key="codex-enemies-labyrinth-${side}"><summary class="v24-codex-chapter-summary">古代竜と精霊の迷宮・${label}（${got}/${list.length}体）</summary>${list.map(rowOf).join("")}</details>`;
+  }).join("");
+  return chaptersHtml + labyrinthHtml;
 }
 
 // 素材の入手先（v1.1.14）：敵ドロップ／採取／宝箱／依頼報酬／換金品の補助導線を

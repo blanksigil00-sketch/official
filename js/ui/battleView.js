@@ -1,6 +1,6 @@
 import { ELEMENT_DEFS, calcDropRate, normalizeBattleSpeed } from "../calc.js";
 import { JUST_PARRY_CONFIG, TRAINING_PARRY_PATTERNS, canUseSkill, getLiveUnits, getTimelinePreview } from "../battle.js";
-import { COURSE_DEFS, STORY_MAP_ORDER, getOrderedMeal, getPendingLootCount, isMapCleared, isMapUnlocked, normalizeCourse } from "../expedition.js";
+import { COURSE_DEFS, LABYRINTH_TIERS, STORY_MAP_ORDER, getOrderedMeal, getPendingLootCount, isMapCleared, isMapUnlocked, labyrinthExpectedReward, labyrinthPools, normalizeCourse, normalizeLabyrinthTier } from "../expedition.js";
 import { MAX_ACTIVE_QUESTS, getPouchCapacity, getQuestProgress, pouchItemLimit } from "../state.js";
 import { battleSkillEntries, elementChip, esc, getSkillRoleClass, rarityLabel, sortConsumables } from "./common.js";
 import { renderBattleBackground, renderItemSprite, renderVisualSlot } from "./svgAssets.js";
@@ -133,7 +133,7 @@ export function renderProgressHtml(exp) {
       if (st.type === "treasure") {
         return `<span class="progress-dot is-treasure ${cls}" title="宝箱：${esc(st.label)}">宝</span>`;
       }
-      const mark = st.isBossNode ? "魔" : st.isFinal ? "将" : st.isMidBoss ? "強" : "";
+      const mark = exp.isLabyrinth && st.isBossNode ? "主" : st.isBossNode ? "魔" : st.isFinal ? "将" : st.isMidBoss ? "強" : "";
       return `<span class="progress-dot ${st.isFinal ? "is-final" : ""} ${cls}" title="${esc(st.label)}">${mark}</span>`;
     })
     .join("");
@@ -214,6 +214,54 @@ export function resolveExploreChapter(app) {
   const prev = Number(app.exploreChapter);
   if (unlocked.includes(prev)) return prev;
   return unlocked.length ? unlocked[unlocked.length - 1] : chapters[0] || 1;
+}
+
+
+// v1.1.17 迷宮タブ：難易度帯を選んで7戦周回へ入る。入場前チェックは入れない。
+export function renderLabyrinthView(app) {
+  const p = app.player;
+  const data = app.data;
+  const tier = normalizeLabyrinthTier(app.labyrinthTier || p.settings?.labyrinthTier || 1);
+  const rec = p.labyrinthRecords || { runs: 0, clears: 0, clearsByTier: {}, bossClears: { passive: 0, active: 0 }, bestTierCleared: 0 };
+  const pools = labyrinthPools(data);
+  const nextBoss = (rec.runs || 0) % 2 === 0 ? pools.bossActive : pools.bossPassive;
+  const orderedMeal = getOrderedMeal(p);
+  const tierButtons = LABYRINTH_TIERS.map((t) => {
+    const reward = labyrinthExpectedReward(t.tier);
+    const clears = rec.clearsByTier?.[t.tier] || rec.clearsByTier?.[String(t.tier)] || 0;
+    return `
+      <button type="button" class="btn labyrinth-tier-btn ${t.tier === tier ? "is-primary" : ""}"
+        data-action="set-labyrinth-tier" data-tier="${t.tier}" aria-pressed="${t.tier === tier}">
+        <span>Lv.${t.lv}帯</span>
+        <span class="cmd-sub num">完走目安 EXP約${reward.exp.toLocaleString("ja-JP")}・約${reward.gold.toLocaleString("ja-JP")}G・素材ボーナス${reward.clearBonusMats}個${clears ? `・踏破${clears}回` : ""}</span>
+      </button>`;
+  }).join("");
+  const reward = labyrinthExpectedReward(tier);
+  return `
+  <div class="labyrinth-screen">
+    <div class="panel labyrinth-panel">
+      <div class="panel-head"><span>古代竜と精霊の迷宮</span><span class="tag num">7戦固定・周回</span></div>
+      <p class="muted" style="font-size:12px; margin-top:0;">
+        滝と吊り橋の奥に、古代竜と精霊が棲む迷宮。通常5戦（敵1〜2体）、属性特化ドラゴン・精霊のランダム3体同時戦、
+        最後に迷宮の主と戦う7戦固定の周回ダンジョン。HP・MP・ポーチは戦闘間で持ち越す。
+        主は入場ごとに精霊王とマスタードラゴンが交互に現れる（次回：${esc(nextBoss?.name || "？？？")}）。
+      </p>
+      <div class="course-select-label">難易度帯（敵の強さ・経験値・金・素材が上がる）</div>
+      <div class="labyrinth-tier-row">${tierButtons}</div>
+      <div class="num" style="font-size:12px; margin-top:8px;">
+        現在Lv.${p.lv}／ポーチ ${p.pouch.length}/${getPouchCapacity(p)}／食事：${orderedMeal ? esc(orderedMeal.name) : "未設定"}／
+        入場 ${rec.runs || 0}回・踏破 ${rec.clears || 0}回（精霊王 ${rec.bossClears?.passive || 0}回・マスタードラゴン ${rec.bossClears?.active || 0}回）
+      </div>
+      <p class="muted" style="font-size:12px;">
+        Lv.${LABYRINTH_TIERS[tier - 1].lv}帯の完走目安は経験値約${reward.exp.toLocaleString("ja-JP")}・金約${reward.gold.toLocaleString("ja-JP")}G＋素材。
+        刻印石のドロップと鑑定は次の段階で入る。途中帰還・敗北では未鑑定のルーン石を持ち帰れない。
+      </p>
+      ${app.labyrinthMsg ? `<p class="item-msg" role="status">${esc(app.labyrinthMsg)}</p>` : ""}
+      <div class="btn-row">
+        <button class="btn is-primary map-start-btn" data-action="start-labyrinth" data-tier="${tier}">Lv.${LABYRINTH_TIERS[tier - 1].lv}帯で迷宮へ入る（7戦）</button>
+      </div>
+    </div>
+  </div>`;
 }
 
 // 探索タブ（出撃選択）：訓練場は街の[訓練場]施設へ移設済み。
@@ -616,7 +664,11 @@ function renderExpeditionSummary(app) {
   const exp = app.expedition;
   const data = app.data;
   const sum = exp.summary;
-  const titleMap = exp.isVirtual ? {
+  const titleMap = exp.isLabyrinth ? {
+    summary_clear: `迷宮踏破 — Lv.${exp.summary?.labyrinth?.tierLv || ""}帯・報酬確認`,
+    summary_retreat: "迷宮から途中帰還 — 戦利品を確定（未鑑定は持ち帰れない）",
+    summary_defeat: "迷宮で敗北 — 拠点へ強制送還（未鑑定は失われた）",
+  } : exp.isVirtual ? {
     summary_clear: exp.virtualMode === "rush" ? "連続記録・完走 — 11体の記録を解体" : "記録再現・撃破 — 報酬確定",
     summary_retreat: "記録中断 — 報酬確定（消費は復元）",
     summary_defeat: `記録再現・敗北 — ${exp.virtualDefeated || 0}体撃破で終了（ペナルティなし）`,
@@ -678,9 +730,16 @@ function renderExpeditionSummary(app) {
         }
       </div>
 
+      ${exp.isLabyrinth && sum.labyrinth ? `
+      <div class="card" style="margin-top:10px;">
+        <div style="font-weight:700; margin-bottom:6px;">迷宮の報酬確認</div>
+        <div class="num">獲得経験値: +${(sum.labyrinth.expTotal || 0).toLocaleString("ja-JP")} EXP</div>
+        <div class="num" style="margin-top:4px;">未鑑定のルーン石: ${exp.mode === "summary_clear" ? `${sum.labyrinth.unidentifiedKept || 0}個（鑑定は次の段階で実装）` : `${sum.labyrinth.unidentifiedLost || 0}個を失った（途中帰還・敗北では持ち帰れない）`}</div>
+        <div class="muted" style="font-size:12px; margin-top:4px;">ボス撃破後の報酬確認→刻印鑑定の流れは第4段階で入ります。今回は経験値・金・素材のみ確定します。</div>
+      </div>` : ""}
       <div class="btn-row" style="margin-top:10px;">
-        <button class="btn is-primary" data-action="exp-redeploy">${exp.isVirtual ? "同条件でもう一度" : `同条件で再出撃（${exp.course || 3}戦）`}</button>
-        <button class="btn" data-action="exp-close">${exp.isVirtual ? "拠点へ戻る" : "狩場一覧へ戻る"}</button>
+        <button class="btn is-primary" data-action="exp-redeploy">${exp.isLabyrinth ? `同条件でもう一周（Lv.${sum.labyrinth?.tierLv || ""}帯・7戦）` : exp.isVirtual ? "同条件でもう一度" : `同条件で再出撃（${exp.course || 3}戦）`}</button>
+        <button class="btn" data-action="exp-close">${exp.isLabyrinth ? "迷宮タブへ戻る" : exp.isVirtual ? "拠点へ戻る" : "狩場一覧へ戻る"}</button>
         <button class="btn btn-forge-primary" data-action="exp-close-to-forge">鍛冶屋へ直行</button>
       </div>
     </div>
@@ -791,6 +850,8 @@ function renderCombatView(app) {
 
   const narration = b.narration || b.logs[b.logs.length - 1]?.text || "戦闘開始！";
   const mapDef = data.byId.maps[exp.mapId] || null;
+  const labStep = exp.isLabyrinth ? exp.steps[exp.stepIdx] : null;
+  const bgStage = labStep ? { bgImage: labStep.bgImage, bossGrade: labStep.labyrinthKind === "boss" ? undefined : "none" } : mapDef;
   const stageCls = `battle-stage${b.enemy.isBoss ? " is-boss-stage" : ""}${isAlert ? " is-alert" : ""}${mapDef?.bossGrade === "none" ? " is-bright-stage" : ""}`;
 
   // --- 下段：コマンドデッキ ---
@@ -812,17 +873,17 @@ function renderCombatView(app) {
         <div class="battle-result-actions">
           ${res.leveledUp.length && !app.lvUpPromptDone && !exp.isTraining && (calcFreeAp(p) > 0 || calcFreeSp(p) > 0) ? `<button class="btn is-primary" data-action="battle-growth-open">今すぐ割り振る（LvUP）</button>` : ""}
           <button class="btn is-primary" data-action="exp-next-step">
-            ${exp.isVirtual ? (isLastStep ? "報酬を確定する [Space]" : "次の記録へ進む [Space]") : (isLastStep ? "探索完了・戦利品確定 [Space]" : "次のステップへ進む [Space]")}
+            ${exp.isLabyrinth ? (isLastStep ? "報酬確認へ進む [Space]" : "迷宮の奥へ進む [Space]") : exp.isVirtual ? (isLastStep ? "報酬を確定する [Space]" : "次の記録へ進む [Space]") : (isLastStep ? "探索完了・戦利品確定 [Space]" : "次のステップへ進む [Space]")}
           </button>
-          <button class="btn" data-action="exp-retreat-safe">${exp.isVirtual ? "ここで中断して確定" : "ここで帰還して確定"}</button>
+          <button class="btn" data-action="exp-retreat-safe">${exp.isLabyrinth ? "途中帰還して確定（未鑑定は失う）" : exp.isVirtual ? "ここで中断して確定" : "ここで帰還して確定"}</button>
         </div>
       </div>`;
   } else if (b.phase === "defeat") {
     deckBody = `
       <div class="battle-result is-defeat">
         <div class="battle-result-main">
-          <div class="battle-result-title c-danger">${exp.isVirtual ? "敗北 — 記録終了" : "敗北 — 探索失敗"}</div>
-          <div class="battle-result-detail muted">${exp.isVirtual ? "ペナルティなし。倒した分の報酬は確定し、ポーチの消費は戻ります。" : "未確定の戦利品の一部を失い、拠点へ強制送還されます。"}</div>
+          <div class="battle-result-title c-danger">${exp.isLabyrinth ? "敗北 — 迷宮から送還" : exp.isVirtual ? "敗北 — 記録終了" : "敗北 — 探索失敗"}</div>
+          <div class="battle-result-detail muted">${exp.isLabyrinth ? "未確定の戦利品の一部と未鑑定のルーン石を失い、拠点へ強制送還されます。" : exp.isVirtual ? "ペナルティなし。倒した分の報酬は確定し、ポーチの消費は戻ります。" : "未確定の戦利品の一部を失い、拠点へ強制送還されます。"}</div>
         </div>
         <div class="battle-result-actions">
           <button class="btn is-danger" data-action="exp-confirm-defeat">${exp.isVirtual ? "結果を確認する" : "送還結果を確認する"}</button>
@@ -973,7 +1034,7 @@ function renderCombatView(app) {
 
     <div class="battle-main-wrap">
     <section class="vfx-host ${stageCls}" id="battle-enemy-panel">
-      ${renderBattleBackground(exp.mapId, b.enemy, { stage: mapDef, isTraining: exp.isTraining })}
+      ${renderBattleBackground(exp.mapId, b.enemy, { stage: bgStage, isTraining: exp.isTraining })}
       <div class="enemy-info-band">
         <div class="enemy-hud">
           <div class="enemy-hud-name">

@@ -685,7 +685,7 @@ export function finalizeExpeditionSafe(exp, player, mode = "summary_clear", data
   if (!exp || String(exp.mode || "").startsWith("summary_")) return;
   delete player.expeditionGuard; // B-05：確定した探索は中断扱いにしない
   // 踏破（最終戦まで完走）したら次ダンジョン解放のため記録する
-  if (mode === "summary_clear") {
+  if (mode === "summary_clear" && !exp.isLabyrinth) {
     if (!Array.isArray(player.clearedMaps)) player.clearedMaps = [];
     if (!player.clearedMaps.includes(exp.mapId)) player.clearedMaps.push(exp.mapId);
   }
@@ -919,4 +919,226 @@ export function finalizeVirtualExpedition(exp, player, mode = "summary_clear", d
     lostGold: 0, lostMaterials: {}, lostConsumables: {}, lostEquips: [],
   };
   exp.pendingLoot = { gold: 0, materials: {}, consumables: {}, equips: [] };
+}
+
+// ============================================================================
+// v1.1.17 v1.2第3段階：古代竜と精霊の迷宮（7戦固定の周回ダンジョン）。
+// 通常5戦（敵1〜2体）→ 属性特化ドラゴン・精霊のランダム3体同時1戦 →
+// ボス1戦（精霊王／マスタードラゴン）。ボスは入場回数の偶奇で交互に出す
+// （初回はマスタードラゴン。敗北・途中帰還でも次回は反対側になるため、
+// 両ボスと図鑑が偏らず埋まる）。難易度帯は入場前に5段階から選ぶ。
+// 刻印ドロップ・鑑定・再刻印の実行は第4段階。未鑑定の持ち帰り不可という
+// 正本ルールに合わせ、未鑑定置き場（unidentifiedSigils）だけ用意し、
+// 途中帰還・敗北では失う形にしておく（第3段階では中身は常に空）。
+// ============================================================================
+export const LABYRINTH_MAP_ID = "labyrinth_ancient";
+export const LABYRINTH_BG = {
+  normal: "assets/backgrounds/bg_labyrinth_default.webp",
+  boss: "assets/backgrounds/bg_labyrinth_boss.webp",
+  tab: "assets/backgrounds/bg_labyrinth_tab.webp",
+};
+// 帯別倍率。経験値は「約25周でLv74→250」目安から逆算した。
+// 基準（帯1・完走）の期待経験値は約151万（通常平均1.5体×5戦×9万＋
+// 属性特化3体×13万＋ボス45万）。帯を上げられるようになったら上げる前提
+// （帯1×3周→Lv101、帯2×8周→Lv171、帯3×13周→Lv252）で計24周になる。
+// 金は帯1完走で約6.2万G（通常平均1.5体×5戦×3,500＋属性3体×6,000＋
+// ボス18,000）、素材はドロップ率倍率と完走ボーナス個数で段階的に増やす。
+export const LABYRINTH_TIERS = [
+  { tier: 1, lv: 100, hpMult: 1, atkMult: 1, defMult: 1, spdMult: 1, expMult: 1, goldMult: 1, materialDropMult: 1, clearBonusMats: 2 },
+  { tier: 2, lv: 200, hpMult: 1.65, atkMult: 1.3, defMult: 1.18, spdMult: 1.08, expMult: 3.2, goldMult: 1.8, materialDropMult: 1.15, clearBonusMats: 3 },
+  { tier: 3, lv: 300, hpMult: 2.6, atkMult: 1.65, defMult: 1.4, spdMult: 1.18, expMult: 7.5, goldMult: 3.2, materialDropMult: 1.3, clearBonusMats: 4 },
+  { tier: 4, lv: 400, hpMult: 3.9, atkMult: 2.05, defMult: 1.65, spdMult: 1.3, expMult: 16, goldMult: 5.5, materialDropMult: 1.45, clearBonusMats: 6 },
+  { tier: 5, lv: 500, hpMult: 5.5, atkMult: 2.5, defMult: 1.95, spdMult: 1.45, expMult: 32, goldMult: 9, materialDropMult: 1.6, clearBonusMats: 8 },
+];
+
+export function normalizeLabyrinthTier(tier) {
+  const n = Math.floor(Number(tier));
+  return LABYRINTH_TIERS.some((t) => t.tier === n) ? n : 1;
+}
+
+export function labyrinthTierDef(tier) {
+  return LABYRINTH_TIERS[normalizeLabyrinthTier(tier) - 1];
+}
+
+// 完走時の期待報酬（表示用。敵数の乱れで前後する）。
+export function labyrinthExpectedReward(tier) {
+  const t = labyrinthTierDef(tier);
+  return {
+    exp: Math.round(1515000 * t.expMult),
+    gold: Math.round(62250 * t.goldMult),
+    clearBonusMats: t.clearBonusMats,
+  };
+}
+
+// 迷宮敵プールは enemies.json の labyrinth フィールドから引く。
+export function labyrinthPools(data) {
+  const list = (data?.enemies || []).filter((e) => e.labyrinth);
+  const byNumber = (a, b) => (a.labyrinth.number || 0) - (b.labyrinth.number || 0);
+  const passive = list.filter((e) => e.labyrinth.side === "passive").sort(byNumber);
+  const active = list.filter((e) => e.labyrinth.side === "active").sort(byNumber);
+  return {
+    passive, active,
+    normal: list.filter((e) => !e.isBoss && !e.labyrinth.elementSpecial),
+    elementSpecial: list.filter((e) => e.labyrinth.elementSpecial),
+    bossPassive: passive.find((e) => e.isBoss) || null,
+    bossActive: active.find((e) => e.isBoss) || null,
+  };
+}
+
+// 帯スケーリング済みの敵定義（元データは変えない）。
+export function labyrinthEnemyDef(enemyDef, tier) {
+  if (!enemyDef) return enemyDef;
+  const t = labyrinthTierDef(tier);
+  const st = enemyDef.stats || {};
+  return {
+    ...enemyDef,
+    lv: t.lv,
+    stats: {
+      ...st,
+      maxHp: Math.round(st.maxHp * t.hpMult),
+      atk: Math.round(st.atk * t.atkMult),
+      mag: Math.round(st.mag * t.atkMult),
+      def: Math.round(st.def * t.defMult),
+      spd: Math.round(st.spd * t.spdMult),
+      tec: Math.round(st.tec * t.spdMult),
+    },
+  };
+}
+
+function sampleWithoutReplacement(list, count, rng) {
+  const pool = [...list];
+  const out = [];
+  while (pool.length && out.length < count) {
+    const idx = Math.min(pool.length - 1, Math.floor(rng() * pool.length));
+    out.push(pool.splice(idx, 1)[0]);
+  }
+  return out;
+}
+
+const LABYRINTH_BONUS_MATS = [
+  "mat_sap_core", "mat_ice_core", "mat_dream_horn", "mat_geothermal_crystal",
+  "mat_abyss_iron", "mat_throne_shard", "mat_judgment_ink", "mat_memory_plate",
+];
+
+export function createLabyrinthExpedition(player, data, { tier = 1, rng = Math.random } = {}) {
+  const pools = labyrinthPools(data);
+  if (!player || pools.normal.length < 10 || pools.elementSpecial.length < 3
+      || !pools.bossPassive || !pools.bossActive) return null;
+  const t = labyrinthTierDef(tier);
+  player.labyrinthRecords = player.labyrinthRecords
+    || { runs: 0, clears: 0, clearsByTier: {}, bossClears: { passive: 0, active: 0 }, bestTierCleared: 0 };
+  // ボスは入場回数の偶奇で交互（初回＝マスタードラゴン）。
+  const bossSide = (player.labyrinthRecords.runs || 0) % 2 === 0 ? "active" : "passive";
+  const boss = bossSide === "active" ? pools.bossActive : pools.bossPassive;
+  const normals = sampleWithoutReplacement(pools.normal, 10, rng);
+  const steps = [];
+  let cursor = 0;
+  for (let battleNo = 1; battleNo <= 5; battleNo++) {
+    const count = rng() < 0.5 ? 1 : 2;
+    const foes = normals.slice(cursor, cursor + count);
+    cursor += count;
+    steps.push({
+      type: "battle", label: `迷宮・第${battleNo}戦`, battleIndex: battleNo, battleTotal: 7,
+      isFinal: false, isBossNode: false, isMidBoss: false, labyrinthKind: "normal",
+      bgImage: LABYRINTH_BG.normal,
+      enemyIds: foes.map((e) => e.id),
+      encounters: foes.map((e) => ({ enemyId: e.id, weight: 1 })),
+    });
+  }
+  const trio = sampleWithoutReplacement(pools.elementSpecial, 3, rng);
+  steps.push({
+    type: "battle", label: "迷宮・属性特化の三体", battleIndex: 6, battleTotal: 7,
+    isFinal: false, isBossNode: false, isMidBoss: true, labyrinthKind: "element",
+    bgImage: LABYRINTH_BG.normal,
+    enemyIds: trio.map((e) => e.id),
+    encounters: trio.map((e) => ({ enemyId: e.id, weight: 1 })),
+  });
+  steps.push({
+    type: "battle", label: `迷宮の主：${boss.name}`, battleIndex: 7, battleTotal: 7,
+    isFinal: true, isBossNode: true, isMidBoss: false, labyrinthKind: "boss",
+    bgImage: LABYRINTH_BG.boss,
+    enemyIds: [boss.id],
+    encounters: [{ enemyId: boss.id, weight: 1 }],
+  });
+  // 食事は通常探索と同じく注文を消費して適用する（入場前チェックは入れない）。
+  const meal = getOrderedMeal(player);
+  const build = computePlayerBuild(player, data, { meal });
+  player.expeditionGuard = {
+    questProgress: {},
+    mealRefundGold: meal ? orderedMealPaidPrice(player) : 0,
+  };
+  consumeOrderedMeal(player);
+  sanitizePouch(player);
+  player.labyrinthRecords.runs = (player.labyrinthRecords.runs || 0) + 1;
+  return {
+    isLabyrinth: true,
+    labyrinthTier: t.tier,
+    labyrinthBossSide: bossSide,
+    mapId: LABYRINTH_MAP_ID,
+    mapName: "古代竜と精霊の迷宮",
+    course: 7,
+    courseLabel: `（Lv.${t.lv}帯）`,
+    rewardMult: 1, courseDropBonus: 0, courseOpBoost: 0,
+    equipDropAllowed: false,
+    meal: meal ? { id: meal.id, name: meal.name, effects: { ...meal.effects } } : null,
+    // 金は敵定義値×帯倍率がそのまま実額になるよう act=1（章スケール1）にする。
+    goldMult: t.goldMult,
+    expMult: t.expMult,
+    materialDropMult: t.materialDropMult,
+    act: 1,
+    steps,
+    stepIdx: 0,
+    lastEnemyId: null,
+    mode: "battle",
+    hp: build.stats.maxHp,
+    mp: build.stats.maxMp,
+    maxHp: build.stats.maxHp,
+    maxMp: build.stats.maxMp,
+    statuses: {},
+    pouch: [...(player.pouch || [])],
+    pendingLoot: { gold: 0, materials: {}, consumables: {}, equips: [] },
+    branchResult: null,
+    summary: null,
+    // 第4段階（ドロップ・鑑定）用。未鑑定は途中帰還・敗北で持ち帰れない。
+    unidentifiedSigils: [],
+    labyrinthExpTotal: 0,
+  };
+}
+
+// 迷宮の確定。完走時のみ完走ボーナス素材と記録更新が付き、
+// 未鑑定刻印は完走時だけ鑑定へ回せる（第3段階では常に0個）。
+// 途中帰還は戦利品確定、敗北は通常探索と同じく半分喪失。
+export function finalizeLabyrinthExpedition(exp, player, mode = "summary_clear", data = null, rng = Math.random) {
+  if (!exp?.isLabyrinth || String(exp.mode || "").startsWith("summary_")) return;
+  const t = labyrinthTierDef(exp.labyrinthTier);
+  const unidentified = Array.isArray(exp.unidentifiedSigils) ? exp.unidentifiedSigils : [];
+  const clearBonus = {};
+  if (mode === "summary_clear") {
+    for (let i = 0; i < t.clearBonusMats; i++) {
+      const mid = LABYRINTH_BONUS_MATS[Math.min(LABYRINTH_BONUS_MATS.length - 1, Math.floor(rng() * LABYRINTH_BONUS_MATS.length))];
+      clearBonus[mid] = (clearBonus[mid] || 0) + 1;
+    }
+    addPendingLoot(exp, { materials: Object.entries(clearBonus).flatMap(([mid, qty]) => Array(qty).fill(mid)) });
+    player.labyrinthRecords = player.labyrinthRecords
+      || { runs: 0, clears: 0, clearsByTier: {}, bossClears: { passive: 0, active: 0 }, bestTierCleared: 0 };
+    const rec = player.labyrinthRecords;
+    rec.clears = (rec.clears || 0) + 1;
+    rec.clearsByTier = rec.clearsByTier || {};
+    rec.clearsByTier[t.tier] = (rec.clearsByTier[t.tier] || 0) + 1;
+    rec.bossClears = rec.bossClears || { passive: 0, active: 0 };
+    rec.bossClears[exp.labyrinthBossSide] = (rec.bossClears[exp.labyrinthBossSide] || 0) + 1;
+    rec.bestTierCleared = Math.max(rec.bestTierCleared || 0, t.tier);
+  }
+  if (mode === "summary_defeat") finalizeExpeditionDefeat(exp, player, data);
+  else finalizeExpeditionSafe(exp, player, mode, data);
+  exp.summary.labyrinth = {
+    tier: t.tier,
+    tierLv: t.lv,
+    bossSide: exp.labyrinthBossSide,
+    expTotal: exp.labyrinthExpTotal || 0,
+    clearBonusMats: clearBonus,
+    unidentifiedKept: mode === "summary_clear" ? unidentified.length : 0,
+    unidentifiedLost: mode === "summary_clear" ? 0 : unidentified.length,
+  };
+  exp.unidentifiedSigils = [];
 }

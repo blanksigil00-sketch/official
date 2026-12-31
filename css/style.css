@@ -3215,3 +3215,14 @@ button.item-pouch-slot:focus-visible { outline: 2px solid #93c5fd; outline-offse
   .nav-btn { font-size: 11px; }
   .nav-items span:first-child { font-size: 10px; line-height: 1.15; overflow-wrap: anywhere; }
 }
+
+/* v1.1.17 迷宮タブ：難易度帯5段階を1画面に収める */
+.labyrinth-screen { max-width: 880px; margin: 0 auto; width: 100%; }
+.labyrinth-tier-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.labyrinth-tier-btn {
+  flex: 1 1 150px; min-height: 52px; display: flex; flex-direction: column;
+  align-items: flex-start; gap: 1px; padding: 6px 10px; text-align: left;
+}
+@media (max-width: 860px) {
+  .labyrinth-tier-btn { flex-basis: 44%; }
+}

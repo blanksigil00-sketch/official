@@ -2,7 +2,7 @@ import { calcFreeAp, calcFreeSp, calcNeedExp, computePlayerBuild } from "../grow
 import { getQuestProgress } from "../state.js";
 import { esc, formatDialogText, renderMuteButton } from "./common.js";
 import { renderBaseView } from "./baseView.js";
-import { renderHuntView } from "./battleView.js";
+import { renderHuntView, renderLabyrinthView } from "./battleView.js";
 import { renderEquipView, renderItemBoxView } from "./equipView.js";
 import { renderGrowthView } from "./skillsView.js";
 import { renderCreateScreen, renderHomeScreen, renderSelectScreen } from "./titleView.js";
@@ -12,7 +12,7 @@ import { renderSettingsView } from "./settingsView.js";
 function resolveScene(app) {
   if (app.screen === "home" || app.screen === "select" || app.screen === "create") return "title";
   if (app.tab === "town") return normalizeTownSub(app.townSubTab);
-  if (app.tab === "hunt") return "hunt";
+  if (app.tab === "hunt" || app.tab === "labyrinth") return "hunt";
   if (app.tab === "equip" || app.tab === "build" || app.tab === "items") return "equip";
   if (app.tab === "growth" || app.tab === "skills") return "growth";
   if (app.tab === "settings") return "settings";
@@ -189,6 +189,7 @@ export function renderApp(root, app) {
 
   let workspaceHtml = "";
   if (app.tab === "hunt") workspaceHtml = renderHuntView(app);
+  else if (app.tab === "labyrinth") workspaceHtml = app.expedition ? renderHuntView(app) : renderLabyrinthView(app);
   else if (app.tab === "town") workspaceHtml = renderTownView(app);
   else if (app.tab === "equip") workspaceHtml = renderEquipView(app);
   else if (app.tab === "items") workspaceHtml = renderItemBoxView(app);
@@ -197,18 +198,21 @@ export function renderApp(root, app) {
   else if (app.tab === "settings") workspaceHtml = renderSettingsView(app);
 
   const growthBadge = freeAp > 0 || freeSp > 0 ? `AP${freeAp}/SP${freeSp}` : "";
+  const expeditionTab = app.expedition?.isLabyrinth ? "labyrinth" : "hunt";
   const navItems = [
-    { id: "hunt", label: "探索", key: "1", badge: inExpedition ? "進行" : "" },
-    { id: "town", label: "街", key: "2", badge: readyQuests > 0 ? `報${readyQuests}` : "" },
-    { id: "equip", label: "装備", key: "3", badge: "" },
-    { id: "items", label: "アイテムボックス", key: "4", badge: "" },
-    { id: "growth", label: "育成", key: "5", badge: growthBadge },
-    { id: "base", label: "拠点", key: "6", badge: "" },
-    { id: "settings", label: "設定", key: "7", badge: "" },
+    { id: "hunt", label: "探索", key: "1", badge: inExpedition && expeditionTab === "hunt" ? "進行" : "" },
+    { id: "labyrinth", label: "迷宮", key: "2", badge: inExpedition && expeditionTab === "labyrinth" ? "進行" : "" },
+    { id: "town", label: "街", key: "3", badge: readyQuests > 0 ? `報${readyQuests}` : "" },
+    { id: "equip", label: "装備", key: "4", badge: "" },
+    { id: "items", label: "アイテムボックス", key: "5", badge: "" },
+    { id: "growth", label: "育成", key: "6", badge: growthBadge },
+    { id: "base", label: "拠点", key: "7", badge: "" },
+    { id: "settings", label: "設定", key: "8", badge: "" },
   ];
 
   const TAB_BG = {
     hunt: "assets/backgrounds/bg_tab_explore.webp", // v1.0.22 探索＝ダンジョン入口（明るい町は街タブ側）
+    labyrinth: "assets/backgrounds/bg_labyrinth_tab.webp", // v1.1.17 迷宮タブ＝白竜の空き地
     town: "assets/backgrounds/bg_tab_town.webp",
     equip: "assets/backgrounds/bg_tab_equip.webp",
     items: "assets/backgrounds/bg_tab_equip.webp",
@@ -248,7 +252,7 @@ export function renderApp(root, app) {
             (n) => `
           <button class="nav-btn nav-${n.id} ${app.tab === n.id ? "is-active" : ""}"
                   data-action="switch-tab" data-tab="${n.id}"
-                  ${inExpedition && n.id !== "hunt" && n.id !== "settings" ? "disabled" : ""}>
+                  ${inExpedition && n.id !== expeditionTab && n.id !== "settings" ? "disabled" : ""}>
             <span>${n.label}${n.badge ? `<span class="nav-badge num">${n.badge}</span>` : ""}</span>
             <span class="nav-key num">[${n.key}]</span>
           </button>`
@@ -352,9 +356,10 @@ function renderHelpOverlay(app) {
     ["鉄鋼装甲とブレイク（解体）", "装甲持ちの敵は物理ダメージがカットされる。破甲スキル・パリィ・閃光玉・重破甲爆弾・魔法で装甲を削り切り、解体中（被ダメ150%）に叩き込むのが基本。装甲削りはその行動の全段が終わった後にまとめて適用されるため、破甲した一撃自体は装甲軽減を受ける。ブレイクの残りは敵の行動ごとに減る。"],
     ["CTBタイムライン・予兆・パリィ", "上部のタイムラインが行動順。敵の次手予兆を見て、タメ強撃にはパリィ待機・防御・閃光玉で備える。戦闘速度は1x/2x/3x切替（[F]キー）。速度1xでは敵の着弾±65ms（ボス必中大技±55ms）に画面タップでジャストパリィ（75%軽減＋反撃）。攻撃ごとにタイミングの速度がランダムに変化する。早押しは200%のカウンター被弾になるので、自信がない技は見送る判断も大事だ。早押しの2.0倍は多段攻撃の全段に乗る。3手番ごとの恩恵枠（確定会心・与ダメ150%など）はその手番の行動者に付くため、敵の手番に当たると敵が恩恵を受ける。"],
     ["素材（鍛冶）と納品品（ギルド・換金）の違い", "鍛冶素材は鍛造・強化専用で売却できない。納品品はクラフトに使えず、ギルドの納品依頼や換金でゴールドに替える。消耗品の購入と納品品の換金は街の道具屋、ポーチ編成・一括補充と所持品の確認はアイテムボックスタブの[ポーチ]・[素材]、依頼の受注・報告は街の掲示板に集約されている。ゴールドは強化・食事・ポーチ拡張・設計図・切り札消耗品に使う。"],
-    ["刻印石（v1.2）", "刻印枠は5枠（アクティブ3・パッシブ2）で、Lv.100／200／300／400／500の順に解放される。謎の刻印（最大HP・MP+20%）は最初のパッシブ枠に入っており、Lv.100で効果が有効になる。アクティブ刻印は借りた技・反応を戦闘で使え（消費MP・再使用は元スキル準拠）、パッシブ刻印は常在効果が付く。すでにSPで習得済みの技・常在と重なる刻印は効果が重ならない。刻印石の所持上限は500個で、特級（ミシック）は取得時に自動ロックされる。SP総量は240で打ち止めとなり、Lv.69以降は代わりにレベルごとにAP+2される。再刻印（石5個＋50,000G）の実行と迷宮での入手は次の段階で入る。"],
+    ["刻印石（v1.2）", "刻印枠は5枠（アクティブ3・パッシブ2）で、Lv.100／200／300／400／500の順に解放される。謎の刻印（最大HP・MP+20%）は最初のパッシブ枠に入っており、Lv.100で効果が有効になる。アクティブ刻印は借りた技・反応を戦闘で使え（消費MP・再使用は元スキル準拠）、パッシブ刻印は常在効果が付く。すでにSPで習得済みの技・常在と重なる刻印は効果が重ならない。刻印石の所持上限は500個で、特級（ミシック）は取得時に自動ロックされる。SP総量は240で打ち止めとなり、Lv.69以降は代わりにレベルごとにAP+2される。刻印石の入手（迷宮でのドロップ・鑑定）と再刻印（石5個＋50,000G）の実行は次の段階で入る。"],
+    ["古代竜と精霊の迷宮", "探索タブの下の迷宮タブから入る7戦固定の周回ダンジョン。通常5戦（敵1〜2体）、属性特化ドラゴン・精霊のランダム3体同時戦、最後に迷宮の主（精霊王／マスタードラゴンが入場ごとに交互）と戦う。難易度帯はLv.100／200／300／400／500の5段階で、帯が高いほど敵が強く経験値・金・素材が増える。HP・MP・ポーチは持ち越し、食事の注文も通常探索と同じく消費される。途中帰還では戦利品が確定し、敗北では一部を失う。未鑑定のルーン石は途中帰還・敗北では持ち帰れない（ドロップと鑑定は次の段階）。"],
     ["仮想戦闘（クリア後）", "本編クリア後、拠点の古代の記録装置から章ボス11体（レオン含む）と再戦できる。個別再戦は本編同等と強化版（HP200%・攻撃130%）の2段階、連続記録は強化版11体をHP・MP・ポーチ持ち越しで倒す。敗北ペナルティはなく、ポーチの消費も戦闘前へ戻り、食事注文も消費されない。報酬は金が中心で、初回記録では素材も多めに出る。連続記録の完走ボーナスは30,000G。主職変更100,000Gの稼ぎ場として周回できる。"],
-    ["操作一覧", "PC推奨。1通常攻撃／2防御／3ポーチ、スキルは6枠1ページで上段QWE・下段ASD（6件超は←→キー／マウスホイール／前後ボタンでページ送り）。ポーチ選択中は1〜9でアイテム選択、Enter/Zで使用、Aで錬金・増幅、Backspace/Esc/Xで戻る（この間、攻撃・防御・スキルキーは無効）。Space/Z/Enter/Pでジャストパリィ（Zはパリィ専用でスキルキーと競合しない）、F速度、Lログ、I解析、Mミュート、B撤退、K訓練リセット、分かれ道は1/2/3と矢印＋決定。探索外では1〜7でタブ切替。モーダル表示中は背面のキー操作を受け付けず、Esc/Backspaceで閉じる。"],
+    ["操作一覧", "PC推奨。1通常攻撃／2防御／3ポーチ、スキルは6枠1ページで上段QWE・下段ASD（6件超は←→キー／マウスホイール／前後ボタンでページ送り）。ポーチ選択中は1〜9でアイテム選択、Enter/Zで使用、Aで錬金・増幅、Backspace/Esc/Xで戻る（この間、攻撃・防御・スキルキーは無効）。Space/Z/Enter/Pでジャストパリィ（Zはパリィ専用でスキルキーと競合しない）、F速度、Lログ、I解析、Mミュート、B撤退、K訓練リセット、分かれ道は1/2/3と矢印＋決定。探索外では1〜8でタブ切替。モーダル表示中は背面のキー操作を受け付けず、Esc/Backspaceで閉じる。"],
     ["各章ボス攻略目安", "1章Lv.9、2章Lv.15、3章Lv.22、4章Lv.29、5章Lv.36、6章Lv.43、7章Lv.50、8章Lv.57、9章Lv.64、10章Lv.74（対策装備+2前提）。"],
     ["状態異常とバフの持続の数え方", "状態異常タグの数字は継続ダメージの残り回数。封印と、混乱・剥離・忘却・風圧・重圧の付随効果（命中低下など）は、その数字より1手番早く切れる（例：付与直後に封印3と出ても、MPスキルが封じられるのは自手番2回分）。敵に付けたデバフ（魔力浸食・腐食酸瓶・妨害の煙筒など）と、敵の手番中に付いた反応バフ（闘志燃焼など）は、タグの残り手番が実効どおりに表示される。会心率は最低3%、状態異常の付与率は最低5%の下限があり、完全耐性でもわずかに通る。敵がスタンで行動を飛ばした手番は、バフ・ブレイク・転換構えの残り手番が減らない。"],
     ["食事処「灰の竈」と食事の注文", "食事（1探索バフ）は街の食事処「灰の竈」で注文する。代金は注文時に支払い、次の探索に出発した時点で自動で付いて消費される。出発画面では注文できない。出発前なら食事処で取消（全額返金）・変更ができる。"],

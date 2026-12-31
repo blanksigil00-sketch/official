@@ -11035,5 +11035,5176 @@
     },
     "elementWeak": "light",
     "elementResist": "dark"
+  },
+  {
+    "id": "lab_passive_ancient_treant",
+    "name": "翠冠の古樹兵",
+    "tag": "古代竜と精霊の迷宮・植物（重装・自己再生）",
+    "asset": "lab_passive_ancient_treant",
+    "image": "assets/enemies/lab_passive_ancient_treant.webp",
+    "isBoss": false,
+    "lv": 100,
+    "exp": 90000,
+    "gold": 3500,
+    "maxArmor": 2,
+    "armorPhysMit": 0.55,
+    "stats": {
+      "maxHp": 8976,
+      "maxMp": 400,
+      "atk": 560,
+      "mag": 430,
+      "def": 430,
+      "spd": 98,
+      "tec": 190,
+      "luk": 60
+    },
+    "delayRes": 0.25,
+    "statusRes": {
+      "poison": 0.35,
+      "burn": 0.35,
+      "frost": 0.35,
+      "gale": 0.3,
+      "pressure": 0.3,
+      "confusion": 0.35,
+      "seal": 0.4,
+      "stun": 0.3,
+      "oblivion": 0.35,
+      "peel": 0.3
+    },
+    "skills": [
+      {
+        "id": "e_lab_passive_ancient_treant_1",
+        "name": "根の顎",
+        "intent": "物理",
+        "avWeight": 1.0,
+        "weight": 50,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 1.0
+        },
+        "mult": 1.05
+      },
+      {
+        "id": "e_lab_passive_ancient_treant_2",
+        "name": "翠冠の再生",
+        "avWeight": 1.1,
+        "weight": 18,
+        "kind": "heal",
+        "healHpRate": 0.06,
+        "intent": "自己回復"
+      },
+      {
+        "id": "e_lab_passive_ancient_treant_3",
+        "name": "古樹の圧殺",
+        "intent": "強撃",
+        "avWeight": 0.9,
+        "weight": 24,
+        "kind": "charge",
+        "chargeDmgBonus": 0.35,
+        "nextSkillId": "e_lab_passive_ancient_treant_3_blast"
+      },
+      {
+        "id": "e_lab_passive_ancient_treant_3_blast",
+        "name": "古樹の圧殺・解放",
+        "intent": "強撃",
+        "avWeight": 1.25,
+        "weight": 8,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 1.05
+        },
+        "mult": 1.6,
+        "isHeavy": true
+      }
+    ],
+    "drops": [
+      {
+        "itemId": "mat_sap_core",
+        "baseRate": 0.34
+      },
+      {
+        "itemId": "mat_ice_core",
+        "baseRate": 0.2
+      }
+    ],
+    "elementWeak": "fire",
+    "elementResist": "earth",
+    "labyrinth": {
+      "side": "passive",
+      "number": 1,
+      "category": "植物",
+      "elementSpecial": false
+    }
+  },
+  {
+    "id": "lab_passive_royal_lotus",
+    "name": "滝壺の王睡蓮",
+    "tag": "古代竜と精霊の迷宮・植物（回復・水）",
+    "asset": "lab_passive_royal_lotus",
+    "image": "assets/enemies/lab_passive_royal_lotus.webp",
+    "isBoss": false,
+    "lv": 100,
+    "exp": 90000,
+    "gold": 3500,
+    "maxArmor": 0,
+    "armorPhysMit": 0,
+    "stats": {
+      "maxHp": 6343,
+      "maxMp": 400,
+      "atk": 456,
+      "mag": 689,
+      "def": 310,
+      "spd": 122,
+      "tec": 230,
+      "luk": 60
+    },
+    "delayRes": 0.25,
+    "statusRes": {
+      "poison": 0.35,
+      "burn": 0.35,
+      "frost": 0.35,
+      "gale": 0.3,
+      "pressure": 0.3,
+      "confusion": 0.35,
+      "seal": 0.4,
+      "stun": 0.3,
+      "oblivion": 0.35,
+      "peel": 0.3
+    },
+    "skills": [
+      {
+        "id": "e_lab_passive_royal_lotus_1",
+        "name": "水のリボン",
+        "intent": "魔法・水",
+        "avWeight": 1.0,
+        "weight": 50,
+        "damageType": "magical",
+        "scaling": {
+          "mag": 1.0
+        },
+        "mult": 1.05,
+        "element": "water"
+      },
+      {
+        "id": "e_lab_passive_royal_lotus_2",
+        "name": "王睡蓮の癒し",
+        "avWeight": 1.1,
+        "weight": 18,
+        "kind": "heal",
+        "healHpRate": 0.06,
+        "intent": "自己回復"
+      },
+      {
+        "id": "e_lab_passive_royal_lotus_3",
+        "name": "滝壺の渦",
+        "intent": "魔法強撃・水",
+        "avWeight": 1.25,
+        "weight": 30,
+        "damageType": "magical",
+        "scaling": {
+          "mag": 1.05
+        },
+        "mult": 1.35,
+        "isHeavy": true,
+        "element": "water"
+      }
+    ],
+    "drops": [
+      {
+        "itemId": "mat_parasite_shell",
+        "baseRate": 0.34
+      },
+      {
+        "itemId": "mat_dream_horn",
+        "baseRate": 0.2
+      }
+    ],
+    "elementWeak": "thunder",
+    "elementResist": "water",
+    "labyrinth": {
+      "side": "passive",
+      "number": 2,
+      "category": "植物",
+      "elementSpecial": false
+    }
+  },
+  {
+    "id": "lab_passive_mushroom_elder",
+    "name": "胞子灯の茸翁",
+    "tag": "古代竜と精霊の迷宮・植物（状態異常）",
+    "asset": "lab_passive_mushroom_elder",
+    "image": "assets/enemies/lab_passive_mushroom_elder.webp",
+    "isBoss": false,
+    "lv": 100,
+    "exp": 90000,
+    "gold": 3500,
+    "maxArmor": 0,
+    "armorPhysMit": 0,
+    "stats": {
+      "maxHp": 5805,
+      "maxMp": 400,
+      "atk": 417,
+      "mag": 630,
+      "def": 310,
+      "spd": 122,
+      "tec": 230,
+      "luk": 60
+    },
+    "delayRes": 0.25,
+    "statusRes": {
+      "poison": 0.35,
+      "burn": 0.35,
+      "frost": 0.35,
+      "gale": 0.3,
+      "pressure": 0.3,
+      "confusion": 0.35,
+      "seal": 0.4,
+      "stun": 0.3,
+      "oblivion": 0.35,
+      "peel": 0.3
+    },
+    "skills": [
+      {
+        "id": "e_lab_passive_mushroom_elder_1",
+        "name": "胞子灯",
+        "intent": "魔法・毒",
+        "avWeight": 1.0,
+        "weight": 32,
+        "damageType": "magical",
+        "scaling": {
+          "mag": 0.95
+        },
+        "mult": 0.95,
+        "inflict": {
+          "status": "poison",
+          "baseRate": 0.42,
+          "duration": 3,
+          "dotHpRate": 0.035
+        },
+        "element": "earth"
+      },
+      {
+        "id": "e_lab_passive_mushroom_elder_2",
+        "name": "茸翁の粉塵",
+        "intent": "魔法・混乱",
+        "avWeight": 1.0,
+        "weight": 32,
+        "damageType": "magical",
+        "scaling": {
+          "mag": 0.95
+        },
+        "mult": 0.95,
+        "inflict": {
+          "status": "confusion",
+          "baseRate": 0.42,
+          "duration": 3,
+          "dotHpRate": 0.035
+        },
+        "element": "earth"
+      },
+      {
+        "id": "e_lab_passive_mushroom_elder_3",
+        "name": "発光襞の閃き",
+        "intent": "魔法・封印",
+        "avWeight": 1.0,
+        "weight": 32,
+        "damageType": "magical",
+        "scaling": {
+          "mag": 0.95
+        },
+        "mult": 0.95,
+        "inflict": {
+          "status": "seal",
+          "baseRate": 0.42,
+          "duration": 3,
+          "dotHpRate": 0.035
+        },
+        "element": "earth"
+      }
+    ],
+    "drops": [
+      {
+        "itemId": "mat_solar_shard",
+        "baseRate": 0.34
+      },
+      {
+        "itemId": "mat_geothermal_crystal",
+        "baseRate": 0.2
+      }
+    ],
+    "elementWeak": "fire",
+    "elementResist": "earth",
+    "labyrinth": {
+      "side": "passive",
+      "number": 3,
+      "category": "植物",
+      "elementSpecial": false
+    }
+  },
+  {
+    "id": "lab_passive_thorn_gatekeeper",
+    "name": "棘茨の門番",
+    "tag": "古代竜と精霊の迷宮・植物（防御・反撃）",
+    "asset": "lab_passive_thorn_gatekeeper",
+    "image": "assets/enemies/lab_passive_thorn_gatekeeper.webp",
+    "isBoss": false,
+    "lv": 100,
+    "exp": 90000,
+    "gold": 3500,
+    "maxArmor": 2,
+    "armorPhysMit": 0.55,
+    "stats": {
+      "maxHp": 9245,
+      "maxMp": 400,
+      "atk": 577,
+      "mag": 443,
+      "def": 430,
+      "spd": 98,
+      "tec": 190,
+      "luk": 60
+    },
+    "delayRes": 0.25,
+    "statusRes": {
+      "poison": 0.35,
+      "burn": 0.35,
+      "frost": 0.35,
+      "gale": 0.3,
+      "pressure": 0.3,
+      "confusion": 0.35,
+      "seal": 0.4,
+      "stun": 0.3,
+      "oblivion": 0.35,
+      "peel": 0.3
+    },
+    "skills": [
+      {
+        "id": "e_lab_passive_thorn_gatekeeper_1",
+        "name": "棘の鬣",
+        "intent": "物理",
+        "avWeight": 1.0,
+        "weight": 50,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 1.0
+        },
+        "mult": 1.05
+      },
+      {
+        "id": "e_lab_passive_thorn_gatekeeper_2",
+        "name": "門番の反撃",
+        "intent": "物理連撃x2",
+        "avWeight": 1.05,
+        "weight": 35,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 0.95
+        },
+        "mult": 0.62,
+        "hits": 2
+      },
+      {
+        "id": "e_lab_passive_thorn_gatekeeper_3",
+        "name": "茨門の圧砕",
+        "intent": "強撃",
+        "avWeight": 0.9,
+        "weight": 24,
+        "kind": "charge",
+        "chargeDmgBonus": 0.35,
+        "nextSkillId": "e_lab_passive_thorn_gatekeeper_3_blast"
+      },
+      {
+        "id": "e_lab_passive_thorn_gatekeeper_3_blast",
+        "name": "茨門の圧砕・解放",
+        "intent": "強撃",
+        "avWeight": 1.25,
+        "weight": 8,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 1.05
+        },
+        "mult": 1.6,
+        "isHeavy": true
+      }
+    ],
+    "drops": [
+      {
+        "itemId": "mat_ice_core",
+        "baseRate": 0.34
+      },
+      {
+        "itemId": "mat_illusion_residue",
+        "baseRate": 0.2
+      }
+    ],
+    "elementWeak": "fire",
+    "elementResist": "earth",
+    "labyrinth": {
+      "side": "passive",
+      "number": 4,
+      "category": "植物",
+      "elementSpecial": false
+    }
+  },
+  {
+    "id": "lab_passive_moss_turtle",
+    "name": "霧吹きの苔亀",
+    "tag": "古代竜と精霊の迷宮・植物（超重装・霧）",
+    "asset": "lab_passive_moss_turtle",
+    "image": "assets/enemies/lab_passive_moss_turtle.webp",
+    "isBoss": false,
+    "lv": 100,
+    "exp": 90000,
+    "gold": 3500,
+    "maxArmor": 3,
+    "armorPhysMit": 0.55,
+    "stats": {
+      "maxHp": 9716,
+      "maxMp": 400,
+      "atk": 545,
+      "mag": 395,
+      "def": 470,
+      "spd": 88,
+      "tec": 185,
+      "luk": 60
+    },
+    "delayRes": 0.25,
+    "statusRes": {
+      "poison": 0.35,
+      "burn": 0.35,
+      "frost": 0.35,
+      "gale": 0.3,
+      "pressure": 0.3,
+      "confusion": 0.35,
+      "seal": 0.4,
+      "stun": 0.3,
+      "oblivion": 0.35,
+      "peel": 0.3
+    },
+    "skills": [
+      {
+        "id": "e_lab_passive_moss_turtle_1",
+        "name": "苔亀の体当たり",
+        "intent": "物理",
+        "avWeight": 1.0,
+        "weight": 50,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 1.0
+        },
+        "mult": 1.05
+      },
+      {
+        "id": "e_lab_passive_moss_turtle_2",
+        "name": "霧吹き",
+        "intent": "魔法・風圧",
+        "avWeight": 1.0,
+        "weight": 32,
+        "damageType": "magical",
+        "scaling": {
+          "mag": 0.95
+        },
+        "mult": 0.95,
+        "inflict": {
+          "status": "gale",
+          "baseRate": 0.42,
+          "duration": 3,
+          "dotHpRate": 0.035,
+          "delay": 14
+        },
+        "element": "water"
+      },
+      {
+        "id": "e_lab_passive_moss_turtle_3",
+        "name": "石アーチ落とし",
+        "intent": "強撃",
+        "avWeight": 0.9,
+        "weight": 24,
+        "kind": "charge",
+        "chargeDmgBonus": 0.35,
+        "nextSkillId": "e_lab_passive_moss_turtle_3_blast"
+      },
+      {
+        "id": "e_lab_passive_moss_turtle_3_blast",
+        "name": "石アーチ落とし・解放",
+        "intent": "強撃",
+        "avWeight": 1.25,
+        "weight": 8,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 1.05
+        },
+        "mult": 1.6,
+        "isHeavy": true
+      }
+    ],
+    "drops": [
+      {
+        "itemId": "mat_dream_horn",
+        "baseRate": 0.34
+      },
+      {
+        "itemId": "mat_tide_tentacle",
+        "baseRate": 0.2
+      }
+    ],
+    "elementWeak": "thunder",
+    "elementResist": "water",
+    "labyrinth": {
+      "side": "passive",
+      "number": 5,
+      "category": "植物",
+      "elementSpecial": false
+    }
+  },
+  {
+    "id": "lab_passive_root_boar",
+    "name": "根絡みの巨猪",
+    "tag": "古代竜と精霊の迷宮・植物（突進・重撃）",
+    "asset": "lab_passive_root_boar",
+    "image": "assets/enemies/lab_passive_root_boar.webp",
+    "isBoss": false,
+    "lv": 100,
+    "exp": 90000,
+    "gold": 3500,
+    "maxArmor": 0,
+    "armorPhysMit": 0,
+    "stats": {
+      "maxHp": 8024,
+      "maxMp": 400,
+      "atk": 620,
+      "mag": 380,
+      "def": 360,
+      "spd": 112,
+      "tec": 205,
+      "luk": 60
+    },
+    "delayRes": 0.25,
+    "statusRes": {
+      "poison": 0.35,
+      "burn": 0.35,
+      "frost": 0.35,
+      "gale": 0.3,
+      "pressure": 0.3,
+      "confusion": 0.35,
+      "seal": 0.4,
+      "stun": 0.3,
+      "oblivion": 0.35,
+      "peel": 0.3
+    },
+    "skills": [
+      {
+        "id": "e_lab_passive_root_boar_1",
+        "name": "根絡みの突進",
+        "intent": "物理強撃",
+        "avWeight": 1.25,
+        "weight": 30,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 1.05
+        },
+        "mult": 1.35,
+        "isHeavy": true
+      },
+      {
+        "id": "e_lab_passive_root_boar_2",
+        "name": "団栗鎧の薙ぎ払い",
+        "intent": "物理",
+        "avWeight": 1.0,
+        "weight": 50,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 1.0
+        },
+        "mult": 1.05
+      },
+      {
+        "id": "e_lab_passive_root_boar_3",
+        "name": "巨猪の激突",
+        "intent": "強撃",
+        "avWeight": 0.9,
+        "weight": 24,
+        "kind": "charge",
+        "chargeDmgBonus": 0.35,
+        "nextSkillId": "e_lab_passive_root_boar_3_blast"
+      },
+      {
+        "id": "e_lab_passive_root_boar_3_blast",
+        "name": "巨猪の激突・解放",
+        "intent": "強撃",
+        "avWeight": 1.25,
+        "weight": 8,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 1.05
+        },
+        "mult": 1.6,
+        "isHeavy": true
+      }
+    ],
+    "drops": [
+      {
+        "itemId": "mat_geothermal_crystal",
+        "baseRate": 0.34
+      },
+      {
+        "itemId": "mat_sap_core",
+        "baseRate": 0.2
+      }
+    ],
+    "elementWeak": "fire",
+    "elementResist": "earth",
+    "labyrinth": {
+      "side": "passive",
+      "number": 6,
+      "category": "植物",
+      "elementSpecial": false
+    }
+  },
+  {
+    "id": "lab_passive_crystal_stag",
+    "name": "渓谷の角鹿",
+    "tag": "古代竜と精霊の迷宮・野生動物（高速・結晶）",
+    "asset": "lab_passive_crystal_stag",
+    "image": "assets/enemies/lab_passive_crystal_stag.webp",
+    "isBoss": false,
+    "lv": 100,
+    "exp": 90000,
+    "gold": 3500,
+    "maxArmor": 0,
+    "armorPhysMit": 0,
+    "stats": {
+      "maxHp": 6055,
+      "maxMp": 400,
+      "atk": 594,
+      "mag": 488,
+      "def": 300,
+      "spd": 168,
+      "tec": 245,
+      "luk": 60
+    },
+    "delayRes": 0.25,
+    "statusRes": {
+      "poison": 0.35,
+      "burn": 0.35,
+      "frost": 0.35,
+      "gale": 0.3,
+      "pressure": 0.3,
+      "confusion": 0.35,
+      "seal": 0.4,
+      "stun": 0.3,
+      "oblivion": 0.35,
+      "peel": 0.3
+    },
+    "skills": [
+      {
+        "id": "e_lab_passive_crystal_stag_1",
+        "name": "水晶枝角",
+        "intent": "物理",
+        "avWeight": 1.0,
+        "weight": 50,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 1.0
+        },
+        "mult": 1.05
+      },
+      {
+        "id": "e_lab_passive_crystal_stag_2",
+        "name": "滝尾の連蹴",
+        "intent": "物理連撃x2",
+        "avWeight": 1.05,
+        "weight": 35,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 0.95
+        },
+        "mult": 0.62,
+        "hits": 2
+      },
+      {
+        "id": "e_lab_passive_crystal_stag_3",
+        "name": "結晶の閃光",
+        "intent": "魔法・光",
+        "avWeight": 1.0,
+        "weight": 50,
+        "damageType": "magical",
+        "scaling": {
+          "mag": 1.0
+        },
+        "mult": 1.05,
+        "element": "light"
+      }
+    ],
+    "drops": [
+      {
+        "itemId": "mat_illusion_residue",
+        "baseRate": 0.34
+      },
+      {
+        "itemId": "mat_parasite_shell",
+        "baseRate": 0.2
+      }
+    ],
+    "elementWeak": "fire",
+    "elementResist": "wind",
+    "labyrinth": {
+      "side": "passive",
+      "number": 7,
+      "category": "野生動物",
+      "elementSpecial": false
+    }
+  },
+  {
+    "id": "lab_passive_silver_salmon",
+    "name": "滝登りの銀鮭",
+    "tag": "古代竜と精霊の迷宮・野生動物（連撃・水）",
+    "asset": "lab_passive_silver_salmon",
+    "image": "assets/enemies/lab_passive_silver_salmon.webp",
+    "isBoss": false,
+    "lv": 100,
+    "exp": 90000,
+    "gold": 3500,
+    "maxArmor": 0,
+    "armorPhysMit": 0,
+    "stats": {
+      "maxHp": 5540,
+      "maxMp": 400,
+      "atk": 543,
+      "mag": 446,
+      "def": 300,
+      "spd": 168,
+      "tec": 245,
+      "luk": 60
+    },
+    "delayRes": 0.25,
+    "statusRes": {
+      "poison": 0.35,
+      "burn": 0.35,
+      "frost": 0.35,
+      "gale": 0.3,
+      "pressure": 0.3,
+      "confusion": 0.35,
+      "seal": 0.4,
+      "stun": 0.3,
+      "oblivion": 0.35,
+      "peel": 0.3
+    },
+    "skills": [
+      {
+        "id": "e_lab_passive_silver_salmon_1",
+        "name": "銀鱗の跳躍",
+        "intent": "物理連撃x2",
+        "avWeight": 1.05,
+        "weight": 35,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 0.95
+        },
+        "mult": 0.62,
+        "hits": 2
+      },
+      {
+        "id": "e_lab_passive_silver_salmon_2",
+        "name": "滝登りの体当たり",
+        "intent": "物理",
+        "avWeight": 1.0,
+        "weight": 50,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 1.0
+        },
+        "mult": 1.05
+      },
+      {
+        "id": "e_lab_passive_silver_salmon_3",
+        "name": "水飛沫の乱舞",
+        "intent": "魔法・水",
+        "avWeight": 1.0,
+        "weight": 50,
+        "damageType": "magical",
+        "scaling": {
+          "mag": 1.0
+        },
+        "mult": 1.05,
+        "element": "water"
+      }
+    ],
+    "drops": [
+      {
+        "itemId": "mat_tide_tentacle",
+        "baseRate": 0.34
+      },
+      {
+        "itemId": "mat_solar_shard",
+        "baseRate": 0.2
+      }
+    ],
+    "elementWeak": "thunder",
+    "elementResist": "water",
+    "labyrinth": {
+      "side": "passive",
+      "number": 8,
+      "category": "野生動物",
+      "elementSpecial": false
+    }
+  },
+  {
+    "id": "lab_passive_bridge_goat",
+    "name": "吊り橋渡りの山羊",
+    "tag": "古代竜と精霊の迷宮・野生動物（突進・土）",
+    "asset": "lab_passive_bridge_goat",
+    "image": "assets/enemies/lab_passive_bridge_goat.webp",
+    "isBoss": false,
+    "lv": 100,
+    "exp": 90000,
+    "gold": 3500,
+    "maxArmor": 0,
+    "armorPhysMit": 0,
+    "stats": {
+      "maxHp": 8265,
+      "maxMp": 400,
+      "atk": 639,
+      "mag": 391,
+      "def": 360,
+      "spd": 112,
+      "tec": 205,
+      "luk": 60
+    },
+    "delayRes": 0.25,
+    "statusRes": {
+      "poison": 0.35,
+      "burn": 0.35,
+      "frost": 0.35,
+      "gale": 0.3,
+      "pressure": 0.3,
+      "confusion": 0.35,
+      "seal": 0.4,
+      "stun": 0.3,
+      "oblivion": 0.35,
+      "peel": 0.3
+    },
+    "skills": [
+      {
+        "id": "e_lab_passive_bridge_goat_1",
+        "name": "大角の突進",
+        "intent": "物理強撃",
+        "avWeight": 1.25,
+        "weight": 30,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 1.05
+        },
+        "mult": 1.35,
+        "isHeavy": true
+      },
+      {
+        "id": "e_lab_passive_bridge_goat_2",
+        "name": "板鞍の踏みつけ",
+        "intent": "物理",
+        "avWeight": 1.0,
+        "weight": 50,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 1.0
+        },
+        "mult": 1.05
+      },
+      {
+        "id": "e_lab_passive_bridge_goat_3",
+        "name": "吊り橋揺らし",
+        "intent": "物理・重圧",
+        "avWeight": 1.0,
+        "weight": 32,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 0.95
+        },
+        "mult": 0.95,
+        "inflict": {
+          "status": "pressure",
+          "baseRate": 0.42,
+          "duration": 3,
+          "dotHpRate": 0.035,
+          "delay": 14
+        }
+      }
+    ],
+    "drops": [
+      {
+        "itemId": "mat_sap_core",
+        "baseRate": 0.34
+      },
+      {
+        "itemId": "mat_ice_core",
+        "baseRate": 0.2
+      }
+    ],
+    "elementWeak": "wind",
+    "elementResist": "earth",
+    "labyrinth": {
+      "side": "passive",
+      "number": 9,
+      "category": "野生動物",
+      "elementSpecial": false
+    }
+  },
+  {
+    "id": "lab_passive_whirlpool_otter",
+    "name": "渦巻きの川獺",
+    "tag": "古代竜と精霊の迷宮・野生動物（回避・水）",
+    "asset": "lab_passive_whirlpool_otter",
+    "image": "assets/enemies/lab_passive_whirlpool_otter.webp",
+    "isBoss": false,
+    "lv": 100,
+    "exp": 90000,
+    "gold": 3500,
+    "maxArmor": 0,
+    "armorPhysMit": 0,
+    "stats": {
+      "maxHp": 5369,
+      "maxMp": 400,
+      "atk": 526,
+      "mag": 432,
+      "def": 300,
+      "spd": 168,
+      "tec": 245,
+      "luk": 60
+    },
+    "delayRes": 0.25,
+    "statusRes": {
+      "poison": 0.35,
+      "burn": 0.35,
+      "frost": 0.35,
+      "gale": 0.3,
+      "pressure": 0.3,
+      "confusion": 0.35,
+      "seal": 0.4,
+      "stun": 0.3,
+      "oblivion": 0.35,
+      "peel": 0.3
+    },
+    "skills": [
+      {
+        "id": "e_lab_passive_whirlpool_otter_1",
+        "name": "渦巻き爪",
+        "intent": "物理連撃x2",
+        "avWeight": 1.05,
+        "weight": 35,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 0.95
+        },
+        "mult": 0.62,
+        "hits": 2
+      },
+      {
+        "id": "e_lab_passive_whirlpool_otter_2",
+        "name": "貝殻投げ",
+        "intent": "物理",
+        "avWeight": 1.0,
+        "weight": 50,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 1.0
+        },
+        "mult": 1.05
+      },
+      {
+        "id": "e_lab_passive_whirlpool_otter_3",
+        "name": "川獺の渦潮",
+        "intent": "魔法・水",
+        "avWeight": 1.25,
+        "weight": 30,
+        "damageType": "magical",
+        "scaling": {
+          "mag": 1.05
+        },
+        "mult": 1.35,
+        "isHeavy": true,
+        "element": "water"
+      }
+    ],
+    "drops": [
+      {
+        "itemId": "mat_parasite_shell",
+        "baseRate": 0.34
+      },
+      {
+        "itemId": "mat_dream_horn",
+        "baseRate": 0.2
+      }
+    ],
+    "elementWeak": "thunder",
+    "elementResist": "water",
+    "labyrinth": {
+      "side": "passive",
+      "number": 10,
+      "category": "野生動物",
+      "elementSpecial": false
+    }
+  },
+  {
+    "id": "lab_passive_bee_queen",
+    "name": "花粉纏いの蜂女王",
+    "tag": "古代竜と精霊の迷宮・野生動物（毒・弱体）",
+    "asset": "lab_passive_bee_queen",
+    "image": "assets/enemies/lab_passive_bee_queen.webp",
+    "isBoss": false,
+    "lv": 100,
+    "exp": 90000,
+    "gold": 3500,
+    "maxArmor": 0,
+    "armorPhysMit": 0,
+    "stats": {
+      "maxHp": 5984,
+      "maxMp": 400,
+      "atk": 430,
+      "mag": 650,
+      "def": 310,
+      "spd": 122,
+      "tec": 230,
+      "luk": 60
+    },
+    "delayRes": 0.25,
+    "statusRes": {
+      "poison": 0.35,
+      "burn": 0.35,
+      "frost": 0.35,
+      "gale": 0.3,
+      "pressure": 0.3,
+      "confusion": 0.35,
+      "seal": 0.4,
+      "stun": 0.3,
+      "oblivion": 0.35,
+      "peel": 0.3
+    },
+    "skills": [
+      {
+        "id": "e_lab_passive_bee_queen_1",
+        "name": "女王の毒針",
+        "intent": "物理・毒",
+        "avWeight": 1.0,
+        "weight": 32,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 0.95
+        },
+        "mult": 0.95,
+        "inflict": {
+          "status": "poison",
+          "baseRate": 0.42,
+          "duration": 3,
+          "dotHpRate": 0.035
+        }
+      },
+      {
+        "id": "e_lab_passive_bee_queen_2",
+        "name": "花粉の弱体粉",
+        "intent": "魔法・混乱",
+        "avWeight": 1.0,
+        "weight": 32,
+        "damageType": "magical",
+        "scaling": {
+          "mag": 0.95
+        },
+        "mult": 0.95,
+        "inflict": {
+          "status": "confusion",
+          "baseRate": 0.42,
+          "duration": 3,
+          "dotHpRate": 0.035
+        },
+        "element": "earth"
+      },
+      {
+        "id": "e_lab_passive_bee_queen_3",
+        "name": "槍針の急降下",
+        "intent": "物理強撃",
+        "avWeight": 1.25,
+        "weight": 30,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 1.05
+        },
+        "mult": 1.35,
+        "isHeavy": true
+      }
+    ],
+    "drops": [
+      {
+        "itemId": "mat_solar_shard",
+        "baseRate": 0.34
+      },
+      {
+        "itemId": "mat_geothermal_crystal",
+        "baseRate": 0.2
+      }
+    ],
+    "elementWeak": "wind",
+    "elementResist": "earth",
+    "labyrinth": {
+      "side": "passive",
+      "number": 11,
+      "category": "野生動物",
+      "elementSpecial": false
+    }
+  },
+  {
+    "id": "lab_passive_droplet_fairy",
+    "name": "雫羽の妖精",
+    "tag": "古代竜と精霊の迷宮・妖精（水魔法）",
+    "asset": "lab_passive_droplet_fairy",
+    "image": "assets/enemies/lab_passive_droplet_fairy.webp",
+    "isBoss": false,
+    "lv": 100,
+    "exp": 90000,
+    "gold": 3500,
+    "maxArmor": 0,
+    "armorPhysMit": 0,
+    "stats": {
+      "maxHp": 6343,
+      "maxMp": 400,
+      "atk": 456,
+      "mag": 689,
+      "def": 310,
+      "spd": 122,
+      "tec": 230,
+      "luk": 60
+    },
+    "delayRes": 0.25,
+    "statusRes": {
+      "poison": 0.35,
+      "burn": 0.35,
+      "frost": 0.35,
+      "gale": 0.3,
+      "pressure": 0.3,
+      "confusion": 0.35,
+      "seal": 0.4,
+      "stun": 0.3,
+      "oblivion": 0.35,
+      "peel": 0.3
+    },
+    "skills": [
+      {
+        "id": "e_lab_passive_droplet_fairy_1",
+        "name": "雫羽の水玉",
+        "intent": "魔法・水",
+        "avWeight": 1.0,
+        "weight": 50,
+        "damageType": "magical",
+        "scaling": {
+          "mag": 1.0
+        },
+        "mult": 1.05,
+        "element": "water"
+      },
+      {
+        "id": "e_lab_passive_droplet_fairy_2",
+        "name": "泉の飛沫",
+        "intent": "魔法連撃x2",
+        "avWeight": 1.05,
+        "weight": 35,
+        "damageType": "magical",
+        "scaling": {
+          "mag": 0.95
+        },
+        "mult": 0.62,
+        "hits": 2,
+        "element": "water"
+      },
+      {
+        "id": "e_lab_passive_droplet_fairy_3",
+        "name": "大雫落とし",
+        "intent": "魔法強撃・水",
+        "avWeight": 1.25,
+        "weight": 30,
+        "damageType": "magical",
+        "scaling": {
+          "mag": 1.05
+        },
+        "mult": 1.35,
+        "isHeavy": true,
+        "element": "water"
+      }
+    ],
+    "drops": [
+      {
+        "itemId": "mat_ice_core",
+        "baseRate": 0.34
+      },
+      {
+        "itemId": "mat_illusion_residue",
+        "baseRate": 0.2
+      }
+    ],
+    "elementWeak": "thunder",
+    "elementResist": "water",
+    "labyrinth": {
+      "side": "passive",
+      "number": 12,
+      "category": "妖精",
+      "elementSpecial": false
+    }
+  },
+  {
+    "id": "lab_passive_sunbeam_archer",
+    "name": "木漏れ日の射手",
+    "tag": "古代竜と精霊の迷宮・妖精（光・射撃）",
+    "asset": "lab_passive_sunbeam_archer",
+    "image": "assets/enemies/lab_passive_sunbeam_archer.webp",
+    "isBoss": false,
+    "lv": 100,
+    "exp": 90000,
+    "gold": 3500,
+    "maxArmor": 0,
+    "armorPhysMit": 0,
+    "stats": {
+      "maxHp": 5409,
+      "maxMp": 400,
+      "atk": 456,
+      "mag": 601,
+      "def": 295,
+      "spd": 155,
+      "tec": 245,
+      "luk": 60
+    },
+    "delayRes": 0.25,
+    "statusRes": {
+      "poison": 0.35,
+      "burn": 0.35,
+      "frost": 0.35,
+      "gale": 0.3,
+      "pressure": 0.3,
+      "confusion": 0.35,
+      "seal": 0.4,
+      "stun": 0.3,
+      "oblivion": 0.35,
+      "peel": 0.3
+    },
+    "skills": [
+      {
+        "id": "e_lab_passive_sunbeam_archer_1",
+        "name": "陽光の矢",
+        "intent": "物理・光",
+        "avWeight": 1.0,
+        "weight": 50,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 1.0
+        },
+        "mult": 1.05
+      },
+      {
+        "id": "e_lab_passive_sunbeam_archer_2",
+        "name": "木漏れ日の連射",
+        "intent": "物理連撃x2",
+        "avWeight": 1.05,
+        "weight": 35,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 0.95
+        },
+        "mult": 0.62,
+        "hits": 2
+      },
+      {
+        "id": "e_lab_passive_sunbeam_archer_3",
+        "name": "天穿つ光矢",
+        "intent": "必中強撃",
+        "avWeight": 1.1,
+        "weight": 30,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 0.9,
+          "tec": 0.25
+        },
+        "mult": 1.15,
+        "sureHit": true
+      }
+    ],
+    "drops": [
+      {
+        "itemId": "mat_dream_horn",
+        "baseRate": 0.34
+      },
+      {
+        "itemId": "mat_tide_tentacle",
+        "baseRate": 0.2
+      }
+    ],
+    "elementWeak": "dark",
+    "elementResist": "light",
+    "labyrinth": {
+      "side": "passive",
+      "number": 13,
+      "category": "妖精",
+      "elementSpecial": false
+    }
+  },
+  {
+    "id": "lab_passive_bubble_sprite",
+    "name": "泡玉の精霊",
+    "tag": "古代竜と精霊の迷宮・妖精（防御・反射）",
+    "asset": "lab_passive_bubble_sprite",
+    "image": "assets/enemies/lab_passive_bubble_sprite.webp",
+    "isBoss": false,
+    "lv": 100,
+    "exp": 90000,
+    "gold": 3500,
+    "maxArmor": 0,
+    "armorPhysMit": 0,
+    "stats": {
+      "maxHp": 6163,
+      "maxMp": 400,
+      "atk": 443,
+      "mag": 670,
+      "def": 310,
+      "spd": 122,
+      "tec": 230,
+      "luk": 60
+    },
+    "delayRes": 0.25,
+    "statusRes": {
+      "poison": 0.35,
+      "burn": 0.35,
+      "frost": 0.35,
+      "gale": 0.3,
+      "pressure": 0.3,
+      "confusion": 0.35,
+      "seal": 0.4,
+      "stun": 0.3,
+      "oblivion": 0.35,
+      "peel": 0.3
+    },
+    "skills": [
+      {
+        "id": "e_lab_passive_bubble_sprite_1",
+        "name": "泡玉の弾み",
+        "intent": "魔法・水",
+        "avWeight": 1.0,
+        "weight": 50,
+        "damageType": "magical",
+        "scaling": {
+          "mag": 1.0
+        },
+        "mult": 1.05,
+        "element": "water"
+      },
+      {
+        "id": "e_lab_passive_bubble_sprite_2",
+        "name": "小魚の群れ",
+        "intent": "魔法連撃x2",
+        "avWeight": 1.05,
+        "weight": 35,
+        "damageType": "magical",
+        "scaling": {
+          "mag": 0.95
+        },
+        "mult": 0.62,
+        "hits": 2,
+        "element": "water"
+      },
+      {
+        "id": "e_lab_passive_bubble_sprite_3",
+        "name": "泡膜の破裂",
+        "intent": "魔法強撃・水",
+        "avWeight": 1.25,
+        "weight": 30,
+        "damageType": "magical",
+        "scaling": {
+          "mag": 1.05
+        },
+        "mult": 1.35,
+        "isHeavy": true,
+        "element": "water"
+      }
+    ],
+    "drops": [
+      {
+        "itemId": "mat_geothermal_crystal",
+        "baseRate": 0.34
+      },
+      {
+        "itemId": "mat_sap_core",
+        "baseRate": 0.2
+      }
+    ],
+    "elementWeak": "thunder",
+    "elementResist": "water",
+    "labyrinth": {
+      "side": "passive",
+      "number": 14,
+      "category": "妖精",
+      "elementSpecial": false
+    }
+  },
+  {
+    "id": "lab_passive_bellflower_singer",
+    "name": "風鈴花の歌姫",
+    "tag": "古代竜と精霊の迷宮・妖精（歌・弱体）",
+    "asset": "lab_passive_bellflower_singer",
+    "image": "assets/enemies/lab_passive_bellflower_singer.webp",
+    "isBoss": false,
+    "lv": 100,
+    "exp": 90000,
+    "gold": 3500,
+    "maxArmor": 0,
+    "armorPhysMit": 0,
+    "stats": {
+      "maxHp": 5625,
+      "maxMp": 400,
+      "atk": 404,
+      "mag": 611,
+      "def": 310,
+      "spd": 122,
+      "tec": 230,
+      "luk": 60
+    },
+    "delayRes": 0.25,
+    "statusRes": {
+      "poison": 0.35,
+      "burn": 0.35,
+      "frost": 0.35,
+      "gale": 0.3,
+      "pressure": 0.3,
+      "confusion": 0.35,
+      "seal": 0.4,
+      "stun": 0.3,
+      "oblivion": 0.35,
+      "peel": 0.3
+    },
+    "skills": [
+      {
+        "id": "e_lab_passive_bellflower_singer_1",
+        "name": "風鈴花の歌",
+        "intent": "魔法・混乱",
+        "avWeight": 1.0,
+        "weight": 32,
+        "damageType": "magical",
+        "scaling": {
+          "mag": 0.95
+        },
+        "mult": 0.95,
+        "inflict": {
+          "status": "confusion",
+          "baseRate": 0.42,
+          "duration": 3,
+          "dotHpRate": 0.035
+        },
+        "element": "wind"
+      },
+      {
+        "id": "e_lab_passive_bellflower_singer_2",
+        "name": "歌姫の音波",
+        "intent": "魔法・風",
+        "avWeight": 1.0,
+        "weight": 50,
+        "damageType": "magical",
+        "scaling": {
+          "mag": 1.0
+        },
+        "mult": 1.05,
+        "element": "wind"
+      },
+      {
+        "id": "e_lab_passive_bellflower_singer_3",
+        "name": "終幕の絶唱",
+        "intent": "魔法強撃・風",
+        "avWeight": 1.25,
+        "weight": 30,
+        "damageType": "magical",
+        "scaling": {
+          "mag": 1.05
+        },
+        "mult": 1.35,
+        "isHeavy": true,
+        "element": "wind"
+      }
+    ],
+    "drops": [
+      {
+        "itemId": "mat_illusion_residue",
+        "baseRate": 0.34
+      },
+      {
+        "itemId": "mat_parasite_shell",
+        "baseRate": 0.2
+      }
+    ],
+    "elementWeak": "fire",
+    "elementResist": "wind",
+    "labyrinth": {
+      "side": "passive",
+      "number": 15,
+      "category": "妖精",
+      "elementSpecial": false
+    }
+  },
+  {
+    "id": "lab_passive_firefly_lantern",
+    "name": "蛍火の提灯持ち",
+    "tag": "古代竜と精霊の迷宮・妖精（炎・誘導）",
+    "asset": "lab_passive_firefly_lantern",
+    "image": "assets/enemies/lab_passive_firefly_lantern.webp",
+    "isBoss": false,
+    "lv": 100,
+    "exp": 90000,
+    "gold": 3500,
+    "maxArmor": 0,
+    "armorPhysMit": 0,
+    "stats": {
+      "maxHp": 5984,
+      "maxMp": 400,
+      "atk": 430,
+      "mag": 650,
+      "def": 310,
+      "spd": 122,
+      "tec": 230,
+      "luk": 60
+    },
+    "delayRes": 0.25,
+    "statusRes": {
+      "poison": 0.35,
+      "burn": 0.35,
+      "frost": 0.35,
+      "gale": 0.3,
+      "pressure": 0.3,
+      "confusion": 0.35,
+      "seal": 0.4,
+      "stun": 0.3,
+      "oblivion": 0.35,
+      "peel": 0.3
+    },
+    "skills": [
+      {
+        "id": "e_lab_passive_firefly_lantern_1",
+        "name": "蛍火の誘導灯",
+        "intent": "魔法・灼熱",
+        "avWeight": 1.0,
+        "weight": 32,
+        "damageType": "magical",
+        "scaling": {
+          "mag": 0.95
+        },
+        "mult": 0.95,
+        "inflict": {
+          "status": "burn",
+          "baseRate": 0.42,
+          "duration": 3,
+          "dotHpRate": 0.035
+        },
+        "element": "fire"
+      },
+      {
+        "id": "e_lab_passive_firefly_lantern_2",
+        "name": "提灯の炎",
+        "intent": "魔法・炎",
+        "avWeight": 1.0,
+        "weight": 50,
+        "damageType": "magical",
+        "scaling": {
+          "mag": 1.0
+        },
+        "mult": 1.05,
+        "element": "fire"
+      },
+      {
+        "id": "e_lab_passive_firefly_lantern_3",
+        "name": "蛍火の大群",
+        "intent": "魔法強撃・炎",
+        "avWeight": 1.25,
+        "weight": 30,
+        "damageType": "magical",
+        "scaling": {
+          "mag": 1.05
+        },
+        "mult": 1.35,
+        "isHeavy": true,
+        "element": "fire"
+      }
+    ],
+    "drops": [
+      {
+        "itemId": "mat_tide_tentacle",
+        "baseRate": 0.34
+      },
+      {
+        "itemId": "mat_solar_shard",
+        "baseRate": 0.2
+      }
+    ],
+    "elementWeak": "water",
+    "elementResist": "fire",
+    "labyrinth": {
+      "side": "passive",
+      "number": 16,
+      "category": "妖精",
+      "elementSpecial": false
+    }
+  },
+  {
+    "id": "lab_passive_mist_dancer",
+    "name": "霧衣の踊り子",
+    "tag": "古代竜と精霊の迷宮・妖精（回避・幻惑）",
+    "asset": "lab_passive_mist_dancer",
+    "image": "assets/enemies/lab_passive_mist_dancer.webp",
+    "isBoss": false,
+    "lv": 100,
+    "exp": 90000,
+    "gold": 3500,
+    "maxArmor": 0,
+    "armorPhysMit": 0,
+    "stats": {
+      "maxHp": 5911,
+      "maxMp": 400,
+      "atk": 498,
+      "mag": 657,
+      "def": 295,
+      "spd": 155,
+      "tec": 245,
+      "luk": 60
+    },
+    "delayRes": 0.25,
+    "statusRes": {
+      "poison": 0.35,
+      "burn": 0.35,
+      "frost": 0.35,
+      "gale": 0.3,
+      "pressure": 0.3,
+      "confusion": 0.35,
+      "seal": 0.4,
+      "stun": 0.3,
+      "oblivion": 0.35,
+      "peel": 0.3
+    },
+    "skills": [
+      {
+        "id": "e_lab_passive_mist_dancer_1",
+        "name": "霧衣のリボン",
+        "intent": "魔法・風",
+        "avWeight": 1.0,
+        "weight": 50,
+        "damageType": "magical",
+        "scaling": {
+          "mag": 1.0
+        },
+        "mult": 1.05,
+        "element": "wind"
+      },
+      {
+        "id": "e_lab_passive_mist_dancer_2",
+        "name": "幻惑の舞",
+        "intent": "魔法・混乱",
+        "avWeight": 1.0,
+        "weight": 32,
+        "damageType": "magical",
+        "scaling": {
+          "mag": 0.95
+        },
+        "mult": 0.95,
+        "inflict": {
+          "status": "confusion",
+          "baseRate": 0.42,
+          "duration": 3,
+          "dotHpRate": 0.035
+        },
+        "element": "wind"
+      },
+      {
+        "id": "e_lab_passive_mist_dancer_3",
+        "name": "霧中の連舞",
+        "intent": "魔法連撃x2",
+        "avWeight": 1.05,
+        "weight": 35,
+        "damageType": "magical",
+        "scaling": {
+          "mag": 0.95
+        },
+        "mult": 0.62,
+        "hits": 2,
+        "element": "wind"
+      }
+    ],
+    "drops": [
+      {
+        "itemId": "mat_sap_core",
+        "baseRate": 0.34
+      },
+      {
+        "itemId": "mat_ice_core",
+        "baseRate": 0.2
+      }
+    ],
+    "elementWeak": "fire",
+    "elementResist": "wind",
+    "labyrinth": {
+      "side": "passive",
+      "number": 17,
+      "category": "妖精",
+      "elementSpecial": false
+    }
+  },
+  {
+    "id": "lab_passive_moth_spirit",
+    "name": "虹羽の蛾精霊",
+    "tag": "古代竜と精霊の迷宮・妖精（粉・状態異常）",
+    "asset": "lab_passive_moth_spirit",
+    "image": "assets/enemies/lab_passive_moth_spirit.webp",
+    "isBoss": false,
+    "lv": 100,
+    "exp": 90000,
+    "gold": 3500,
+    "maxArmor": 0,
+    "armorPhysMit": 0,
+    "stats": {
+      "maxHp": 5805,
+      "maxMp": 400,
+      "atk": 417,
+      "mag": 630,
+      "def": 310,
+      "spd": 122,
+      "tec": 230,
+      "luk": 60
+    },
+    "delayRes": 0.25,
+    "statusRes": {
+      "poison": 0.35,
+      "burn": 0.35,
+      "frost": 0.35,
+      "gale": 0.3,
+      "pressure": 0.3,
+      "confusion": 0.35,
+      "seal": 0.4,
+      "stun": 0.3,
+      "oblivion": 0.35,
+      "peel": 0.3
+    },
+    "skills": [
+      {
+        "id": "e_lab_passive_moth_spirit_1",
+        "name": "虹羽の粉",
+        "intent": "魔法・毒",
+        "avWeight": 1.0,
+        "weight": 32,
+        "damageType": "magical",
+        "scaling": {
+          "mag": 0.95
+        },
+        "mult": 0.95,
+        "inflict": {
+          "status": "poison",
+          "baseRate": 0.42,
+          "duration": 3,
+          "dotHpRate": 0.035
+        },
+        "element": "wind"
+      },
+      {
+        "id": "e_lab_passive_moth_spirit_2",
+        "name": "蛾精霊の翅音",
+        "intent": "魔法・風圧",
+        "avWeight": 1.0,
+        "weight": 32,
+        "damageType": "magical",
+        "scaling": {
+          "mag": 0.95
+        },
+        "mult": 0.95,
+        "inflict": {
+          "status": "gale",
+          "baseRate": 0.42,
+          "duration": 3,
+          "dotHpRate": 0.035,
+          "delay": 14
+        },
+        "element": "wind"
+      },
+      {
+        "id": "e_lab_passive_moth_spirit_3",
+        "name": "大翅の旋風",
+        "intent": "魔法強撃・風",
+        "avWeight": 1.25,
+        "weight": 30,
+        "damageType": "magical",
+        "scaling": {
+          "mag": 1.05
+        },
+        "mult": 1.35,
+        "isHeavy": true,
+        "element": "wind"
+      }
+    ],
+    "drops": [
+      {
+        "itemId": "mat_parasite_shell",
+        "baseRate": 0.34
+      },
+      {
+        "itemId": "mat_dream_horn",
+        "baseRate": 0.2
+      }
+    ],
+    "elementWeak": "fire",
+    "elementResist": "wind",
+    "labyrinth": {
+      "side": "passive",
+      "number": 18,
+      "category": "妖精",
+      "elementSpecial": false
+    }
+  },
+  {
+    "id": "lab_passive_spring_maiden",
+    "name": "泉守りの巫女精霊",
+    "tag": "古代竜と精霊の迷宮・妖精（回復・浄化）",
+    "asset": "lab_passive_spring_maiden",
+    "image": "assets/enemies/lab_passive_spring_maiden.webp",
+    "isBoss": false,
+    "lv": 100,
+    "exp": 90000,
+    "gold": 3500,
+    "maxArmor": 0,
+    "armorPhysMit": 0,
+    "stats": {
+      "maxHp": 6163,
+      "maxMp": 400,
+      "atk": 443,
+      "mag": 670,
+      "def": 310,
+      "spd": 122,
+      "tec": 230,
+      "luk": 60
+    },
+    "delayRes": 0.25,
+    "statusRes": {
+      "poison": 0.35,
+      "burn": 0.35,
+      "frost": 0.35,
+      "gale": 0.3,
+      "pressure": 0.3,
+      "confusion": 0.35,
+      "seal": 0.4,
+      "stun": 0.3,
+      "oblivion": 0.35,
+      "peel": 0.3
+    },
+    "skills": [
+      {
+        "id": "e_lab_passive_spring_maiden_1",
+        "name": "泉守りの水瓶",
+        "intent": "魔法・水",
+        "avWeight": 1.0,
+        "weight": 50,
+        "damageType": "magical",
+        "scaling": {
+          "mag": 1.0
+        },
+        "mult": 1.05,
+        "element": "water"
+      },
+      {
+        "id": "e_lab_passive_spring_maiden_2",
+        "name": "巫女の浄化",
+        "intent": "強化解除",
+        "avWeight": 0.95,
+        "weight": 22,
+        "kind": "dispel",
+        "dispelCount": 2
+      },
+      {
+        "id": "e_lab_passive_spring_maiden_3",
+        "name": "蓮飾りの癒し",
+        "avWeight": 1.1,
+        "weight": 18,
+        "kind": "heal",
+        "healHpRate": 0.06,
+        "intent": "自己回復"
+      }
+    ],
+    "drops": [
+      {
+        "itemId": "mat_solar_shard",
+        "baseRate": 0.34
+      },
+      {
+        "itemId": "mat_geothermal_crystal",
+        "baseRate": 0.2
+      }
+    ],
+    "elementWeak": "thunder",
+    "elementResist": "water",
+    "labyrinth": {
+      "side": "passive",
+      "number": 19,
+      "category": "妖精",
+      "elementSpecial": false
+    }
+  },
+  {
+    "id": "lab_passive_flame_spirit",
+    "name": "紅蓮の炎精霊",
+    "tag": "古代竜と精霊の迷宮・精霊（炎特化・火球）",
+    "asset": "lab_passive_flame_spirit",
+    "image": "assets/enemies/lab_passive_flame_spirit.webp",
+    "isBoss": false,
+    "lv": 100,
+    "exp": 130000,
+    "gold": 6000,
+    "maxArmor": 0,
+    "armorPhysMit": 0,
+    "stats": {
+      "maxHp": 7351,
+      "maxMp": 400,
+      "atk": 470,
+      "mag": 639,
+      "def": 360,
+      "spd": 135,
+      "tec": 240,
+      "luk": 60
+    },
+    "delayRes": 0.32,
+    "statusRes": {
+      "poison": 0.35,
+      "burn": 0.35,
+      "frost": 0.35,
+      "gale": 0.3,
+      "pressure": 0.3,
+      "confusion": 0.35,
+      "seal": 0.4,
+      "stun": 0.3,
+      "oblivion": 0.35,
+      "peel": 0.3
+    },
+    "skills": [
+      {
+        "id": "e_lab_passive_flame_spirit_1",
+        "name": "火球",
+        "intent": "魔法・炎",
+        "avWeight": 1.0,
+        "weight": 50,
+        "damageType": "magical",
+        "scaling": {
+          "mag": 1.0
+        },
+        "mult": 1.05,
+        "element": "fire"
+      },
+      {
+        "id": "e_lab_passive_flame_spirit_2",
+        "name": "紅蓮のドレス",
+        "intent": "魔法・灼熱",
+        "avWeight": 1.0,
+        "weight": 32,
+        "damageType": "magical",
+        "scaling": {
+          "mag": 0.95
+        },
+        "mult": 0.95,
+        "inflict": {
+          "status": "burn",
+          "baseRate": 0.42,
+          "duration": 3,
+          "dotHpRate": 0.035
+        },
+        "element": "fire"
+      },
+      {
+        "id": "e_lab_passive_flame_spirit_3",
+        "name": "炎精霊の大火球",
+        "intent": "魔法強撃・炎",
+        "avWeight": 0.9,
+        "weight": 24,
+        "kind": "charge",
+        "chargeDmgBonus": 0.35,
+        "nextSkillId": "e_lab_passive_flame_spirit_3_blast"
+      },
+      {
+        "id": "e_lab_passive_flame_spirit_3_blast",
+        "name": "炎精霊の大火球・解放",
+        "intent": "強撃",
+        "avWeight": 1.25,
+        "weight": 8,
+        "damageType": "magical",
+        "scaling": {
+          "mag": 1.05
+        },
+        "mult": 1.6,
+        "isHeavy": true,
+        "element": "fire"
+      }
+    ],
+    "drops": [
+      {
+        "itemId": "mat_ice_core",
+        "baseRate": 0.34
+      },
+      {
+        "itemId": "mat_illusion_residue",
+        "baseRate": 0.2
+      }
+    ],
+    "elementWeak": "water",
+    "elementResist": "fire",
+    "labyrinth": {
+      "side": "passive",
+      "number": 20,
+      "category": "精霊",
+      "elementSpecial": true
+    }
+  },
+  {
+    "id": "lab_passive_water_spirit",
+    "name": "蒼泉の水精霊",
+    "tag": "古代竜と精霊の迷宮・精霊（水特化・渦潮）",
+    "asset": "lab_passive_water_spirit",
+    "image": "assets/enemies/lab_passive_water_spirit.webp",
+    "isBoss": false,
+    "lv": 100,
+    "exp": 130000,
+    "gold": 6000,
+    "maxArmor": 0,
+    "armorPhysMit": 0,
+    "stats": {
+      "maxHp": 7820,
+      "maxMp": 400,
+      "atk": 500,
+      "mag": 680,
+      "def": 360,
+      "spd": 135,
+      "tec": 240,
+      "luk": 60
+    },
+    "delayRes": 0.32,
+    "statusRes": {
+      "poison": 0.35,
+      "burn": 0.35,
+      "frost": 0.35,
+      "gale": 0.3,
+      "pressure": 0.3,
+      "confusion": 0.35,
+      "seal": 0.4,
+      "stun": 0.3,
+      "oblivion": 0.35,
+      "peel": 0.3
+    },
+    "skills": [
+      {
+        "id": "e_lab_passive_water_spirit_1",
+        "name": "蒼泉の波",
+        "intent": "魔法・水",
+        "avWeight": 1.0,
+        "weight": 50,
+        "damageType": "magical",
+        "scaling": {
+          "mag": 1.0
+        },
+        "mult": 1.05,
+        "element": "water"
+      },
+      {
+        "id": "e_lab_passive_water_spirit_2",
+        "name": "渦巻く下半身",
+        "intent": "魔法・重圧",
+        "avWeight": 1.0,
+        "weight": 32,
+        "damageType": "magical",
+        "scaling": {
+          "mag": 0.95
+        },
+        "mult": 0.95,
+        "inflict": {
+          "status": "pressure",
+          "baseRate": 0.42,
+          "duration": 3,
+          "dotHpRate": 0.035,
+          "delay": 14
+        },
+        "element": "water"
+      },
+      {
+        "id": "e_lab_passive_water_spirit_3",
+        "name": "大渦潮",
+        "intent": "魔法強撃・水",
+        "avWeight": 0.9,
+        "weight": 24,
+        "kind": "charge",
+        "chargeDmgBonus": 0.35,
+        "nextSkillId": "e_lab_passive_water_spirit_3_blast"
+      },
+      {
+        "id": "e_lab_passive_water_spirit_3_blast",
+        "name": "大渦潮・解放",
+        "intent": "強撃",
+        "avWeight": 1.25,
+        "weight": 8,
+        "damageType": "magical",
+        "scaling": {
+          "mag": 1.05
+        },
+        "mult": 1.6,
+        "isHeavy": true,
+        "element": "water"
+      }
+    ],
+    "drops": [
+      {
+        "itemId": "mat_dream_horn",
+        "baseRate": 0.34
+      },
+      {
+        "itemId": "mat_tide_tentacle",
+        "baseRate": 0.2
+      }
+    ],
+    "elementWeak": "thunder",
+    "elementResist": "water",
+    "labyrinth": {
+      "side": "passive",
+      "number": 21,
+      "category": "精霊",
+      "elementSpecial": true
+    }
+  },
+  {
+    "id": "lab_passive_wind_spirit",
+    "name": "疾風の風精霊",
+    "tag": "古代竜と精霊の迷宮・精霊（風特化・旋風）",
+    "asset": "lab_passive_wind_spirit",
+    "image": "assets/enemies/lab_passive_wind_spirit.webp",
+    "isBoss": false,
+    "lv": 100,
+    "exp": 130000,
+    "gold": 6000,
+    "maxArmor": 0,
+    "armorPhysMit": 0,
+    "stats": {
+      "maxHp": 8289,
+      "maxMp": 400,
+      "atk": 530,
+      "mag": 721,
+      "def": 360,
+      "spd": 135,
+      "tec": 240,
+      "luk": 60
+    },
+    "delayRes": 0.32,
+    "statusRes": {
+      "poison": 0.35,
+      "burn": 0.35,
+      "frost": 0.35,
+      "gale": 0.3,
+      "pressure": 0.3,
+      "confusion": 0.35,
+      "seal": 0.4,
+      "stun": 0.3,
+      "oblivion": 0.35,
+      "peel": 0.3
+    },
+    "skills": [
+      {
+        "id": "e_lab_passive_wind_spirit_1",
+        "name": "旋風のリボン",
+        "intent": "魔法・風",
+        "avWeight": 1.0,
+        "weight": 50,
+        "damageType": "magical",
+        "scaling": {
+          "mag": 1.0
+        },
+        "mult": 1.05,
+        "element": "wind"
+      },
+      {
+        "id": "e_lab_passive_wind_spirit_2",
+        "name": "四枚翼の突風",
+        "intent": "魔法・風圧",
+        "avWeight": 1.0,
+        "weight": 32,
+        "damageType": "magical",
+        "scaling": {
+          "mag": 0.95
+        },
+        "mult": 0.95,
+        "inflict": {
+          "status": "gale",
+          "baseRate": 0.42,
+          "duration": 3,
+          "dotHpRate": 0.035,
+          "delay": 14
+        },
+        "element": "wind"
+      },
+      {
+        "id": "e_lab_passive_wind_spirit_3",
+        "name": "疾風の大旋風",
+        "intent": "魔法強撃・風",
+        "avWeight": 0.9,
+        "weight": 24,
+        "kind": "charge",
+        "chargeDmgBonus": 0.35,
+        "nextSkillId": "e_lab_passive_wind_spirit_3_blast"
+      },
+      {
+        "id": "e_lab_passive_wind_spirit_3_blast",
+        "name": "疾風の大旋風・解放",
+        "intent": "強撃",
+        "avWeight": 1.25,
+        "weight": 8,
+        "damageType": "magical",
+        "scaling": {
+          "mag": 1.05
+        },
+        "mult": 1.6,
+        "isHeavy": true,
+        "element": "wind"
+      }
+    ],
+    "drops": [
+      {
+        "itemId": "mat_geothermal_crystal",
+        "baseRate": 0.34
+      },
+      {
+        "itemId": "mat_sap_core",
+        "baseRate": 0.2
+      }
+    ],
+    "elementWeak": "fire",
+    "elementResist": "wind",
+    "labyrinth": {
+      "side": "passive",
+      "number": 22,
+      "category": "精霊",
+      "elementSpecial": true
+    }
+  },
+  {
+    "id": "lab_passive_thunder_spirit",
+    "name": "雷鳴の雷精霊",
+    "tag": "古代竜と精霊の迷宮・精霊（雷特化・放電）",
+    "asset": "lab_passive_thunder_spirit",
+    "image": "assets/enemies/lab_passive_thunder_spirit.webp",
+    "isBoss": false,
+    "lv": 100,
+    "exp": 130000,
+    "gold": 6000,
+    "maxArmor": 0,
+    "armorPhysMit": 0,
+    "stats": {
+      "maxHp": 7585,
+      "maxMp": 400,
+      "atk": 485,
+      "mag": 660,
+      "def": 360,
+      "spd": 135,
+      "tec": 240,
+      "luk": 60
+    },
+    "delayRes": 0.32,
+    "statusRes": {
+      "poison": 0.35,
+      "burn": 0.35,
+      "frost": 0.35,
+      "gale": 0.3,
+      "pressure": 0.3,
+      "confusion": 0.35,
+      "seal": 0.4,
+      "stun": 0.3,
+      "oblivion": 0.35,
+      "peel": 0.3
+    },
+    "skills": [
+      {
+        "id": "e_lab_passive_thunder_spirit_1",
+        "name": "雷鳴の放電",
+        "intent": "魔法・雷",
+        "avWeight": 1.0,
+        "weight": 50,
+        "damageType": "magical",
+        "scaling": {
+          "mag": 1.0
+        },
+        "mult": 1.05,
+        "element": "thunder"
+      },
+      {
+        "id": "e_lab_passive_thunder_spirit_2",
+        "name": "稲妻翼の閃光",
+        "intent": "魔法・スタン",
+        "avWeight": 1.0,
+        "weight": 32,
+        "damageType": "magical",
+        "scaling": {
+          "mag": 0.95
+        },
+        "mult": 0.95,
+        "inflict": {
+          "status": "stun",
+          "baseRate": 0.42,
+          "duration": 3,
+          "dotHpRate": 0.035
+        },
+        "element": "thunder"
+      },
+      {
+        "id": "e_lab_passive_thunder_spirit_3",
+        "name": "プラズマ核の解放",
+        "intent": "魔法強撃・雷",
+        "avWeight": 0.9,
+        "weight": 24,
+        "kind": "charge",
+        "chargeDmgBonus": 0.35,
+        "nextSkillId": "e_lab_passive_thunder_spirit_3_blast"
+      },
+      {
+        "id": "e_lab_passive_thunder_spirit_3_blast",
+        "name": "プラズマ核の解放・解放",
+        "intent": "強撃",
+        "avWeight": 1.25,
+        "weight": 8,
+        "damageType": "magical",
+        "scaling": {
+          "mag": 1.05
+        },
+        "mult": 1.6,
+        "isHeavy": true,
+        "element": "thunder"
+      }
+    ],
+    "drops": [
+      {
+        "itemId": "mat_illusion_residue",
+        "baseRate": 0.34
+      },
+      {
+        "itemId": "mat_parasite_shell",
+        "baseRate": 0.2
+      }
+    ],
+    "elementWeak": "earth",
+    "elementResist": "thunder",
+    "labyrinth": {
+      "side": "passive",
+      "number": 23,
+      "category": "精霊",
+      "elementSpecial": true
+    }
+  },
+  {
+    "id": "lab_passive_earth_spirit",
+    "name": "大地の地精霊",
+    "tag": "古代竜と精霊の迷宮・精霊（地特化・震撃）",
+    "asset": "lab_passive_earth_spirit",
+    "image": "assets/enemies/lab_passive_earth_spirit.webp",
+    "isBoss": false,
+    "lv": 100,
+    "exp": 130000,
+    "gold": 6000,
+    "maxArmor": 2,
+    "armorPhysMit": 0.55,
+    "stats": {
+      "maxHp": 10366,
+      "maxMp": 400,
+      "atk": 659,
+      "mag": 494,
+      "def": 450,
+      "spd": 95,
+      "tec": 200,
+      "luk": 60
+    },
+    "delayRes": 0.32,
+    "statusRes": {
+      "poison": 0.35,
+      "burn": 0.35,
+      "frost": 0.35,
+      "gale": 0.3,
+      "pressure": 0.3,
+      "confusion": 0.35,
+      "seal": 0.4,
+      "stun": 0.3,
+      "oblivion": 0.35,
+      "peel": 0.3
+    },
+    "skills": [
+      {
+        "id": "e_lab_passive_earth_spirit_1",
+        "name": "岩板の拳",
+        "intent": "物理・土",
+        "avWeight": 1.0,
+        "weight": 50,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 1.0
+        },
+        "mult": 1.05
+      },
+      {
+        "id": "e_lab_passive_earth_spirit_2",
+        "name": "琥珀結晶の棘",
+        "intent": "物理連撃x2",
+        "avWeight": 1.05,
+        "weight": 35,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 0.95
+        },
+        "mult": 0.62,
+        "hits": 2
+      },
+      {
+        "id": "e_lab_passive_earth_spirit_3",
+        "name": "大地の震撃",
+        "intent": "強撃・土",
+        "avWeight": 0.9,
+        "weight": 24,
+        "kind": "charge",
+        "chargeDmgBonus": 0.35,
+        "nextSkillId": "e_lab_passive_earth_spirit_3_blast"
+      },
+      {
+        "id": "e_lab_passive_earth_spirit_3_blast",
+        "name": "大地の震撃・解放",
+        "intent": "強撃",
+        "avWeight": 1.25,
+        "weight": 8,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 1.05
+        },
+        "mult": 1.6,
+        "isHeavy": true
+      }
+    ],
+    "drops": [
+      {
+        "itemId": "mat_tide_tentacle",
+        "baseRate": 0.34
+      },
+      {
+        "itemId": "mat_solar_shard",
+        "baseRate": 0.2
+      }
+    ],
+    "elementWeak": "wind",
+    "elementResist": "earth",
+    "labyrinth": {
+      "side": "passive",
+      "number": 24,
+      "category": "精霊",
+      "elementSpecial": true
+    }
+  },
+  {
+    "id": "lab_boss_spirit_king",
+    "name": "精霊王",
+    "tag": "古代竜と精霊の迷宮の主（回復・結界・状態異常）",
+    "asset": "lab_boss_spirit_king",
+    "image": "assets/enemies/lab_boss_spirit_king.webp",
+    "isBoss": true,
+    "lv": 100,
+    "exp": 450000,
+    "gold": 18000,
+    "maxArmor": 3,
+    "armorPhysMit": 0.55,
+    "stats": {
+      "maxHp": 22635,
+      "maxMp": 600,
+      "atk": 583,
+      "mag": 696,
+      "def": 430,
+      "spd": 140,
+      "tec": 260,
+      "luk": 70
+    },
+    "delayRes": 0.5,
+    "statusRes": {
+      "poison": 0.35,
+      "burn": 0.35,
+      "frost": 0.35,
+      "gale": 0.3,
+      "pressure": 0.3,
+      "confusion": 0.35,
+      "seal": 0.4,
+      "stun": 0.45,
+      "oblivion": 0.5,
+      "peel": 0.45
+    },
+    "skills": [
+      {
+        "id": "e_lab_boss_spirit_king_1",
+        "name": "蓮の笏",
+        "intent": "魔法・光",
+        "avWeight": 1.0,
+        "weight": 50,
+        "damageType": "magical",
+        "scaling": {
+          "mag": 1.0
+        },
+        "mult": 1.05,
+        "element": "light"
+      },
+      {
+        "id": "e_lab_boss_spirit_king_2",
+        "name": "精霊王の浄化",
+        "intent": "強化解除",
+        "avWeight": 0.95,
+        "weight": 22,
+        "kind": "dispel",
+        "dispelCount": 2
+      },
+      {
+        "id": "e_lab_boss_spirit_king_3",
+        "name": "古代の再生",
+        "avWeight": 1.1,
+        "weight": 18,
+        "kind": "heal",
+        "healHpRate": 0.06,
+        "intent": "自己回復"
+      },
+      {
+        "id": "e_lab_boss_spirit_king_4",
+        "name": "翠の結界崩し",
+        "intent": "魔法・封印",
+        "avWeight": 1.0,
+        "weight": 32,
+        "damageType": "magical",
+        "scaling": {
+          "mag": 0.95
+        },
+        "mult": 0.95,
+        "inflict": {
+          "status": "seal",
+          "baseRate": 0.42,
+          "duration": 3,
+          "dotHpRate": 0.035
+        },
+        "element": "light"
+      },
+      {
+        "id": "e_lab_boss_spirit_king_5",
+        "name": "精霊王の裁き",
+        "intent": "大技予兆(タメ)",
+        "avWeight": 0.9,
+        "weight": 24,
+        "kind": "charge",
+        "chargeDmgBonus": 0.35,
+        "nextSkillId": "e_lab_boss_spirit_king_5_blast"
+      },
+      {
+        "id": "e_lab_boss_spirit_king_5_blast",
+        "name": "精霊王の裁き・解放",
+        "intent": "必中強撃",
+        "avWeight": 1.25,
+        "weight": 8,
+        "damageType": "magical",
+        "scaling": {
+          "mag": 1.05
+        },
+        "mult": 1.75,
+        "isHeavy": true,
+        "element": "light",
+        "sureHit": true
+      }
+    ],
+    "drops": [
+      {
+        "itemId": "mat_sap_core",
+        "baseRate": 0.42,
+        "firstKillGuaranteed": true
+      },
+      {
+        "itemId": "mat_ice_core",
+        "baseRate": 0.3
+      }
+    ],
+    "elementWeak": "dark",
+    "elementResist": "light",
+    "labyrinth": {
+      "side": "passive",
+      "number": 25,
+      "category": "ボス",
+      "elementSpecial": false
+    },
+    "magicResist": 0.25,
+    "phase2": {
+      "hpThreshold": 0.5,
+      "label": "迷宮の主の本気",
+      "redeployArmor": 2,
+      "atkMult": 1.15,
+      "forcedSkillId": "e_lab_boss_spirit_king_5"
+    }
+  },
+  {
+    "id": "lab_active_valley_drake",
+    "name": "渓谷の若竜",
+    "tag": "古代竜と精霊の迷宮・ドラゴン（風・土）",
+    "asset": "lab_active_valley_drake",
+    "image": "assets/enemies/lab_active_valley_drake.webp",
+    "isBoss": false,
+    "lv": 100,
+    "exp": 90000,
+    "gold": 3500,
+    "maxArmor": 1,
+    "armorPhysMit": 0.55,
+    "stats": {
+      "maxHp": 7616,
+      "maxMp": 400,
+      "atk": 590,
+      "mag": 540,
+      "def": 370,
+      "spd": 118,
+      "tec": 210,
+      "luk": 60
+    },
+    "delayRes": 0.25,
+    "statusRes": {
+      "poison": 0.35,
+      "burn": 0.35,
+      "frost": 0.35,
+      "gale": 0.3,
+      "pressure": 0.3,
+      "confusion": 0.35,
+      "seal": 0.4,
+      "stun": 0.3,
+      "oblivion": 0.35,
+      "peel": 0.3
+    },
+    "skills": [
+      {
+        "id": "e_lab_active_valley_drake_1",
+        "name": "若竜の爪",
+        "intent": "物理",
+        "avWeight": 1.0,
+        "weight": 50,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 1.0
+        },
+        "mult": 1.05
+      },
+      {
+        "id": "e_lab_active_valley_drake_2",
+        "name": "葉翼の突風",
+        "intent": "魔法・風",
+        "avWeight": 1.0,
+        "weight": 50,
+        "damageType": "magical",
+        "scaling": {
+          "mag": 1.0
+        },
+        "mult": 1.05,
+        "element": "wind"
+      },
+      {
+        "id": "e_lab_active_valley_drake_3",
+        "name": "崖岩の落石",
+        "intent": "物理強撃",
+        "avWeight": 1.25,
+        "weight": 30,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 1.05
+        },
+        "mult": 1.35,
+        "isHeavy": true
+      }
+    ],
+    "drops": [
+      {
+        "itemId": "mat_abyss_iron",
+        "baseRate": 0.34
+      },
+      {
+        "itemId": "mat_memory_plate",
+        "baseRate": 0.2
+      }
+    ],
+    "elementWeak": "thunder",
+    "elementResist": "wind",
+    "labyrinth": {
+      "side": "active",
+      "number": 1,
+      "category": "ドラゴン",
+      "elementSpecial": false
+    }
+  },
+  {
+    "id": "lab_active_waterfall_dragon",
+    "name": "滝翼の水竜",
+    "tag": "古代竜と精霊の迷宮・ドラゴン（水・連撃）",
+    "asset": "lab_active_waterfall_dragon",
+    "image": "assets/enemies/lab_active_waterfall_dragon.webp",
+    "isBoss": false,
+    "lv": 100,
+    "exp": 90000,
+    "gold": 3500,
+    "maxArmor": 1,
+    "armorPhysMit": 0.55,
+    "stats": {
+      "maxHp": 8073,
+      "maxMp": 400,
+      "atk": 625,
+      "mag": 572,
+      "def": 370,
+      "spd": 118,
+      "tec": 210,
+      "luk": 60
+    },
+    "delayRes": 0.25,
+    "statusRes": {
+      "poison": 0.35,
+      "burn": 0.35,
+      "frost": 0.35,
+      "gale": 0.3,
+      "pressure": 0.3,
+      "confusion": 0.35,
+      "seal": 0.4,
+      "stun": 0.3,
+      "oblivion": 0.35,
+      "peel": 0.3
+    },
+    "skills": [
+      {
+        "id": "e_lab_active_waterfall_dragon_1",
+        "name": "滝翼の水流",
+        "intent": "魔法・水",
+        "avWeight": 1.0,
+        "weight": 50,
+        "damageType": "magical",
+        "scaling": {
+          "mag": 1.0
+        },
+        "mult": 1.05,
+        "element": "water"
+      },
+      {
+        "id": "e_lab_active_waterfall_dragon_2",
+        "name": "蛇身の連撃",
+        "intent": "物理連撃x2",
+        "avWeight": 1.05,
+        "weight": 35,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 0.95
+        },
+        "mult": 0.62,
+        "hits": 2
+      },
+      {
+        "id": "e_lab_active_waterfall_dragon_3",
+        "name": "滝壺への落下",
+        "intent": "物理強撃",
+        "avWeight": 1.25,
+        "weight": 30,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 1.05
+        },
+        "mult": 1.35,
+        "isHeavy": true
+      }
+    ],
+    "drops": [
+      {
+        "itemId": "mat_throne_shard",
+        "baseRate": 0.34
+      },
+      {
+        "itemId": "mat_mirage_sand",
+        "baseRate": 0.2
+      }
+    ],
+    "elementWeak": "thunder",
+    "elementResist": "water",
+    "labyrinth": {
+      "side": "active",
+      "number": 2,
+      "category": "ドラゴン",
+      "elementSpecial": false
+    }
+  },
+  {
+    "id": "lab_active_armored_dragon",
+    "name": "岩背の甲竜",
+    "tag": "古代竜と精霊の迷宮・ドラゴン（重装・土）",
+    "asset": "lab_active_armored_dragon",
+    "image": "assets/enemies/lab_active_armored_dragon.webp",
+    "isBoss": false,
+    "lv": 100,
+    "exp": 90000,
+    "gold": 3500,
+    "maxArmor": 3,
+    "armorPhysMit": 0.55,
+    "stats": {
+      "maxHp": 10026,
+      "maxMp": 400,
+      "atk": 563,
+      "mag": 407,
+      "def": 470,
+      "spd": 88,
+      "tec": 185,
+      "luk": 60
+    },
+    "delayRes": 0.25,
+    "statusRes": {
+      "poison": 0.35,
+      "burn": 0.35,
+      "frost": 0.35,
+      "gale": 0.3,
+      "pressure": 0.3,
+      "confusion": 0.35,
+      "seal": 0.4,
+      "stun": 0.3,
+      "oblivion": 0.35,
+      "peel": 0.3
+    },
+    "skills": [
+      {
+        "id": "e_lab_active_armored_dragon_1",
+        "name": "石甲殻の体当たり",
+        "intent": "物理",
+        "avWeight": 1.0,
+        "weight": 50,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 1.0
+        },
+        "mult": 1.05
+      },
+      {
+        "id": "e_lab_active_armored_dragon_2",
+        "name": "棍棒尾",
+        "intent": "物理強撃",
+        "avWeight": 1.25,
+        "weight": 30,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 1.05
+        },
+        "mult": 1.35,
+        "isHeavy": true
+      },
+      {
+        "id": "e_lab_active_armored_dragon_3",
+        "name": "甲竜の圧殺",
+        "intent": "強撃",
+        "avWeight": 0.9,
+        "weight": 24,
+        "kind": "charge",
+        "chargeDmgBonus": 0.35,
+        "nextSkillId": "e_lab_active_armored_dragon_3_blast"
+      },
+      {
+        "id": "e_lab_active_armored_dragon_3_blast",
+        "name": "甲竜の圧殺・解放",
+        "intent": "強撃",
+        "avWeight": 1.25,
+        "weight": 8,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 1.05
+        },
+        "mult": 1.6,
+        "isHeavy": true
+      }
+    ],
+    "drops": [
+      {
+        "itemId": "mat_judgment_ink",
+        "baseRate": 0.34
+      },
+      {
+        "itemId": "mat_pure_oil",
+        "baseRate": 0.2
+      }
+    ],
+    "elementWeak": "thunder",
+    "elementResist": "earth",
+    "labyrinth": {
+      "side": "active",
+      "number": 3,
+      "category": "ドラゴン",
+      "elementSpecial": false
+    }
+  },
+  {
+    "id": "lab_active_two_headed_dragon",
+    "name": "霧角の双頭竜",
+    "tag": "古代竜と精霊の迷宮・ドラゴン（二連行動・風）",
+    "asset": "lab_active_two_headed_dragon",
+    "image": "assets/enemies/lab_active_two_headed_dragon.webp",
+    "isBoss": false,
+    "lv": 100,
+    "exp": 90000,
+    "gold": 3500,
+    "maxArmor": 1,
+    "armorPhysMit": 0.55,
+    "stats": {
+      "maxHp": 7845,
+      "maxMp": 400,
+      "atk": 608,
+      "mag": 556,
+      "def": 370,
+      "spd": 118,
+      "tec": 210,
+      "luk": 60
+    },
+    "delayRes": 0.25,
+    "statusRes": {
+      "poison": 0.35,
+      "burn": 0.35,
+      "frost": 0.35,
+      "gale": 0.3,
+      "pressure": 0.3,
+      "confusion": 0.35,
+      "seal": 0.4,
+      "stun": 0.3,
+      "oblivion": 0.35,
+      "peel": 0.3
+    },
+    "skills": [
+      {
+        "id": "e_lab_active_two_headed_dragon_1",
+        "name": "双頭の噛み付き",
+        "intent": "物理連撃x2",
+        "avWeight": 1.05,
+        "weight": 35,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 0.95
+        },
+        "mult": 0.62,
+        "hits": 2
+      },
+      {
+        "id": "e_lab_active_two_headed_dragon_2",
+        "name": "霧吐き",
+        "intent": "魔法・風圧",
+        "avWeight": 1.0,
+        "weight": 32,
+        "damageType": "magical",
+        "scaling": {
+          "mag": 0.95
+        },
+        "mult": 0.95,
+        "inflict": {
+          "status": "gale",
+          "baseRate": 0.42,
+          "duration": 3,
+          "dotHpRate": 0.035,
+          "delay": 14
+        },
+        "element": "wind"
+      },
+      {
+        "id": "e_lab_active_two_headed_dragon_3",
+        "name": "二又尾の薙ぎ払い",
+        "intent": "物理強撃",
+        "avWeight": 1.25,
+        "weight": 30,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 1.05
+        },
+        "mult": 1.35,
+        "isHeavy": true
+      }
+    ],
+    "drops": [
+      {
+        "itemId": "mat_memory_plate",
+        "baseRate": 0.34
+      },
+      {
+        "itemId": "mat_fortress_bolt",
+        "baseRate": 0.2
+      }
+    ],
+    "elementWeak": "fire",
+    "elementResist": "wind",
+    "labyrinth": {
+      "side": "active",
+      "number": 4,
+      "category": "ドラゴン",
+      "elementSpecial": false
+    }
+  },
+  {
+    "id": "lab_active_poison_flower_dragon",
+    "name": "花喰らいの毒竜",
+    "tag": "古代竜と精霊の迷宮・ドラゴン（毒・溶解）",
+    "asset": "lab_active_poison_flower_dragon",
+    "image": "assets/enemies/lab_active_poison_flower_dragon.webp",
+    "isBoss": false,
+    "lv": 100,
+    "exp": 90000,
+    "gold": 3500,
+    "maxArmor": 1,
+    "armorPhysMit": 0.55,
+    "stats": {
+      "maxHp": 7159,
+      "maxMp": 400,
+      "atk": 555,
+      "mag": 508,
+      "def": 370,
+      "spd": 118,
+      "tec": 210,
+      "luk": 60
+    },
+    "delayRes": 0.25,
+    "statusRes": {
+      "poison": 0.35,
+      "burn": 0.35,
+      "frost": 0.35,
+      "gale": 0.3,
+      "pressure": 0.3,
+      "confusion": 0.35,
+      "seal": 0.4,
+      "stun": 0.3,
+      "oblivion": 0.35,
+      "peel": 0.3
+    },
+    "skills": [
+      {
+        "id": "e_lab_active_poison_flower_dragon_1",
+        "name": "食虫花の顎",
+        "intent": "物理・毒",
+        "avWeight": 1.0,
+        "weight": 32,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 0.95
+        },
+        "mult": 0.95,
+        "inflict": {
+          "status": "poison",
+          "baseRate": 0.42,
+          "duration": 3,
+          "dotHpRate": 0.035
+        }
+      },
+      {
+        "id": "e_lab_active_poison_flower_dragon_2",
+        "name": "棘蔓の鞭",
+        "intent": "物理",
+        "avWeight": 1.0,
+        "weight": 50,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 1.0
+        },
+        "mult": 1.05
+      },
+      {
+        "id": "e_lab_active_poison_flower_dragon_3",
+        "name": "溶解液の吐息",
+        "intent": "魔法・毒",
+        "avWeight": 1.0,
+        "weight": 32,
+        "damageType": "magical",
+        "scaling": {
+          "mag": 0.95
+        },
+        "mult": 0.95,
+        "inflict": {
+          "status": "poison",
+          "baseRate": 0.42,
+          "duration": 3,
+          "dotHpRate": 0.035
+        },
+        "element": "earth"
+      }
+    ],
+    "drops": [
+      {
+        "itemId": "mat_mirage_sand",
+        "baseRate": 0.34
+      },
+      {
+        "itemId": "mat_miner_lamp",
+        "baseRate": 0.2
+      }
+    ],
+    "elementWeak": "fire",
+    "elementResist": "earth",
+    "labyrinth": {
+      "side": "active",
+      "number": 5,
+      "category": "ドラゴン",
+      "elementSpecial": false
+    }
+  },
+  {
+    "id": "lab_active_blind_cave_dragon",
+    "name": "巌窟の盲竜",
+    "tag": "古代竜と精霊の迷宮・ドラゴン（音波・闇）",
+    "asset": "lab_active_blind_cave_dragon",
+    "image": "assets/enemies/lab_active_blind_cave_dragon.webp",
+    "isBoss": false,
+    "lv": 100,
+    "exp": 90000,
+    "gold": 3500,
+    "maxArmor": 1,
+    "armorPhysMit": 0.55,
+    "stats": {
+      "maxHp": 7616,
+      "maxMp": 400,
+      "atk": 590,
+      "mag": 540,
+      "def": 370,
+      "spd": 118,
+      "tec": 210,
+      "luk": 60
+    },
+    "delayRes": 0.25,
+    "statusRes": {
+      "poison": 0.35,
+      "burn": 0.35,
+      "frost": 0.35,
+      "gale": 0.3,
+      "pressure": 0.3,
+      "confusion": 0.35,
+      "seal": 0.4,
+      "stun": 0.3,
+      "oblivion": 0.35,
+      "peel": 0.3
+    },
+    "skills": [
+      {
+        "id": "e_lab_active_blind_cave_dragon_1",
+        "name": "音波の咆哮",
+        "intent": "魔法・闇",
+        "avWeight": 1.0,
+        "weight": 50,
+        "damageType": "magical",
+        "scaling": {
+          "mag": 1.0
+        },
+        "mult": 1.05,
+        "element": "dark"
+      },
+      {
+        "id": "e_lab_active_blind_cave_dragon_2",
+        "name": "感覚髭の探知打",
+        "intent": "必中",
+        "avWeight": 1.1,
+        "weight": 30,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 0.9,
+          "tec": 0.25
+        },
+        "mult": 1.15,
+        "sureHit": true
+      },
+      {
+        "id": "e_lab_active_blind_cave_dragon_3",
+        "name": "巌窟の闇爪",
+        "intent": "物理強撃",
+        "avWeight": 1.25,
+        "weight": 30,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 1.05
+        },
+        "mult": 1.35,
+        "isHeavy": true
+      }
+    ],
+    "drops": [
+      {
+        "itemId": "mat_pure_oil",
+        "baseRate": 0.34
+      },
+      {
+        "itemId": "mat_abyss_iron",
+        "baseRate": 0.2
+      }
+    ],
+    "elementWeak": "light",
+    "elementResist": "dark",
+    "labyrinth": {
+      "side": "active",
+      "number": 6,
+      "category": "ドラゴン",
+      "elementSpecial": false
+    }
+  },
+  {
+    "id": "lab_active_golden_dragon",
+    "name": "陽溜まりの金鱗竜",
+    "tag": "古代竜と精霊の迷宮・ドラゴン（光・炎）",
+    "asset": "lab_active_golden_dragon",
+    "image": "assets/enemies/lab_active_golden_dragon.webp",
+    "isBoss": false,
+    "lv": 100,
+    "exp": 90000,
+    "gold": 3500,
+    "maxArmor": 1,
+    "armorPhysMit": 0.55,
+    "stats": {
+      "maxHp": 8073,
+      "maxMp": 400,
+      "atk": 625,
+      "mag": 572,
+      "def": 370,
+      "spd": 118,
+      "tec": 210,
+      "luk": 60
+    },
+    "delayRes": 0.25,
+    "statusRes": {
+      "poison": 0.35,
+      "burn": 0.35,
+      "frost": 0.35,
+      "gale": 0.3,
+      "pressure": 0.3,
+      "confusion": 0.35,
+      "seal": 0.4,
+      "stun": 0.3,
+      "oblivion": 0.35,
+      "peel": 0.3
+    },
+    "skills": [
+      {
+        "id": "e_lab_active_golden_dragon_1",
+        "name": "金鱗の爪",
+        "intent": "物理",
+        "avWeight": 1.0,
+        "weight": 50,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 1.0
+        },
+        "mult": 1.05
+      },
+      {
+        "id": "e_lab_active_golden_dragon_2",
+        "name": "太陽輪の光",
+        "intent": "魔法・光",
+        "avWeight": 1.0,
+        "weight": 50,
+        "damageType": "magical",
+        "scaling": {
+          "mag": 1.0
+        },
+        "mult": 1.05,
+        "element": "light"
+      },
+      {
+        "id": "e_lab_active_golden_dragon_3",
+        "name": "陽溜まりの炎",
+        "intent": "魔法・炎",
+        "avWeight": 1.0,
+        "weight": 50,
+        "damageType": "magical",
+        "scaling": {
+          "mag": 1.0
+        },
+        "mult": 1.05,
+        "element": "light"
+      }
+    ],
+    "drops": [
+      {
+        "itemId": "mat_fortress_bolt",
+        "baseRate": 0.34
+      },
+      {
+        "itemId": "mat_throne_shard",
+        "baseRate": 0.2
+      }
+    ],
+    "elementWeak": "dark",
+    "elementResist": "light",
+    "labyrinth": {
+      "side": "active",
+      "number": 7,
+      "category": "ドラゴン",
+      "elementSpecial": false
+    }
+  },
+  {
+    "id": "lab_active_storm_wyvern",
+    "name": "嵐呼ぶ翼竜",
+    "tag": "古代竜と精霊の迷宮・ドラゴン（雷・風）",
+    "asset": "lab_active_storm_wyvern",
+    "image": "assets/enemies/lab_active_storm_wyvern.webp",
+    "isBoss": false,
+    "lv": 100,
+    "exp": 90000,
+    "gold": 3500,
+    "maxArmor": 0,
+    "armorPhysMit": 0,
+    "stats": {
+      "maxHp": 6464,
+      "maxMp": 400,
+      "atk": 582,
+      "mag": 504,
+      "def": 330,
+      "spd": 152,
+      "tec": 235,
+      "luk": 60
+    },
+    "delayRes": 0.25,
+    "statusRes": {
+      "poison": 0.35,
+      "burn": 0.35,
+      "frost": 0.35,
+      "gale": 0.3,
+      "pressure": 0.3,
+      "confusion": 0.35,
+      "seal": 0.4,
+      "stun": 0.3,
+      "oblivion": 0.35,
+      "peel": 0.3
+    },
+    "skills": [
+      {
+        "id": "e_lab_active_storm_wyvern_1",
+        "name": "鋭い嘴の突き",
+        "intent": "物理",
+        "avWeight": 1.0,
+        "weight": 50,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 1.0
+        },
+        "mult": 1.05
+      },
+      {
+        "id": "e_lab_active_storm_wyvern_2",
+        "name": "雷模様の大翼",
+        "intent": "魔法・雷",
+        "avWeight": 1.0,
+        "weight": 50,
+        "damageType": "magical",
+        "scaling": {
+          "mag": 1.0
+        },
+        "mult": 1.05,
+        "element": "thunder"
+      },
+      {
+        "id": "e_lab_active_storm_wyvern_3",
+        "name": "嵐の急降下",
+        "intent": "物理強撃",
+        "avWeight": 1.25,
+        "weight": 30,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 1.05
+        },
+        "mult": 1.35,
+        "isHeavy": true
+      }
+    ],
+    "drops": [
+      {
+        "itemId": "mat_miner_lamp",
+        "baseRate": 0.34
+      },
+      {
+        "itemId": "mat_judgment_ink",
+        "baseRate": 0.2
+      }
+    ],
+    "elementWeak": "earth",
+    "elementResist": "thunder",
+    "labyrinth": {
+      "side": "active",
+      "number": 8,
+      "category": "ドラゴン",
+      "elementSpecial": false
+    }
+  },
+  {
+    "id": "lab_active_moss_ancient_dragon",
+    "name": "苔生す古竜",
+    "tag": "古代竜と精霊の迷宮・ドラゴン（再生・土）",
+    "asset": "lab_active_moss_ancient_dragon",
+    "image": "assets/enemies/lab_active_moss_ancient_dragon.webp",
+    "isBoss": false,
+    "lv": 100,
+    "exp": 90000,
+    "gold": 3500,
+    "maxArmor": 2,
+    "armorPhysMit": 0.55,
+    "stats": {
+      "maxHp": 9245,
+      "maxMp": 400,
+      "atk": 577,
+      "mag": 443,
+      "def": 430,
+      "spd": 98,
+      "tec": 190,
+      "luk": 60
+    },
+    "delayRes": 0.25,
+    "statusRes": {
+      "poison": 0.35,
+      "burn": 0.35,
+      "frost": 0.35,
+      "gale": 0.3,
+      "pressure": 0.3,
+      "confusion": 0.35,
+      "seal": 0.4,
+      "stun": 0.3,
+      "oblivion": 0.35,
+      "peel": 0.3
+    },
+    "skills": [
+      {
+        "id": "e_lab_active_moss_ancient_dragon_1",
+        "name": "石鱗の爪",
+        "intent": "物理",
+        "avWeight": 1.0,
+        "weight": 50,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 1.0
+        },
+        "mult": 1.05
+      },
+      {
+        "id": "e_lab_active_moss_ancient_dragon_2",
+        "name": "古竜の再生",
+        "avWeight": 1.1,
+        "weight": 18,
+        "kind": "heal",
+        "healHpRate": 0.06,
+        "intent": "自己回復"
+      },
+      {
+        "id": "e_lab_active_moss_ancient_dragon_3",
+        "name": "根絡みの圧殺",
+        "intent": "強撃",
+        "avWeight": 0.9,
+        "weight": 24,
+        "kind": "charge",
+        "chargeDmgBonus": 0.35,
+        "nextSkillId": "e_lab_active_moss_ancient_dragon_3_blast"
+      },
+      {
+        "id": "e_lab_active_moss_ancient_dragon_3_blast",
+        "name": "根絡みの圧殺・解放",
+        "intent": "強撃",
+        "avWeight": 1.25,
+        "weight": 8,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 1.05
+        },
+        "mult": 1.6,
+        "isHeavy": true
+      }
+    ],
+    "drops": [
+      {
+        "itemId": "mat_abyss_iron",
+        "baseRate": 0.34
+      },
+      {
+        "itemId": "mat_memory_plate",
+        "baseRate": 0.2
+      }
+    ],
+    "elementWeak": "fire",
+    "elementResist": "earth",
+    "labyrinth": {
+      "side": "active",
+      "number": 9,
+      "category": "ドラゴン",
+      "elementSpecial": false
+    }
+  },
+  {
+    "id": "lab_active_icefall_dragon",
+    "name": "氷瀑の白竜",
+    "tag": "古代竜と精霊の迷宮・ドラゴン（水・凍結風）",
+    "asset": "lab_active_icefall_dragon",
+    "image": "assets/enemies/lab_active_icefall_dragon.webp",
+    "isBoss": false,
+    "lv": 100,
+    "exp": 90000,
+    "gold": 3500,
+    "maxArmor": 1,
+    "armorPhysMit": 0.55,
+    "stats": {
+      "maxHp": 7159,
+      "maxMp": 400,
+      "atk": 555,
+      "mag": 508,
+      "def": 370,
+      "spd": 118,
+      "tec": 210,
+      "luk": 60
+    },
+    "delayRes": 0.25,
+    "statusRes": {
+      "poison": 0.35,
+      "burn": 0.35,
+      "frost": 0.35,
+      "gale": 0.3,
+      "pressure": 0.3,
+      "confusion": 0.35,
+      "seal": 0.4,
+      "stun": 0.3,
+      "oblivion": 0.35,
+      "peel": 0.3
+    },
+    "skills": [
+      {
+        "id": "e_lab_active_icefall_dragon_1",
+        "name": "氷柱の棘",
+        "intent": "物理・凍傷",
+        "avWeight": 1.0,
+        "weight": 32,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 0.95
+        },
+        "mult": 0.95,
+        "inflict": {
+          "status": "frost",
+          "baseRate": 0.42,
+          "duration": 3,
+          "dotHpRate": 0.035
+        }
+      },
+      {
+        "id": "e_lab_active_icefall_dragon_2",
+        "name": "凍った滝の尾",
+        "intent": "物理",
+        "avWeight": 1.0,
+        "weight": 50,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 1.0
+        },
+        "mult": 1.05
+      },
+      {
+        "id": "e_lab_active_icefall_dragon_3",
+        "name": "氷瀑の吐息",
+        "intent": "魔法・凍傷",
+        "avWeight": 1.0,
+        "weight": 32,
+        "damageType": "magical",
+        "scaling": {
+          "mag": 0.95
+        },
+        "mult": 0.95,
+        "inflict": {
+          "status": "frost",
+          "baseRate": 0.42,
+          "duration": 3,
+          "dotHpRate": 0.035
+        },
+        "element": "water"
+      }
+    ],
+    "drops": [
+      {
+        "itemId": "mat_throne_shard",
+        "baseRate": 0.34
+      },
+      {
+        "itemId": "mat_mirage_sand",
+        "baseRate": 0.2
+      }
+    ],
+    "elementWeak": "fire",
+    "elementResist": "water",
+    "labyrinth": {
+      "side": "active",
+      "number": 10,
+      "category": "ドラゴン",
+      "elementSpecial": false
+    }
+  },
+  {
+    "id": "lab_active_night_dragon",
+    "name": "影渡りの夜竜",
+    "tag": "古代竜と精霊の迷宮・ドラゴン（闇・高速）",
+    "asset": "lab_active_night_dragon",
+    "image": "assets/enemies/lab_active_night_dragon.webp",
+    "isBoss": false,
+    "lv": 100,
+    "exp": 90000,
+    "gold": 3500,
+    "maxArmor": 0,
+    "armorPhysMit": 0,
+    "stats": {
+      "maxHp": 6664,
+      "maxMp": 400,
+      "atk": 600,
+      "mag": 520,
+      "def": 330,
+      "spd": 152,
+      "tec": 235,
+      "luk": 60
+    },
+    "delayRes": 0.25,
+    "statusRes": {
+      "poison": 0.35,
+      "burn": 0.35,
+      "frost": 0.35,
+      "gale": 0.3,
+      "pressure": 0.3,
+      "confusion": 0.35,
+      "seal": 0.4,
+      "stun": 0.3,
+      "oblivion": 0.35,
+      "peel": 0.3
+    },
+    "skills": [
+      {
+        "id": "e_lab_active_night_dragon_1",
+        "name": "影渡りの爪",
+        "intent": "物理連撃x2",
+        "avWeight": 1.05,
+        "weight": 35,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 0.95
+        },
+        "mult": 0.62,
+        "hits": 2
+      },
+      {
+        "id": "e_lab_active_night_dragon_2",
+        "name": "三日月角",
+        "intent": "物理",
+        "avWeight": 1.0,
+        "weight": 50,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 1.0
+        },
+        "mult": 1.05
+      },
+      {
+        "id": "e_lab_active_night_dragon_3",
+        "name": "煙尾の闇撃",
+        "intent": "物理強撃",
+        "avWeight": 1.25,
+        "weight": 30,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 1.05
+        },
+        "mult": 1.35,
+        "isHeavy": true
+      }
+    ],
+    "drops": [
+      {
+        "itemId": "mat_judgment_ink",
+        "baseRate": 0.34
+      },
+      {
+        "itemId": "mat_pure_oil",
+        "baseRate": 0.2
+      }
+    ],
+    "elementWeak": "light",
+    "elementResist": "dark",
+    "labyrinth": {
+      "side": "active",
+      "number": 11,
+      "category": "ドラゴン",
+      "elementSpecial": false
+    }
+  },
+  {
+    "id": "lab_active_brood_mother",
+    "name": "巣守りの母竜",
+    "tag": "古代竜と精霊の迷宮・ドラゴン（防御・激昂）",
+    "asset": "lab_active_brood_mother",
+    "image": "assets/enemies/lab_active_brood_mother.webp",
+    "isBoss": false,
+    "lv": 100,
+    "exp": 90000,
+    "gold": 3500,
+    "maxArmor": 2,
+    "armorPhysMit": 0.55,
+    "stats": {
+      "maxHp": 9515,
+      "maxMp": 400,
+      "atk": 594,
+      "mag": 456,
+      "def": 430,
+      "spd": 98,
+      "tec": 190,
+      "luk": 60
+    },
+    "delayRes": 0.25,
+    "statusRes": {
+      "poison": 0.35,
+      "burn": 0.35,
+      "frost": 0.35,
+      "gale": 0.3,
+      "pressure": 0.3,
+      "confusion": 0.35,
+      "seal": 0.4,
+      "stun": 0.3,
+      "oblivion": 0.35,
+      "peel": 0.3
+    },
+    "skills": [
+      {
+        "id": "e_lab_active_brood_mother_1",
+        "name": "巣守りの翼打",
+        "intent": "物理",
+        "avWeight": 1.0,
+        "weight": 50,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 1.0
+        },
+        "mult": 1.05
+      },
+      {
+        "id": "e_lab_active_brood_mother_2",
+        "name": "母竜の激昂",
+        "intent": "物理強撃",
+        "avWeight": 1.25,
+        "weight": 30,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 1.05
+        },
+        "mult": 1.35,
+        "isHeavy": true
+      },
+      {
+        "id": "e_lab_active_brood_mother_3",
+        "name": "斑卵を守る圧殺",
+        "intent": "強撃",
+        "avWeight": 0.9,
+        "weight": 24,
+        "kind": "charge",
+        "chargeDmgBonus": 0.35,
+        "nextSkillId": "e_lab_active_brood_mother_3_blast"
+      },
+      {
+        "id": "e_lab_active_brood_mother_3_blast",
+        "name": "斑卵を守る圧殺・解放",
+        "intent": "強撃",
+        "avWeight": 1.25,
+        "weight": 8,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 1.05
+        },
+        "mult": 1.6,
+        "isHeavy": true
+      }
+    ],
+    "drops": [
+      {
+        "itemId": "mat_memory_plate",
+        "baseRate": 0.34
+      },
+      {
+        "itemId": "mat_fortress_bolt",
+        "baseRate": 0.2
+      }
+    ],
+    "elementWeak": "thunder",
+    "elementResist": "earth",
+    "labyrinth": {
+      "side": "active",
+      "number": 12,
+      "category": "ドラゴン",
+      "elementSpecial": false
+    }
+  },
+  {
+    "id": "lab_active_sabertooth",
+    "name": "渓谷の剣歯虎",
+    "tag": "古代竜と精霊の迷宮・肉食獣（重撃・出血）",
+    "asset": "lab_active_sabertooth",
+    "image": "assets/enemies/lab_active_sabertooth.webp",
+    "isBoss": false,
+    "lv": 100,
+    "exp": 90000,
+    "gold": 3500,
+    "maxArmor": 0,
+    "armorPhysMit": 0,
+    "stats": {
+      "maxHp": 7783,
+      "maxMp": 400,
+      "atk": 601,
+      "mag": 369,
+      "def": 360,
+      "spd": 112,
+      "tec": 205,
+      "luk": 60
+    },
+    "delayRes": 0.25,
+    "statusRes": {
+      "poison": 0.35,
+      "burn": 0.35,
+      "frost": 0.35,
+      "gale": 0.3,
+      "pressure": 0.3,
+      "confusion": 0.35,
+      "seal": 0.4,
+      "stun": 0.3,
+      "oblivion": 0.35,
+      "peel": 0.3
+    },
+    "skills": [
+      {
+        "id": "e_lab_active_sabertooth_1",
+        "name": "剣歯の噛み砕き",
+        "intent": "物理強撃",
+        "avWeight": 1.25,
+        "weight": 30,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 1.05
+        },
+        "mult": 1.35,
+        "isHeavy": true
+      },
+      {
+        "id": "e_lab_active_sabertooth_2",
+        "name": "岩縞の爪",
+        "intent": "物理",
+        "avWeight": 1.0,
+        "weight": 50,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 1.0
+        },
+        "mult": 1.05
+      },
+      {
+        "id": "e_lab_active_sabertooth_3",
+        "name": "渓谷の飛び掛かり",
+        "intent": "物理連撃x2",
+        "avWeight": 1.05,
+        "weight": 35,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 0.95
+        },
+        "mult": 0.62,
+        "hits": 2
+      }
+    ],
+    "drops": [
+      {
+        "itemId": "mat_mirage_sand",
+        "baseRate": 0.34
+      },
+      {
+        "itemId": "mat_miner_lamp",
+        "baseRate": 0.2
+      }
+    ],
+    "elementWeak": "fire",
+    "elementResist": "earth",
+    "labyrinth": {
+      "side": "active",
+      "number": 13,
+      "category": "肉食獣",
+      "elementSpecial": false
+    }
+  },
+  {
+    "id": "lab_active_black_panther",
+    "name": "群れなき黒豹",
+    "tag": "古代竜と精霊の迷宮・肉食獣（高速・急所）",
+    "asset": "lab_active_black_panther",
+    "image": "assets/enemies/lab_active_black_panther.webp",
+    "isBoss": false,
+    "lv": 100,
+    "exp": 90000,
+    "gold": 3500,
+    "maxArmor": 0,
+    "armorPhysMit": 0,
+    "stats": {
+      "maxHp": 5884,
+      "maxMp": 400,
+      "atk": 577,
+      "mag": 474,
+      "def": 300,
+      "spd": 168,
+      "tec": 245,
+      "luk": 60
+    },
+    "delayRes": 0.25,
+    "statusRes": {
+      "poison": 0.35,
+      "burn": 0.35,
+      "frost": 0.35,
+      "gale": 0.3,
+      "pressure": 0.3,
+      "confusion": 0.35,
+      "seal": 0.4,
+      "stun": 0.3,
+      "oblivion": 0.35,
+      "peel": 0.3
+    },
+    "skills": [
+      {
+        "id": "e_lab_active_black_panther_1",
+        "name": "漆黒の爪",
+        "intent": "物理連撃x2",
+        "avWeight": 1.05,
+        "weight": 35,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 0.95
+        },
+        "mult": 0.62,
+        "hits": 2
+      },
+      {
+        "id": "e_lab_active_black_panther_2",
+        "name": "急所狙い",
+        "intent": "必中",
+        "avWeight": 1.1,
+        "weight": 30,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 0.9,
+          "tec": 0.25
+        },
+        "mult": 1.15,
+        "sureHit": true
+      },
+      {
+        "id": "e_lab_active_black_panther_3",
+        "name": "群れなき一撃",
+        "intent": "物理強撃",
+        "avWeight": 1.25,
+        "weight": 30,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 1.05
+        },
+        "mult": 1.35,
+        "isHeavy": true
+      }
+    ],
+    "drops": [
+      {
+        "itemId": "mat_pure_oil",
+        "baseRate": 0.34
+      },
+      {
+        "itemId": "mat_abyss_iron",
+        "baseRate": 0.2
+      }
+    ],
+    "elementWeak": "light",
+    "elementResist": "dark",
+    "labyrinth": {
+      "side": "active",
+      "number": 14,
+      "category": "肉食獣",
+      "elementSpecial": false
+    }
+  },
+  {
+    "id": "lab_active_giant_crocodile",
+    "name": "滝壺の巨鰐",
+    "tag": "古代竜と精霊の迷宮・肉食獣（噛み砕き・水）",
+    "asset": "lab_active_giant_crocodile",
+    "image": "assets/enemies/lab_active_giant_crocodile.webp",
+    "isBoss": false,
+    "lv": 100,
+    "exp": 90000,
+    "gold": 3500,
+    "maxArmor": 0,
+    "armorPhysMit": 0,
+    "stats": {
+      "maxHp": 7543,
+      "maxMp": 400,
+      "atk": 583,
+      "mag": 357,
+      "def": 360,
+      "spd": 112,
+      "tec": 205,
+      "luk": 60
+    },
+    "delayRes": 0.25,
+    "statusRes": {
+      "poison": 0.35,
+      "burn": 0.35,
+      "frost": 0.35,
+      "gale": 0.3,
+      "pressure": 0.3,
+      "confusion": 0.35,
+      "seal": 0.4,
+      "stun": 0.3,
+      "oblivion": 0.35,
+      "peel": 0.3
+    },
+    "skills": [
+      {
+        "id": "e_lab_active_giant_crocodile_1",
+        "name": "巨鰐の大顎",
+        "intent": "物理強撃",
+        "avWeight": 1.25,
+        "weight": 30,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 1.05
+        },
+        "mult": 1.35,
+        "isHeavy": true
+      },
+      {
+        "id": "e_lab_active_giant_crocodile_2",
+        "name": "藻背の回転",
+        "intent": "物理",
+        "avWeight": 1.0,
+        "weight": 50,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 1.0
+        },
+        "mult": 1.05
+      },
+      {
+        "id": "e_lab_active_giant_crocodile_3",
+        "name": "滝壺への引きずり込み",
+        "intent": "物理・重圧",
+        "avWeight": 1.0,
+        "weight": 32,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 0.95
+        },
+        "mult": 0.95,
+        "inflict": {
+          "status": "pressure",
+          "baseRate": 0.42,
+          "duration": 3,
+          "dotHpRate": 0.035,
+          "delay": 14
+        }
+      }
+    ],
+    "drops": [
+      {
+        "itemId": "mat_fortress_bolt",
+        "baseRate": 0.34
+      },
+      {
+        "itemId": "mat_throne_shard",
+        "baseRate": 0.2
+      }
+    ],
+    "elementWeak": "thunder",
+    "elementResist": "water",
+    "labyrinth": {
+      "side": "active",
+      "number": 15,
+      "category": "肉食獣",
+      "elementSpecial": false
+    }
+  },
+  {
+    "id": "lab_active_valley_lion",
+    "name": "渓谷の獅子王",
+    "tag": "古代竜と精霊の迷宮・肉食獣（咆哮・重撃）",
+    "asset": "lab_active_valley_lion",
+    "image": "assets/enemies/lab_active_valley_lion.webp",
+    "isBoss": false,
+    "lv": 100,
+    "exp": 90000,
+    "gold": 3500,
+    "maxArmor": 0,
+    "armorPhysMit": 0,
+    "stats": {
+      "maxHp": 8024,
+      "maxMp": 400,
+      "atk": 620,
+      "mag": 380,
+      "def": 360,
+      "spd": 112,
+      "tec": 205,
+      "luk": 60
+    },
+    "delayRes": 0.25,
+    "statusRes": {
+      "poison": 0.35,
+      "burn": 0.35,
+      "frost": 0.35,
+      "gale": 0.3,
+      "pressure": 0.3,
+      "confusion": 0.35,
+      "seal": 0.4,
+      "stun": 0.3,
+      "oblivion": 0.35,
+      "peel": 0.3
+    },
+    "skills": [
+      {
+        "id": "e_lab_active_valley_lion_1",
+        "name": "獅子王の咆哮",
+        "intent": "物理・重圧",
+        "avWeight": 1.0,
+        "weight": 32,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 0.95
+        },
+        "mult": 0.95,
+        "inflict": {
+          "status": "pressure",
+          "baseRate": 0.42,
+          "duration": 3,
+          "dotHpRate": 0.035,
+          "delay": 14
+        }
+      },
+      {
+        "id": "e_lab_active_valley_lion_2",
+        "name": "石板肩の体当たり",
+        "intent": "物理",
+        "avWeight": 1.0,
+        "weight": 50,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 1.0
+        },
+        "mult": 1.05
+      },
+      {
+        "id": "e_lab_active_valley_lion_3",
+        "name": "黄金の鬣・大爪撃",
+        "intent": "強撃",
+        "avWeight": 0.9,
+        "weight": 24,
+        "kind": "charge",
+        "chargeDmgBonus": 0.35,
+        "nextSkillId": "e_lab_active_valley_lion_3_blast"
+      },
+      {
+        "id": "e_lab_active_valley_lion_3_blast",
+        "name": "黄金の鬣・大爪撃・解放",
+        "intent": "強撃",
+        "avWeight": 1.25,
+        "weight": 8,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 1.05
+        },
+        "mult": 1.6,
+        "isHeavy": true
+      }
+    ],
+    "drops": [
+      {
+        "itemId": "mat_miner_lamp",
+        "baseRate": 0.34
+      },
+      {
+        "itemId": "mat_judgment_ink",
+        "baseRate": 0.2
+      }
+    ],
+    "elementWeak": "fire",
+    "elementResist": "earth",
+    "labyrinth": {
+      "side": "active",
+      "number": 16,
+      "category": "肉食獣",
+      "elementSpecial": false
+    }
+  },
+  {
+    "id": "lab_active_bridge_long_dragon",
+    "name": "吊り橋の長龍",
+    "tag": "古代竜と精霊の迷宮・ドラゴン（拘束・風）",
+    "asset": "lab_active_bridge_long_dragon",
+    "image": "assets/enemies/lab_active_bridge_long_dragon.webp",
+    "isBoss": false,
+    "lv": 100,
+    "exp": 90000,
+    "gold": 3500,
+    "maxArmor": 1,
+    "armorPhysMit": 0.55,
+    "stats": {
+      "maxHp": 8073,
+      "maxMp": 400,
+      "atk": 625,
+      "mag": 572,
+      "def": 370,
+      "spd": 118,
+      "tec": 210,
+      "luk": 60
+    },
+    "delayRes": 0.25,
+    "statusRes": {
+      "poison": 0.35,
+      "burn": 0.35,
+      "frost": 0.35,
+      "gale": 0.3,
+      "pressure": 0.3,
+      "confusion": 0.35,
+      "seal": 0.4,
+      "stun": 0.3,
+      "oblivion": 0.35,
+      "peel": 0.3
+    },
+    "skills": [
+      {
+        "id": "e_lab_active_bridge_long_dragon_1",
+        "name": "吊り橋の縄巻き",
+        "intent": "物理・重圧",
+        "avWeight": 1.0,
+        "weight": 32,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 0.95
+        },
+        "mult": 0.95,
+        "inflict": {
+          "status": "pressure",
+          "baseRate": 0.42,
+          "duration": 3,
+          "dotHpRate": 0.035,
+          "delay": 14
+        }
+      },
+      {
+        "id": "e_lab_active_bridge_long_dragon_2",
+        "name": "八の字の体当たり",
+        "intent": "物理",
+        "avWeight": 1.0,
+        "weight": 50,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 1.0
+        },
+        "mult": 1.05
+      },
+      {
+        "id": "e_lab_active_bridge_long_dragon_3",
+        "name": "長龍の旋風",
+        "intent": "魔法・風",
+        "avWeight": 1.25,
+        "weight": 30,
+        "damageType": "magical",
+        "scaling": {
+          "mag": 1.05
+        },
+        "mult": 1.35,
+        "isHeavy": true,
+        "element": "wind"
+      }
+    ],
+    "drops": [
+      {
+        "itemId": "mat_abyss_iron",
+        "baseRate": 0.34
+      },
+      {
+        "itemId": "mat_memory_plate",
+        "baseRate": 0.2
+      }
+    ],
+    "elementWeak": "fire",
+    "elementResist": "wind",
+    "labyrinth": {
+      "side": "active",
+      "number": 17,
+      "category": "ドラゴン",
+      "elementSpecial": false
+    }
+  },
+  {
+    "id": "lab_active_mist_wolf_alpha",
+    "name": "霧中の狼王",
+    "tag": "古代竜と精霊の迷宮・肉食獣（咆哮・弱体）",
+    "asset": "lab_active_mist_wolf_alpha",
+    "image": "assets/enemies/lab_active_mist_wolf_alpha.webp",
+    "isBoss": false,
+    "lv": 100,
+    "exp": 90000,
+    "gold": 3500,
+    "maxArmor": 0,
+    "armorPhysMit": 0,
+    "stats": {
+      "maxHp": 5540,
+      "maxMp": 400,
+      "atk": 543,
+      "mag": 446,
+      "def": 300,
+      "spd": 168,
+      "tec": 245,
+      "luk": 60
+    },
+    "delayRes": 0.25,
+    "statusRes": {
+      "poison": 0.35,
+      "burn": 0.35,
+      "frost": 0.35,
+      "gale": 0.3,
+      "pressure": 0.3,
+      "confusion": 0.35,
+      "seal": 0.4,
+      "stun": 0.3,
+      "oblivion": 0.35,
+      "peel": 0.3
+    },
+    "skills": [
+      {
+        "id": "e_lab_active_mist_wolf_alpha_1",
+        "name": "霧中の牙",
+        "intent": "物理連撃x2",
+        "avWeight": 1.05,
+        "weight": 35,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 0.95
+        },
+        "mult": 0.62,
+        "hits": 2
+      },
+      {
+        "id": "e_lab_active_mist_wolf_alpha_2",
+        "name": "狼王の咆哮",
+        "intent": "物理・混乱",
+        "avWeight": 1.0,
+        "weight": 32,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 0.95
+        },
+        "mult": 0.95,
+        "inflict": {
+          "status": "confusion",
+          "baseRate": 0.42,
+          "duration": 3,
+          "dotHpRate": 0.035
+        }
+      },
+      {
+        "id": "e_lab_active_mist_wolf_alpha_3",
+        "name": "霧鬣の突進",
+        "intent": "物理強撃",
+        "avWeight": 1.25,
+        "weight": 30,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 1.05
+        },
+        "mult": 1.35,
+        "isHeavy": true
+      }
+    ],
+    "drops": [
+      {
+        "itemId": "mat_throne_shard",
+        "baseRate": 0.34
+      },
+      {
+        "itemId": "mat_mirage_sand",
+        "baseRate": 0.2
+      }
+    ],
+    "elementWeak": "fire",
+    "elementResist": "wind",
+    "labyrinth": {
+      "side": "active",
+      "number": 18,
+      "category": "肉食獣",
+      "elementSpecial": false
+    }
+  },
+  {
+    "id": "lab_active_land_shark",
+    "name": "渦潮の鮫獣",
+    "tag": "古代竜と精霊の迷宮・肉食獣（水・出血）",
+    "asset": "lab_active_land_shark",
+    "image": "assets/enemies/lab_active_land_shark.webp",
+    "isBoss": false,
+    "lv": 100,
+    "exp": 90000,
+    "gold": 3500,
+    "maxArmor": 0,
+    "armorPhysMit": 0,
+    "stats": {
+      "maxHp": 8265,
+      "maxMp": 400,
+      "atk": 639,
+      "mag": 391,
+      "def": 360,
+      "spd": 112,
+      "tec": 205,
+      "luk": 60
+    },
+    "delayRes": 0.25,
+    "statusRes": {
+      "poison": 0.35,
+      "burn": 0.35,
+      "frost": 0.35,
+      "gale": 0.3,
+      "pressure": 0.3,
+      "confusion": 0.35,
+      "seal": 0.4,
+      "stun": 0.3,
+      "oblivion": 0.35,
+      "peel": 0.3
+    },
+    "skills": [
+      {
+        "id": "e_lab_active_land_shark_1",
+        "name": "陸鮫の顎",
+        "intent": "物理強撃",
+        "avWeight": 1.25,
+        "weight": 30,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 1.05
+        },
+        "mult": 1.35,
+        "isHeavy": true
+      },
+      {
+        "id": "e_lab_active_land_shark_2",
+        "name": "渦巻く尾",
+        "intent": "物理",
+        "avWeight": 1.0,
+        "weight": 50,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 1.0
+        },
+        "mult": 1.05
+      },
+      {
+        "id": "e_lab_active_land_shark_3",
+        "name": "背鰭の突進",
+        "intent": "物理連撃x2",
+        "avWeight": 1.05,
+        "weight": 35,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 0.95
+        },
+        "mult": 0.62,
+        "hits": 2
+      }
+    ],
+    "drops": [
+      {
+        "itemId": "mat_judgment_ink",
+        "baseRate": 0.34
+      },
+      {
+        "itemId": "mat_pure_oil",
+        "baseRate": 0.2
+      }
+    ],
+    "elementWeak": "thunder",
+    "elementResist": "water",
+    "labyrinth": {
+      "side": "active",
+      "number": 19,
+      "category": "肉食獣",
+      "elementSpecial": false
+    }
+  },
+  {
+    "id": "lab_active_flame_dragon",
+    "name": "紅蓮の炎竜",
+    "tag": "古代竜と精霊の迷宮・ドラゴン（炎特化・ブレス）",
+    "asset": "lab_active_flame_dragon",
+    "image": "assets/enemies/lab_active_flame_dragon.webp",
+    "isBoss": false,
+    "lv": 100,
+    "exp": 130000,
+    "gold": 6000,
+    "maxArmor": 1,
+    "armorPhysMit": 0.55,
+    "stats": {
+      "maxHp": 8182,
+      "maxMp": 400,
+      "atk": 583,
+      "mag": 583,
+      "def": 390,
+      "spd": 125,
+      "tec": 225,
+      "luk": 60
+    },
+    "delayRes": 0.32,
+    "statusRes": {
+      "poison": 0.35,
+      "burn": 0.35,
+      "frost": 0.35,
+      "gale": 0.3,
+      "pressure": 0.3,
+      "confusion": 0.35,
+      "seal": 0.4,
+      "stun": 0.3,
+      "oblivion": 0.35,
+      "peel": 0.3
+    },
+    "skills": [
+      {
+        "id": "e_lab_active_flame_dragon_1",
+        "name": "炎のブレス",
+        "intent": "魔法・炎",
+        "avWeight": 1.0,
+        "weight": 50,
+        "damageType": "magical",
+        "scaling": {
+          "mag": 1.0
+        },
+        "mult": 1.05,
+        "element": "fire"
+      },
+      {
+        "id": "e_lab_active_flame_dragon_2",
+        "name": "溶岩亀裂の爪",
+        "intent": "物理・灼熱",
+        "avWeight": 1.0,
+        "weight": 32,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 0.95
+        },
+        "mult": 0.95,
+        "inflict": {
+          "status": "burn",
+          "baseRate": 0.42,
+          "duration": 3,
+          "dotHpRate": 0.035
+        }
+      },
+      {
+        "id": "e_lab_active_flame_dragon_3",
+        "name": "紅蓮の大ブレス",
+        "intent": "魔法強撃・炎",
+        "avWeight": 0.9,
+        "weight": 24,
+        "kind": "charge",
+        "chargeDmgBonus": 0.35,
+        "nextSkillId": "e_lab_active_flame_dragon_3_blast"
+      },
+      {
+        "id": "e_lab_active_flame_dragon_3_blast",
+        "name": "紅蓮の大ブレス・解放",
+        "intent": "強撃",
+        "avWeight": 1.25,
+        "weight": 8,
+        "damageType": "magical",
+        "scaling": {
+          "mag": 1.05
+        },
+        "mult": 1.6,
+        "isHeavy": true,
+        "element": "fire"
+      }
+    ],
+    "drops": [
+      {
+        "itemId": "mat_memory_plate",
+        "baseRate": 0.34
+      },
+      {
+        "itemId": "mat_fortress_bolt",
+        "baseRate": 0.2
+      }
+    ],
+    "elementWeak": "water",
+    "elementResist": "fire",
+    "labyrinth": {
+      "side": "active",
+      "number": 20,
+      "category": "ドラゴン",
+      "elementSpecial": true
+    }
+  },
+  {
+    "id": "lab_active_water_dragon",
+    "name": "蒼渦の水竜",
+    "tag": "古代竜と精霊の迷宮・ドラゴン（水特化・渦潮）",
+    "asset": "lab_active_water_dragon",
+    "image": "assets/enemies/lab_active_water_dragon.webp",
+    "isBoss": false,
+    "lv": 100,
+    "exp": 130000,
+    "gold": 6000,
+    "maxArmor": 1,
+    "armorPhysMit": 0.55,
+    "stats": {
+      "maxHp": 8704,
+      "maxMp": 400,
+      "atk": 620,
+      "mag": 620,
+      "def": 390,
+      "spd": 125,
+      "tec": 225,
+      "luk": 60
+    },
+    "delayRes": 0.32,
+    "statusRes": {
+      "poison": 0.35,
+      "burn": 0.35,
+      "frost": 0.35,
+      "gale": 0.3,
+      "pressure": 0.3,
+      "confusion": 0.35,
+      "seal": 0.4,
+      "stun": 0.3,
+      "oblivion": 0.35,
+      "peel": 0.3
+    },
+    "skills": [
+      {
+        "id": "e_lab_active_water_dragon_1",
+        "name": "蒼渦のブレス",
+        "intent": "魔法・水",
+        "avWeight": 1.0,
+        "weight": 50,
+        "damageType": "magical",
+        "scaling": {
+          "mag": 1.0
+        },
+        "mult": 1.05,
+        "element": "water"
+      },
+      {
+        "id": "e_lab_active_water_dragon_2",
+        "name": "珊瑚角の突き",
+        "intent": "物理",
+        "avWeight": 1.0,
+        "weight": 50,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 1.0
+        },
+        "mult": 1.05
+      },
+      {
+        "id": "e_lab_active_water_dragon_3",
+        "name": "大渦潮ブレス",
+        "intent": "魔法強撃・水",
+        "avWeight": 0.9,
+        "weight": 24,
+        "kind": "charge",
+        "chargeDmgBonus": 0.35,
+        "nextSkillId": "e_lab_active_water_dragon_3_blast"
+      },
+      {
+        "id": "e_lab_active_water_dragon_3_blast",
+        "name": "大渦潮ブレス・解放",
+        "intent": "強撃",
+        "avWeight": 1.25,
+        "weight": 8,
+        "damageType": "magical",
+        "scaling": {
+          "mag": 1.05
+        },
+        "mult": 1.6,
+        "isHeavy": true,
+        "element": "water"
+      }
+    ],
+    "drops": [
+      {
+        "itemId": "mat_mirage_sand",
+        "baseRate": 0.34
+      },
+      {
+        "itemId": "mat_miner_lamp",
+        "baseRate": 0.2
+      }
+    ],
+    "elementWeak": "thunder",
+    "elementResist": "water",
+    "labyrinth": {
+      "side": "active",
+      "number": 21,
+      "category": "ドラゴン",
+      "elementSpecial": true
+    }
+  },
+  {
+    "id": "lab_active_wind_dragon",
+    "name": "疾風の風竜",
+    "tag": "古代竜と精霊の迷宮・ドラゴン（風特化・旋風）",
+    "asset": "lab_active_wind_dragon",
+    "image": "assets/enemies/lab_active_wind_dragon.webp",
+    "isBoss": false,
+    "lv": 100,
+    "exp": 130000,
+    "gold": 6000,
+    "maxArmor": 1,
+    "armorPhysMit": 0.55,
+    "stats": {
+      "maxHp": 9226,
+      "maxMp": 400,
+      "atk": 657,
+      "mag": 657,
+      "def": 390,
+      "spd": 125,
+      "tec": 225,
+      "luk": 60
+    },
+    "delayRes": 0.32,
+    "statusRes": {
+      "poison": 0.35,
+      "burn": 0.35,
+      "frost": 0.35,
+      "gale": 0.3,
+      "pressure": 0.3,
+      "confusion": 0.35,
+      "seal": 0.4,
+      "stun": 0.3,
+      "oblivion": 0.35,
+      "peel": 0.3
+    },
+    "skills": [
+      {
+        "id": "e_lab_active_wind_dragon_1",
+        "name": "旋風ブレス",
+        "intent": "魔法・風",
+        "avWeight": 1.0,
+        "weight": 50,
+        "damageType": "magical",
+        "scaling": {
+          "mag": 1.0
+        },
+        "mult": 1.05,
+        "element": "wind"
+      },
+      {
+        "id": "e_lab_active_wind_dragon_2",
+        "name": "四枚翼の突風",
+        "intent": "魔法・風圧",
+        "avWeight": 1.0,
+        "weight": 32,
+        "damageType": "magical",
+        "scaling": {
+          "mag": 0.95
+        },
+        "mult": 0.95,
+        "inflict": {
+          "status": "gale",
+          "baseRate": 0.42,
+          "duration": 3,
+          "dotHpRate": 0.035,
+          "delay": 14
+        },
+        "element": "wind"
+      },
+      {
+        "id": "e_lab_active_wind_dragon_3",
+        "name": "疾風の大旋風",
+        "intent": "魔法強撃・風",
+        "avWeight": 0.9,
+        "weight": 24,
+        "kind": "charge",
+        "chargeDmgBonus": 0.35,
+        "nextSkillId": "e_lab_active_wind_dragon_3_blast"
+      },
+      {
+        "id": "e_lab_active_wind_dragon_3_blast",
+        "name": "疾風の大旋風・解放",
+        "intent": "強撃",
+        "avWeight": 1.25,
+        "weight": 8,
+        "damageType": "magical",
+        "scaling": {
+          "mag": 1.05
+        },
+        "mult": 1.6,
+        "isHeavy": true,
+        "element": "wind"
+      }
+    ],
+    "drops": [
+      {
+        "itemId": "mat_pure_oil",
+        "baseRate": 0.34
+      },
+      {
+        "itemId": "mat_abyss_iron",
+        "baseRate": 0.2
+      }
+    ],
+    "elementWeak": "fire",
+    "elementResist": "wind",
+    "labyrinth": {
+      "side": "active",
+      "number": 22,
+      "category": "ドラゴン",
+      "elementSpecial": true
+    }
+  },
+  {
+    "id": "lab_active_thunder_dragon",
+    "name": "雷霆の雷竜",
+    "tag": "古代竜と精霊の迷宮・ドラゴン（雷特化・放電）",
+    "asset": "lab_active_thunder_dragon",
+    "image": "assets/enemies/lab_active_thunder_dragon.webp",
+    "isBoss": false,
+    "lv": 100,
+    "exp": 130000,
+    "gold": 6000,
+    "maxArmor": 1,
+    "armorPhysMit": 0.55,
+    "stats": {
+      "maxHp": 8443,
+      "maxMp": 400,
+      "atk": 601,
+      "mag": 601,
+      "def": 390,
+      "spd": 125,
+      "tec": 225,
+      "luk": 60
+    },
+    "delayRes": 0.32,
+    "statusRes": {
+      "poison": 0.35,
+      "burn": 0.35,
+      "frost": 0.35,
+      "gale": 0.3,
+      "pressure": 0.3,
+      "confusion": 0.35,
+      "seal": 0.4,
+      "stun": 0.3,
+      "oblivion": 0.35,
+      "peel": 0.3
+    },
+    "skills": [
+      {
+        "id": "e_lab_active_thunder_dragon_1",
+        "name": "雷霆ブレス",
+        "intent": "魔法・雷",
+        "avWeight": 1.0,
+        "weight": 50,
+        "damageType": "magical",
+        "scaling": {
+          "mag": 1.0
+        },
+        "mult": 1.05,
+        "element": "thunder"
+      },
+      {
+        "id": "e_lab_active_thunder_dragon_2",
+        "name": "電光鬣の放電",
+        "intent": "魔法・スタン",
+        "avWeight": 1.0,
+        "weight": 32,
+        "damageType": "magical",
+        "scaling": {
+          "mag": 0.95
+        },
+        "mult": 0.95,
+        "inflict": {
+          "status": "stun",
+          "baseRate": 0.42,
+          "duration": 3,
+          "dotHpRate": 0.035
+        },
+        "element": "thunder"
+      },
+      {
+        "id": "e_lab_active_thunder_dragon_3",
+        "name": "嵐雲の大放電",
+        "intent": "魔法強撃・雷",
+        "avWeight": 0.9,
+        "weight": 24,
+        "kind": "charge",
+        "chargeDmgBonus": 0.35,
+        "nextSkillId": "e_lab_active_thunder_dragon_3_blast"
+      },
+      {
+        "id": "e_lab_active_thunder_dragon_3_blast",
+        "name": "嵐雲の大放電・解放",
+        "intent": "強撃",
+        "avWeight": 1.25,
+        "weight": 8,
+        "damageType": "magical",
+        "scaling": {
+          "mag": 1.05
+        },
+        "mult": 1.6,
+        "isHeavy": true,
+        "element": "thunder"
+      }
+    ],
+    "drops": [
+      {
+        "itemId": "mat_fortress_bolt",
+        "baseRate": 0.34
+      },
+      {
+        "itemId": "mat_throne_shard",
+        "baseRate": 0.2
+      }
+    ],
+    "elementWeak": "earth",
+    "elementResist": "thunder",
+    "labyrinth": {
+      "side": "active",
+      "number": 23,
+      "category": "ドラゴン",
+      "elementSpecial": true
+    }
+  },
+  {
+    "id": "lab_active_earth_dragon",
+    "name": "大地の地竜",
+    "tag": "古代竜と精霊の迷宮・ドラゴン（地特化・震撃）",
+    "asset": "lab_active_earth_dragon",
+    "image": "assets/enemies/lab_active_earth_dragon.webp",
+    "isBoss": false,
+    "lv": 100,
+    "exp": 130000,
+    "gold": 6000,
+    "maxArmor": 2,
+    "armorPhysMit": 0.55,
+    "stats": {
+      "maxHp": 10366,
+      "maxMp": 400,
+      "atk": 659,
+      "mag": 494,
+      "def": 450,
+      "spd": 95,
+      "tec": 200,
+      "luk": 60
+    },
+    "delayRes": 0.32,
+    "statusRes": {
+      "poison": 0.35,
+      "burn": 0.35,
+      "frost": 0.35,
+      "gale": 0.3,
+      "pressure": 0.3,
+      "confusion": 0.35,
+      "seal": 0.4,
+      "stun": 0.3,
+      "oblivion": 0.35,
+      "peel": 0.3
+    },
+    "skills": [
+      {
+        "id": "e_lab_active_earth_dragon_1",
+        "name": "山脈背の体当たり",
+        "intent": "物理・土",
+        "avWeight": 1.0,
+        "weight": 50,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 1.0
+        },
+        "mult": 1.05
+      },
+      {
+        "id": "e_lab_active_earth_dragon_2",
+        "name": "岩塊尾",
+        "intent": "物理強撃",
+        "avWeight": 1.25,
+        "weight": 30,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 1.05
+        },
+        "mult": 1.35,
+        "isHeavy": true
+      },
+      {
+        "id": "e_lab_active_earth_dragon_3",
+        "name": "大地の震撃",
+        "intent": "強撃・土",
+        "avWeight": 0.9,
+        "weight": 24,
+        "kind": "charge",
+        "chargeDmgBonus": 0.35,
+        "nextSkillId": "e_lab_active_earth_dragon_3_blast"
+      },
+      {
+        "id": "e_lab_active_earth_dragon_3_blast",
+        "name": "大地の震撃・解放",
+        "intent": "強撃",
+        "avWeight": 1.25,
+        "weight": 8,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 1.05
+        },
+        "mult": 1.6,
+        "isHeavy": true
+      }
+    ],
+    "drops": [
+      {
+        "itemId": "mat_miner_lamp",
+        "baseRate": 0.34
+      },
+      {
+        "itemId": "mat_judgment_ink",
+        "baseRate": 0.2
+      }
+    ],
+    "elementWeak": "wind",
+    "elementResist": "earth",
+    "labyrinth": {
+      "side": "active",
+      "number": 24,
+      "category": "ドラゴン",
+      "elementSpecial": true
+    }
+  },
+  {
+    "id": "lab_boss_master_dragon",
+    "name": "マスタードラゴン",
+    "tag": "古代竜と精霊の迷宮の主（咆哮・爪撃・ブレス）",
+    "asset": "lab_boss_master_dragon",
+    "image": "assets/enemies/lab_boss_master_dragon.webp",
+    "isBoss": true,
+    "lv": 100,
+    "exp": 450000,
+    "gold": 18000,
+    "maxArmor": 3,
+    "armorPhysMit": 0.55,
+    "stats": {
+      "maxHp": 24741,
+      "maxMp": 600,
+      "atk": 686,
+      "mag": 545,
+      "def": 450,
+      "spd": 132,
+      "tec": 250,
+      "luk": 70
+    },
+    "delayRes": 0.5,
+    "statusRes": {
+      "poison": 0.35,
+      "burn": 0.35,
+      "frost": 0.35,
+      "gale": 0.3,
+      "pressure": 0.3,
+      "confusion": 0.35,
+      "seal": 0.4,
+      "stun": 0.45,
+      "oblivion": 0.5,
+      "peel": 0.45
+    },
+    "skills": [
+      {
+        "id": "e_lab_boss_master_dragon_1",
+        "name": "マスタードラゴンの爪撃",
+        "intent": "物理",
+        "avWeight": 1.0,
+        "weight": 50,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 1.0
+        },
+        "mult": 1.05
+      },
+      {
+        "id": "e_lab_boss_master_dragon_2",
+        "name": "白竜の咆哮",
+        "intent": "物理・重圧",
+        "avWeight": 1.0,
+        "weight": 32,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 0.95
+        },
+        "mult": 0.95,
+        "inflict": {
+          "status": "pressure",
+          "baseRate": 0.42,
+          "duration": 3,
+          "dotHpRate": 0.035,
+          "delay": 14
+        }
+      },
+      {
+        "id": "e_lab_boss_master_dragon_3",
+        "name": "真珠白のブレス",
+        "intent": "魔法・光",
+        "avWeight": 1.0,
+        "weight": 50,
+        "damageType": "magical",
+        "scaling": {
+          "mag": 1.0
+        },
+        "mult": 1.05,
+        "element": "light"
+      },
+      {
+        "id": "e_lab_boss_master_dragon_4",
+        "name": "立ち上がり爪撃",
+        "intent": "物理連撃x2",
+        "avWeight": 1.05,
+        "weight": 35,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 0.95
+        },
+        "mult": 0.62,
+        "hits": 2
+      },
+      {
+        "id": "e_lab_boss_master_dragon_5",
+        "name": "古代竜の天墜爪",
+        "intent": "大技予兆(タメ)",
+        "avWeight": 0.9,
+        "weight": 24,
+        "kind": "charge",
+        "chargeDmgBonus": 0.35,
+        "nextSkillId": "e_lab_boss_master_dragon_5_blast"
+      },
+      {
+        "id": "e_lab_boss_master_dragon_5_blast",
+        "name": "古代竜の天墜爪・解放",
+        "intent": "必中強撃",
+        "avWeight": 1.25,
+        "weight": 8,
+        "damageType": "physical",
+        "scaling": {
+          "atk": 1.05
+        },
+        "mult": 1.75,
+        "isHeavy": true,
+        "sureHit": true
+      }
+    ],
+    "drops": [
+      {
+        "itemId": "mat_abyss_iron",
+        "baseRate": 0.42,
+        "firstKillGuaranteed": true
+      },
+      {
+        "itemId": "mat_memory_plate",
+        "baseRate": 0.3
+      }
+    ],
+    "elementWeak": "dark",
+    "elementResist": "light",
+    "labyrinth": {
+      "side": "active",
+      "number": 25,
+      "category": "ボス",
+      "elementSpecial": false
+    },
+    "magicResist": 0.25,
+    "phase2": {
+      "hpThreshold": 0.5,
+      "label": "迷宮の主の本気",
+      "redeployArmor": 2,
+      "atkMult": 1.15,
+      "forcedSkillId": "e_lab_boss_master_dragon_5"
+    }
   }
 ]
